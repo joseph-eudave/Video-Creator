@@ -1,2 +1,49 @@
-# Video-Creator
+# Video-Creator (Sinwave)
+
 Automated pipeline to create long and short form videos for educational content in social media.
+
+Local-first pipeline that turns a topic into short educational videos for the **Sinwave** channel
+(audio and music education, English + Spanish, [sinwav.es](https://sinwav.es)).
+
+topic -> lessons -> fact-checked scripts (EN + ES) -> narration (Drama 3) -> music (ACE-Step 1.5)
+-> Manim visuals -> mix and QA -> FilmCraft project -> publish packages -> Postiz -> analytics.
+
+Built for Windows with an NVIDIA GPU (developed on an RTX 3070, 8 GB).
+
+## Quick start
+
+| What | How |
+|---|---|
+| Web app (chat, queue, previews, spot-check) | `GUI.bat` |
+| Plan, write and build a topic | `NEW TOPIC.bat` or `vc new "<topic>"` |
+| Next idea from the search-demand backlog | `vc new --next` |
+| Rebuild one topic | `vc build topics\<slug>` |
+| Overnight queue | `vc batch add ...`, then `SCHEDULE OVERNIGHT.bat` once |
+| Publish (after your approval) | `PUBLISH.bat` / `vc publish` |
+
+All commands: `vc --help` (`vc.bat` runs `pipeline/vc.py` in `tools/.venv`).
+
+## Layout
+
+| Folder | Contents |
+|---|---|
+| `pipeline/` | the code: `brain/` (planning, writing, fact checks), `core/` (build stages, QA, mix, batch, analytics), `visuals/` (Manim beats), `sound/`, `engines/` (Drama 3, ACE-Step, FilmCraft, ComfyUI), `publish/` (packages, Postiz, comment inbox), `gui/` |
+| `config/` | `pipeline.json` (engines, paths, formats), series, glossary, scripting guidelines |
+| `topics/<slug>/` | per topic: `topic.json`, `plan.json`, and per lesson `script.<lang>.json`, `facts.json`; builds go to `build/` and `out/` (not committed) |
+| `library/` | narrator voices, sound effects index, licences |
+| `plan/` | roadmap, architecture, setup guides (Postiz + Cloudflare, analytics, brand) |
+| `research/` | background research notes |
+| `tools/` | setup scripts (Drama 3, Postiz), `.venv` (not committed) |
+
+Status and decisions: [`plan/roadmap.md`](plan/roadmap.md) and [`HANDOFF.md`](HANDOFF.md).
+
+## Setup notes
+
+- Python environment in `tools/.venv`; extra packages via `FINISH INSTALL.bat`.
+- External tools, paths in `config/pipeline.json`: audio.cpp + Drama 3 GGUF, ACE-Step 1.5, FFmpeg, MiKTeX, FilmCraft, ComfyUI, Claude CLI.
+- Secrets stay out of the repo: `POSTIZ_API_KEY` is an environment variable; Google OAuth files go in `config/google/` and `data/secrets/` (both ignored).
+
+## Licences of models and assets
+
+Drama 3 weights: Fish Audio Community License (free commercial use under USD 500k annual revenue).
+ACE-Step 1.5: MIT. Sound effects and music: per-file licence sidecars in `library/`.

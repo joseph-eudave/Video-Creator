@@ -1,0 +1,175 @@
+"""LLM backends for the brain. Claude first, local Ollama as fallback.
+
+claude-cli  `claude -p` (Claude Code, headless) using this PC's own Claude login. No key in the repo.
+claude-sdk  the `anthropic` package, only if ANTHROPIC_API_KEY is already set in the environment.
+ollama      http://localhost:11434 (offline / over budget fallback).
+
+Every call asks for JSON and returns the parsed object.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+import urllib.request
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+LAST_USAGE: dict = {}
+
+
+def _usage_metric(**fields):
+    """One line per model call in data/metrics.jsonl (M7 cost tracking); never breaks a call."""
+    try:
+        import time
+        from pathlib import Path
+        f = Path(__file__).resolve().parents[2] / "data" / "metrics.jsonl"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with f.open("a", encoding="utf-8") as h:
+            h.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "kind": "llm", **fields}) + "\n")
+    except OSError:
+        pass
+
+
+def extract_json(text: str):
+    """The first JSON object or array in a model reply (tolerates ``` fences and prose)."""
+    text = text.strip()
+    fence = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    if fence:
+        text = fence.group(1).strip()
+    for opener, closer in (("{", "}"), ("[", "]")):
+        start = text.find(opener)
+        if start < 0:
+            continue
+        depth, q, esc = 0, False, False
+        for i in range(start, len(text)):
+            ch = text[i]
+            if q:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    q = False
+            elif ch == '"':
+                q = True
+            elif ch == opener:
+                depth += 1
+            elif ch == closer:
+                depth -= 1
+                if depth == 0:
+                    return json.loads(text[start:i + 1])
+    raise LLMError("no JSON in reply: " + text[:300])
+
+
+class QuotaError(LLMError):
+    """Claude said its usage limit is reached: stop writing and resume later instead of failing every lesson."""
+
+
+QUOTA_RE = re.compile(r"usage limit|limit reached|rate.?limit|quota|out of (extra )?usage|credit balance|resets? at", re.I)
+
+
+def _claude_cli(prompt: str, system: str, model: str | None, timeout: int) -> str:
+    exe = shutil.which("claude")
+    if not exe:
+        raise LLMError("claude CLI not found")
+    cmd = [exe, "-p", "--output-format", "json", "--append-system-prompt", system]
+    if model:
+        cmd += ["--model", model]
+    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", timeout=timeout)
+    if r.returncode != 0:
+        why = (r.stderr or "").strip()
+        try:                                        # with --output-format json the reason is in stdout
+            why = why or str(json.loads(r.stdout).get("result") or "")
+        except Exception:
+            why = why or (r.stdout or "").strip()[-400:]
+        if QUOTA_RE.search(why):
+            raise QuotaError(f"claude usage limit: {why[-300:]}")
+        raise LLMError(f"claude exited {r.returncode}: {why[-400:] or '(no message; try running claude in a terminal)'}")
+    try:
+        data = json.loads(r.stdout)
+        if data.get("is_error"):
+            if QUOTA_RE.search(str(data.get("result"))):
+                raise QuotaError(f"claude usage limit: {data.get('result')}")
+            raise LLMError(f"claude: {data.get('result')}")
+        u = data.get("usage") or {}
+        LAST_USAGE.update(cost_usd=data.get("total_cost_usd"), input_tokens=u.get("input_tokens"),
+                          output_tokens=u.get("output_tokens"), cache_read=u.get("cache_read_input_tokens"))
+        return data.get("result", "")
+    except json.JSONDecodeError:
+        return r.stdout
+
+
+def _claude_sdk(prompt: str, system: str, model: str | None, timeout: int) -> str:
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise LLMError("ANTHROPIC_API_KEY not set")
+    try:
+        import anthropic
+    except ImportError as e:
+        raise LLMError("anthropic package not installed") from e
+    client = anthropic.Anthropic(timeout=timeout)
+    msg = client.messages.create(model=model or "claude-sonnet-5-5", max_tokens=8000, system=system,
+                                 messages=[{"role": "user", "content": prompt}])
+    return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+
+
+def _ollama(prompt: str, system: str, model: str | None, timeout: int) -> str:
+    host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
+    body = json.dumps({"model": model or "qwen3:8b", "stream": False, "format": "json",
+                       "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
+                       "options": {"temperature": 0.6}}).encode()
+    req = urllib.request.Request(host + "/api/chat", data=body, headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read())["message"]["content"]
+    except OSError as e:
+        raise LLMError(f"ollama unreachable at {host}: {e}") from e
+
+
+BACKENDS = {"claude-cli": _claude_cli, "claude-sdk": _claude_sdk, "ollama": _ollama}
+
+
+class Brain:
+    """Tries the configured chain in order, e.g. claude-cli -> claude-sdk -> ollama."""
+
+    def __init__(self, cfg: dict, role: str = "writer", log=print):
+        b = cfg.get("brain", {})
+        roles = b.get("roles", {})
+        r = roles.get(role, {})
+        self.chain = r.get("chain") or b.get("chain") or ["claude-cli", "claude-sdk", "ollama"]
+        self.models = {**b.get("models", {}), **r.get("models", {})}
+        self.timeout = int(b.get("timeout_s", 600))
+        self.log = log
+        self.used = None
+        self.role = role
+
+    def ask_json(self, prompt: str, system: str):
+        errors = []
+        for name in self.chain:
+            fn = BACKENDS.get(name)
+            if not fn:
+                continue
+            try:
+                import time
+                LAST_USAGE.clear()
+                t0 = time.time()
+                self.log(f"  brain: {self.role} -> {name} ({self.models.get(name) or 'default'}), {len(prompt)} chars")
+                text = fn(prompt, system, self.models.get(name), self.timeout)
+                self.used = name
+                self.log(f"  brain: {self.role} answered in {time.time() - t0:.0f}s")
+                _usage_metric(role=self.role, backend=name, model=self.models.get(name), seconds=round(time.time() - t0, 1),
+                              prompt_chars=len(prompt), reply_chars=len(text or ""), **LAST_USAGE)
+                return extract_json(text)
+            except (LLMError, subprocess.TimeoutExpired, json.JSONDecodeError) as e:
+                errors.append(f"{name}: {e}")
+                self.log(f"brain: {name} failed, trying next ({str(e).splitlines()[0][:120]})")
+        if any(e.startswith("claude-cli: claude usage limit") for e in errors):
+            raise QuotaError("Claude usage limit reached and no other backend answered:\n  " + "\n  ".join(errors))
+        raise LLMError("every backend failed:\n  " + "\n  ".join(errors))

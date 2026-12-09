@@ -1,0 +1,62 @@
+# ---- Python / environments ----
+__pycache__/
+*.py[cod]
+.venv/
+tools/.venv/
+
+# ---- Scratch, logs, locks, downloaded binaries (ffmpeg in .zwork/fxbin) ----
+.zwork/
+.zcode/
+*.log
+*.lock
+*.tmp
+acestep-tmp/
+
+# ---- Secrets: never commit ----
+.env
+.env.*
+*.pem
+*.key
+config/google/client_secret*.json
+data/secrets/
+
+# ---- Runtime data (queue, metrics, analytics DB, caches) ----
+data/
+library/tex-cache/
+
+# ---- Generated media (rebuilt by the pipeline) ----
+*.mp4
+*.mov
+*.mkv
+*.m4a
+*.mp3
+*.wav
+*.flac
+*.srt
+*.fcproj
+topics/*/out/
+topics/*/logs/
+topics/*/lessons/*/build/
+topics/*/lessons/*/voice/
+projects/*/media/
+projects/*/out/
+projects/*/voice/
+# keep the channel narrator references
+!library/voices/*/anchor.wav
+
+# ---- Test runs still in use (local only) ----
+RESUME SINE WAVE.bat
+TEST NEXT TOPIC.bat
+FILMCRAFT PROBE.bat
+FILMCRAFT TEST.bat
+tools/filmcraft_probe.py
+tools/filmcraft_test.py
+tools/drama3/check.json
+topics/what-is-a-sine-wave/
+
+# ---- OS / editors ----
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

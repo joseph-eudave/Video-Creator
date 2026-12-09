@@ -1,0 +1,16 @@
+{
+  "version": "1.0.0",
+  "stages": [
+    { "name": "script",   "slot": "SCRIPT",   "mode": "cli",        "requires": ["ollama"],   "inputs": ["topic.md"],                    "outputs": ["script.json"],              "schema": "schemas/script.schema.json" },
+    { "name": "voice",    "slot": "VOICE",    "mode": "cli",        "requires": ["piper"],    "inputs": ["script.json"],                 "outputs": ["voice/manifest.json"],      "schema": null },
+    { "name": "music",    "slot": "MUSIC",    "mode": "checkpoint", "requires": [],           "inputs": ["project.json"],                "outputs": ["music/bed.wav"],            "schema": null },
+    { "name": "analysis", "slot": "ANALYSIS", "mode": "cli",        "requires": ["ffmpeg"],   "inputs": ["music/bed.wav"],               "outputs": ["analysis/features.json"],   "schema": "schemas/features.schema.json" },
+    { "name": "visuals",  "slot": "VISUALS",  "mode": "checkpoint", "requires": ["blender"],  "inputs": ["script.json", "analysis/features.json"], "outputs": ["visuals/manifest.json"], "schema": null },
+    { "name": "capture",  "slot": "CAPTURE",  "mode": "checkpoint", "requires": [],           "inputs": ["steps.json"],                  "outputs": ["capture/markers.json"],     "schema": "schemas/markers.schema.json" },
+    { "name": "edit",     "slot": "EDIT",     "mode": "checkpoint", "requires": ["resolve"],  "inputs": ["visuals/manifest.json", "capture/markers.json", "voice/manifest.json"], "outputs": ["edit/timeline.otio"], "schema": null },
+    { "name": "captions", "slot": "CAPTIONS", "mode": "cli",        "requires": ["whisperx"], "inputs": ["mix/master.wav"],              "outputs": ["captions/manifest.json"],   "schema": null },
+    { "name": "mix",      "slot": "MIX",      "mode": "cli",        "requires": ["ffmpeg"],   "inputs": ["voice/manifest.json", "music/bed.wav"], "outputs": ["mix/master.wav"],   "schema": null },
+    { "name": "deliver",  "slot": "DELIVER",  "mode": "cli",        "requires": ["ffmpeg"],   "inputs": ["mix/master.wav", "edit/timeline.otio"], "outputs": ["deliver/manifest.json"], "schema": null },
+    { "name": "archive",  "slot": "ORCHESTRATION", "mode": "native",   "requires": [],           "inputs": ["deliver/manifest.json"],       "outputs": ["archive/index.json"],       "schema": null }
+  ]
+}

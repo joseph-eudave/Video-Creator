@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>video creator</title>
+<style>
+  :root { --bg:#0F1726; --panel:#16213A; --panel2:#1C2946; --ink:#F4F1EA; --muted:#9AA6B8; --amber:#FF9F1C;
+          --mint:#4FD1A5; --coral:#FF6B6B; --blue:#6AA9FF; --line:#2A3A5E; --r:12px; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--ink);
+              font:15px/1.45 Inter, "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; align-items:center; gap:20px; padding:14px 22px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:17px; margin:0; letter-spacing:.2px; } header h1 span { color:var(--amber); }
+  nav button { background:none; border:0; color:var(--muted); font:inherit; padding:8px 12px; border-radius:8px; cursor:pointer; }
+  nav button.on { color:var(--ink); background:var(--panel2); }
+  .badge { background:var(--coral); color:#111; border-radius:10px; padding:0 7px; font-size:12px; margin-left:4px; }
+  main { display:grid; grid-template-columns: 360px 1fr; gap:18px; padding:18px 22px; height:calc(100% - 58px); }
+  section.col { overflow:auto; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:14px; }
+  .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 12px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+  input[type=text], input[type=number], textarea, select { width:100%; background:var(--bg); color:var(--ink);
+     border:1px solid var(--line); border-radius:8px; padding:9px 10px; font:inherit; }
+  textarea { resize:vertical; min-height:60px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { border:1px solid var(--line); border-radius:16px; padding:4px 11px; cursor:pointer; font-size:13px; color:var(--muted); user-select:none; }
+  .chip.on { border-color:var(--amber); color:var(--ink); background:rgba(255,159,28,.12); }
+  button.chip { background:transparent; font:inherit; font-size:13px; text-align:left; }
+  button.chip:hover { color:var(--ink); border-color:var(--amber); }
+  button.go { background:var(--amber); color:#1a1205; border:0; border-radius:9px; padding:10px 16px; font-weight:600; cursor:pointer; font:inherit; }
+  button.ghost { background:none; color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:7px 12px; cursor:pointer; font:inherit; font-size:13px; }
+  button.ghost:hover { border-color:var(--muted); }
+  .row { display:flex; gap:10px; align-items:center; }
+  .job { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line); font-size:13px; cursor:pointer; }
+  .job:first-child { border-top:0; }
+  .st { font-size:12px; border-radius:6px; padding:1px 7px; }
+  .st.running { background:rgba(106,169,255,.18); color:var(--blue); } .st.queued { color:var(--muted); border:1px solid var(--line); }
+  .st.done { background:rgba(79,209,165,.15); color:var(--mint); } .st.failed { background:rgba(255,107,107,.15); color:var(--coral); }
+  pre.log { background:#0A101C; border-radius:8px; padding:10px; max-height:320px; overflow:auto; font:12px/1.4 ui-monospace, Consolas, monospace; white-space:pre-wrap; color:#C9D1DD; }
+  .topic { margin-bottom:22px; }
+  .topic h3 { margin:0 0 4px; font-size:18px; } .sub { color:var(--muted); font-size:13px; }
+  .lessons { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; margin-top:12px; }
+  .lesson { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:12px; }
+  .lesson h4 { margin:0 0 2px; font-size:14px; }
+  .vids { display:flex; gap:8px; margin:10px 0; }
+  .vid { flex:1; } .vid video { width:100%; aspect-ratio:9/16; background:#000; border-radius:8px; }
+  .vid .lang { font-size:12px; color:var(--muted); margin-bottom:3px; display:flex; justify-content:space-between; }
+  .empty { aspect-ratio:9/16; border:1px dashed var(--line); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--muted); font-size:12px; text-align:center; padding:8px; }
+  .stages { display:flex; flex-wrap:wrap; gap:3px; margin-top:6px; }
+  .stages i { font-style:normal; font-size:10.5px; padding:1px 5px; border-radius:4px; background:var(--panel2); color:var(--muted); }
+  .stages i.ran, .stages i.cached { color:var(--mint); } .stages i.failed { color:var(--coral); background:rgba(255,107,107,.12); }
+  .warn { color:#FFC46B; font-size:12px; margin-top:4px; } .err { color:var(--coral); font-size:12px; margin-top:4px; white-space:pre-wrap; }
+  .review { display:grid; grid-template-columns: 300px 1fr; gap:18px; }
+  .review video { width:100%; aspect-ratio:9/16; background:#000; border-radius:10px; }
+  .script p { margin:0 0 8px; } .flag { color:#FFC46B; }
+  #chat .msgs { height:260px; overflow:auto; display:flex; flex-direction:column; gap:8px; margin-bottom:10px; }
+  .msg { padding:8px 11px; border-radius:10px; max-width:92%; font-size:14px; white-space:pre-wrap; }
+  .msg.owner { background:var(--panel2); align-self:flex-end; } .msg.assistant { background:#122036; border:1px solid var(--line); }
+  .muted { color:var(--muted); } .hidden { display:none !important; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width: 900px) { main { grid-template-columns:1fr; height:auto; } .review { grid-template-columns:1fr; } }
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.thumbs img{width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:2px solid transparent;cursor:pointer}
+.thumbs img.primary{border-color:var(--accent,#FF9F1C)}
+  .stages i.running { color:var(--amber); background:rgba(255,159,28,.14); }
+  .stages i.done { color:var(--mint); }
+  #drawer { position:fixed; inset:0 0 0 auto; width:min(760px,100%); background:var(--bg); border-left:1px solid var(--line);
+            overflow:auto; padding:22px 24px 60px; box-shadow:-12px 0 40px rgba(0,0,0,.45); z-index:50; }
+  #drawer.hidden { display:none; }
+  #drawer h3 { margin:0 0 4px; } #drawer h4 { margin:22px 0 8px; color:var(--muted); font-size:12px; letter-spacing:.08em; text-transform:uppercase; }
+  #drawer .line { display:grid; grid-template-columns:44px 1fr; gap:10px; padding:10px 0; border-top:1px solid var(--line); }
+  #drawer .line .meta { font-size:11.5px; color:var(--muted); margin-top:4px; }
+  #drawer audio { width:100%; height:32px; margin-top:6px; }
+  #drawer video { width:200px; border-radius:8px; background:#000; }
+  #drawer .vids2 { display:flex; gap:14px; flex-wrap:wrap; }
+  #drawer .stages i { cursor:pointer; }
+  .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:4px; background:var(--panel2); margin-left:6px; }
+  .badge.bad { color:var(--coral); background:rgba(255,107,107,.12); } .badge.good { color:var(--mint); }
+  #stageLog { white-space:pre-wrap; font:12px/1.4 ui-monospace,monospace; background:#0a0f1a; padding:10px; border-radius:8px; max-height:260px; overflow:auto; }
+  .tbl { width:100%; border-collapse:collapse; font-size:13px; } .tbl td, .tbl th { text-align:left; padding:4px 6px; border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>video <span>creator</span></h1>
+  <nav>
+    <button data-tab="create" class="on">Create</button>
+    <button data-tab="review">Spot-check <span id="reviewCount" class="badge hidden">0</span></button>
+    <button data-tab="analytics">Analytics</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <div style="flex:1"></div>
+  <div class="sub" id="status">connecting…</div>
+</header>
+
+<main>
+  <!-- left column: new topic, chat, jobs -->
+  <section class="col">
+    <div class="card">
+      <h2>New topic</h2>
+      <label for="topic">Topic</label>
+      <input id="topic" type="text" placeholder="e.g. How a compressor shapes a drum hit">
+      <div class="row" style="margin-top:6px;gap:8px;align-items:center"><span class="sub">Ideas people search for:</span>
+        <button class="ghost" id="blRefresh" type="button">Refresh ideas</button></div>
+      <div class="chips" id="backlog"></div>
+      <div class="grid2">
+        <div><label for="lessons">Lessons</label><input id="lessons" type="number" min="1" max="12" value="3"></div>
+        <div><label for="preset">Length</label><select id="preset"></select></div>
+      </div>
+      <label>Platforms</label><div class="chips" id="profiles"></div>
+      <label>Languages</label><div class="chips" id="langs"></div>
+      <label for="note">Your angle (optional, shown to the writer)</label>
+      <textarea id="note" placeholder="What you want viewers to take away, an example you like, a mistake to avoid…"></textarea>
+      <div class="row" style="margin-top:12px"><button class="go" id="make">Make videos</button>
+        <button class="ghost" id="queueIt" type="button">Queue for tonight</button><span class="sub" id="makeMsg"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>Overnight queue</h2>
+      <div id="bq" class="sub">Empty.</div>
+      <div class="row" style="margin-top:10px;gap:8px">
+        <button class="ghost" id="bqNext" type="button">Add 3 best ideas</button>
+        <button class="ghost" id="bqRun" type="button">Run queue now</button></div>
+      <div class="sub" style="margin-top:6px">Runs by itself at 00:30 once SCHEDULE OVERNIGHT.bat has been run.</div>
+    </div>
+
+    <div class="card" id="chat">
+      <h2>Plan with the assistant</h2>
+      <div class="msgs" id="msgs"></div>
+      <div class="row"><input id="chatIn" type="text" placeholder="Ask for a series idea, an angle, a title…"><button class="ghost" id="chatGo">Send</button></div>
+      <div id="proposal" class="hidden" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>Jobs</h2>
+      <div id="jobs" class="sub">No jobs yet.</div>
+      <pre class="log hidden" id="log"></pre>
+    </div>
+  </section>
+
+  <!-- right column: tabs -->
+  <section class="col">
+    <div id="tab-create"><div id="topics"></div></div>
+
+    <div id="tab-review" class="hidden">
+      <div class="card"><h2>Comments</h2>
+        <div class="row" style="gap:8px;margin-bottom:8px"><button class="ghost" id="ibFetch" type="button">Fetch new comments</button>
+          <button class="go" id="ibSend" type="button">Post approved replies</button></div>
+        <div id="inbox" class="sub">No comments yet. Needs the YouTube sign-in (vc analytics auth).</div></div>
+      <div class="card"><h2>Spot-check queue</h2><div id="queue" class="sub">Nothing waiting.</div>
+        <div class="row" style="margin-top:12px; flex-wrap:wrap">
+          <button class="go" data-pub="go">Schedule approved in Postiz</button>
+          <button class="ghost" data-pub="dry">Preview schedule</button>
+          <button class="ghost" data-pub="list">List Postiz channels</button>
+        </div>
+        <p class="sub">Needs <code>POSTIZ_API_KEY</code> set on this PC and the channel ids in <code>config/pipeline.json</code> → publishing.postiz.accounts. Progress shows in Jobs.</p>
+      </div>
+      <div id="reviewPane"></div>
+    </div>
+
+    <div id="tab-analytics" class="hidden">
+      <div class="card">
+        <h2>Weekly report</h2>
+        <div class="row" style="gap:8px;margin-bottom:10px">
+          <button class="ghost" id="anPull" type="button">Pull stats now</button>
+          <button class="ghost" id="anReport" type="button">Make this week's report</button></div>
+        <div id="anBody" class="sub">No report yet. Stats come from Postiz once videos are published; the overnight run pulls them every night.</div>
+      </div>
+    </div>
+    <div id="tab-settings" class="hidden">
+      <div class="card">
+        <h2>Throughput, last 7 days</h2>
+        <div id="metrics" class="sub">No builds recorded yet.</div>
+      </div>
+      <div class="card">
+        <h2>Defaults</h2>
+        <label>Languages</label><div class="chips" id="setLangs"></div>
+        <label>Platforms built by default</label><div class="chips" id="setProfiles"></div>
+        <div class="grid2">
+          <div><label for="setMusic">Music</label>
+            <select id="setMusic"><option value="ace-step-1.5">ACE-Step 1.5 (GPU)</option><option value="pad">Procedural pad</option><option value="none">No music</option></select></div>
+          <div><label for="setMusicDb">Music under the voice (dB)</label><input id="setMusicDb" type="number" min="-40" max="-6" step="1"></div>
+        </div>
+        <label for="setSfx">Transition effect</label>
+        <select id="setSfx"><option>whoosh</option><option>rise</option><option>click</option><option>pop</option><option>impact</option><option>none</option></select>
+        <div class="row" style="margin-top:14px"><button class="go" id="saveSettings">Save</button><span class="sub" id="setMsg"></span></div>
+        <p class="sub" style="margin-top:14px" id="setInfo"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = s => document.querySelector(s);
+let S = null, openJob = null, reviewKey = null;
+const api = (p, body) => fetch(p, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {}).then(r => r.json());
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+  ['create','review','analytics','settings'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+});
+
+function chips(el, items, on, onToggle) {
+  el.innerHTML = items.map(i => `<span class="chip ${on.includes(i)?'on':''}" data-v="${esc(i)}">${esc(i)}</span>`).join('');
+  el.querySelectorAll('.chip').forEach(c => c.onclick = () => { c.classList.toggle('on'); onToggle && onToggle(); });
+}
+const picked = el => [...el.querySelectorAll('.chip.on')].map(c => c.dataset.v);
+
+function initForms() {
+  const st = S.settings;
+  $('#preset').innerHTML = st.presets.map(p => `<option value="${p.target_s}">${esc(p.label)}</option>`).join('');
+  chips($('#profiles'), Object.keys(st.profiles), st.profiles_selected);
+  chips($('#langs'), ['en','es','pt','fr','de'], st.languages);
+  chips($('#setLangs'), ['en','es','pt','fr','de'], st.languages);
+  chips($('#setProfiles'), Object.keys(st.profiles), st.profiles_selected);
+  $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx;
+  const sc = st.spot_check || {};
+  $('#setInfo').textContent = `Spot-check: first ${sc.first_per_series ?? 3} of each series, ${Math.round((sc.sample_rate ?? .2)*100)} % sample, and anything flagged. Brain: ${st.brain_chain.join(' → ')}.`;
+}
+
+function renderJobs() {
+  const jobs = S.jobs;
+  $('#jobs').innerHTML = jobs.length ? jobs.map(j => `<div class="job" data-id="${j.id}">
+      <span>${esc(j.title)}</span><span class="st ${j.status}">${j.status}</span></div>`).join('') : 'No jobs yet.';
+  $('#jobs').querySelectorAll('.job').forEach(d => d.onclick = () => { openJob = openJob === d.dataset.id ? null : d.dataset.id; pollLog(); });
+  const running = jobs.find(j => j.status === 'running');
+  $('#status').textContent = running ? `working: ${running.title}` : 'idle';
+}
+
+async function pollLog() {
+  if (!openJob) { $('#log').classList.add('hidden'); return; }
+  const r = await api('/api/log?id=' + openJob);
+  const el = $('#log'); el.classList.remove('hidden');
+  const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 30;
+  el.textContent = r.text || '(waiting)';
+  if (atBottom) el.scrollTop = el.scrollHeight;
+}
+
+function stageChips(stages) {
+  return Object.entries(stages || {}).map(([k, v]) => `<i class="${v}" title="${k}: ${v}">${k}</i>`).join('');
+}
+
+function renderTopics() {
+  if (!S.topics.length) { $('#topics').innerHTML = '<div class="card sub">No topics yet. Start one on the left, or plan it with the assistant.</div>'; return; }
+  $('#topics').innerHTML = S.topics.slice().reverse().map(t => `
+    <div class="topic">
+      <div class="row" style="justify-content:space-between">
+        <div><h3>${esc(t.topic)}</h3><div class="sub">${t.lessons.length} lessons · ${(t.languages||[]).join(', ')} · ${(t.profiles||[]).join(', ')}
+          ${t.report.finished ? ' · built ' + esc(t.report.finished.replace('T',' ')) : ''}</div></div>
+        <button class="ghost" data-rebuild="${esc(t.slug)}">Rebuild</button>
+      </div>
+      <div class="lessons">${t.lessons.map(l => `
+        <div class="lesson">
+          <h4>${esc(l.title || l.id)}</h4><div class="sub">${esc(l.objective || '')}</div>
+          <div class="vids">${Object.entries(l.langs).map(([lang, v]) => `
+            <div class="vid"><div class="lang"><span>${lang.toUpperCase()}</span><span>${v.package ? esc(v.package.status) : ''}</span></div>
+              ${v.video ? `<video controls preload="metadata" src="${v.video}?v=${v.mtime}"></video>` : `<div class="empty">${v.errors.length ? 'failed' : 'not built yet'}</div>`}
+              <div class="stages">${stageChips(v.stages)}</div>
+              <button class="ghost" style="margin-top:6px" data-detail="${esc(t.slug)}|${esc(l.id)}|${lang}">Details</button>
+              ${v.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join('')}
+              ${v.errors.map(e => `<div class="err">${esc(e)}</div>`).join('')}
+            </div>`).join('')}</div>
+          <button class="ghost" data-rebuild="${esc(t.slug)}" data-lesson="${esc(l.id)}">Rebuild lesson</button>
+        </div>`).join('')}</div>
+    </div>`).join('');
+  $('#topics').querySelectorAll('[data-detail]').forEach(b => b.onclick = () => openDetail(...b.dataset.detail.split('|')));
+  $('#topics').querySelectorAll('[data-rebuild]').forEach(b => b.onclick = async () => {
+    const r = await api('/api/rebuild', {slug: b.dataset.rebuild, lesson: b.dataset.lesson || null});
+    openJob = r.job; refresh();
+  });
+}
+
+let detailKey = null, detailTimer = null;
+async function openDetail(slug, lesson, lang) {
+  detailKey = {slug, lesson, lang};
+  $('#drawer').classList.remove('hidden');
+  await loadDetail();
+}
+function closeDetail() { detailKey = null; $('#drawer').classList.add('hidden'); clearTimeout(detailTimer); }
+async function loadDetail() {
+  clearTimeout(detailTimer);
+  if (!detailKey) return;
+  const q = new URLSearchParams(detailKey).toString();
+  const d = await fetch('/api/lesson?' + q).then(r => r.json());
+  if (d.error) { $('#drawer').innerHTML = `<button class="ghost" id="dClose">Close</button><p class="err">${esc(d.error)}</p>`; $('#dClose').onclick = closeDetail; return; }
+  renderDetail(d);
+  if (Object.values(d.stages || {}).includes('running')) detailTimer = setTimeout(loadDetail, 5000);
+}
+const aud = (u, label) => u ? `<div><span class="sub">${esc(label)}</span><audio controls preload="none" src="${u}"></audio></div>` : '';
+function renderDetail(d) {
+  const c = d.checks || {}, qa = d.qa || {}, ed = d.edit || {};
+  const asr = a => a ? `<span class="badge ${a.score < 0.85 ? 'bad' : 'good'}" title="heard: ${esc(a.heard || '')}">ASR ${a.score}${a.take ? ' · retake ' + a.take : ''}</span>` : '';
+  $('#drawer').innerHTML = `
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h3>${esc(d.title || d.lesson)}</h3><div class="sub">${esc(d.slug)} · ${esc(d.lesson)} · ${d.lang.toUpperCase()}</div></div>
+      <button class="ghost" id="dClose">Close</button></div>
+    <h4>Stages <span class="sub" style="text-transform:none;letter-spacing:0">click one to rerun it (and what depends on it) for this language; shift-click for its log</span></h4>
+    <div class="stages" id="dStages">${stageChips(d.stages)}</div>
+    <div id="stageLog" class="hidden"></div>
+    <h4>Video</h4>
+    <div class="vids2">
+      ${d.files.master ? `<div><div class="sub">Final mix</div><video controls preload="metadata" src="${d.files.master}"></video></div>` : ''}
+      ${d.files.render ? `<div><div class="sub">Animation only</div><video controls preload="metadata" src="${d.files.render}"></video></div>` : ''}
+      ${d.files.filmcraft ? `<div><div class="sub">FilmCraft export</div><video controls preload="metadata" src="${d.files.filmcraft}"></video></div>` : ''}
+      ${!d.files.master && !d.files.render ? '<span class="sub">Not rendered yet.</span>' : ''}
+    </div>
+    <h4>Script and voice</h4>
+    ${(d.lines || []).map(l => `<div class="line"><b>${esc(l.id)}</b><div>${esc(l.narration || '')}${asr(l.asr)}
+        <div class="meta">${esc(l.visual || '')}${l.sfx ? ' · sfx ' + esc(JSON.stringify(l.sfx)) : ''}${l.cite ? ' · source: ' + esc(l.cite) : ''}</div>
+        ${aud(l.voice, 'voice')}${aud(l.demo, 'audio demo')}</div></div>`).join('') || '<span class="sub">No script yet.</span>'}
+    <h4>Music and stems</h4>
+    ${aud(d.files.music, 'music bed (ACE-Step)')}${aud(d.files.stem_voice, 'stem: voice')}${aud(d.files.stem_demos, 'stem: demos')}
+    ${aud(d.files.stem_sfx, 'stem: effects')}${aud(d.files.stem_music, 'stem: music (ducked)')}
+    ${!d.files.music && !d.files.stem_voice ? '<span class="sub">Not mixed yet.</span>' : ''}
+    <h4>Checks</h4>
+    ${(c.errors || []).map(e => `<div class="err">${esc(e)}</div>`).join('')}${(c.warnings || []).map(e => `<div class="warn">${esc(e)}</div>`).join('')}
+    ${(qa.errors || []).map(e => `<div class="err">QA: ${esc(e)}</div>`).join('')}${(qa.warnings || []).map(e => `<div class="warn">QA: ${esc(e)}</div>`).join('')}
+    ${(d.review || []).map(r => `<div class="warn">Fact-check (${esc(r.verdict)}, then revised): ${esc(r.claim)}</div>`).join('')}
+    ${(d.facts || []).map(f => `<div class="sub">${f.ok ? '✓' : '✗'} ${esc(f.claim)}: ${esc(f.expr)} = ${f.computed}${f.unit ? ' ' + esc(f.unit) : ''}</div>`).join('')}
+    ${qa.loudness ? `<div class="sub">Loudness ${esc(JSON.stringify(qa.loudness))}</div>` : ''}
+    ${!c.errors && !qa.errors ? '<span class="sub">No checks yet.</span>' : ''}
+    <h4>Edit in FilmCraft</h4>
+    <div class="sub">${esc(ed.status || 'not built yet')}</div>
+    ${d.project ? `<button class="go" id="dOpen" style="margin-top:8px">Open in FilmCraft</button> <span class="sub">${esc(d.project)}</span>` : ''}
+    ${d.sources && d.sources.length ? `<h4>Sources</h4>${d.sources.map(u => `<div class="sub">${esc(u)}</div>`).join('')}` : ''}`;
+  $('#dClose').onclick = closeDetail;
+  if ($('#dOpen')) $('#dOpen').onclick = async () => { const r = await api('/api/open_filmcraft', detailKey); if (r.error) alert(r.error); };
+  $('#dStages').querySelectorAll('i').forEach(i => i.onclick = async (ev) => {
+    const stage = i.textContent;
+    if (ev.shiftKey) {
+      const r = await fetch('/api/stagelog?' + new URLSearchParams({...detailKey, stage})).then(x => x.json());
+      $('#stageLog').textContent = r.text || '(no log)'; $('#stageLog').classList.remove('hidden'); return;
+    }
+    if (!confirm(`Rerun "${stage}" for ${detailKey.lesson} ${detailKey.lang.toUpperCase()}? Later stages update too.`)) return;
+    const r = await api('/api/rebuild', {...detailKey, stages: [stage], force: true});
+    await api('/api/rebuild', {...detailKey});          // then the stages that depend on it catch up
+    openJob = r.job; refresh(); setTimeout(loadDetail, 3000);
+  });
+}
+
+function reviewItems() {
+  const items = [];
+  S.topics.forEach(t => t.lessons.forEach(l => Object.entries(l.langs).forEach(([lang, v]) => {
+    if (v.package && v.video) items.push({t, l, lang, v, waiting: v.package.status === 'awaiting spot-check'});
+  })));
+  return items;
+}
+
+function renderReview() {
+  const items = reviewItems(), waiting = items.filter(i => i.waiting);
+  $('#reviewCount').textContent = waiting.length; $('#reviewCount').classList.toggle('hidden', !waiting.length);
+  $('#queue').innerHTML = items.length ? items.map(i => `<div class="job" data-k="${esc(i.t.slug+'|'+i.l.id+'|'+i.lang)}">
+      <span>${esc(i.t.topic)} · ${esc(i.l.title || i.l.id)} · ${i.lang.toUpperCase()}${i.v.package.needs_attention ? ' <span class="flag">⚑</span>' : ''}</span>
+      <span class="st ${i.waiting ? 'queued' : (i.v.package.status === 'approved' ? 'done' : 'failed')}">${esc(i.v.package.status)}</span></div>`).join('') : 'Nothing waiting.';
+  $('#queue').querySelectorAll('.job').forEach(d => d.onclick = () => { reviewKey = d.dataset.k; renderReviewPane(); });
+  renderReviewPane();
+}
+
+function renderReviewPane() {
+  const it = reviewItems().find(i => i.t.slug+'|'+i.l.id+'|'+i.lang === reviewKey);
+  if (!it) { $('#reviewPane').innerHTML = ''; return; }
+  if ($('#reviewPane').dataset.k === reviewKey) return;   // keep the playing video
+  $('#reviewPane').dataset.k = reviewKey;
+  const p = it.v.package, c = it.v.checks || {};
+  $('#reviewPane').innerHTML = `<div class="card review">
+    <div><video controls src="${it.v.video}?v=${it.v.mtime}"></video></div>
+    <div>
+      <h3 style="margin-top:0">${esc(p.title)}</h3>
+      <div class="sub">${esc(it.l.objective || '')}</div>
+      ${(c.errors||[]).length ? `<p class="flag">Script still breaks: ${(c.errors||[]).map(esc).join('; ')}</p>` : ''}
+      ${c.review_flags ? `<p class="flag">Fact-checker flagged ${c.review_flags} claim(s). See review.en.json.</p>` : ''}
+      <div class="script">${it.v.narration.map(n => `<p>${esc(n)}</p>`).join('')}</div>
+      <div class="sub" style="margin-top:10px">Thumbnails (first = YouTube thumbnail; click one to make it first). Check the spelling, accents included.</div>
+      <div class="thumbs">${(p.thumbnails||[]).map((n, k) => `<img src="/files/topics/${esc(it.t.slug)}/out/publish/${esc(it.l.id)}-${it.lang}/${esc(n)}?v=${Date.now()}" data-n="${esc(n)}" class="${k ? '' : 'primary'}" alt="thumbnail ${k+1}">`).join('') || '<span class="sub">None yet.</span>'}</div>
+      <button class="ghost" id="remakeThumbs" style="margin:6px 0 10px">Remake thumbnails (ComfyUI)</button>
+      <label for="rnote">Note (for a fix or the record)</label><textarea id="rnote">${esc(p.review_note || '')}</textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="go" data-s="approved">Approve</button>
+        <button class="ghost" data-s="needs fix">Needs fix</button>
+        <button class="ghost" data-s="rejected">Reject</button>
+      </div>
+      <p class="sub">Publish folder: topics/${esc(it.t.slug)}/out/publish/${esc(it.l.id)}-${it.lang}/</p>
+    </div></div>`;
+  $('#reviewPane').querySelectorAll('.thumbs img').forEach(im => im.onclick = async () => {
+    await api('/api/thumb_primary', {slug: it.t.slug, lesson: it.l.id, lang: it.lang, name: im.dataset.n});
+    $('#reviewPane').dataset.k = ''; refresh();
+  });
+  $('#remakeThumbs').onclick = async () => {
+    const r = await api('/api/thumbs', {slug: it.t.slug}); openJob = r.job; $('#reviewPane').dataset.k = ''; refresh();
+  };
+  $('#reviewPane').querySelectorAll('[data-s]').forEach(b => b.onclick = async () => {
+    await api('/api/review', {slug: it.t.slug, lesson: it.l.id, lang: it.lang, status: b.dataset.s, note: $('#rnote').value});
+    $('#reviewPane').dataset.k = ''; refresh();
+  });
+}
+
+function renderChat() {
+  $('#msgs').innerHTML = (S.chat || []).map(m => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join('') ||
+    '<div class="sub">Try: "Plan a 5-part series on compression for beginners."</div>';
+  $('#msgs').scrollTop = $('#msgs').scrollHeight;
+}
+
+let pickedIdea = null;
+async function loadBacklog() {
+  const r = await fetch('/api/backlog').then(x => x.json()).catch(() => ({candidates: []}));
+  const c = (r.candidates || []).slice(0, 8);
+  $('#backlog').innerHTML = c.length ? c.map((x, i) => `<button type="button" class="chip" data-i="${i}" title="${esc(x.pillar_name)} · score ${x.score}">${esc(x.question)}</button>`).join('')
+    : '<span class="sub">None yet: press Refresh ideas.</span>';
+  $('#backlog').querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+    pickedIdea = c[+b.dataset.i]; $('#topic').value = pickedIdea.question;
+  });
+}
+$('#topic').addEventListener('input', () => { if (pickedIdea && $('#topic').value !== pickedIdea.question) pickedIdea = null; });
+$('#blRefresh').onclick = async () => { const r = await api('/api/backlog', {}); openJob = r.job; refresh(); setTimeout(loadBacklog, 15000); };
+loadBacklog();
+$('#make').onclick = async () => {
+  const topic = $('#topic').value.trim(); if (!topic) { $('#makeMsg').textContent = 'Write a topic first.'; return; }
+  const r = await api('/api/new', {topic, lessons: +$('#lessons').value, note: $('#note').value.trim(),
+    target_s: +$('#preset').value, profiles: picked($('#profiles')), languages: picked($('#langs')),
+    series: pickedIdea && pickedIdea.pillar, search_question: pickedIdea && pickedIdea.question});
+  $('#makeMsg').textContent = r.error || 'Queued.'; if (r.job) { openJob = r.job; $('#topic').value = ''; } refresh();
+};
+
+$('#chatGo').onclick = async () => {
+  const m = $('#chatIn').value.trim(); if (!m) return;
+  $('#chatIn').value = ''; $('#msgs').insertAdjacentHTML('beforeend', `<div class="msg owner">${esc(m)}</div><div class="msg assistant muted" id="thinking">thinking…</div>`);
+  $('#msgs').scrollTop = $('#msgs').scrollHeight;
+  const r = await api('/api/chat', {message: m});
+  await refresh();
+  if (r.proposal) {
+    $('#proposal').classList.remove('hidden');
+    $('#proposal').innerHTML = `<button class="go">Use: ${esc(r.proposal.topic)} (${r.proposal.lessons} lessons)</button>`;
+    $('#proposal button').onclick = () => { $('#topic').value = r.proposal.topic; $('#lessons').value = r.proposal.lessons; $('#note').value = r.proposal.note; $('#proposal').classList.add('hidden'); };
+  }
+};
+$('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#chatGo').click(); });
+
+document.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => {
+  const k = b.dataset.pub;
+  const r = await api('/api/publish', {dry_run: k === 'dry', integrations: k === 'list'});
+  openJob = r.job; refresh();
+});
+
+$('#saveSettings').onclick = async () => {
+  const r = await api('/api/settings', {languages: picked($('#setLangs')), profiles_selected: picked($('#setProfiles')),
+    music: $('#setMusic').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value});
+  $('#setMsg').textContent = r.error || 'Saved.'; refresh(true);
+};
+
+let first = true;
+async function loadAnalytics() {
+  const r = await fetch('/api/analytics').then(x => x.json()).catch(() => null);
+  if (!r || !r.week) return;
+  const w = r.weights || {};
+  const row = v => `<tr><td>${v.score}</td><td>${esc(v.platform)} ${esc(v.lang || '')}</td><td>${esc(v.title || v.lesson)}</td><td>${Math.round(v.views)}</td><td>${v.pct_viewed ? Math.round(v.pct_viewed) + '%' : '–'}</td></tr>`;
+  $('#anBody').innerHTML = `<div><b>${esc(r.week)}</b> · ${r.videos} videos with data</div>
+    <h4 style="margin:14px 0 6px">Best</h4><table class="tbl"><tr><th>Score</th><th>Where</th><th>Video</th><th>Views</th><th>Viewed</th></tr>${(r.top || []).map(row).join('')}</table>
+    ${(r.bottom || []).length ? `<h4 style="margin:14px 0 6px">Weakest</h4><table class="tbl">${r.bottom.map(row).join('')}</table>` : ''}
+    <h4 style="margin:14px 0 6px">Series</h4>${Object.entries(r.pillars || {}).map(([k, v]) => `<div>${esc(k)}: score ${v.avg_score} over ${v.videos} videos → planner weight <b>${(w.pillars || {})[k] ?? 1}</b></div>`).join('')}
+    <h4 style="margin:14px 0 6px">Style</h4>${Object.entries(r.axes || {}).map(([ax, vals]) => `<div>${esc(ax)}: ${Object.entries(vals).map(([k, v]) => `${esc(k)} ${v.avg_score} (${v.videos})`).join(' · ')}</div>`).join('')}
+    <div class="sub" style="margin-top:10px">Score = views against the platform's median × engagement × retention when YouTube Analytics is signed in. Weights move half way each week and need 3+ videos per group.</div>`;
+}
+$('#anPull').onclick = async () => { const r = await api('/api/analytics', {action: 'pull'}); openJob = r.job; refresh(); };
+$('#anReport').onclick = async () => { const r = await api('/api/analytics', {action: 'report'}); openJob = r.job; refresh(); setTimeout(loadAnalytics, 8000); };
+loadAnalytics();
+
+async function loadInbox() {
+  const d = await fetch('/api/inbox').then(x => x.json()).catch(() => ({items: []}));
+  const open = (d.items || []).filter(i => ['drafted', 'needs you', 'approved'].includes(i.status));
+  $('#inbox').innerHTML = open.length ? open.map(i => `<div style="border-top:1px solid var(--line);padding:10px 0" data-c="${esc(i.comment_id)}">
+      <div><b>${esc(i.author)}</b> <span class="sub">on ${esc(i.video_title)} · ${esc(i.status)}${i.why ? ' · ' + esc(i.why) : ''}</span></div>
+      <div style="margin:4px 0">${esc(i.text)}</div>
+      <textarea rows="2" placeholder="${i.status === 'needs you' ? 'Write your own reply, or skip' : ''}">${esc(i.draft || '')}</textarea>
+      <div class="row" style="gap:8px;margin-top:6px"><button class="ghost" data-act="approved" type="button">${i.status === 'approved' ? 'Approved ✓' : 'Approve'}</button>
+        <button class="ghost" data-act="skipped" type="button">Skip</button></div></div>`).join('') : 'Nothing waiting.';
+  $('#inbox').querySelectorAll('[data-c]').forEach(el => el.querySelectorAll('[data-act]').forEach(b => b.onclick = async () => {
+    await api('/api/inbox', {comment_id: el.dataset.c, status: b.dataset.act, text: el.querySelector('textarea').value}); loadInbox();
+  }));
+}
+$('#ibFetch').onclick = async () => { const r = await api('/api/inbox', {action: 'fetch'}); openJob = r.job; refresh(); setTimeout(loadInbox, 20000); };
+$('#ibSend').onclick = async () => { if (!confirm('Post every approved reply to YouTube now?')) return; const r = await api('/api/inbox', {action: 'send'}); openJob = r.job; refresh(); setTimeout(loadInbox, 8000); };
+loadInbox();
+
+async function loadQueue() {
+  const r = await fetch('/api/queue').then(x => x.json()).catch(() => ({items: []}));
+  const it = r.items || [];
+  $('#bq').innerHTML = it.length ? it.map((q, i) => `<div class="row" style="justify-content:space-between;gap:8px;padding:3px 0">
+      <span>${esc(q.topic)} <span class="sub">· ${q.lessons} lessons · ${esc(q.status)}${q.minutes ? ' · ' + q.minutes + ' min' : ''}</span></span>
+      ${q.status !== 'running' ? `<button class="ghost" data-rm="${i + 1}" type="button">Remove</button>` : ''}</div>`).join('') : 'Empty.';
+  $('#bq').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { await api('/api/queue', {action: 'remove', n: +b.dataset.rm}); loadQueue(); });
+}
+async function loadMetrics() {
+  const m = await fetch('/api/metrics').then(x => x.json()).catch(() => null);
+  if (!m || !m.builds) return;
+  const llm = Object.entries(m.llm || {}).map(([k, v]) => `${esc(k)}: ${v.calls} calls, ${Math.round(v.seconds / 60)} min`).join(' · ');
+  const st = Object.entries(m.stage_avg_s || {}).map(([k, v]) => `${esc(k)} ${v}s`).join(' · ');
+  $('#metrics').innerHTML = `<div><b>${m.videos_ok}</b> videos in ${m.build_hours} h of building · <b>${m.videos_per_hour ?? '–'}</b> videos per hour · ${m.retries} automatic retries</div>
+    <div style="margin-top:6px">Average per stage: ${st || '–'}</div>
+    <div style="margin-top:6px">Claude: ${llm || '–'}${m.llm_cost_usd ? ` · about $${m.llm_cost_usd} API-equivalent (your subscription covers Claude Code)` : ''}</div>`;
+}
+$('#queueIt').onclick = async () => {
+  const topic = $('#topic').value.trim(); if (!topic) { $('#makeMsg').textContent = 'Type a topic first.'; return; }
+  const r = await api('/api/queue', {action: 'add', topic, lessons: +$('#lessons').value, note: $('#note').value.trim()});
+  $('#makeMsg').textContent = r.error || 'Queued for tonight.'; $('#topic').value = ''; loadQueue();
+};
+$('#bqNext').onclick = async () => { await api('/api/queue', {action: 'next', n: 3, lessons: +$('#lessons').value}); loadQueue(); };
+$('#bqRun').onclick = async () => { const r = await api('/api/queue', {action: 'run'}); openJob = r.job; refresh(); };
+loadQueue(); loadMetrics(); setInterval(loadQueue, 20000);
+
+async function refresh(reinit) {
+  try {
+    S = await api('/api/state');
+    if (first || reinit) { initForms(); first = false; }
+    renderJobs(); renderTopics(); renderReview(); renderChat();
+  } catch (e) { $('#status').textContent = 'server not reachable'; }
+}
+refresh();
+setInterval(() => { if (!document.querySelector('video:not([paused])') || true) refreshLight(); }, 3000);
+setInterval(pollLog, 1500);
+async function refreshLight() {
+  // keep playing videos alive: only re-render topics when something actually changed
+  const prev = JSON.stringify(S && S.topics);
+  S = await api('/api/state').catch(() => S);
+  if (!S) return;
+  renderJobs(); renderReview();
+  if (JSON.stringify(S.topics) !== prev) renderTopics();
+}
+</script>
+<aside id="drawer" class="hidden" aria-label="Lesson details"></aside>
+</body>
+</html>

@@ -1,0 +1,71 @@
+{
+  "version": "1.0",
+  "project": "fourier-30s",
+  "title": "The Fourier transform in 30 seconds",
+  "audience": "curious beginner, no maths assumed",
+  "objectives": [
+    "a signal is a sum of sines",
+    "the transform maps time to frequency"
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Every signal, even a messy one like this, is secretly a sum of simple sine waves.",
+      "on_screen": [
+        "title",
+        "composite wave f(t) drawn left to right"
+      ],
+      "duration_s": 7,
+      "speech_s": 5.88,
+      "fit_s": 6.4
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "This one is just three: a slow wave, a faster one, and a quick little ripple.",
+      "on_screen": [
+        "three sines split out of f(t): 1, 3, 5 Hz"
+      ],
+      "duration_s": 7,
+      "speech_s": 5.94,
+      "fit_s": 6.45
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "The Fourier transform pulls them apart, turning a signal in time into a map of frequencies.",
+      "on_screen": [
+        "sines collapse into spikes on a frequency axis",
+        "transform equation"
+      ],
+      "duration_s": 8,
+      "speech_s": 6.73,
+      "fit_s": 7.25
+    },
+    {
+      "id": "s04",
+      "kind": "recap",
+      "narration": "Each spike tells you which frequency is in there, and how much of it.",
+      "on_screen": [
+        "spikes highlighted with amplitudes 1.0, 0.5, 0.3"
+      ],
+      "duration_s": 6,
+      "speech_s": 4.44,
+      "fit_s": 5.5
+    }
+  ],
+  "cues": [
+    {
+      "at_s": 14.0,
+      "type": "equation",
+      "text": "F(ξ) = ∫ f(t) e^(−2πiξt) dt"
+    }
+  ],
+  "language": "en",
+  "ui": {
+    "title": "The Fourier transform",
+    "time": "time",
+    "frequency": "frequency (Hz)"
+  }
+}

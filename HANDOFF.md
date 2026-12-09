@@ -1,0 +1,316 @@
+# HANDOFF — video creator pipeline
+
+**Written 2026-12-06 · resume from this file alone.**
+Read time: 8 minutes. Everything below is verified against the workspace as it stands, not against intention.
+
+> **One thing first:** the two background workflow runs (`dwfrun-cbcadf23…`, `dwfrun-fed3e172…`) were killed by their token ceiling and then the workflow engine itself was removed by an update. **They cannot be resumed, inspected or answered.** Their scripts survive in `flows/` as archive only. Do not look for that engine's tools. If a workflow is wanted again, the request must be re-sent with the workflow button in the composer.
+
+> **Current state (2026-12-07, 22:45) — read this before anything below.** Channel **Sinwave** (sinwav.es, EN + ES). Milestones M1–M9 are built; the commands are `vc.bat` / `pipeline/vc.py` (`new --next`, `build`, `batch`, `backlog`, `library`, `publish`, `thumbs`, `analytics`, `inbox`), GUI in `GUI.bat`. Status per milestone: `plan/roadmap.md` §4. Postiz and Cloudflare: `plan/postiz-cloudflare-setup.md`. Each deploy keeps the previous files in `.zwork/backup-*/before.tgz`. First real topic `topics/what-is-a-sine-wave`: **done 2026-12-07 19:22**, 4 lessons x EN+ES, all QA passing (loudness -14 LUFS, ASR match 0.95-1.0), FilmCraft projects and publish packages in `out/publish/`. Fixes made on that run: voice check decodes audio itself (PyAV 19 broke faster-whisper's decoder); Claude usage-limit errors stop writing cleanly; source lines only show real publications and sit under the title on phones; visuals shrink to stay clear of long captions. Start runs by double-clicking the .bat files.
+
+---
+
+> **Roadmap v2 (2026-12-06):** the project is now an automated micro-learning factory with a GUI. The authoritative plan is **`plan/roadmap.md`** (milestones M0–M8). The P2–P10 sections below are kept for their technical notes; their new homes are mapped in roadmap §5.
+
+## 0. Resume in 60 seconds
+
+```bash
+cd "F:/projects/video creator"
+python pipeline/orchestrate.py capabilities                     # what this machine has
+python pipeline/orchestrate.py --dry-run --project pipeline/examples/demo
+python pipeline/orchestrate.py validate --project pipeline/examples/demo
+python pipeline/orchestrate.py licence check --project pipeline/examples/demo --all
+```
+
+Expected: `capabilities` shows RTX 3070 / 8192 MB / ~6720 MB free, FFmpeg and OBS present, Ollama/Blender/Resolve absent. Dry run resolves 11 stages and prints `MISSING` for script, voice, visuals, captions. Validate returns `{"valid": true}`. Licence check returns 0 fail, exit 0.
+
+Then read `REPORT.md` §2 (install order) and `plan/architecture.md` §2 (stage graph). Pick up at **task P1** below.
+
+---
+
+## 1. Locked decisions — do not re-ask
+
+| Question | Answer | Consequence |
+|---|---|---|
+| Hardware | **RTX 3070, 8 GB VRAM, Windows** (measured 6720–6900 MB free, varies with what is running) | All T0 sizing is against 6.7 GB, never 8 |
+| Scaling | Config-only up to 16 / 24 / 32 GB (5090 class) and down to CPU | Tier lives in `pipeline/config/tiers.json`; never fork a stage |
+| Budget | Free core; paid only where it clearly wins | Resolve Studio US$295 and Reaper US$60 approved |
+| Scope | Full build: research + architecture + skill + runnable scripts | Delivered; remaining work is wiring and validation |
+| Existing stack | Resolve/Fusion, AE/Premiere, Blender, FL Studio, Ableton/Max, TouchDesigner, OBS | Treated as anchors, not things to replace |
+| Content | Music, audio engineering, video, realtime graphics; YouTube + Shorts/Reels/TikTok | Capture and beat-sync are the core value |
+
+**Standing preferences:** licence safety beats convenience; no default-AI-looking assets; the software being taught must be visibly driven on screen.
+
+---
+
+## 2. What exists
+
+| Path | State | Purpose |
+|---|---|---|
+| `REPORT.md` | complete | The reading layer: install order, tier table, 9 verdicts, licence red flags, build order |
+| `research/00-brief.md` | complete, 218 lines | The shared contract: 14 slots, T0–T3/CPX ladder, entry shape, commercial-use test |
+| `research/01-motion.md` | complete, 242 | Blender, Manim, Fusion, AE, TouchDesigner, Cavalry/Houdini rejections |
+| `research/02-audio-analysis.md` | complete, 338 | librosa + Beat This!, BeatNet, features contract, calibration |
+| `research/03-daw.md` | complete, 296 | FL/Ableton vs Reaper, mastering chain, headless limits |
+| `research/04-local-models.md` | complete, 387 | Model table with licences, VRAM matrix, blocked list |
+| `research/05-edit-finish.md` | complete, 225 | Resolve scripting, FFmpeg ladder, OTIO spine, platform specs |
+| `research/06-assets.md` | complete, 258 | CC libraries, APIs, `provenance.json`, platform lock |
+| `research/07-fx.md` | complete, 230 | Bench Light/Sound, measured filter timings, baked-vs-live |
+| `research/08-capture.md` | complete, 242 | OBS 33 stack, VoiceMeeter routing, controllers, markers |
+| `research/09-skill-standards.md` | complete, 221 | Package format, manifest schema, licence gate, portability |
+| `plan/architecture.md` | complete, 165 | Stage graph, JSON contracts, tier matrix, risks, build order |
+| `skill/video-creator/SKILL.md` | complete, 94 | When to use, pipeline table, decision rules, gates, degradation ladder |
+| `skill/video-creator/manifest.json` | complete | 11 stages, required binaries, licence gate as data, exit codes |
+| `skill/video-creator/references/*` | complete, 5 files | tools · models-and-licences · capture-and-control · delivery-specs · agent-portability |
+| `skill/video-creator/install.py` | complete, 102 | Generates Cursor `.mdc`, `AGENTS.md` block, `gemini-extension.json`, Claude hint |
+| `pipeline/orchestrate.py` | complete, 217 | `vp` CLI: run / capabilities / licence / validate, cache, dry-run |
+| `pipeline/stages.py` | complete, 191 | 11 stage builders; checkpoint and native modes |
+| `pipeline/adapters.py` | complete, 110 | Binary/module detection, GPU probe, tier suggestion |
+| `pipeline/licence.py` | complete, 66 | Deny-by-default gate, exit 3, names the file |
+| `pipeline/schema.py` | complete, 85 | Dependency-free JSON-Schema subset |
+| `pipeline/tools/features.py` | complete, 93 | Audio → `features.json`; exits 5 when librosa missing |
+| `pipeline/config/tiers.json` | complete | T0–T3 + CPX; the only file that changes on new hardware |
+| `pipeline/examples/demo/` | complete | Valid `project.json`, `topic.md`, `script.json`, `licences.json` |
+| `flows/*.ts` | archive | The two dead workflow scripts; reference only |
+| `dist/*.zip` | complete | `video-creator-skill.zip` (skill + pipeline + architecture), `video-creator-research.zip` |
+
+---
+
+## 3. What was measured, not assumed
+
+| Fact | Value | How |
+|---|---|---|
+| GPU | RTX 3070, 8192 MB total, **6720–6900 MB free** depending on what is running | `nvidia-smi` via `vp capabilities` |
+| Toolchain | FFmpeg present, OBS present; Ollama, Piper, Blender, Resolve, WhisperX, librosa, torch absent | `vp capabilities` |
+| Mix chain | **−14.0 LUFS, peak −9.0 dBFS**, 48 kHz `pcm_s24le` | `vp run --from mix --to mix` on synthesised voice + bed |
+| 4K encode | `h264_nvenc` 5.3× realtime, `hevc_nvenc` 4.7×, `x264 veryfast` 0.5× | research/07 bench |
+| Bench Light | 3-layer texture stack 2.6× realtime at 1080p | research/07 |
+| `lut3d` | 0.9× realtime — ~11× the cost of `curves` | research/07 |
+| Licence gate | CC-BY-NC record denied with path, **exit 3** | tested |
+| Failure honesty | missing librosa → **exit 5**, not cached, not reported as success | tested |
+| Checkpoint | `music` stops with an instruction, exit 0, satisfied when `music/bed.wav` exists | tested |
+| Cache | hit only when key matches, result ok, and outputs exist | tested |
+
+---
+
+## 4. Pending work — ordered, with done-conditions
+
+### Automation status — 2026-12-06
+First end-to-end automated project: `projects/fourier-30s` (EN + ES Short). **`MAKE fourier-30s.bat`** → `tools/make_video.ps1` runs voice (Drama 3 GGUF via audio.cpp @4faef96, `tools/drama3/`), timing fit, Manim render, mix and licence check with no input.
+- GPU work runs on Windows only: the desktop app's Linux VM has no GPU and no Hugging Face access; computer use grants File Explorer at click tier only.
+- A queue/worker that lets an agent session launch Windows jobs was **deliberately not built**: it would give a remote session command access to the PC around the app's permission model. For agent-driven runs, run Claude Code locally on the Windows machine instead.
+- Build note: audio.cpp's `build_windows.ps1` misses VS 2026 (installs to `...\Visual Studio\18\`); `setup.ps1` passes `-VsInstall` from vswhere. VS 2019 (MSVC 19.29) fails to compile it.
+- Perf on the 3070: ~11 s of compute per line, ~95 s model load; VRAM peak ~7.6 GB with all 40 expert layers on CPU.
+- Next: fold `make_video.ps1` into `pipeline/orchestrate.py` stages (voice/visuals/assemble/deliver) so other projects get the same path.
+
+### P1 · Licence verification pass — **DONE 2026-12-06**
+All listed items read on primary sources; `references/models-and-licences.md` rewritten with `VERIFIED` / `CONDITIONAL` / `DENIED` / `UNVERIFIABLE` + URL per row. Zero `unread` on the default path.
+**Changed verdicts:** Vital, Valhalla Supermassive, stable-ts, RIFE, Fontshare, Quaternius, Mazwai, AnimateDiff (official) → VERIFIED. LTX-Video → CONDITIONAL (must label output as machine-generated). Kilohearts Essentials → CONDITIONAL (check licence type in account). SwinIR → CONDITIONAL (weights unlicensed). OpenAIR → per-IR CC-BY only. **EchoThief → DENIED.** Illustrious, Pony v6 → DENIED. TDR Nova → UNVERIFIABLE (no EULA online; use ReaXcomp/ReaEQ).
+**Gate code changed (`pipeline/licence.py`):** missing `credit_line` now **fails** (was a warning, contradicting the doc); new `disclosure_required`/`disclosure_line` condition; deny patterns added for the real HF strings `coqui-public-model-license`, `stable-audio-community`, `fair-ai-public-license`, plus `mixkit-restricted`, `remarc`. Tested: demo exit 0; 9-record adversarial set → 6 denied with reasons, exit 3.
+**Fish Audio re-checked:** Fish Speech/OpenAudio (CC-BY-NC-SA) and S2-Pro (Research License) denied; Drama 3 (Community License v1.0, < US$500k) conditional but needs ~37 GB of weights, so T3/cloud only; hosted app commercial only on paid plans.
+**Open decision for the owner:** opt in to the revenue-capped licences — Stability Community (SD 3.5, Stable Audio Open; < US$1M + registration) — Stability still off. **Fish Audio Community (Drama 3) opted in 2026-12-06**: owner confirmed revenue < US$500k incl. affiliates; re-confirm quarterly. Drama 3 needs ≥48 GB GPU memory → cloud GPU or Fish API, not the 3070.
+
+### P2 · `pipeline/tools/plates.py` — Blender plates worker
+**Why:** `visuals` is a checkpoint only because this file does not exist. It is the difference between a demo and a working pipeline.
+**How:** `blender -b -P plates.py -- script.json analysis/features.json visuals/`. Emit ProRes 4444 `yuva444p10le` at 1920×1080 for title cards, lower thirds and chapter stings, plus `visuals/manifest.json` naming engine, version, seed, frame count. Quantise cue times to `features.json.beat_grid.times_s` within ±1 frame.
+**Done when:** `vp run --from visuals --to visuals` produces `visuals/manifest.json` and a playable alpha file on the demo project.
+
+### P3 · Edit assembly — `tools/assemble.py` or Resolve automation
+**Why:** `edit` is a checkpoint; `deliver` needs `edit/roughcut.mov`.
+**How:** prefer the Resolve `resolve` module (Studio). Fallback: OTIO build from `markers.json` + `voice/manifest.json` + `visuals/manifest.json`, then FFmpeg concat. Keep a 40-line `timeline.json` reader you own — OTIO is 13 months stale.
+**Done when:** a 5-minute demo produces `edit/timeline.otio` **and** `edit/roughcut.mov` without manual cutting; steps become chapters from marker labels.
+
+### P4 · Capture kit — `tools/markers.ahk` + OBS export
+**Why:** the whole chapter/cut system depends on the marker hotkey actually existing.
+**How:** AutoHotkey v2 script: key 6 appends `{"t_s":…,"kind":"step","label":"…"}` to `capture/markers.json` atomically (write temp + replace); key 7 the same with `kind:"retake"`. Export the OBS scene collection and Advanced Scene Switcher macros to `capture/`.
+**Done when:** a 60-second recording yields a `markers.json` that passes `schemas/markers.schema.json`, and OBS scenes restore from the export.
+
+### P5 · Music worker — `tools/music.py` (ACE-Step)
+**Why:** `music` is a checkpoint; ACE-Step is the free, Apache-2.0 way to unblock it without FL.
+**How:** call ACE-Step, write `music/bed.wav` 48 k/24-bit plus `music/licence.json` (the gate reads sidecars). Never let the worker emit a track whose model has no licence record.
+**Done when:** `vp run --from music --to analysis` runs end to end and `features.json` lands with confidence ≥ 0.6.
+
+### P6 · Install the runtime and shoot the first 60-second video
+**How:** FFmpeg (present) → `pip install librosa numpy soundfile` → `pip install beat-this` → Ollama + `qwen3:8b` → Piper + one `onnx` voice → WhisperX → OBS 33 + websocket 5. Then `vp run --project demo --tier T0` from `script` to `deliver`.
+**Done when:** `deliver/manifest.json` exists with one output at −14 LUFS ±0.5, true peak ≤ −1 dBTP, captions sidecarred.
+
+### P7 · Tier validation T1 / T2
+**Why:** the scaling promise is untested above T0.
+**How:** on borrowed hardware (or cloud), change only `config/tiers.json`; `--dry-run --tier T2` must show FLUX.1-schnell, Wan 2.2 5B, RoFormer. Render one 60-second cut.
+**Done when:** one real T2 render completes and the run manifest differs from T0 only in model/resolution fields.
+
+### P8 · Asset downloader + provenance
+**How:** adapters for Pexels, Pixabay, Freesound (CC0 filter), Poly Haven, Wikimedia; each writes `provenance.json` with `{source, source_url, author, licence, licence_url, retrieved_at, credit_line, platform_scope, terms_snapshot_sha256}`. Content-hash dedupe. No API keys in the repo.
+**Done when:** 10 downloaded assets pass `vp licence check`, and one required attribution appears in a rendered credit slide.
+
+### P9 · Platform delivery
+**How:** from one master produce 16:9, 9:16 with subject-aware reframe (not centre crop), burned ASS for vertical, sidecar SRT for 16:9; thumbnail 1280×720; chapters from markers.
+**Done when:** three outputs validate against `references/delivery-specs.md` and `deliver` fails correctly when one is out of spec.
+
+### P10 · Host installation, for real
+**How:** `python skill/video-creator/install.py --target <repo> --host all --dry-run`, then for real in one real agent install (Claude Code, Cursor, Codex or Gemini CLI). Confirm the pointer loads and the agent can run `vp capabilities`.
+**Done when:** one host other than a bare shell has executed a full dry run from the skill alone.
+
+### Blocked / waiting
+- **Nothing is blocked on code.** P1 needs only an hour; P2–P5 need authoring.
+- **Optional:** MCP facade (6 tools) — deliberately disabled until a host needs it.
+
+---
+
+## 5. Do-not-do list
+
+1. **Never** pass a blocked model or asset through the gate to "make it work". Blocked: XTTS-v2, F5-TTS, Fish/OpenAudio, MusicGen, FLUX.1-dev, Illustrious, Pony v6, Wav2Lip, EchoThief IRs, Mixkit Restricted, Cavalry Starter, Houdini Apprentice, Notch Indie, BBC SFX, Sketchfab editorial, Jamendo free, Uppbeat off-platform, YouTube Audio Library off-platform.
+2. **Never** use WebM/VP9 alpha as a master — FFmpeg writes it but cannot read its own alpha back. Master is ProRes 4444 `yuva444p10le`.
+3. **Never** put `lut3d` in the assembly pass (0.9× realtime vs `curves`).
+4. **Never** cache a failed stage or report a cache hit without proving outputs exist — this was a real bug, already fixed; do not regress it.
+5. **Never** claim FL Studio or Ableton render headlessly. They do not; Reaper `-renderproject` does.
+6. **Never** paste `references/` into `AGENTS.md` or `contextFileName` — it truncates silently at the host ceiling.
+7. **Never** treat 8192 MB as available. Plan against 6720–6900, whichever is lower at the time.
+8. **Never** buy before re-reading the licence page; terms move, and Videvo disappeared during this build.
+
+---
+
+## 6. Unfinished audit debt
+
+Licence debt from the original list was cleared on 2026-12-06 (see P1). Still `unread`, therefore denied until someone reads it:
+
+- **TDR Nova** — no EULA published online; read the installer's licence screen locally.
+- **Kilohearts Essentials** — confirm which licence type the account shows.
+- Rawpixel API terms.
+- **Resolve free build's `resolve` module** — the reason the architecture says buy Studio.
+- CogVideoX and HunyuanVideo texts were not re-read (not on the T0 path).
+- Non-YouTube platform specs (duration caps, bitrates, safe areas).
+- Controller prices for TourBox, ShuttlePRO v2, SpaceMouse, Monogram, Launchpad, APC64, Faderport, X-Touch, Push 3, nanoKONTROL2, BeatStep (one group, none read).
+
+---
+
+## 7. Workflow history (dead)
+
+| Run | Result | Where its output went |
+|---|---|---|
+| `dwfrun-cbcadf23-e77a-4720-96f0-bea68bb014f4` | stopped at token limit (5.5M) after 6 research files | `research/00–04`, `06` |
+| `dwfrun-fed3e172-a21f-4646-9d21-5e161486a859` | stopped at token limit (2.0M) after 10 research files | `research/05`, `07`, `08`, `09` |
+| Engine | removed by an update | runs cannot be resumed/inspected/stopped |
+
+Consequence: no adversarial verification pass ran, and the architecture/skill/pipeline/report were authored directly rather than by subagents. That is why §6 exists and why P1 is the top task.
+
+---
+
+## 8. Quick reference
+
+**Tiers** — `pipeline/config/tiers.json` (`T0`, `T1`, `T2`, `T3`, `CPX`). Change tier, change nothing else.
+
+**Exit codes** — `0` ok · `1` stage failed · `2` usage · `3` licence denied · `4` schema invalid · `5` tool missing · `6` repair budget spent.
+
+**Contracts** — `pipeline/schemas/{script,features,markers}.schema.json`; deliver manifest in `references/delivery-specs.md` §6.
+
+**Commands**
+```bash
+python pipeline/orchestrate.py capabilities
+python pipeline/orchestrate.py --dry-run --project <ep>
+python pipeline/orchestrate.py run --project <ep> --tier T0 --from script --to analysis
+python pipeline/orchestrate.py licence check --project <ep> --all
+python pipeline/orchestrate.py validate --project <ep>
+python skill/video-creator/install.py --target <repo> --host all --dry-run
+```
+
+**Checkpoints** — `music`, `visuals`, `capture`, `edit` are satisfied by their artefact existing. That is deliberate; do not "fix" it into a silent fallback.
+
+---
+
+## 9. Machine-readable state
+
+```json
+{
+  "project": "video creator",
+  "as_of": "2026-12-06",
+  "status": "research+architecture+skill+pipeline delivered; runtime wiring pending",
+  "locked": {"gpu": "RTX 3070 8GB (6720MB free)", "budget": "free core + approved Resolve Studio/Reaper",
+             "scale": "config-only to 16/24/32GB and CPU", "stack": ["Resolve","AE/Premiere","Blender","FL","Ableton","TouchDesigner","OBS"]},
+  "verified": ["compileall exit 0","dry-run 11 stages exit 0","licence deny exit 3","validate exit 0",
+               "missing dep exit 5 not cached","mix -14.0 LUFS peak -9.0 dBFS"],
+  "tasks": [
+    {"id": "M0", "title": "first automated Short (fourier-30s EN+ES)", "status": "done", "done_at": "2026-12-06", "blocked_by": null},
+    {"id": "P1", "title": "licence verification pass", "status": "done", "done_at": "2026-12-06", "blocked_by": null},
+    {"id": "M1", "title": "pipeline core: config, stage contracts, engine registry, hash cache, Drama 3 server mode", "status": "done", "done_at": "2026-12-06", "blocked_by": null},
+    {"id": "M2", "title": "brain: topic -> lessons -> scripts (guidelines doc, Claude + Ollama fallback)", "status": "v1 built, needs a real-model run", "blocked_by": ["M1"]},
+    {"id": "M3", "title": "visuals: beat DSL -> Manim templates, render-and-inspect loop", "status": "v1 built (10 beats)", "blocked_by": ["M1"]},
+    {"id": "M4", "title": "audio: Drama 3 server, ACE-Step 1.5 beds, FX library/web/generate, mix", "status": "pending", "blocked_by": ["M1"]},
+    {"id": "M5", "title": "edit & export: timeline.json -> FilmCraft .fcproj -> MP4 per language x format", "status": "pending", "blocked_by": ["M1"]},
+    {"id": "M6", "title": "GUI: chat, options, queue, previews", "status": "pending", "blocked_by": ["M2", "M5"]},
+    {"id": "M7", "title": "scale & QA gates", "status": "pending", "blocked_by": ["M6"]},
+    {"id": "M8", "title": "publishing (opt-in)", "status": "later", "blocked_by": ["M7"]}
+  ],
+  "dead_runs": ["dwfrun-cbcadf23-e77a-4720-96f0-bea68bb014f4", "dwfrun-fed3e172-a21f-4646-9d21-5e161486a859"],
+  "engine": "removed by update; runs not resumable"
+}
+```
+
+## 2026-12-06 — M1 pipeline core + social-media playbook
+
+- Playbook (research, sources): Claude Doc https://claude.ai/artifact/5bHwPDtT5RMpBPZ261eEEp, condensed in `plan/social-media-playbook.md`. Roadmap is now v2.1 (🆕 items, new M9 analytics).
+- Config: `formats.platform_profiles` (shorts, reels, tiktok ≥ 60 s, youtube_long), `hooks`, `variation`, `accuracy`, `distribution`, `publishing`, `analytics`.
+- New pipeline: `vc.bat build topics\fourier` (`pipeline/vc.py`, `pipeline/core/`). Stage-major runs, hash cache in `lessons/<id>/build/<lang>/.stamps/`, logs in `build/<lang>/logs/`, report in `topics/<t>/out/report.json`.
+- Voice engine: `pipeline/engines/drama3_voice.ps1`, one channel narrator per language in `library/voices/<lang>/anchor.wav` + `anchor.txt`. EN = the approved Fourier take. ES is generated natively on the first build (seed 123); choose another with `vc.bat narrator --lang es --candidates 5` then `--pick n`.
+- Note: the 22:05 MAKE run happened before the native-accent fix, so `projects/fourier-30s` ES still has the English accent. The new build regenerates ES natively.
+- Old runner (`MAKE fourier-30s.bat`, `projects/fourier-30s`) still works and is kept as reference.
+
+## 2026-12-06 — M2 brain, first version
+
+- `vc.bat plan "<topic>" [--lessons N] [--note "your angle"]`, `vc.bat write topics\<slug>`, `vc.bat check topics\<slug>`.
+- `pipeline/brain/`: guidelines header parser (no PyYAML), validator (sentence length, banned phrases, exclamations, symbols, hook ≤ 3 s, examples, Spanish tú, length vs platform window), prompts, LLM chain (claude-cli → claude-sdk → ollama; models in `config/pipeline.json` → `brain`), anti-repetition picker (`data/variation-history.json`).
+- Tested in the VM with a fake model: plan → write → revise → review → Spanish. Not yet run against Claude or Ollama.
+- The Fourier scripts fail one rule: the hook is ~6 s (16–17 words); guidelines allow ≤ 3 s. Kept as is (approved video); new lessons will follow the rule.
+- New lessons have no scene yet (`visuals.status: needs-scene (M3)`), so `build` stops at visuals for them until M3.
+
+## 2026-12-07 — M1 done, M3 beat DSL v1, one-click topics
+
+- M1 done criterion met (Fourier EN+ES rebuilt from config, 0.7 min with voice cached). Equations share `library/tex-cache`; MiKTeX installed.
+- Owner decision: spot-checks before publishing (`publishing.spot_check`).
+- M3: `pipeline/visuals/` (beat DSL scene + checks). The writer now emits a `visual` beat per segment.
+- `NEW TOPIC.bat` / `vc.bat new "<topic>" --lessons 3 --note "..."`: plan → write (Claude) → build, no further input. Scripts that still break rules are built anyway and carry `checks` for the spot-check.
+- Tested end to end in Linux with a fake model and tone "voices": plan → write → timing → beat render → mix → deliver → licence.
+
+## 2026-12-07 — pace stage (owner: each language gets only the time it needs)
+
+- New stage `pace` between voice and timing: pauses inside a line capped at 0.3 s; a narrator slower than `audio.pace.target_wps` is sped up (pitch kept, max ×1.12); never slowed. Raw takes stay in `voice/<lang>/`, paced ones in `build/<lang>/voice/`.
+- Fourier ES: 28.2 s → 25.7 s (tempo ×1.108); EN 25.6 s → 24.4 s (pauses only). Languages never share durations; only a beat's own animation time (`min_s`) is a floor.
+- Guidelines header: es narration rate 2.7 wps (after pacing).
+
+## 2026-12-07 — publish packages (M8 phase A)
+
+- Stage `package` + `out/publish/SPOT-CHECK.md`. Stages now: voice → pace → timing → visuals → assemble → deliver → licence → package.
+
+<!-- overnight-2026-12-07 -->
+## 2026-12-07 (overnight, built in the cloud while the PC was off; installed with INSTALL.bat)
+
+- **Audio lessons:** `pipeline/sound/recipe.py` renders sound recipes (osc, noise, chord, additive, FM, file; envelope; filters,
+  ladder, distortion, compressor, limiter, chorus, phaser, delay, reverb, bitcrush, tremolo, pan; [start, end] automation;
+  dry-then-wet). Segment field `demo`. Stage `demo`. Video gets only the time the demo needs.
+- **Live visualizers** (`pipeline/visuals/live.py`): scope, spectrum (+ moving filter-cutoff marker), spectrogram, waveform,
+  envelope, chain, meter; `live` beat shows two at once. Drawn from the same WAV the viewer hears. Lessons with demos render at 60 fps.
+- **Music bed** (stage `music`): ACE-Step 1.5 via `pipeline/engines/acestep_bed.py` (untested; set engines.music.ace-step-1.5.root),
+  falls back to the procedural pad (`pipeline/sound/pad.py`). Bed sits `audio.music_rel_db` under the voice, ducks while
+  someone speaks, fades out around every demo.
+- **Transition effects** (stage `sfx`): library/sfx/<kind>*.wav first, else procedural whoosh/rise/click/pop/impact.
+- **QA** (stage `qa`, M7): loudness/true peak, black frames, long silences, frozen picture, A/V length, layout warnings from
+  the scene, narration vs script when faster-whisper is installed. Failures flag the spot-check, never block.
+- **Layout inspection** (M3): lesson_scene prints `layout` warnings (frame edge, caption band, title); horizontal 16:9 checked.
+- **Fact-check is mandatory** for every topic (owner rule); confirmed numeric/date claims get an on-screen `cite` line.
+- **GUI** (M6 v1): `GUI.bat` -> http://127.0.0.1:8765: new topic (length preset, platforms, languages, your angle),
+  plan-with-the-assistant chat (proposals become topics), job queue with live log, previews per language with stage status,
+  spot-check queue (approve / needs fix / reject -> package.json), settings.
+- **Publishing: Postiz** (owner choice). `vc publish` / `PUBLISH.bat` / GUI Spot-check buttons: approved packages ->
+  upload + scheduled post per account via the Postiz public API (key in env POSTIZ_API_KEY; channel ids in
+  publishing.postiz.accounts; one post per slot; 28 calls/hour). ES is not posted to YouTube (multi-language audio
+  track, added in Studio). TikTok posts carry the AI label. Cloud vs self-hosted: still to decide.
+- **Thumbnails** (owner choice: local ComfyUI). `vc thumbs`: 3 variants per package (YouTube A/B test), model paints
+  the scene, our code sets the title (exact EN/ES spelling). Engines: Ming-Image 0.2 (MIT, default) or MiniMax H3 Image
+  (blocked by the licence gate until the owner accepts its licence). Workflows exported to config/comfy/ (README there);
+  falls back to the cover frame when ComfyUI is off. Postiz uses thumbnails[0] for YouTube; `vc publish` makes missing ones.
+- **Postiz self-hosted + Cloudflare Tunnel** (owner choice): `SETUP POSTIZ.bat`, guide plan/postiz-cloudflare-setup.md.
+  Pipeline calls Postiz locally (localhost:4007); the public HTTPS address is for platform sign-ins and TikTok media.
+- **ACE-Step 1.5:** `INSTALL ACE-STEP.bat` -> F:/projects/ACE-Step-1.5 (turbo DiT + 0.6B LM for 8 GB), then a 20 s test.
+- **Spot-check thumbnails:** GUI shows the 3 thumbnails; click one to make it the YouTube thumbnail; Remake button.
+- **Analytics research:** plan/analytics-toolkit.md (YouTube Studio Research + A/B tests, TikTok Creative Center,
+  vidIQ / 1of10 / ViewStats / Metricool, Google Trends API alpha, YouTube Analytics + Reporting APIs for M9).
+- Stages now: voice -> demo -> pace -> timing -> music -> sfx -> visuals -> assemble -> deliver -> qa -> licence -> package.

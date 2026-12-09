@@ -1,0 +1,240 @@
+{
+  "name": "video-creator",
+  "version": "1.0.0",
+  "schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Local-first educational video pipeline: script, voice, music, analysis, visuals, capture, edit, captions, mix, deliver.",
+  "entrypoints": {
+    "cli": "pipeline/orchestrate.py",
+    "install": "skill/video-creator/install.py"
+  },
+  "stages": [
+    {
+      "name": "script",
+      "slot": "SCRIPT",
+      "requires": [
+        "ollama"
+      ],
+      "inputs": [
+        "project.json",
+        "topic.md"
+      ],
+      "outputs": [
+        "script.json"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "voice",
+      "slot": "VOICE",
+      "requires": [
+        "piper",
+        "gpt-sovits"
+      ],
+      "inputs": [
+        "script.json"
+      ],
+      "outputs": [
+        "voice/manifest.json"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "music",
+      "slot": "MUSIC",
+      "requires": [
+        "ace-step"
+      ],
+      "inputs": [
+        "project.json"
+      ],
+      "outputs": [
+        "music/bed.wav"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "analysis",
+      "slot": "ANALYSIS",
+      "requires": [
+        "python:librosa",
+        "python:beat_this"
+      ],
+      "inputs": [
+        "music/bed.wav"
+      ],
+      "outputs": [
+        "analysis/features.json"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "visuals",
+      "slot": "VISUALS",
+      "requires": [
+        "blender",
+        "manim",
+        "ffmpeg"
+      ],
+      "inputs": [
+        "script.json",
+        "analysis/features.json"
+      ],
+      "outputs": [
+        "visuals/manifest.json"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "capture",
+      "slot": "CAPTURE",
+      "requires": [
+        "obs"
+      ],
+      "inputs": [
+        "steps.json"
+      ],
+      "outputs": [
+        "capture/markers.json"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "edit",
+      "slot": "EDIT",
+      "requires": [
+        "resolve",
+        "python:opentimelineio"
+      ],
+      "inputs": [
+        "visuals/manifest.json",
+        "capture/markers.json",
+        "voice/manifest.json"
+      ],
+      "outputs": [
+        "edit/timeline.otio"
+      ],
+      "tier": "T1"
+    },
+    {
+      "name": "captions",
+      "slot": "CAPTIONS",
+      "requires": [
+        "python:faster_whisper"
+      ],
+      "inputs": [
+        "voice/manifest.json",
+        "mix/master.wav"
+      ],
+      "outputs": [
+        "captions/manifest.json"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "mix",
+      "slot": "MIX",
+      "requires": [
+        "ffmpeg",
+        "reaper"
+      ],
+      "inputs": [
+        "voice/manifest.json",
+        "music/bed.wav"
+      ],
+      "outputs": [
+        "mix/master.wav"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "deliver",
+      "slot": "DELIVER",
+      "requires": [
+        "ffmpeg"
+      ],
+      "inputs": [
+        "mix/master.wav",
+        "captions/manifest.json",
+        "edit/timeline.otio"
+      ],
+      "outputs": [
+        "deliver/manifest.json"
+      ],
+      "tier": "T0"
+    },
+    {
+      "name": "archive",
+      "slot": "ORCHESTRATION",
+      "requires": [],
+      "inputs": [
+        "deliver/manifest.json"
+      ],
+      "outputs": [
+        "archive/index.json"
+      ],
+      "tier": "T0"
+    }
+  ],
+  "references": [
+    "references/tools.md",
+    "references/models-and-licences.md",
+    "references/capture-and-control.md",
+    "references/delivery-specs.md",
+    "references/agent-portability.md"
+  ],
+  "licence_gate": {
+    "exit_code": 3,
+    "deny_default": true,
+    "deny_classes": [
+      "CC-BY-NC*",
+      "*noncommercial*",
+      "CPML",
+      "coqui-public-model-license*",
+      "flux-1-dev-non-commercial*",
+      "stabilityai-ai-community*",
+      "fair-ai-public-license*",
+      "faipl*",
+      "mixkit-restricted*",
+      "remarc*",
+      "fish-audio-research*",
+      "research*",
+      "personal-use*",
+      "unknown",
+      "unread",
+      "editorial*"
+    ],
+    "required_fields": [
+      "path",
+      "licence",
+      "source_url",
+      "commercial_ok"
+    ],
+    "platform_scoped": [
+      "uppbeat",
+      "jamendo-free",
+      "youtube-audio-library"
+    ],
+    "recheck_on": [
+      "deliver",
+      "archive"
+    ],
+    "conditions": {
+      "attribution_required": "credit_line",
+      "disclosure_required": "disclosure_line"
+    },
+    "verified_at": "2026-12-06",
+    "opted_in": {
+      "fish-audio-community-1.0": "2026-12-06, revenue < US$500k confirmed by owner",
+      "stable-audio-community": "2026-12-06, owner: one-shot SFX via Stable Audio 3 Small SFX; register with Stability"
+    }
+  },
+  "exit_codes": {
+    "0": "ok",
+    "1": "stage failed",
+    "2": "usage error",
+    "3": "licence denied",
+    "4": "schema invalid",
+    "5": "required tool missing",
+    "6": "repair budget exhausted"
+  }
+}

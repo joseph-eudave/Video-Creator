@@ -1,0 +1,209 @@
+"""Analytics loop (M9): collect stats, weekly report, feed the planner.
+
+    vc analytics pull        daily: Postiz post analytics for every published post (+ YouTube Analytics if signed in)
+    vc analytics report      weekly report -> data/reports/week-YYYY-Www.md/.json, and data/analytics-weights.json
+    vc analytics auth        once: sign in to YouTube Analytics (optional, adds retention / % viewed)
+    vc analytics show        last report as text
+
+Sources
+  Postiz public API (self-hosted works the same): GET /analytics/post/{postId}?date=N for each post the pipeline
+  scheduled (ids are in each package.json -> postiz). Labels differ by platform; they are normalised below.
+  YouTube Analytics API (optional, engines/yt_analytics.py): views, average % viewed, average view duration,
+  subscribers gained, per video.
+Storage: data/analytics.sqlite (posts, metrics: one row per post x metric x day).
+Feedback: the weekly report writes data/analytics-weights.json:
+  pillars  multiplier per series (0.7-1.3) used by the backlog score
+  axes     weights per variation value (hook style, pacing, layout...) used by the variation picker
+Weights move slowly (half way toward the evidence each week, needs >= 3 videos per group) and never reach 0,
+so the channel keeps exploring.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sqlite3
+import time
+from collections import defaultdict
+from datetime import datetime, timedelta
+from pathlib import Path
+
+from . import config
+
+DB = config.ROOT / "data" / "analytics.sqlite"
+WEIGHTS = config.ROOT / "data" / "analytics-weights.json"
+REPORTS = config.ROOT / "data" / "reports"
+NORMAL = {"views": "views", "view": "views", "video views": "views", "plays": "views", "impressions": "impressions",
+          "reach": "reach", "likes": "likes", "like": "likes", "reactions": "likes", "comments": "comments",
+          "shares": "shares", "share": "shares", "saves": "saves", "saved": "saves", "favorites": "saves",
+          "followers": "followers", "subscribers": "followers", "subscribers gained": "subs_gained",
+          "average view percentage": "avg_pct_viewed", "average view duration": "avg_view_s",
+          "watch time": "watch_minutes", "estimated minutes watched": "watch_minutes", "engagement": "engagement"}
+
+
+def db() -> sqlite3.Connection:
+    DB.parent.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(DB)
+    c.executescript("""
+      CREATE TABLE IF NOT EXISTS posts (post_id TEXT PRIMARY KEY, platform TEXT, topic TEXT, lesson TEXT, lang TEXT,
+        pillar TEXT, variation TEXT, title TEXT, scheduled_at TEXT, video_id TEXT);
+      CREATE TABLE IF NOT EXISTS metrics (post_id TEXT, metric TEXT, day TEXT, value REAL, source TEXT,
+        fetched_at TEXT, PRIMARY KEY (post_id, metric, day, source));""")
+    return c
+
+
+def _norm(label: str) -> str:
+    k = re.sub(r"\s+", " ", str(label).strip().lower())
+    return NORMAL.get(k, re.sub(r"[^a-z0-9]+", "_", k).strip("_"))
+
+
+def known_posts() -> list[dict]:
+    """Every post the pipeline scheduled through Postiz, with its lesson context."""
+    rows = []
+    for pk in (config.ROOT / "topics").glob("*/out/publish/*/package.json"):
+        p = json.loads(pk.read_text(encoding="utf-8"))
+        tdir = pk.parents[3]
+        topic = json.loads((tdir / "topic.json").read_text(encoding="utf-8-sig")) if (tdir / "topic.json").exists() else {}
+        plan = json.loads((tdir / "plan.json").read_text(encoding="utf-8-sig")) if (tdir / "plan.json").exists() else {}
+        var = next((l.get("variation", {}) for l in plan.get("lessons", []) if l["id"] == p.get("lesson")), {})
+        for platform, info in (p.get("postiz") or {}).items():
+            if info.get("post"):
+                rows.append({"post_id": str(info["post"]), "platform": platform, "topic": tdir.name,
+                             "lesson": p.get("lesson"), "lang": p.get("language"), "pillar": topic.get("series"),
+                             "variation": json.dumps(var), "title": p.get("title"), "scheduled_at": info.get("scheduled_at"),
+                             "video_id": info.get("video_id")})
+    return rows
+
+
+def pull(days: int = 30, log=print) -> dict:
+    cfg = config.load()
+    c = db()
+    posts = known_posts()
+    for p in posts:
+        c.execute("INSERT OR REPLACE INTO posts VALUES (:post_id,:platform,:topic,:lesson,:lang,:pillar,:variation,"
+                  ":title,:scheduled_at,:video_id)", p)
+    c.commit()
+    got, now = 0, time.strftime("%Y-%m-%dT%H:%M:%S")
+    import sys
+    sys.path.insert(0, str(config.ROOT / "pipeline"))
+    from publish import postiz
+    pz = cfg.get("publishing", {}).get("postiz", {})
+    for p in posts:
+        if p["scheduled_at"] and p["scheduled_at"][:19] > now:
+            continue                                          # not published yet
+        try:
+            data = postiz._req(pz, "GET", f"/analytics/post/{p['post_id']}?date={days}", log=lambda *_: None)
+        except Exception as e:                                # noqa: BLE001 - one post never stops the pull
+            log(f"analytics: {p['platform']} {p['lesson']}: {str(e)[:160]}")
+            continue
+        for series in data if isinstance(data, list) else []:
+            m = _norm(series.get("label", ""))
+            for pt in series.get("data", []):
+                try:
+                    c.execute("INSERT OR REPLACE INTO metrics VALUES (?,?,?,?,?,?)",
+                              (p["post_id"], m, str(pt.get("date"))[:10], float(pt.get("total") or 0), "postiz", now))
+                    got += 1
+                except (TypeError, ValueError):
+                    continue
+    c.commit()
+    yt = 0
+    try:
+        from engines import yt_analytics
+        yt = yt_analytics.pull(c, posts, log=log)
+    except Exception as e:                                    # noqa: BLE001 - optional source
+        log(f"analytics: YouTube Analytics skipped ({str(e)[:160]})")
+    log(f"analytics: {len(posts)} posts, {got} Postiz data points, {yt} YouTube data points")
+    return {"posts": len(posts), "postiz_points": got, "youtube_points": yt}
+
+
+def _latest(c, metric: str) -> dict[str, float]:
+    """Lifetime value per post."""
+    out, series = {}, defaultdict(list)
+    for pid, day, v in c.execute("SELECT post_id, day, value FROM metrics WHERE metric=? AND source='postiz' "
+                                 "ORDER BY day", (metric,)):
+        series[pid].append(v)
+    for pid, vals in series.items():                          # cumulative series: last value; per-day series: sum
+        out[pid] = vals[-1] if all(b >= a for a, b in zip(vals, vals[1:])) and len(vals) > 1 else sum(vals)
+    for pid, v in c.execute("SELECT post_id, value FROM metrics WHERE metric=? AND source='youtube' "
+                            "AND day=(SELECT MAX(day) FROM metrics m2 WHERE m2.post_id=metrics.post_id AND m2.metric=?)",
+                            (metric, metric)):
+        out[pid] = v                                          # YouTube lifetime values win
+    return out
+
+
+def report(log=print) -> dict:
+    c = db()
+    posts = {r[0]: dict(zip(["post_id", "platform", "topic", "lesson", "lang", "pillar", "variation", "title",
+                             "scheduled_at", "video_id"], r)) for r in c.execute("SELECT * FROM posts")}
+    views, likes, shares = _latest(c, "views"), _latest(c, "likes"), _latest(c, "shares")
+    saves, comments, pct = _latest(c, "saves"), _latest(c, "comments"), _latest(c, "avg_pct_viewed")
+    rows = []
+    for pid, p in posts.items():
+        v = views.get(pid)
+        if v is None:
+            continue
+        eng = (likes.get(pid, 0) + 2 * shares.get(pid, 0) + 2 * saves.get(pid, 0) + comments.get(pid, 0)) / max(v, 1)
+        rows.append({**p, "views": v, "engagement": round(eng, 4), "pct_viewed": pct.get(pid)})
+    # score per video: views relative to its platform median x (1 + engagement x 10) x retention when known
+    by_plat = defaultdict(list)
+    for r in rows:
+        by_plat[r["platform"]].append(r["views"])
+    med = {k: sorted(v)[len(v) // 2] or 1 for k, v in by_plat.items()}
+    for r in rows:
+        r["score"] = round(r["views"] / med[r["platform"]] * (1 + 10 * r["engagement"])
+                           * ((r["pct_viewed"] or 60) / 60), 3)
+    groups = {"pillar": defaultdict(list)}
+    axes = defaultdict(lambda: defaultdict(list))
+    for r in rows:
+        groups["pillar"][r["pillar"] or "none"].append(r["score"])
+        for k, v in json.loads(r["variation"] or "{}").items():
+            axes[k][str(v)].append(r["score"])
+    mean = lambda xs: sum(xs) / len(xs)                       # noqa: E731
+    overall = mean([r["score"] for r in rows]) if rows else 1.0
+    wk = datetime.now().strftime("%G-W%V")
+    old = json.loads(WEIGHTS.read_text(encoding="utf-8")) if WEIGHTS.exists() else {"pillars": {}, "axes": {}}
+    if old.get("week") == wk and "base" in old:              # re-run in the same week: step from last week's weights
+        old = old["base"]
+
+    def step(prev: float, evidence: list[float]) -> float:
+        if len(evidence) < 3:
+            return prev
+        target = max(0.7, min(1.3, mean(evidence) / overall))
+        return round(prev + (target - prev) / 2, 3)
+    new = {"updated": time.strftime("%Y-%m-%d"), "week": wk, "videos": len(rows),
+           "base": {"pillars": old.get("pillars", {}), "axes": old.get("axes", {})},
+           "pillars": {k: step(old.get("pillars", {}).get(k, 1.0), v) for k, v in groups["pillar"].items()},
+           "axes": {ax: {val: step(old.get("axes", {}).get(ax, {}).get(val, 1.0), v) for val, v in vals.items()}
+                    for ax, vals in axes.items()}}
+    WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
+    WEIGHTS.write_text(json.dumps(new, indent=1), encoding="utf-8")
+    top = sorted(rows, key=lambda r: -r["score"])
+    out = {"week": wk, "videos": len(rows), "top": top[:5], "bottom": top[-3:] if len(top) > 5 else [],
+           "pillars": {k: {"videos": len(v), "avg_score": round(mean(v), 2)} for k, v in groups["pillar"].items()},
+           "axes": {ax: {val: {"videos": len(v), "avg_score": round(mean(v), 2)} for val, v in vals.items()}
+                    for ax, vals in axes.items()},
+           "weights": {k: v for k, v in new.items() if k != "base"}}
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    (REPORTS / f"week-{wk}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    md = [f"# Sinwave weekly report {wk}", "", f"{len(rows)} videos with data.", "", "## Best videos"]
+    md += [f"- {r['score']:.2f} · {r['platform']} {r['lang']} · {r['title']} ({int(r['views'])} views)" for r in top[:5]]
+    md += ["", "## Series (score: views vs platform median, x engagement, x retention)"]
+    md += [f"- {k}: {v['avg_score']} over {v['videos']} videos -> weight {new['pillars'].get(k)}" for k, v in out["pillars"].items()]
+    md += ["", "## What the planner changes next week",
+           "Series weights above feed the topic backlog; variation weights feed the hook/layout/pacing picker.",
+           "Groups with fewer than 3 videos keep their weight until there is enough evidence."]
+    (REPORTS / f"week-{wk}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    log(f"analytics: report {wk}, {len(rows)} videos -> {REPORTS / f'week-{wk}.md'}")
+    return out
+
+
+def weights() -> dict:
+    try:
+        return json.loads(WEIGHTS.read_text(encoding="utf-8")) if WEIGHTS.exists() else {}
+    except ValueError:
+        return {}
+
+
+def latest_report() -> dict | None:
+    rs = sorted(REPORTS.glob("week-*.json")) if REPORTS.exists() else []
+    return json.loads(rs[-1].read_text(encoding="utf-8")) if rs else None
