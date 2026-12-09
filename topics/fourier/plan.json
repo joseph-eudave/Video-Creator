@@ -1,0 +1,15 @@
+{
+  "lessons": [
+    {
+      "id": "fourier-30s",
+      "title": "The Fourier transform in 30 seconds",
+      "objective": "a signal is a sum of sines; the transform maps time to frequency",
+      "visuals": {
+        "engine": "manim",
+        "file": "scene.py",
+        "class": "Fourier",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

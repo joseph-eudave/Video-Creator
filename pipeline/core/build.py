@@ -1,0 +1,964 @@
+"""Build a topic: every lesson x language through voice -> timing -> visuals -> assemble
+-> deliver -> licence.
+
+Layout
+  topics/<topic>/topic.json                      languages, platform profiles
+  topics/<topic>/plan.json                       lessons[] (id, objective, visuals)
+  topics/<topic>/lessons/<id>/script.<lang>.json
+  topics/<topic>/lessons/<id>/scene.py           (Manim; reads VC_SCRIPT, VC_TIMING)
+  topics/<topic>/lessons/<id>/voice/<lang>/      sNN.wav + voice-manifest.json
+  topics/<topic>/lessons/<id>/build/<lang>/      timing.json, render.mp4, master.mp4, logs/, .stamps/
+  topics/<topic>/out/<id>-<lang>.mp4 + report.json
+
+Stages run stage-major (all voice first, then all timing, ...), which batches GPU work by
+model. A failure stops that lesson x language and the run continues with the rest.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from . import audio, cache, config
+from .gpulock import gpu_lock
+
+sys.path.insert(0, str(config.ROOT / "pipeline"))
+import licence as licence_gate  # noqa: E402
+
+STAGES = ["voice", "demo", "pace", "timing", "music", "sfx", "visuals", "assemble", "edit", "deliver", "qa", "licence", "package"]
+
+DRAMA3_SOURCE = "https://huggingface.co/Jmica/Drama-3-GGUF/blob/main/LICENSE"
+
+
+# ----------------------------------------------------------------------------- model
+@dataclass
+class Lesson:
+    id: str
+    dir: Path
+    spec: dict
+
+    def script_file(self, lang: str) -> Path:
+        return self.dir / f"script.{lang}.json"
+
+    def script(self, lang: str) -> dict:
+        return json.loads(self.script_file(lang).read_text(encoding="utf-8-sig"))
+
+    def voice_dir(self, lang: str) -> Path:
+        return self.dir / "voice" / lang
+
+    def build_dir(self, lang: str) -> Path:
+        return self.dir / "build" / lang
+
+
+@dataclass
+class Ctx:
+    cfg: dict
+    topic_dir: Path
+    topic: dict
+    langs: list[str]
+    force: bool = False
+    dry_run: bool = False
+    report: dict = field(default_factory=dict)
+
+    @property
+    def out_dir(self) -> Path:
+        return self.topic_dir / "out"
+
+    def ffmpeg(self) -> str:
+        return config.ffmpeg(self.cfg)
+
+
+def load_topic(topic_dir: Path) -> tuple[dict, list[Lesson]]:
+    topic = json.loads((topic_dir / "topic.json").read_text(encoding="utf-8-sig"))
+    plan = json.loads((topic_dir / "plan.json").read_text(encoding="utf-8-sig"))
+    lessons = [Lesson(l["id"], topic_dir / "lessons" / l["id"], l) for l in plan["lessons"]]
+    return topic, lessons
+
+
+# ----------------------------------------------------------------------------- stages
+def _seg_wavs(L: Lesson, lang: str) -> list[Path]:
+    """Raw voice takes, as the engine made them."""
+    return [L.voice_dir(lang) / f"{s['id']}.wav" for s in L.script(lang)["segments"]]
+
+
+def _paced_dir(L: Lesson, lang: str) -> Path:
+    return L.build_dir(lang) / "voice"
+
+
+def _paced_wavs(L: Lesson, lang: str) -> list[Path]:
+    """Takes after pause tightening and tempo: what timing and the mix use."""
+    return [_paced_dir(L, lang) / f"{s['id']}.wav" for s in L.script(lang)["segments"]]
+
+
+def _drama3(ctx: Ctx) -> dict:
+    return ctx.cfg["engines"]["voice"]["drama3"]
+
+
+def _anchor(ctx: Ctx, lang: str) -> Path:
+    anchors = _drama3(ctx).get("anchors", {})
+    rel = anchors.get(lang) or anchors.get("default", "library/voices/<lang>/anchor.wav").replace("<lang>", lang)
+    return config.local(rel)
+
+
+class Stage:
+    name = ""
+    gpu = False
+
+    def plan(self, ctx: Ctx, L: Lesson, lang: str) -> tuple[dict, list[Path], list[Path]]:
+        raise NotImplementedError
+
+    def run(self, ctx: Ctx, L: Lesson, lang: str, log) -> dict:
+        raise NotImplementedError
+
+
+class Voice(Stage):
+    name, gpu = "voice", True
+
+    def plan(self, ctx, L, lang):
+        d = _drama3(ctx)
+        segs = L.script(lang)["segments"]
+        params = {"engine": "drama3", "model": d["model"], "seed": d.get("seed", 123),
+                  "cpu_expert_layers": d.get("cpu_expert_layers", 40),
+                  "lines": [[s["id"], s["narration"].strip()] for s in segs]}
+        anchor = _anchor(ctx, lang)
+        return params, [anchor, anchor.with_suffix(".txt")], _seg_wavs(L, lang)
+
+    def run(self, ctx, L, lang, log):
+        if not config.IS_WINDOWS:
+            raise RuntimeError("voice needs the Windows PC (Drama 3 on the RTX 3070); run vc build there")
+        d = _drama3(ctx)
+        st = self._take(ctx, L, lang, log, int(d.get("seed", 123)))
+        out = {"generated": st.get("generated", []), "anchor_created": st.get("anchor_created", False),
+               "seconds_cli": st.get("batch", {}).get("seconds")}
+        try:
+            out["check"] = self._check_and_retake(ctx, L, lang, log, int(d.get("seed", 123)))
+        except Exception as e:                       # a broken checker never throws away good takes
+            log(f"voice check skipped: {e}")
+            out["check"] = {"skipped": str(e)}
+        return out
+
+    def _check_and_retake(self, ctx, L, lang, log, seed):
+        """ASR each line; a take that doesn't say its line (mumbles, skips, repeats) is re-voiced with another
+        seed, up to voice.retakes times; the best take of each line is kept. Needs faster-whisper, else skipped."""
+        from . import qa
+        vc = ctx.cfg.get("audio", {}).get("voice_check", {})
+        if not vc.get("enabled", True):
+            return {"checked": False}
+        model = qa.asr_model(vc.get("model", "small"))
+        if model is None:
+            log("voice check: skipped (pip install faster-whisper to enable)")
+            return {"checked": False}
+        need, tries = float(vc.get("min_match", 0.85)), int(vc.get("retakes", 2))
+        lines = {s["id"]: s["narration"].strip() for s in L.script(lang)["segments"]}
+        vd = L.voice_dir(lang)
+        best = {}
+        for sid, line in lines.items():
+            sc, heard = qa.line_score(model, vd / f"{sid}.wav", line, lang)
+            best[sid] = {"score": sc, "heard": heard, "take": 0}
+        for attempt in range(1, tries + 1):
+            bad = [sid for sid, r in best.items() if r["score"] < need]
+            if not bad:
+                break
+            log(f"voice check: retake {attempt} for {', '.join(bad)} "
+                f"({', '.join(str(best[s]['score']) for s in bad)} < {need})")
+            for sid in bad:                                   # keep the old take aside; the engine redoes missing wavs
+                os.replace(vd / f"{sid}.wav", vd / f"{sid}.take{best[sid]['take']}.wav")
+            self._take(ctx, L, lang, log, seed + 1000 * attempt)
+            for sid in bad:
+                sc, heard = qa.line_score(model, vd / f"{sid}.wav", lines[sid], lang)
+                old = vd / f"{sid}.take{best[sid]['take']}.wav"
+                if sc > best[sid]["score"]:
+                    best[sid] = {"score": sc, "heard": heard, "take": attempt}
+                    old.unlink(missing_ok=True)
+                else:                                         # new take no better: put the old one back
+                    os.replace(old, vd / f"{sid}.wav")
+        rep = {"checked": True, "min_match": need, "lines": best,
+               "flagged": [s for s, r in best.items() if r["score"] < need]}
+        (L.build_dir(lang) / "voice-check.json").write_text(json.dumps(rep, indent=2, ensure_ascii=False), encoding="utf-8")
+        if rep["flagged"]:
+            log(f"voice check: still below {need} after retakes: {', '.join(rep['flagged'])} (flagged for spot-check)")
+        return {k: rep[k] for k in ("checked", "flagged")}
+
+    def _take(self, ctx, L, lang, log, seed):
+        d = _drama3(ctx)
+        status = L.build_dir(lang) / "logs" / "voice-status.json"
+        status.parent.mkdir(parents=True, exist_ok=True)
+        if status.exists():
+            status.unlink()
+        cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+               str(config.ROOT / "pipeline" / "engines" / "drama3_voice.ps1"),
+               "-ScriptFile", str(L.script_file(lang)), "-OutDir", str(L.voice_dir(lang)),
+               "-Anchor", str(_anchor(ctx, lang)), "-StatusFile", str(status),
+               "-Exe", str(config.local(d["runtime"])), "-Model", str(config.local(d["model"])),
+               "-Seed", str(seed), "-CpuExpertLayers", str(d.get("cpu_expert_layers", 40))]
+        _stream(cmd, log)
+        if not status.exists():
+            raise RuntimeError("voice engine wrote no status file")
+        st = json.loads(status.read_text(encoding="utf-8-sig"))
+        if not st.get("ok"):
+            raise RuntimeError(f"voice: {st.get('message')}")
+        return st
+
+
+def _demo_dir(L: Lesson, lang: str) -> Path:
+    return L.build_dir(lang) / "demo"
+
+
+def _demo_segs(L: Lesson, lang: str) -> list[dict]:
+    return [s for s in L.script(lang)["segments"] if s.get("demo")]
+
+
+def _demo_wavs(L: Lesson, lang: str) -> list[Path]:
+    return [_demo_dir(L, lang) / f"{s['id']}.wav" for s in _demo_segs(L, lang)]
+
+
+def _fps(ctx, L: Lesson, lang: str) -> int:
+    """Lessons with audio demos render at formats.fps_audio (60) so the visualizers react smoothly."""
+    f = ctx.cfg["formats"]
+    return int(f.get("fps_audio", 60)) if _demo_segs(L, lang) else int(f.get("fps", 30))
+
+
+def _demo_meta(L: Lesson, lang: str) -> dict:
+    out = {}
+    for s in _demo_segs(L, lang):
+        meta = json.loads((_demo_dir(L, lang) / f"{s['id']}.json").read_text(encoding="utf-8"))
+        out[s["id"]] = {"seconds": meta["seconds"], "mode": s["demo"].get("mode", "after")}
+    return out
+
+
+class Demo(Stage):
+    """Audio demos for music/audio lessons: each segment's `demo` recipe rendered to WAV
+    (pipeline/sound/recipe.py: oscillators, noise, chords, FM, envelopes, filters, Pedalboard effects)."""
+    name = "demo"
+
+    def plan(self, ctx, L, lang):
+        recipes = [[s["id"], s["demo"]] for s in _demo_segs(L, lang)]
+        outs = []
+        for w in _demo_wavs(L, lang):
+            outs += [w, w.with_suffix(".json")]
+        return {"recipes": recipes}, [config.ROOT / "pipeline" / "sound" / "recipe.py"], outs
+
+    def run(self, ctx, L, lang, log):
+        segs = _demo_segs(L, lang)
+        if not segs:
+            return {"demos": 0}
+        try:
+            import pedalboard  # noqa: F401
+        except ImportError:
+            uv = shutil.which("uv")
+            if not uv:
+                raise RuntimeError("audio demos need pedalboard: tools\\.venv\\Scripts\\python -m pip install pedalboard")
+            log("installing pedalboard into the pipeline environment (one time)")
+            subprocess.run([uv, "pip", "install", "--python", sys.executable, "pedalboard"], check=True)
+        sys.path.insert(0, str(config.ROOT / "pipeline"))
+        from sound import recipe as rcp
+        info = {}
+        for s in segs:
+            m = rcp.render_to(s["demo"], _demo_dir(L, lang) / f"{s['id']}.wav", config.ROOT)
+            info[s["id"]] = m["seconds"]
+            log(f"{s['id']}: demo {m['seconds']:.2f}s")
+        return {"demos": len(segs), "seconds": info}
+
+
+class Music(Stage):
+    """Background bed sized to the lesson: ACE-Step 1.5 on the GPU (engines.music), falling back to the
+    procedural pad (pipeline/sound/pad.py) when ACE-Step is missing or fails. mood 'none' = no music."""
+    name, gpu = "music", True
+
+    def _mood(self, ctx, L):
+        return (L.spec.get("variation") or {}).get("music_mood") or ctx.cfg.get("audio", {}).get("music_mood", "curious")
+
+    def plan(self, ctx, L, lang):
+        b = L.build_dir(lang)
+        m = ctx.cfg["engines"].get("music", {})
+        params = {"engine": m.get("default", "pad"), "mood": self._mood(ctx, L),
+                  "seed": int(hashlib.sha256(L.id.encode()).hexdigest()[:6], 16)}
+        outs = [] if params["mood"] == "none" else [b / "music.wav"]
+        return params, [b / "timing.json"], outs
+
+    def run(self, ctx, L, lang, log):
+        params, _, outs = self.plan(ctx, L, lang)
+        if not outs:
+            (L.build_dir(lang) / "music.wav").unlink(missing_ok=True)
+            return {"music": "none"}
+        total = json.loads((L.build_dir(lang) / "timing.json").read_text(encoding="utf-8"))["total_s"]
+        sys.path.insert(0, str(config.ROOT / "pipeline"))
+        if params["engine"].startswith("ace-step"):
+            try:
+                return self._acestep(ctx, params, total + 1.0, outs[0], log)
+            except Exception as e:                                  # noqa: BLE001
+                log(f"ACE-Step failed, using the procedural pad: {str(e).splitlines()[0][:200]}")
+        from sound import pad
+        meta = pad.render_to(outs[0], total + 1.0, params["mood"] if params["mood"] in pad.MOODS else "curious",
+                             params["seed"] % 1000)
+        log(f"music: pad, {params['mood']}, {meta['seconds']}s")
+        return meta
+
+    def _acestep(self, ctx, params, seconds, out, log):
+        a = ctx.cfg["engines"]["music"].get("ace-step-1.5", {})
+        root = config.local(a.get("root", "F:/projects/ACE-Step-1.5"))
+        uv = shutil.which("uv")
+        if not (root and root.exists() and uv):
+            raise RuntimeError(f"ACE-Step checkout not found at {root} (or uv missing)")
+        caption = a.get("captions", {}).get(params["mood"], f"{params['mood']} instrumental background music, "
+                                            "soft, unobtrusive, no vocals, for an educational video")
+        cmd = [uv, "run", "--project", str(root), "python", str(config.ROOT / "pipeline" / "engines" / "acestep_bed.py"),
+               "--root", str(root), "--caption", caption, "--duration", f"{seconds:.1f}",
+               "--seed", str(params["seed"] % 100000), "--out", str(out)]
+        _stream(cmd, log, cwd=root)
+        log(f"music: ACE-Step, {params['mood']}, {seconds:.0f}s")
+        return {"engine": "ace-step-1.5", "mood": params["mood"], "seconds": seconds}
+
+
+class Sfx(Stage):
+    """Sound effects: a transition at each beat change (audio.sfx.transitions) plus cues the script asks for
+    (segment "sfx": "impact" | ["pop", "rise"] | {"tag": "rise", "at": "end"}). Library first (library/index.json,
+    by tag), else own procedural one-shots (whoosh, rise, click, pop, impact); an unknown tag with no library
+    match is skipped and logged."""
+    name = "sfx"
+
+    def plan(self, ctx, L, lang):
+        b = L.build_dir(lang)
+        sc = ctx.cfg.get("audio", {}).get("sfx", {"transitions": "whoosh", "rel_db": -14})
+        cues = [[s["id"], s["sfx"]] for s in L.script(lang)["segments"] if s.get("sfx")]
+        idx = config.ROOT / "library" / "index.json"
+        return {"sfx": sc, "cues": cues, "library": idx.stat().st_mtime if idx.exists() else 0}, \
+            [b / "timing.json"], [b / "sfx.json"]
+
+    def _resolve(self, tag, L, lang, idx, cache, log):
+        if tag in cache:
+            return cache[tag]
+        sys.path.insert(0, str(config.ROOT / "pipeline"))
+        from sound import sfx as proc, sfxlib
+        hit = sfxlib.pick(tag, L.id, idx=idx)
+        if hit:
+            path = str(config.ROOT / "library" / hit["path"])
+        elif tag in proc.KINDS:
+            out = L.build_dir(lang) / "sfx" / f"{tag}.wav"
+            proc.render_to(tag, out)
+            path = str(out)
+        else:
+            log(f"sfx: no library sound tagged '{tag}' and no built-in one; skipped (add one to library/sfx)")
+            path = None
+        cache[tag] = path
+        return path
+
+    def run(self, ctx, L, lang, log):
+        params, ins, outs = self.plan(ctx, L, lang)
+        sys.path.insert(0, str(config.ROOT / "pipeline"))
+        from sound import sfxlib
+        idx = sfxlib.load()
+        kind = params["sfx"].get("transitions")
+        rel = float(params["sfx"].get("rel_db", -14))
+        timing = {s["id"]: s for s in json.loads(ins[0].read_text(encoding="utf-8"))["segments"]}
+        order = list(timing)
+        items, cache = [], {}
+        if kind and kind != "none":
+            path = self._resolve(kind, L, lang, idx, cache, log)
+            if path:
+                for sid in order[1:]:
+                    items.append({"path": path, "at_s": round(max(0.0, timing[sid]["start_s"] - 0.25), 3),
+                                  "rel_db": rel, "tag": kind, "why": "transition"})
+        for sid, cue in params["cues"]:
+            if sid not in timing:
+                continue
+            for c in (cue if isinstance(cue, list) else [cue]):
+                c = c if isinstance(c, dict) else {"tag": str(c)}
+                path = self._resolve(str(c.get("tag", "")).strip().lower(), L, lang, idx, cache, log)
+                if not path:
+                    continue
+                t = timing[sid]
+                at = t["start_s"] + 0.05 if c.get("at", "start") == "start" else \
+                    (t["start_s"] + t.get("fit_s", 0) * 0.5 if c.get("at") == "middle" else t["start_s"] + t.get("fit_s", 0) - 0.4)
+                items.append({"path": path, "at_s": round(max(0.0, at), 3), "rel_db": float(c.get("rel_db", rel + 3)),
+                              "tag": c.get("tag"), "why": f"cue {sid}"})
+        cue_t = [i["at_s"] for i in items if i["why"] != "transition"]
+        items = [i for i in items if i["why"] != "transition" or all(abs(i["at_s"] - t) > 0.5 for t in cue_t)]
+        items.sort(key=lambda x: x["at_s"])
+        outs[0].write_text(json.dumps(items, indent=1), encoding="utf-8")
+        log(f"sfx: {len(items)} ({', '.join(sorted({i['tag'] for i in items})) or 'none'})")
+        return {"count": len(items)}
+
+
+def _bed_and_sfx(ctx, L: Lesson, lang: str) -> dict:
+    b = L.build_dir(lang)
+    sfx = json.loads((b / "sfx.json").read_text(encoding="utf-8")) if (b / "sfx.json").exists() else []
+    return {"music": b / "music.wav" if (b / "music.wav").exists() else None,
+            "music_rel_db": ctx.cfg.get("audio", {}).get("music_rel_db", -20), "sfx": sfx}
+
+
+class Pace(Stage):
+    """Each language gets only the time its narration needs: long pauses inside a line are
+    shortened, and a narrator slower than the language's target rate is sped up (pitch kept,
+    capped). Faster narrators are never slowed down. Config: audio.pace."""
+    name = "pace"
+
+    def _cfg(self, ctx, lang):
+        p = ctx.cfg.get("audio", {}).get("pace", {})
+        return {"target_wps": p.get("target_wps", {}).get(lang), "max_speedup": p.get("max_speedup", 1.12),
+                "max_pause_s": p.get("max_pause_s", 0.3), "enabled": p.get("enabled", True)}
+
+    def plan(self, ctx, L, lang):
+        params = self._cfg(ctx, lang)
+        params["words"] = [len(s["narration"].split()) for s in L.script(lang)["segments"]]
+        return params, _seg_wavs(L, lang), _paced_wavs(L, lang)
+
+    def run(self, ctx, L, lang, log):
+        p = self._cfg(ctx, lang)
+        ff = ctx.ffmpeg()
+        srcs, dsts = _seg_wavs(L, lang), _paced_wavs(L, lang)
+        if not p["enabled"]:
+            for a, b in zip(srcs, dsts):
+                b.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(a, b)
+            return {"tempo": 1.0}
+        for a, b in zip(srcs, dsts):                              # pass 1: pauses only
+            audio.tighten(ff, a, b, p["max_pause_s"], 1.0)
+        words = sum(len(s["narration"].split()) for s in L.script(lang)["segments"])
+        speech = sum(audio.speech_end(ff, b)[0] for b in dsts)
+        wps = words / speech if speech else 0
+        tempo = 1.0
+        if p["target_wps"] and wps and wps < p["target_wps"]:
+            tempo = min(p["target_wps"] / wps, p["max_speedup"])
+        if tempo > 1.005:                                         # pass 2: tempo from the raw take
+            for a, b in zip(srcs, dsts):
+                audio.tighten(ff, a, b, p["max_pause_s"], tempo)
+        raw = sum(audio.speech_end(ff, a)[0] for a in srcs)
+        new = sum(audio.speech_end(ff, b)[0] for b in dsts)
+        log(f"{words} words: {raw:.1f}s raw -> {new:.1f}s ({wps:.2f} wps after pauses, tempo x{tempo:.3f}, "
+            f"target {p['target_wps']} wps)")
+        return {"tempo": round(tempo, 3), "speech_raw_s": round(raw, 2), "speech_s": round(new, 2)}
+
+
+class Timing(Stage):
+    name = "timing"
+
+    def plan(self, ctx, L, lang):
+        segs = L.script(lang)["segments"]
+        params = {"segments": [[s["id"], s.get("min_s", 0)] for s in segs],
+                  "lead": audio.LEAD_IN, "gap": audio.GAP, "hold": audio.END_HOLD}
+        params["demos"] = [[s["id"], s["demo"].get("mode", "after")] for s in _demo_segs(L, lang)]
+        return params, _paced_wavs(L, lang) + _demo_wavs(L, lang), [L.build_dir(lang) / "timing.json"]
+
+    def run(self, ctx, L, lang, log):
+        t = audio.fit(ctx.ffmpeg(), L.script(lang)["segments"], _paced_dir(L, lang), _demo_meta(L, lang))
+        out = L.build_dir(lang) / "timing.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(t, indent=2), encoding="utf-8")
+        for s in t["segments"]:
+            log(f"{s['id']}: speech {s['speech_s']:5.2f}s -> slot {s['fit_s']:5.2f}s")
+        log(f"total {t['total_s']:.2f}s")
+        return {"total_s": t["total_s"]}
+
+
+class Visuals(Stage):
+    name = "visuals"
+
+    GENERIC = config.ROOT / "pipeline" / "visuals" / "lesson_scene.py"
+
+    def _spec(self, L):
+        """(scene file, class, orientation). A lesson without its own scene.py uses the beat DSL scene."""
+        v = L.spec.get("visuals", {})
+        own = L.dir / v.get("file", "scene.py")
+        if own.exists():
+            return own, v.get("class", "Scene"), v.get("orientation", "vertical")
+        return self.GENERIC, "Lesson", v.get("orientation", "vertical")
+
+    def plan(self, ctx, L, lang):
+        f, cls, orient = self._spec(L)
+        params = {"engine": "manim", "class": cls, "orientation": orient,
+                  "fps": _fps(ctx, L, lang), "quality": "h",
+                  "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version"),
+                  "variation": L.spec.get("variation", {})}
+        inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
+                  config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py"]
+        return params, inputs, [L.build_dir(lang) / "render.mp4"]
+
+    def run(self, ctx, L, lang, log):
+        f, cls, _ = self._spec(L)
+        b = L.build_dir(lang)
+        media = b / "media"
+        # equations: one shared LaTeX->SVG cache, so a formula rendered once never needs LaTeX again
+        tex_dir = config.ROOT / "library" / "tex-cache"
+        tex_dir.mkdir(parents=True, exist_ok=True)
+        cfg_file = b / "manim.cfg"
+        b.mkdir(parents=True, exist_ok=True)
+        cfg_file.write_text(f"[CLI]\ntex_dir = {tex_dir.as_posix()}\n", encoding="utf-8")
+        no_latex = [t for t in ("latex", "dvisvgm") if not config.find_tool(t)]
+        if no_latex:
+            log(f"note: {', '.join(no_latex)} not found; equations must already be in library/tex-cache")
+        name = f"{cls}_{lang}"
+        env = dict(os.environ, VC_LANG=lang, VC_SCRIPT=str(L.script_file(lang)),
+                   VC_TIMING=str(b / "timing.json"), PYTHONIOENCODING="utf-8",
+                   VC_ORIENTATION=self._spec(L)[2], VC_VARIATION=json.dumps(L.spec.get("variation", {})),
+                   VC_DEMO_DIR=str(_demo_dir(L, lang)))
+        cmd = [config.render_python(ctx.cfg), "-m", "manim", "-qh", "--fps", str(_fps(ctx, L, lang)),
+               str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
+               "--config_file", str(cfg_file)]
+        try:
+            _stream(cmd, log, cwd=L.dir, env=env)
+        except RuntimeError as e:
+            if no_latex and "FileNotFoundError" in str(e):
+                raise RuntimeError("a new equation needs LaTeX, which is not installed on this PC "
+                                   "(install MiKTeX: winget install MiKTeX.MiKTeX)") from e
+            raise
+        found = sorted(media.rglob(f"{name}.mp4"), key=lambda p: p.stat().st_mtime)
+        if not found:
+            raise RuntimeError(f"manim wrote no {name}.mp4 under {media}")
+        shutil.copy2(found[-1], b / "render.mp4")
+        return {"render": str(found[-1])}
+
+
+class Assemble(Stage):
+    name = "assemble"
+
+    def plan(self, ctx, L, lang):
+        a = ctx.cfg.get("audio", {})
+        params = {"lufs": a.get("loudness_lufs", {}).get("shorts", -14), "true_peak": a.get("true_peak_dbfs", -1.5),
+                  "music": None}
+        b = L.build_dir(lang)
+        params["music_rel_db"] = ctx.cfg.get("audio", {}).get("music_rel_db", -20)
+        return params, [b / "render.mp4", b / "timing.json", *_paced_wavs(L, lang), *_demo_wavs(L, lang),
+                        b / "music.wav", b / "sfx.json"], [b / "master.mp4", b / "timeline.json"]
+
+    def run(self, ctx, L, lang, log):
+        params, _, outs = self.plan(ctx, L, lang)
+        b = L.build_dir(lang)
+        timing = json.loads((b / "timing.json").read_text(encoding="utf-8"))
+        bs = _bed_and_sfx(ctx, L, lang)
+        res = audio.mix(ctx.ffmpeg(), b / "render.mp4", _paced_dir(L, lang), timing, outs[0],
+                        lufs=params["lufs"], true_peak=params["true_peak"], log=log,
+                        demo_dir=_demo_dir(L, lang), stems_dir=b / "stems", **bs)
+        from . import timeline
+        tl = timeline.build(ctx.ffmpeg(), b, timing, _paced_dir(L, lang), _demo_dir(L, lang), bs["sfx"], bs["music"],
+                            res, timeline.video_info(ctx.ffmpeg(), b / "render.mp4"), params["true_peak"],
+                            script=L.script(lang), name=f"{L.id}-{lang}")
+        outs[1].write_text(json.dumps(tl, indent=1, ensure_ascii=False), encoding="utf-8")
+        return res
+
+
+class Edit(Stage):
+    """Editable project (M5): timeline.json -> FilmCraft .fcproj (engines/filmcraft.py). Never blocks delivery:
+    without filmcraft-cli or its probed command map it records why and the FFmpeg master ships as before."""
+    name = "edit"
+
+    def plan(self, ctx, L, lang):
+        ed = ctx.cfg.get("engines", {}).get("editor", {})
+        b = L.build_dir(lang)
+        mp = config.ROOT / "config" / "filmcraft-commands.json"
+        params = {"editor": ed.get("default", "filmcraft"), "export": bool(ed.get("filmcraft", {}).get("export_with_filmcraft")),
+                  "map": mp.stat().st_mtime if mp.exists() else 0}
+        return params, [b / "timeline.json"], [b / "edit" / "status.json"]
+
+    def run(self, ctx, L, lang, log):
+        params, _, outs = self.plan(ctx, L, lang)
+        b = L.build_dir(lang)
+        if params["editor"] != "filmcraft":
+            res = {"ok": False, "status": f"editor {params['editor']}: timeline.json only"}
+        else:
+            sys.path.insert(0, str(config.ROOT / "pipeline"))
+            from engines import filmcraft
+            try:
+                res = filmcraft.build(ctx.cfg, b, log, export=params["export"])
+            except Exception as e:                                       # noqa: BLE001 - never block delivery
+                res = {"ok": False, "status": f"error: {e}"}
+        if not res.get("ok"):
+            log(f"edit: {res['status']} (the FFmpeg master is delivered as usual)")
+        outs[0].parent.mkdir(parents=True, exist_ok=True)
+        outs[0].write_text(json.dumps(res, indent=2), encoding="utf-8")
+        return res
+
+
+class Deliver(Stage):
+    name = "deliver"
+
+    def plan(self, ctx, L, lang):
+        profs = config.profiles(ctx.cfg, ctx.topic.get("profiles"))
+        params = {"profiles": profs}
+        b = L.build_dir(lang)
+        return params, [b / "master.mp4"], [ctx.out_dir / f"{L.id}-{lang}.mp4", b / "deliver.json"]
+
+    def run(self, ctx, L, lang, log):
+        params, ins, outs = self.plan(ctx, L, lang)
+        secs = audio.probe_seconds(ctx.ffmpeg(), ins[0])
+        checks = {}
+        for name, p in params["profiles"].items():
+            problems = []
+            if secs < p.get("min_s", 0):
+                problems.append(f"{secs:.0f}s is under the {p['min_s']}s minimum")
+            if secs > p.get("max_s", 1e9):
+                problems.append(f"{secs:.0f}s is over the {p['max_s']}s maximum")
+            checks[name] = {"ok": not problems, "problems": problems}
+            log(f"{name}: {'ok' if not problems else '; '.join(problems)}")
+        outs[0].parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ins[0], outs[0])
+        info = {"seconds": round(secs, 2), "profiles": checks, "file": str(outs[0])}
+        outs[1].write_text(json.dumps(info, indent=2), encoding="utf-8")
+        return info
+
+
+class Qa(Stage):
+    """Automatic QA on the master (pipeline/core/qa.py). Never blocks delivery; flags the spot-check."""
+    name = "qa"
+
+    def plan(self, ctx, L, lang):
+        a = ctx.cfg.get("audio", {})
+        q = ctx.cfg.get("qa", {})
+        b = L.build_dir(lang)
+        params = {"lufs": a.get("loudness_lufs", {}).get("shorts", -14), "tp": a.get("true_peak_dbfs", -1.5),
+                  "asr": q.get("asr", True), "asr_min": q.get("asr_min", 0.8)}
+        return params, [b / "master.mp4", L.script_file(lang)], [b / "qa.json"]
+
+    def run(self, ctx, L, lang, log):
+        from . import qa
+        params, ins, outs = self.plan(ctx, L, lang)
+        b = L.build_dir(lang)
+        lines = [s["narration"] for s in L.script(lang)["segments"]]
+        res = qa.run(ctx.ffmpeg(), ins[0], params["lufs"], params["tp"],
+                     voice_wavs=_paced_wavs(L, lang) if params["asr"] else None, lines=lines, lang=lang,
+                     visuals_log=b / "logs" / "visuals.log", asr_min=params["asr_min"])
+        outs[0].write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
+        for e in res["errors"]:
+            log(f"QA: {e}")
+        for w in res["warnings"]:
+            log(f"QA note: {w}")
+        if not res["asr_checked"] and params["asr"]:
+            log("QA: narration not checked against the script (pip install faster-whisper to enable)")
+        return {"ok": res["ok"], "errors": len(res["errors"])}
+
+
+class Licence(Stage):
+    name = "licence"
+
+    def plan(self, ctx, L, lang):
+        b = L.build_dir(lang)
+        return {"gate": "v1", "opt_in": ctx.cfg.get("licence", {}).get("opt_in", [])}, \
+            [b / "master.mp4", *_seg_wavs(L, lang)], [b / "licences.json"]
+
+    def run(self, ctx, L, lang, log):
+        b = L.build_dir(lang)
+        d = _drama3(ctx)
+        recs = [{"path": str(w.relative_to(L.dir)), "licence": d.get("licence", "fish-audio-community-1.0"),
+                 "source_url": DRAMA3_SOURCE, "commercial_ok": True, "engine": "drama3"}
+                for w in _seg_wavs(L, lang)]
+        recs.append({"path": str((b / "render.mp4").relative_to(L.dir)), "licence": "MIT",
+                     "source_url": "https://github.com/ManimCommunity/manim", "commercial_ok": True,
+                     "engine": "manim", "note": "rendered from our own scene code"})
+        for w in _demo_wavs(L, lang):
+            recs.append({"path": str(w.relative_to(L.dir)), "licence": "own-synthesis",
+                         "source_url": "pipeline/sound/recipe.py", "commercial_ok": True, "engine": "numpy+pedalboard",
+                         "note": "synthesised by our code; Pedalboard (GPLv3) is a tool, its licence does not cover output audio"})
+        mjson = L.build_dir(lang) / ".stamps" / "music.json"
+        if (L.build_dir(lang) / "music.wav").exists():
+            eng = json.loads(mjson.read_text(encoding="utf-8")).get("info", {}).get("engine", "pad") if mjson.exists() else "pad"
+            recs.append({"path": "build/" + lang + "/music.wav", "commercial_ok": True, "engine": eng,
+                         "licence": "MIT" if eng.startswith("ace-step") else "own-synthesis",
+                         "source_url": "https://github.com/ace-step/ACE-Step-1.5" if eng.startswith("ace-step")
+                         else "pipeline/sound/pad.py"})
+        sj = L.build_dir(lang) / "sfx.json"
+        lib_idx = {}
+        if (config.ROOT / "library" / "index.json").exists():
+            lib_idx = {r["path"]: r for r in json.loads((config.ROOT / "library" / "index.json").read_text(encoding="utf-8"))["files"]}
+        for p_ in sorted({x["path"] for x in (json.loads(sj.read_text(encoding="utf-8")) if sj.exists() else [])}):
+            norm = p_.replace(chr(92), "/")
+            own = "/library/" not in norm
+            if own:
+                recs.append({"path": p_, "commercial_ok": True, "licence": "own-synthesis", "source_url": "pipeline/sound/sfx.py"})
+                continue
+            r = lib_idx.get(norm.split("/library/", 1)[1], {})
+            recs.append({"path": p_, "commercial_ok": r.get("commercial_ok", True),
+                         "licence": r.get("licence") or "royalty-free-library",
+                         "source_url": r.get("source_url") or "library/LICENCE.json",
+                         **({"credit_line": r["credit_line"]} if r.get("credit_line") else {})})
+        for extra in L.spec.get("licences", []):
+            recs.append(extra)
+        (b / "licences.json").write_text(json.dumps({"records": recs}, indent=2, ensure_ascii=False), encoding="utf-8")
+        result = licence_gate.check(str(b))
+        log(f"licence: {result['ok']} ok, {result['fail']} denied")
+        if result["exit_code"]:
+            raise RuntimeError("licence gate: " + "; ".join(f"{x['path']}: {x['reason']}" for x in result["denied"]))
+        return {"records": result["records"]}
+
+
+def _read_ok(path: Path) -> bool:
+    """True when a QA file is missing or passed."""
+    try:
+        return bool(json.loads(path.read_text(encoding="utf-8")).get("ok", True))
+    except (OSError, json.JSONDecodeError):
+        return True
+
+
+class Package(Stage):
+    """Publish-ready folder per platform (playbook M8 phase A): video, captions .srt, cover,
+    title, description (sources + disclosure line), hashtags, flags.json. Uploading stays manual
+    (or API, once audited) after the owner's spot-check."""
+    name = "package"
+
+    def plan(self, ctx, L, lang):
+        b = L.build_dir(lang)
+        pub = ctx.cfg.get("publishing", {})
+        params = {"profiles": list(config.profiles(ctx.cfg, ctx.topic.get("profiles"))), "flags": pub.get("flags"),
+                  "disclosure": pub.get("disclosure_line", {}).get(lang), "youtube": pub.get("youtube")}
+        outs = [ctx.out_dir / "publish" / f"{L.id}-{lang}" / "package.json"]
+        return params, [b / "master.mp4", b / "timing.json", L.script_file(lang)], outs
+
+    @staticmethod
+    def _srt_time(t):
+        ms = int(round(t * 1000))
+        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+    def run(self, ctx, L, lang, log):
+        params, ins, outs = self.plan(ctx, L, lang)
+        script = L.script(lang)
+        timing = json.loads(ins[1].read_text(encoding="utf-8"))
+        d = outs[0].parent
+        d.mkdir(parents=True, exist_ok=True)
+        # captions
+        lines = []
+        by_id = {s["id"]: s for s in script["segments"]}
+        for i, t in enumerate(timing["segments"], start=1):
+            start = t["start_s"] + timing.get("lead_in_s", 0.15)
+            end = start + t["speech_s"] + 0.1
+            lines += [str(i), f"{self._srt_time(start)} --> {self._srt_time(end)}", by_id[t["id"]]["narration"].strip(), ""]
+        (d / f"{L.id}-{lang}.srt").write_text("\n".join(lines), encoding="utf-8")
+        # video + cover (frame at the end of the first beat: the hook's key visual)
+        video = d / f"{L.id}-{lang}.mp4"
+        shutil.copy2(ins[0], video)
+        cover_t = max(0.5, timing["segments"][0]["fit_s"] - 0.3)
+        subprocess.run([ctx.ffmpeg(), "-y", "-v", "error", "-ss", f"{cover_t:.2f}", "-i", str(ins[0]),
+                        "-frames:v", "1", str(d / "cover.jpg")], check=True)
+        # YouTube multi-language audio: the non-primary languages ship their full mix as an audio track to
+        # add in Studio (Languages > add audio track) to the primary video, instead of a separate upload
+        yt = ctx.cfg.get("distribution", {}).get("youtube", {})
+        audio_track = None
+        if yt.get("mode") == "multi_audio" and lang != yt.get("primary_language", "en"):
+            audio_track = d / f"{L.id}-{lang}.audio.m4a"
+            subprocess.run([ctx.ffmpeg(), "-y", "-v", "error", "-i", str(ins[0]), "-vn", "-c:a", "copy", str(audio_track)],
+                           check=True)
+        # text
+        pk = script.get("packaging", {})
+        title = pk.get("title") or script.get("title", L.id)
+        sources = script.get("sources", [])
+        desc = [pk.get("description") or (script.get("objectives") or [""])[0]]
+        if sources:
+            desc += ["", "Sources:" if lang == "en" else "Fuentes:"] + [f"- {u}" for u in sources]
+        if params["disclosure"]:
+            desc += ["", params["disclosure"]]
+        lj = L.build_dir(lang) / "licences.json"
+        credits = sorted({r["credit_line"] for r in (json.loads(lj.read_text(encoding="utf-8"))["records"] if lj.exists() else [])
+                          if r.get("credit_line")})
+        if credits:                                   # sources that ask for attribution (library sidecars)
+            desc += ["", "Credits: " + "; ".join(credits)]
+        tags = [t if t.startswith("#") else f"#{t}" for t in pk.get("hashtags", [])][:3]
+        (d / "title.txt").write_text(title, encoding="utf-8")
+        (d / "description.txt").write_text("\n".join(desc) + ("\n\n" + " ".join(tags) if tags else ""), encoding="utf-8")
+        checks = script.get("checks", {})
+        pkg = {"lesson": L.id, "language": lang, "title": title, "hashtags": tags, "video": video.name,
+               "captions": f"{L.id}-{lang}.srt", "cover": "cover.jpg", "platforms": params["profiles"],
+               "youtube": {**(params["youtube"] or {}), "defaultLanguage": lang, "defaultAudioLanguage": lang},
+               "flags": params["flags"], "script_checks_ok": checks.get("ok", True),
+               "needs_attention": (not checks.get("ok", True)) or bool(checks.get("review_flags"))
+                                   or not _read_ok(L.build_dir(lang) / "qa.json") or bool(_voice_flags(L, lang)),
+               "voice_flagged_lines": _voice_flags(L, lang),
+               "youtube_audio_track": audio_track.name if audio_track else None,
+               "status": "awaiting spot-check"}
+        outs[0].write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
+        log(f"package: {d}")
+        return {"folder": str(d), "needs_attention": pkg["needs_attention"]}
+
+
+STAGE_OBJS = {s.name: s for s in (Voice(), Demo(), Pace(), Timing(), Music(), Sfx(), Visuals(), Assemble(), Edit(), Deliver(), Qa(), Licence(), Package())}
+
+
+# ----------------------------------------------------------------------------- runner
+def _stream(cmd: list[str], log, cwd: Path | None = None, env: dict | None = None) -> None:
+    log("$ " + " ".join(f'"{c}"' if " " in c else c for c in cmd))
+    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                         text=True, encoding="utf-8", errors="replace")
+    tail, last_error = [], ""
+    for line in p.stdout:
+        line = line.rstrip()
+        log(line, echo=False)
+        tail = (tail + [line])[-25:]
+        if re.match(r"^\s*[A-Za-z_.]*(Error|Exception)\b.*:", line) or line.startswith("FAILED"):
+            last_error = line.strip()
+    if p.wait() != 0:
+        head = f"{Path(cmd[0]).name} exited {p.returncode}" + (f": {last_error}" if last_error else "")
+        raise RuntimeError(head + "\n" + "\n".join(tail))
+
+
+def _voice_flags(L: Lesson, lang: str) -> list[str]:
+    f = L.build_dir(lang) / "voice-check.json"
+    try:
+        return json.loads(f.read_text(encoding="utf-8")).get("flagged", []) if f.exists() else []
+    except ValueError:
+        return []
+
+
+TRANSIENT = re.compile(r"out of memory|CUDA error|cudaMalloc|timed? ?out|TimeoutExpired|Connection(Error| reset| refused)"
+                       r"|WinError 32|being used by another process|HTTP Error 5\d\d|429|Temporary failure|gpu lock", re.I)
+
+
+def _run_with_retries(st, ctx, L, lang, log, lock_path):
+    """M7: a stage that fails for a passing reason (GPU memory, a file still locked, a network blip, a timeout)
+    is tried again after a pause, qa.retries times (default 2: after 30 s and 120 s). Real errors fail at once."""
+    tries = int(ctx.cfg.get("qa", {}).get("retries", 2))
+    waits = [30, 120, 300]
+    for n in range(tries + 1):
+        try:
+            if st.gpu:
+                with gpu_lock(lock_path, log=log):
+                    return st.run(ctx, L, lang, log)
+            return st.run(ctx, L, lang, log)
+        except Exception as e:                                          # noqa: BLE001
+            if n >= tries or not TRANSIENT.search(f"{type(e).__name__}: {e}"):
+                raise
+            w = waits[min(n, len(waits) - 1)]
+            log(f"retry {n + 1}/{tries} in {w}s after a passing error: {str(e).splitlines()[0][:200]}")
+            _metric("retry", stage=st.name, lesson=L.id, lang=lang, error=str(e)[:200])
+            time.sleep(w)
+
+
+def _metric(kind: str, **fields):
+    """Append one line to data/metrics.jsonl (M7 throughput and cost tracking)."""
+    f = config.ROOT / "data" / "metrics.jsonl"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    with f.open("a", encoding="utf-8") as h:
+        h.write(json.dumps({"t": time.strftime("%Y-%m-%dT%H:%M:%S"), "kind": kind, **fields}, ensure_ascii=False) + "\n")
+
+
+class Logger:
+    def __init__(self, path: Path, prefix: str):
+        self.path, self.prefix = path, prefix
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.fh = open(path, "a", encoding="utf-8")
+        self.fh.write(f"\n==== {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
+
+    def __call__(self, msg: str, echo: bool = True) -> None:
+        self.fh.write(msg + "\n")
+        self.fh.flush()
+        if echo:
+            print(f"  [{self.prefix}] {msg}", flush=True)
+
+    def close(self):
+        self.fh.close()
+
+
+def _spot_check(ctx: Ctx, lessons: list[Lesson]) -> None:
+    """out/publish/SPOT-CHECK.md: which packages the owner reviews before publishing
+    (publishing.spot_check: first N of the series, a stable random sample, anything flagged)."""
+    import hashlib
+    sc = ctx.cfg.get("publishing", {}).get("spot_check", {})
+    first, rate = int(sc.get("first_per_series", 3)), float(sc.get("sample_rate", 0.2))
+    pub = ctx.out_dir / "publish"
+    rows = []
+    for i, L in enumerate(lessons):
+        for lang in ctx.langs:
+            f = pub / f"{L.id}-{lang}" / "package.json"
+            if not f.exists():
+                continue
+            pkg = json.loads(f.read_text(encoding="utf-8"))
+            h = int(hashlib.sha256(L.id.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+            why = []
+            if i < first:
+                why.append(f"first {first} of the series")
+            if h < rate:
+                why.append("random sample")
+            if pkg.get("needs_attention"):
+                why.append("flagged by the script checks or the fact-checker")
+            rows.append((L.id, lang, why))
+    if not rows:
+        return
+    lines = ["# Spot-check before publishing", "", "Review these, then upload (or approve in the GUI later).", ""]
+    for lid, lang, why in rows:
+        lines.append(f"- [{'x' if not why else ' '}] `{lid}-{lang}`: " + ("; ".join(why) if why else "no check needed"))
+    (pub / "SPOT-CHECK.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | None = None,
+          stages: list[str] | None = None, force: bool = False, dry_run: bool = False) -> dict:
+    cfg = config.load()
+    topic_dir = topic_dir.resolve()
+    topic, all_lessons = load_topic(topic_dir)
+    langs = langs or topic.get("languages") or cfg.get("languages", ["en"])
+    todo = [L for L in all_lessons if not lessons or L.id in lessons]
+    run_stages = [s for s in STAGES if not stages or s in stages]
+    ctx = Ctx(cfg, topic_dir, topic, langs, force, dry_run)
+    lock_path = config.ROOT / ".zwork" / "gpu.lock"
+    report = {"topic": topic.get("topic", topic_dir.name), "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
+              "languages": langs, "stages": run_stages, "lessons": {}, "dry_run": dry_run}
+    failed: set[tuple[str, str]] = set()
+    t_all = time.time()
+
+    for sname in run_stages:
+        st = STAGE_OBJS[sname]
+        for L in todo:
+            for lang in langs:
+                entry = report["lessons"].setdefault(L.id, {}).setdefault(lang, {"stages": {}})
+                if (L.id, lang) in failed:
+                    entry["stages"][sname] = {"status": "skipped"}
+                    continue
+                try:
+                    params, ins, outs = st.plan(ctx, L, lang)
+                except Exception as e:                                   # missing script etc.
+                    entry["stages"][sname] = {"status": "failed", "error": f"plan: {e}"}
+                    failed.add((L.id, lang))
+                    print(f"[{L.id} {lang}] {sname}: FAILED (plan) {e}")
+                    continue
+                k = cache.key(sname, params, ins)
+                stamp = cache.Stamp(L.build_dir(lang) / ".stamps" / f"{sname}.json")
+                if not force and stamp.fresh(k, outs):
+                    entry["stages"][sname] = {"status": "cached"}
+                    print(f"[{L.id} {lang}] {sname}: up to date")
+                    continue
+                if dry_run:
+                    entry["stages"][sname] = {"status": "would-run"}
+                    print(f"[{L.id} {lang}] {sname}: would run")
+                    continue
+                print(f"[{L.id} {lang}] {sname}: running")
+                log = Logger(L.build_dir(lang) / "logs" / f"{sname}.log", f"{L.id} {lang} {sname}")
+                t0 = time.time()
+                try:
+                    info = _run_with_retries(st, ctx, L, lang, log, lock_path)
+                    params, ins, outs = st.plan(ctx, L, lang)             # inputs may exist now (anchor)
+                    stamp.write(cache.key(sname, params, ins), outs, info)
+                    entry["stages"][sname] = {"status": "ran", "seconds": round(time.time() - t0, 1), "info": info}
+                    _metric("stage", stage=sname, lesson=L.id, lang=lang, seconds=round(time.time() - t0, 1), ok=True)
+                except Exception as e:
+                    log(traceback.format_exc(), echo=False)
+                    entry["stages"][sname] = {"status": "failed", "seconds": round(time.time() - t0, 1),
+                                              "error": str(e), "log": str(log.path)}
+                    failed.add((L.id, lang))
+                    print(f"[{L.id} {lang}] {sname}: FAILED: {str(e).splitlines()[0]}  (log: {log.path})")
+                finally:
+                    log.close()
+
+    for L in todo:
+        for lang in langs:
+            e = report["lessons"][L.id][lang]
+            e["ok"] = (L.id, lang) not in failed
+            dj = L.build_dir(lang) / "deliver.json"
+            if e["ok"] and dj.exists():
+                d = json.loads(dj.read_text(encoding="utf-8"))
+                e["output"] = d["file"]
+                e["warnings"] = [f"{p}: {'; '.join(c['problems'])}" for p, c in d["profiles"].items() if not c["ok"]]
+    report["ok"] = not failed
+    report["minutes"] = round((time.time() - t_all) / 60, 2)
+    report["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    if not dry_run:
+        _metric("build", topic=ctx.topic.get("topic"), lessons=len(todo), languages=len(langs),
+                ok=not failed, failed=len(failed), minutes=report["minutes"])
+    if not dry_run:
+        _spot_check(ctx, todo)
+        ctx.out_dir.mkdir(parents=True, exist_ok=True)
+        (ctx.out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    return report

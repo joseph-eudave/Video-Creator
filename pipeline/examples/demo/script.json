@@ -1,0 +1,36 @@
+{
+  "version": "1.0",
+  "project": "demo",
+  "title": "Sidechain compression, audibly",
+  "audience": "beginner to intermediate producer",
+  "objectives": ["hear the pump", "read gain reduction", "set attack and release on purpose"],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "This is four on the floor with nothing on the kick, and this is the same loop with the bass ducking under it.",
+      "on_screen": ["title card", "waveform comparison"],
+      "broll": [],
+      "duration_s": 22
+    },
+    {
+      "id": "s02",
+      "kind": "demo",
+      "narration": "Open the compressor on the bass, sidechain it to the kick, and watch the gain reduction meter rather than the waveform.",
+      "on_screen": ["FL Studio mixer", "Fruity Limiter sidechain", "gain reduction meter"],
+      "capture": "demo-sidechain",
+      "duration_s": 116
+    },
+    {
+      "id": "s03",
+      "kind": "outro",
+      "narration": "Attack sets how much of the transient gets through, release sets how fast it comes back. Measure it once and you will hear it forever.",
+      "on_screen": ["recap card"],
+      "broll": [],
+      "duration_s": 14
+    }
+  ],
+  "cues": [
+    { "at_s": 12.4, "type": "lower_third", "text": "Attack 6 ms · Release 140 ms" }
+  ]
+}

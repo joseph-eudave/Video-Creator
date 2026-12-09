@@ -1,0 +1,39 @@
+{
+  "records": [
+    {
+      "path": "voice/s01.wav",
+      "licence": "fish-audio-community-1.0",
+      "source_url": "https://huggingface.co/Jmica/Drama-3-GGUF/blob/main/LICENSE",
+      "commercial_ok": true,
+      "note": "Fish Audio Drama 3 (Q3_K_S GGUF via audio.cpp), local. Opted in 2026-12-06: owner revenue < US$500k incl. affiliates. No identifiable-person voice without consent."
+    },
+    {
+      "path": "voice/s02.wav",
+      "licence": "fish-audio-community-1.0",
+      "source_url": "https://huggingface.co/Jmica/Drama-3-GGUF/blob/main/LICENSE",
+      "commercial_ok": true,
+      "note": "Fish Audio Drama 3 (Q3_K_S GGUF via audio.cpp), local. Opted in 2026-12-06: owner revenue < US$500k incl. affiliates. No identifiable-person voice without consent."
+    },
+    {
+      "path": "voice/s03.wav",
+      "licence": "fish-audio-community-1.0",
+      "source_url": "https://huggingface.co/Jmica/Drama-3-GGUF/blob/main/LICENSE",
+      "commercial_ok": true,
+      "note": "Fish Audio Drama 3 (Q3_K_S GGUF via audio.cpp), local. Opted in 2026-12-06: owner revenue < US$500k incl. affiliates. No identifiable-person voice without consent."
+    },
+    {
+      "path": "voice/s04.wav",
+      "licence": "fish-audio-community-1.0",
+      "source_url": "https://huggingface.co/Jmica/Drama-3-GGUF/blob/main/LICENSE",
+      "commercial_ok": true,
+      "note": "Fish Audio Drama 3 (Q3_K_S GGUF via audio.cpp), local. Opted in 2026-12-06: owner revenue < US$500k incl. affiliates. No identifiable-person voice without consent."
+    },
+    {
+      "path": "media/videos/scene/1920p30/Fourier.mp4",
+      "licence": "MIT",
+      "source_url": "https://github.com/ManimCommunity/manim",
+      "commercial_ok": true,
+      "note": "Rendered by Manim CE from our own scene.py; output is ours."
+    }
+  ]
+}

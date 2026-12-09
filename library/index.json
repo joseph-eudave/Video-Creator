@@ -1,0 +1,36 @@
+{
+ "built_with": "pipeline/sound/sfxlib.py",
+ "count": 2,
+ "files": [
+  {
+   "path": "voices/en/anchor.wav",
+   "kind": "voices",
+   "tags": [
+    "voices",
+    "en",
+    "anchor"
+   ],
+   "seconds": 6.177,
+   "key": "544812:1796612610",
+   "licence": "royalty-free",
+   "commercial_ok": true,
+   "credit_line": null,
+   "source_url": "local:library"
+  },
+  {
+   "path": "voices/es/anchor.wav",
+   "kind": "voices",
+   "tags": [
+    "voices",
+    "es",
+    "anchor"
+   ],
+   "seconds": 7.663,
+   "key": "675884:1796619537",
+   "licence": "royalty-free",
+   "commercial_ok": true,
+   "credit_line": null,
+   "source_url": "local:library"
+  }
+ ]
+}

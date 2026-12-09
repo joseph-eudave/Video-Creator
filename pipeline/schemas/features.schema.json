@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "features.json",
+  "type": "object",
+  "required": ["version", "source", "sample_rate", "duration_s", "tempo", "beat_grid"],
+  "properties": {
+    "version": { "type": "string", "pattern": "^1\\." },
+    "source": { "type": "string" },
+    "sample_rate": { "type": "integer", "minimum": 8000 },
+    "duration_s": { "type": "number", "minimum": 0.1 },
+    "tempo": {
+      "type": "object",
+      "required": ["bpm", "confidence", "engine"],
+      "properties": {
+        "bpm": { "type": "number", "minimum": 20, "maximum": 300 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "engine": { "type": "string" }
+      }
+    },
+    "beat_grid": {
+      "type": "object",
+      "required": ["times_s", "confidence"],
+      "properties": {
+        "times_s": { "type": "array", "minItems": 1, "items": { "type": "number" } },
+        "downbeats_s": { "type": "array", "items": { "type": "number" } },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "offset_ms": { "type": "number", "minimum": -1000, "maximum": 1000 },
+    "calibration": {
+      "type": "object",
+      "properties": {
+        "method": { "type": "string" },
+        "verified_at": { "type": "string" }
+      }
+    },
+    "onsets_s": { "type": "array", "items": { "type": "number" } },
+    "envelope": { "type": "object" },
+    "bands": { "type": "object" },
+    "sections": { "type": "array", "items": { "type": "object" } },
+    "key": { "type": "object" },
+    "loudness": {
+      "type": "object",
+      "properties": {
+        "integrated_lufs": { "type": "number", "minimum": -60, "maximum": 0 },
+        "true_peak_dbfs": { "type": "number", "minimum": -60, "maximum": 3 }
+      }
+    }
+  },
+  "additionalProperties": true
+}

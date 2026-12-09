@@ -1,0 +1,1 @@
+Every signal, even a messy one like this, is secretly a sum of simple sine waves.

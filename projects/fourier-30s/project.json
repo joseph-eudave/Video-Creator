@@ -1,0 +1,28 @@
+{
+  "project": "fourier-30s",
+  "title": "The Fourier transform in 30 seconds",
+  "tier": "T0",
+  "platforms": [
+    "shorts"
+  ],
+  "format": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "voice_model": "fish drama-3 Q3_K_S GGUF via audio.cpp @4faef96 (local, CUDA + CPU experts)",
+  "music": "none",
+  "style": {
+    "tone": "calm, concrete, no hype",
+    "length_target_s": 28,
+    "captions": "burned (vertical)"
+  },
+  "languages": [
+    "en",
+    "es"
+  ],
+  "scene": {
+    "file": "scene.py",
+    "class": "Fourier"
+  }
+}

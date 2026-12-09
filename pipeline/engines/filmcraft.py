@@ -1,0 +1,156 @@
+"""FilmCraft adapter (M5): timeline.json -> editable .fcproj (+ optional FilmCraft export).
+
+FilmCraft (MIT/Apache-2.0, github.com/storytold/filmcraft), driven headless with filmcraft-cli 0.21:
+    filmcraft-cli [--project p.fcproj] [--save | --save-as path] exec <command-id> key=value ...
+Command ids and parameters were read from this PC's catalog (FILMCRAFT PROBE.bat, 2026-12-07):
+    file.newProject {name} · file.newSequence {name,width,height,fps,sampleRate,video,audio}
+    file.import {paths:[str]} -> project items · timeline.place {item, track "V1"|"A1", seconds}
+    playhead.set + markers.add {target:"program", name} · captions.newTrack / captions.add {text, seconds, durationSeconds}
+    export: filmcraft-cli --project p.fcproj export out.mp4 [--preset ...]
+Clips are placed by the item ids FilmCraft returns, so the project is built one command at a time; every
+step and its answer is written to edit/filmcraft-steps.json. A step that fails is recorded and the build
+goes on where it can; the FFmpeg master stays the delivery unless export_with_filmcraft is on.
+
+Layout (stems mode): V1 = render.mp4; A1..A4 = voice, demos, sfx, music stems at 0 s (exact master levels);
+a marker per segment; captions on C1 (disabled: they are burned into the render; enable to restyle/export).
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+
+from core import config
+
+CANDIDATES = [r"C:\Program Files\ArtCraft\FilmCraft\filmcraft-cli.exe", r"C:\Program Files\FilmCraft\filmcraft-cli.exe",
+              os.path.expandvars(r"%LOCALAPPDATA%\Programs\FilmCraft\filmcraft-cli.exe")]
+
+
+def find_cli(cfg: dict) -> str | None:
+    want = cfg.get("engines", {}).get("editor", {}).get("filmcraft", {}).get("cli", "filmcraft-cli")
+    for c in [want, *CANDIDATES]:
+        p = shutil.which(c) or (c if Path(c).is_file() else None)
+        if p:
+            return p
+    return None
+
+
+class Cli:
+    def __init__(self, exe: str, proj: Path, steps: list):
+        self.exe, self.proj, self.steps = exe, proj, steps
+
+    def call(self, args: list[str], label: str, timeout: int = 600) -> dict:
+        r = subprocess.run([self.exe, *args], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           timeout=timeout)
+        out = r.stdout.strip()
+        try:
+            data = json.loads(out) if out else None
+        except ValueError:
+            data = None
+            for line in out.splitlines()[::-1]:                     # some commands print several JSON lines
+                try:
+                    data = json.loads(line)
+                    break
+                except ValueError:
+                    continue
+        rec = {"step": label, "args": args, "exit": r.returncode, "result": data if data is not None else out[-2000:],
+               "stderr": r.stderr.strip()[-1500:]}
+        self.steps.append(rec)
+        return rec
+
+    def ex(self, cid: str, label: str | None = None, **params) -> dict:
+        kv = [f"{k}={json.dumps(v) if not isinstance(v, str) else v}" for k, v in params.items()]
+        return self.call(["--project", str(self.proj), "--save", "exec", cid, *kv], label or cid)
+
+
+def _ids_for(obj, wanted: dict[str, str], found: dict[str, str]):
+    """Walk any JSON answer; an object with an id and a path/name matching one of our files gives its item id."""
+    if isinstance(obj, dict):
+        ident = obj.get("id") or obj.get("item") or obj.get("itemId")
+        ref = " ".join(str(obj.get(k, "")) for k in ("path", "filePath", "mediaPath", "name", "file", "source"))
+        if ident:
+            for key, fname in wanted.items():
+                if key not in found and fname and fname.lower() in ref.lower().replace("\\", "/"):
+                    found[key] = ident
+        for v in obj.values():
+            _ids_for(v, wanted, found)
+    elif isinstance(obj, list):
+        for v in obj:
+            _ids_for(v, wanted, found)
+
+
+def _new_project(c: Cli, name: str) -> bool:
+    for args in (["--save-as", str(c.proj), "exec", "file.newProject", f"name={name}"],
+                 ["--demo", "--save-as", str(c.proj), "exec", "file.newProject", f"name={name}"]):
+        c.call(args, "new project")
+        if c.proj.exists():
+            return True
+    return False
+
+
+def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str) -> dict:
+    steps: list = []
+    c = Cli(exe, proj, steps)
+    proj.parent.mkdir(parents=True, exist_ok=True)
+    if proj.exists():
+        proj.unlink()
+    if not _new_project(c, name):
+        return {"ok": False, "status": "could not create a project (see filmcraft-steps.json)", "steps": steps}
+    c.ex("file.newSequence", name=name, width=int(tl.get("width") or 1080), height=int(tl.get("height") or 1920),
+         fps=float(tl.get("fps") or 30), sampleRate=48000, video=1, audio=max(1, len(tl["stems"])))
+    files = {"V1": (b / tl["video"][0]["path"]).resolve()}
+    for i, rel in enumerate(tl["stems"].values(), start=1):
+        files[f"A{i}"] = (b / rel).resolve()
+    imp = c.ex("file.import", paths=[str(f) for f in files.values()])
+    ids: dict[str, str] = {}
+    want = {k: f.name for k, f in files.items()}
+    want_full = {k: f.as_posix() for k, f in files.items()}
+    _ids_for(imp["result"], want_full, ids)
+    _ids_for(imp["result"], want, ids)
+    if len(ids) < len(files):                                        # ask the project what it holds
+        ins = c.call(["--project", str(proj), "inspect", "project"], "inspect project")
+        _ids_for(ins["result"], want, ids)
+    placed = []
+    for track, f in files.items():
+        if track not in ids:
+            continue
+        r = c.ex("timeline.place", f"place {track}", item=ids[track], track=track, seconds=0)
+        if r["exit"] == 0:
+            placed.append(track)
+    for mk in tl.get("markers", []):
+        c.ex("playhead.set", "playhead", seconds=float(mk["at_s"]))
+        c.ex("markers.add", f"marker {mk['label']}", target="program", name=mk["label"])
+    caps = tl.get("caption_lines") or []
+    if caps:
+        if c.ex("captions.newTrack", "captions", format="Subtitle", name="Captions", language=tl.get("language", "en"))["exit"] == 0:
+            for cap in caps:
+                c.ex("captions.add", "caption", track="C1", text=cap["text"], seconds=cap["start_s"],
+                     durationSeconds=round(cap["end_s"] - cap["start_s"], 3))
+            c.ex("captions.setTrack", "captions off", track="C1", enabled=False)
+    ok = "V1" in placed and len(placed) == len(files)
+    return {"ok": ok, "status": "project" if ok else f"partial project: placed {placed or 'nothing'} of {list(files)}",
+            "project": str(proj), "items": ids, "placed": placed, "steps": steps}
+
+
+def build(cfg: dict, b: Path, log=print, export: bool = False) -> dict:
+    tl = json.loads((b / "timeline.json").read_text(encoding="utf-8"))
+    ed = b / "edit"
+    ed.mkdir(parents=True, exist_ok=True)
+    exe = find_cli(cfg)
+    if not tl.get("stems"):
+        return {"ok": False, "status": "no stems (rebuild assemble)"}
+    if not exe:
+        return {"ok": False, "status": "filmcraft-cli not found (set engines.editor.filmcraft.cli)"}
+    res = build_project(exe, tl, b, ed / "lesson.fcproj", tl.get("name") or b.parent.name)
+    (ed / "filmcraft-steps.json").write_text(json.dumps(res.pop("steps"), indent=1, ensure_ascii=False), encoding="utf-8")
+    if export and res["ok"]:
+        mp4 = ed / "filmcraft.mp4"
+        preset = cfg.get("engines", {}).get("editor", {}).get("filmcraft", {}).get("preset", "Match Source – Adaptive High Bitrate")
+        r = subprocess.run([exe, "--project", str(ed / "lesson.fcproj"), "export", str(mp4), "--preset", preset],
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
+        res.update(export_ok=r.returncode == 0 and mp4.exists(), export=str(mp4), export_log=r.stderr[-800:])
+    log(f"filmcraft: {res['status']}" + (f", export {'ok' if res.get('export_ok') else 'failed'}" if export else ""))
+    return res

@@ -1,0 +1,584 @@
+{
+  "version": "2.1",
+  "updated": "2026-12-06",
+  "_doc": "Single settings file for the automated pipeline (roadmap v2). Engines are chosen per stage; every engine must also pass the licence gate.",
+  "languages": [
+    "en",
+    "es"
+  ],
+  "guidelines": "config/scripting-guidelines.md",
+  "brand": "plan/brand-direction.md",
+  "formats": {
+    "_doc": "Defaults from plan/duration-research.md. Pick any combination; each lesson is exported for every selected orientation x duration.",
+    "orientation": [
+      "vertical"
+    ],
+    "duration": [
+      "short"
+    ],
+    "short": {
+      "target_s": 60,
+      "min_s": 40,
+      "max_s": 90,
+      "resolution": {
+        "vertical": [
+          1080,
+          1920
+        ],
+        "horizontal": [
+          1920,
+          1080
+        ]
+      }
+    },
+    "micro": {
+      "target_s": 240,
+      "min_s": 180,
+      "max_s": 360,
+      "resolution": {
+        "vertical": [
+          1080,
+          1920
+        ],
+        "horizontal": [
+          1920,
+          1080
+        ]
+      }
+    },
+    "long": {
+      "chapter_max_s": 360,
+      "target_total_s": 720,
+      "max_total_s": 1200,
+      "resolution": {
+        "horizontal": [
+          1920,
+          1080
+        ]
+      }
+    },
+    "fps": 30,
+    "gui_duration_presets": [
+      {
+        "id": "short",
+        "label": "Short · ~60 s (40–90 s)",
+        "target_s": 60,
+        "min_s": 40,
+        "max_s": 90,
+        "orientation": [
+          "vertical",
+          "horizontal"
+        ],
+        "source": "Geoscience Communication 2022 (TikTok ~60 s best reach and engagement)"
+      },
+      {
+        "id": "hook",
+        "label": "Hook clip · 20–40 s",
+        "target_s": 30,
+        "min_s": 20,
+        "max_s": 40,
+        "orientation": [
+          "vertical"
+        ],
+        "source": "under 30 s: high view-through, low engagement; use as teaser"
+      },
+      {
+        "id": "micro",
+        "label": "Micro-lesson · 3–6 min",
+        "target_s": 240,
+        "min_s": 180,
+        "max_s": 360,
+        "orientation": [
+          "horizontal",
+          "vertical"
+        ],
+        "source": "Guo et al. 2014: engagement drops past ~6 min; narrated video 3–6 min"
+      },
+      {
+        "id": "long",
+        "label": "Topic compilation · 12–15 min (chapters ≤ 6 min, max 20)",
+        "target_s": 720,
+        "min_s": 600,
+        "max_s": 1200,
+        "chapter_max_s": 360,
+        "orientation": [
+          "horizontal"
+        ],
+        "source": "Guo 2014 segmenting; UCSD <12 min ideal, ≤20 max"
+      }
+    ],
+    "platform_profiles": {
+      "_doc": "From the social-media playbook. A lesson is exported once per selected profile; validators enforce min/max.",
+      "selected": [
+        "shorts",
+        "reels",
+        "tiktok"
+      ],
+      "shorts": {
+        "orientation": "vertical",
+        "target_s": 60,
+        "min_s": 40,
+        "max_s": 180,
+        "burn_captions": true,
+        "loop_end": true
+      },
+      "reels": {
+        "orientation": "vertical",
+        "target_s": 60,
+        "min_s": 45,
+        "max_s": 180,
+        "burn_captions": true,
+        "loop_end": true
+      },
+      "tiktok": {
+        "orientation": "vertical",
+        "target_s": 70,
+        "min_s": 60,
+        "max_s": 90,
+        "burn_captions": true,
+        "loop_end": true,
+        "_doc": "Creator Rewards pays only on videos >= 60 s"
+      },
+      "youtube_long": {
+        "orientation": "horizontal",
+        "target_s": 720,
+        "min_s": 480,
+        "max_s": 900,
+        "burn_captions": false,
+        "chapters": true
+      }
+    },
+    "fps_audio": 60
+  },
+  "planning": {
+    "objectives_per_lesson": 1,
+    "lessons_per_topic": {
+      "min": 3,
+      "max": 12,
+      "_doc": "the planner splits until each lesson fits one objective in its format window"
+    }
+  },
+  "brain": {
+    "primary": {
+      "engine": "claude",
+      "how": "Claude Code / Agent SDK running on this PC"
+    },
+    "fallback": {
+      "engine": "ollama",
+      "model": "qwen3:8b",
+      "when": [
+        "offline",
+        "budget_exceeded"
+      ]
+    },
+    "chain": [
+      "claude-cli",
+      "claude-sdk",
+      "ollama"
+    ],
+    "_chain_doc": "claude-cli = Claude Code on this PC (its own login); claude-sdk only if ANTHROPIC_API_KEY is set; ollama = local fallback",
+    "models": {
+      "claude-cli": "sonnet",
+      "claude-sdk": "claude-sonnet-5-5",
+      "ollama": "qwen3:8b"
+    },
+    "roles": {
+      "planner": {},
+      "writer": {},
+      "reviewer": {
+        "_doc": "fact-check by a different model than the writer",
+        "models": {
+          "claude-cli": "opus",
+          "claude-sdk": "claude-opus-5-5"
+        }
+      }
+    },
+    "timeout_s": 600
+  },
+  "review_gates": [],
+  "_review_gates_options": [
+    "after_plan",
+    "after_script",
+    "before_export"
+  ],
+  "engines": {
+    "voice": {
+      "default": "drama3",
+      "drama3": {
+        "model": "F:/projects/models/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
+        "runtime": "F:/projects/audio.cpp/build/windows-cuda-release/bin/audiocpp_cli.exe",
+        "cpu_expert_layers": 40,
+        "licence": "fish-audio-community-1.0",
+        "anchors": {
+          "_doc": "channel narrator per language (anchor.wav + anchor.txt transcript); never clone across languages",
+          "en": "library/voices/en/anchor.wav",
+          "es": "library/voices/es/anchor.wav",
+          "default": "library/voices/<lang>/anchor.wav"
+        },
+        "seed": 123
+      }
+    },
+    "music": {
+      "default": "ace-step-1.5",
+      "ace-step-1.5": {
+        "licence": "MIT",
+        "mode": "instrumental",
+        "duck_under_voice_db": -18,
+        "root": "F:/projects/ACE-Step-1.5",
+        "captions": {
+          "curious": "light curious instrumental, soft plucked synths and warm pads, 84 bpm, unobtrusive, no vocals",
+          "uplifting": "uplifting instrumental, gentle piano and soft strings, 96 bpm, positive, no vocals",
+          "focused": "minimal focused ambient instrumental, soft pulses, 76 bpm, no vocals",
+          "calm": "calm ambient instrumental, warm pads, 68 bpm, no vocals"
+        }
+      },
+      "stable-audio-3-medium": {
+        "licence": "stable-audio-community",
+        "enabled": false,
+        "_doc": "opt-in: < US$1M revenue + Stability registration"
+      },
+      "yue2": {
+        "licence": "CC-BY-NC-4.0",
+        "enabled": false,
+        "_doc": "blocked by the licence gate for monetised content"
+      },
+      "daw": {
+        "_doc": "produce or finish music by hand or by script in a DAW; see tools.daw"
+      },
+      "pad": {
+        "licence": "own-synthesis",
+        "_doc": "procedural fallback (pipeline/sound/pad.py), no GPU"
+      }
+    },
+    "visuals": {
+      "default": "manim",
+      "manim": {
+        "version": "0.22.1",
+        "venv": "tools/.venv"
+      },
+      "blender": {
+        "enabled": false
+      },
+      "motion-canvas": {
+        "enabled": false
+      }
+    },
+    "fx": {
+      "sources": [
+        "library",
+        "generate",
+        "web"
+      ],
+      "_doc": "library first (all royalty-free), then one-shot generation, then web with licence provenance",
+      "generate": {
+        "default": "stable-audio-3-small-sfx",
+        "stable-audio-3-small-sfx": {
+          "enabled": true,
+          "use": "one-shot SFX (whooshes, clicks, risers, impacts)",
+          "package": "stable-audio-3",
+          "params_b": 0.6,
+          "licence": "stable-audio-community",
+          "conditions": [
+            "revenue < US$1M incl. affiliates",
+            "register with Stability for commercial use",
+            "Gemma Terms of Use for the bundled T5Gemma encoder"
+          ]
+        },
+        "daw": {
+          "use": "designed FX in FL Studio / SoundCraft, see tools.daw"
+        }
+      }
+    },
+    "editor": {
+      "default": "filmcraft",
+      "filmcraft": {
+        "cli": "filmcraft-cli",
+        "project_ext": ".fcproj",
+        "export": "h264",
+        "licence": "MIT OR Apache-2.0"
+      },
+      "ffmpeg": {
+        "role": "fallback assembler and mixer"
+      }
+    },
+    "thumbnails": {
+      "_doc": "owner choice 2026-12-07: local ComfyUI. Export each workflow with 'Export (API)' into config/comfy/ and type {{prompt}} {{negative}} {{width}} {{height}} where those values go. See config/comfy/README.txt.",
+      "engine": "ming-image-0.2",
+      "comfyui_url": "http://127.0.0.1:8188",
+      "workflows": {
+        "ming-image-0.2": "config/comfy/ming_image_api.json",
+        "minimax-h3-image": "config/comfy/minimax_h3_image_api.json"
+      },
+      "variants": 3,
+      "model_text": true,
+      "size": [
+        1280,
+        720
+      ],
+      "accent": "#FF9F1C"
+    }
+  },
+  "tools": {
+    "daw": {
+      "default": "soundcraft",
+      "fl-studio": {
+        "exe": "C:/Program Files/Image-Line/FL Studio 2025/FL64.exe",
+        "automation": "command-line render: FL64.exe /R /E<formats> <project.flp>",
+        "status": "to-verify",
+        "_doc": "Image-Line forum documents /R (render), /E (format), /F (folder). Some users report it still waits for input; confirm on this PC before unattended use. Exe path is a guess: set the real one."
+      },
+      "soundcraft": {
+        "cli": "soundcraft-cli",
+        "automation": "CLI scripts and --bounce, JSON control port, MCP server",
+        "plugins": [
+          "VST3",
+          "CLAP",
+          "AU (macOS)"
+        ],
+        "licence": "MIT OR Apache-2.0",
+        "status": "to-install"
+      }
+    },
+    "plugins": {
+      "_doc": "VST/CLAP plugins the pipeline may use when processing audio. Each needs a licence verdict in skill/video-creator/references/models-and-licences.md.",
+      "search_paths": [
+        "C:/Program Files/Common Files/VST3",
+        "C:/Program Files/Common Files/CLAP"
+      ],
+      "allowed": [
+        {
+          "name": "Vital",
+          "verdict": "VERIFIED"
+        },
+        {
+          "name": "Valhalla Supermassive",
+          "verdict": "VERIFIED"
+        },
+        {
+          "name": "Airwindows",
+          "verdict": "VERIFIED"
+        },
+        {
+          "name": "Kilohearts Essentials",
+          "verdict": "CONDITIONAL",
+          "note": "check account licence type"
+        },
+        {
+          "name": "TDR Nova",
+          "verdict": "UNVERIFIABLE",
+          "note": "read the installer licence first"
+        }
+      ]
+    },
+    "ffmpeg": "F:/projects/video creator/.zwork/fxbin/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe"
+  },
+  "library": {
+    "root": "F:/projects/video creator/library",
+    "index": "library/index.json",
+    "licence_policy": "royalty-free",
+    "declared_by": "owner 2026-12-06",
+    "_doc": "All library content is royalty-free (owner). Provenance is recorded per folder in LICENCE.json; per-file sidecars are optional (for credits)."
+  },
+  "audio": {
+    "loudness_lufs": {
+      "shorts": -14,
+      "youtube": -14
+    },
+    "true_peak_dbfs": -1.5,
+    "pace": {
+      "_doc": "each language gets only the time it needs: shorten long pauses inside lines; speed up a slow narrator to the target rate (pitch kept); never slow down",
+      "enabled": true,
+      "target_wps": {
+        "en": 2.7,
+        "es": 2.7
+      },
+      "max_speedup": 1.12,
+      "max_pause_s": 0.3
+    },
+    "music_rel_db": -20,
+    "sfx": {
+      "transitions": "whoosh",
+      "rel_db": -14,
+      "_doc": "whoosh | rise | click | pop | impact | none; library/sfx/<kind>*.wav first"
+    },
+    "voice_check": {
+      "enabled": true,
+      "model": "small",
+      "min_match": 0.85,
+      "retakes": 2,
+      "_doc": "after Drama 3: faster-whisper hears each line; a take below min_match is re-voiced with another seed (up to retakes), best take kept; still-bad lines flag the spot-check"
+    }
+  },
+  "licence": {
+    "gate": "pipeline/licence.py",
+    "opt_in": [
+      "fish-audio-community-1.0",
+      "stable-audio-community"
+    ],
+    "_opt_in_options": [
+      "stable-audio-community",
+      "stabilityai-ai-community"
+    ]
+  },
+  "playbook": "plan/social-media-playbook.md",
+  "hooks": {
+    "variants": 3,
+    "max_hook_s": 2.0,
+    "payoff_by_s": 10,
+    "no_intro_cards": true
+  },
+  "variation": {
+    "_doc": "anti-repetition: pick one value per axis per lesson; no two consecutive uploads per account share the same combination",
+    "axes": {
+      "hook_style": [
+        "question",
+        "surprising_result",
+        "myth",
+        "visual_first",
+        "challenge"
+      ],
+      "layout": [
+        "center_stage",
+        "split",
+        "full_bleed",
+        "whiteboard"
+      ],
+      "accent": [
+        "amber",
+        "mint",
+        "coral"
+      ],
+      "pacing": [
+        "calm",
+        "brisk"
+      ],
+      "music_mood": [
+        "curious",
+        "uplifting",
+        "focused",
+        "none"
+      ]
+    },
+    "history_window": 20
+  },
+  "accuracy": {
+    "fact_check": true,
+    "checker": "second_model",
+    "compute_math": true,
+    "sources_per_video": [
+      2,
+      3
+    ],
+    "expert_personas": false
+  },
+  "distribution": {
+    "youtube": {
+      "mode": "multi_audio",
+      "primary_language": "en",
+      "auto_dubbing": false
+    },
+    "tiktok": {
+      "mode": "per_language_account"
+    },
+    "instagram": {
+      "mode": "per_language_account"
+    },
+    "accounts": {
+      "_doc": "owner fills handles",
+      "youtube": {
+        "en": null
+      },
+      "tiktok": {
+        "en": null,
+        "es": null
+      },
+      "instagram": {
+        "en": null,
+        "es": null
+      }
+    }
+  },
+  "publishing": {
+    "enabled": true,
+    "phase": "postiz",
+    "_doc": "package = publish-ready folders; api needs passed audits (YouTube, TikTok)",
+    "flags": {
+      "selfDeclaredMadeForKids": false,
+      "containsSyntheticMedia": "only_if_imitating_real_person",
+      "ai_label": {
+        "instagram": true,
+        "tiktok": true
+      }
+    },
+    "disclosure_line": {
+      "en": "Narration generated with a synthetic voice.",
+      "es": "Narración generada con una voz sintética."
+    },
+    "youtube": {
+      "categoryId": 27,
+      "hashtags_max": 3
+    },
+    "cadence_per_day_per_platform": [
+      1,
+      2
+    ],
+    "spot_check": {
+      "_doc": "owner decision 2026-12-06: production stays automatic; the owner spot-checks before publishing",
+      "first_per_series": 3,
+      "sample_rate": 0.2,
+      "always": [
+        "new_topic",
+        "fact_check_flags",
+        "validator_warnings"
+      ],
+      "unchecked_videos": "held in the publish queue until approved in the GUI"
+    },
+    "postiz": {
+      "_doc": "owner choice 2026-12-07. API key: environment variable POSTIZ_API_KEY (never stored here). Fill accounts with ids from `vc publish --integrations`.",
+      "base_url": "http://localhost:4007/api/public/v1",
+      "_base_url_note": "self-hosted (owner choice 2026-12-07), official docker-compose on this PC. Postiz Cloud would be https://api.postiz.com/public/v1",
+      "utc_offset": "-06:00",
+      "accounts": {
+        "youtube": {
+          "en": null
+        },
+        "tiktok": {
+          "en": null,
+          "es": null
+        },
+        "instagram": {
+          "en": null
+        }
+      },
+      "slots": {
+        "youtube": [
+          "18:30"
+        ],
+        "tiktok": [
+          "19:15"
+        ],
+        "instagram": [
+          "20:00"
+        ]
+      },
+      "public_url": "https://postiz.sinwav.es"
+    }
+  },
+  "analytics": {
+    "enabled": false,
+    "db": "data/analytics.sqlite",
+    "pull": "daily",
+    "feedback": "weekly"
+  },
+  "qa": {
+    "asr": true,
+    "asr_min": 0.8,
+    "_doc": "ASR runs only if faster-whisper is installed"
+  },
+  "channel": {
+    "name": "Sinwave",
+    "domain": "sinwav.es",
+    "_doc": "audio & music education channel (owner 2026-12-07)",
+    "domain_expires": "2027-12-01"
+  }
+}

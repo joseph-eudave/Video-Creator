@@ -1,0 +1,12 @@
+{
+  "project": "demo",
+  "title": "Demo — sidechain compression, audibly",
+  "tier": "T0",
+  "platforms": ["youtube", "shorts"],
+  "voice_model": "models/voice.onnx",
+  "style": {
+    "tone": "dry, concrete, no hype",
+    "length_target_s": 300,
+    "captions": "burned for vertical, sidecar for 16:9"
+  }
+}

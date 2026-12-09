@@ -1,0 +1,1 @@
+"""Publishing connectors (Postiz)."""
