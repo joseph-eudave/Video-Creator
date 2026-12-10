@@ -10,6 +10,7 @@ $src = Join-Path $projects 'audio.cpp'
 $commit = '4faef969850e2dd485e717fe2159875b91cfa3dc'
 Start-Transcript -Path (Join-Path $logs 'build-here.log') -Force | Out-Null
 try {
+  $env:CUDA_PATH = [Environment]::GetEnvironmentVariable('CUDA_PATH','Machine')
   $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User') + ";$env:LOCALAPPDATA\Microsoft\WinGet\Links"
   Write-Host "== 1/2 source: $src" -ForegroundColor Cyan
   if (-not (Test-Path (Join-Path $src '.git'))) { git clone https://github.com/0xShug0/audio.cpp.git $src }
@@ -24,21 +25,19 @@ try {
   $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
   if (-not $vs) { throw 'Visual Studio with "Desktop development with C++" is needed' }
   Write-Host "Using Visual Studio: $vs"
-  # CUDA's cudafe++ crashes (0xC0000005) with MSVC 14.51+ (VS 2026 updates); 14.50.x works.
-  # Build with the newest 14.50 toolset through a patched copy of audio.cpp's build script.
-  $good = Get-ChildItem "$vs\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '14.50.*' } |
-          Sort-Object Name -Descending | Select-Object -First 1
-  if (-not $good) {
-    throw ('MSVC 14.50 is not installed (CUDA crashes with the newer 14.5x compilers). Open Visual Studio Installer > Modify > ' +
-           'Individual components, search "14.50", tick "MSVC v14.50 ... x64/x86 build tools", install, then run this again.')
+  # Newest MSVC (14.51+, VS 2026 updates) needs CUDA 13.4+: its STL refuses older CUDA (STL1002) and CUDA 13.3's
+  # cudafe++ crashes on it. With CUDA 13.4+ the stock build script is used; with older CUDA, a 14.50 toolset.
+  $nvcc = Join-Path $env:CUDA_PATH 'bin\nvcc.exe'
+  $cudaVer = if (Test-Path $nvcc) { [version](((& $nvcc --version) -join ' ') -replace '.*release (\d+\.\d+).*', '$1') } else { [version]'0.0' }
+  Write-Host "CUDA: $cudaVer ($env:CUDA_PATH)"
+  $script = '.\scripts\build_windows.ps1'
+  $newest = Get-ChildItem "$vs\VC\Tools\MSVC" -Directory | Sort-Object Name -Descending | Select-Object -First 1
+  if ($cudaVer -lt [version]'13.4' -and $newest.Name -notlike '14.50.*') {
+    throw ("CUDA $cudaVer cannot build with MSVC $($newest.Name): install CUDA Toolkit 13.4 or newer " +
+           '(developer.nvidia.com/cuda-downloads), then run this again.')
   }
-  Write-Host "Using MSVC toolset: $($good.Name)"
-  $bw = Get-Content -Raw .\scripts\build_windows.ps1
-  $bw = $bw.Replace('"$VsInstall\VC\Tools\MSVC\*\bin\Hostx64\x64\cl.exe"', ('"$VsInstall\VC\Tools\MSVC\' + $good.Name + '\bin\Hostx64\x64\cl.exe"'))
-  if ($bw -notmatch [regex]::Escape($good.Name)) { throw 'could not pin the MSVC toolset in build_windows.ps1' }
-  Set-Content -Encoding UTF8 .\scripts\build_windows.msvc1450.ps1 $bw
   $ErrorActionPreference = 'Continue'
-  & .\scripts\build_windows.msvc1450.ps1 -Preset windows-cuda-release -ModelSet custom -Models fish_drama3 -Target audiocpp_cli `
+  & $script -Preset windows-cuda-release -ModelSet custom -Models fish_drama3 -Target audiocpp_cli `
     -Jobs $env:NUMBER_OF_PROCESSORS -CudaArchitectures 86 -VsInstall $vs 2>&1 | Tee-Object -FilePath (Join-Path $logs 'build-here-cmake.log')
   $ErrorActionPreference = 'Stop'
   Pop-Location
