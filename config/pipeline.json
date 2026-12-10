@@ -607,5 +607,11 @@
     "domain": "sinwav.es",
     "_doc": "audio & music education channel (owner 2026-12-07)",
     "domain_expires": "2027-12-01"
+  },
+  "captions": {
+    "_doc": "caption files in each publish package (.srt and .vtt): short cues, timed by the narrator's words when faster-whisper is installed (word_timing asr), else by text length",
+    "max_chars": 42,
+    "max_lines": 2,
+    "word_timing": "asr"
   }
 }

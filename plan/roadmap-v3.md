@@ -31,10 +31,13 @@ tool before building one; check its licence (monetised channel); nothing publish
 - [x] Glossary check for EN/ES terms (already in `brain/glossary.py`)
 - [ ] Owner: run `vc eval --lang en es` once on the PC to get the first baseline
 
-## Phase 3: formats
-- [ ] Horizontal and vertical output from one build; long-form with chapters from micro-lessons
-- [ ] Word-level captions with WhisperX and pysubs2
-- [ ] QA loudness target per format
+## Phase 3: formats (PR #4)
+- [x] Horizontal copy from the same build (`landscape` stage: re-render in 16:9, reuse the finished mix)
+- [x] `vc compile`: long-form video with YouTube chapters from a topic's lessons
+- [x] Captions: short cues (2 x 42 characters) as .srt and .vtt, timed by faster-whisper word timestamps
+      (already installed for QA) instead of WhisperX; no new dependency
+- [x] Loudness target per platform (quietest selected target wins) for assemble and QA
+- [ ] Postiz picks the horizontal file for horizontal platforms (Phase 7)
 
 ## Phase 4: audio
 - [ ] TTS fallback adapter (Qwen3-TTS or VoxCPM2) behind the Drama 3 interface

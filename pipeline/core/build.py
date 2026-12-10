@@ -34,7 +34,8 @@ from .gpulock import gpu_lock
 sys.path.insert(0, str(config.ROOT / "pipeline"))
 import licence as licence_gate  # noqa: E402
 
-STAGES = ["voice", "demo", "pace", "timing", "music", "sfx", "visuals", "assemble", "edit", "deliver", "qa", "licence", "package"]
+STAGES = ["voice", "demo", "pace", "timing", "music", "sfx", "visuals", "assemble", "landscape", "edit", "deliver", "qa",
+          "licence", "package"]
 
 DRAMA3_SOURCE = "https://huggingface.co/Jmica/Drama-3-GGUF/blob/main/LICENSE"
 
@@ -489,9 +490,16 @@ class Visuals(Stage):
         return params, inputs, [L.build_dir(lang) / "render.mp4"]
 
     def run(self, ctx, L, lang, log):
+        f, cls, orient = self._spec(L)
+        b = L.build_dir(lang)
+        found = self.render(ctx, L, lang, log, orient, b / "media", f"{cls}_{lang}")
+        shutil.copy2(found, b / "render.mp4")
+        return {"render": str(found)}
+
+    def render(self, ctx, L, lang, log, orientation: str, media: Path, name: str) -> Path:
+        """Render the lesson scene in one orientation; returns the mp4 Manim wrote."""
         f, cls, _ = self._spec(L)
         b = L.build_dir(lang)
-        media = b / "media"
         # equations: one shared LaTeX->SVG cache, so a formula rendered once never needs LaTeX again
         tex_dir = config.ROOT / "library" / "tex-cache"
         tex_dir.mkdir(parents=True, exist_ok=True)
@@ -501,10 +509,9 @@ class Visuals(Stage):
         no_latex = [t for t in ("latex", "dvisvgm") if not config.find_tool(t)]
         if no_latex:
             log(f"note: {', '.join(no_latex)} not found; equations must already be in library/tex-cache")
-        name = f"{cls}_{lang}"
         env = dict(os.environ, VC_LANG=lang, VC_SCRIPT=str(L.script_file(lang)),
                    VC_TIMING=str(b / "timing.json"), PYTHONIOENCODING="utf-8",
-                   VC_ORIENTATION=self._spec(L)[2], VC_VARIATION=json.dumps(L.spec.get("variation", {})),
+                   VC_ORIENTATION=orientation, VC_VARIATION=json.dumps(L.spec.get("variation", {})),
                    VC_DEMO_DIR=str(_demo_dir(L, lang)))
         cmd = [config.render_python(ctx.cfg), "-m", "manim", "-qh", "--fps", str(_fps(ctx, L, lang)),
                str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
@@ -519,8 +526,25 @@ class Visuals(Stage):
         found = sorted(media.rglob(f"{name}.mp4"), key=lambda p: p.stat().st_mtime)
         if not found:
             raise RuntimeError(f"manim wrote no {name}.mp4 under {media}")
-        shutil.copy2(found[-1], b / "render.mp4")
-        return {"render": str(found[-1])}
+        return found[-1]
+
+
+def _lufs(ctx: Ctx) -> float:
+    """Loudness target for this topic's platforms: audio.loudness_lufs by profile name, then "default", then -14.
+    With several platforms the quietest target wins, so no platform turns the video down."""
+    table = ctx.cfg.get("audio", {}).get("loudness_lufs", {})
+    names = list(config.profiles(ctx.cfg, ctx.topic.get("profiles")))
+    vals = [float(table[n]) for n in names if n in table]
+    return min(vals) if vals else float(table.get("default", table.get("shorts", -14)))
+
+
+def _wants_horizontal(ctx: Ctx) -> bool:
+    """A horizontal copy is made when a selected platform is horizontal, formats.orientation lists it,
+    or the topic asks for a long-form compilation."""
+    profs = config.profiles(ctx.cfg, ctx.topic.get("profiles"))
+    return ("horizontal" in ctx.cfg.get("formats", {}).get("orientation", [])
+            or any(p.get("orientation") == "horizontal" for p in profs.values())
+            or bool(ctx.topic.get("long_form")))
 
 
 class Assemble(Stage):
@@ -528,8 +552,7 @@ class Assemble(Stage):
 
     def plan(self, ctx, L, lang):
         a = ctx.cfg.get("audio", {})
-        params = {"lufs": a.get("loudness_lufs", {}).get("shorts", -14), "true_peak": a.get("true_peak_dbfs", -1.5),
-                  "music": None}
+        params = {"lufs": _lufs(ctx), "true_peak": a.get("true_peak_dbfs", -1.5), "music": None}
         b = L.build_dir(lang)
         params["music_rel_db"] = ctx.cfg.get("audio", {}).get("music_rel_db", -20)
         return params, [b / "render.mp4", b / "timing.json", *_paced_wavs(L, lang), *_demo_wavs(L, lang),
@@ -549,6 +572,47 @@ class Assemble(Stage):
                             script=L.script(lang), name=f"{L.id}-{lang}")
         outs[1].write_text(json.dumps(tl, indent=1, ensure_ascii=False), encoding="utf-8")
         return res
+
+
+class Landscape(Stage):
+    """Horizontal (16:9) copy of a vertical lesson for YouTube long-form and compilations: the beat scene is
+    rendered again in landscape (it lays out relative to the frame) and gets the finished mix from master.mp4,
+    so the sound is identical and nothing is mixed twice. Lessons with their own scene.py are left vertical."""
+    name = "landscape"
+    gpu = True
+
+    def plan(self, ctx, L, lang):
+        b = L.build_dir(lang)
+        vis = STAGE_OBJS["visuals"]
+        f, cls, orient = vis._spec(L)
+        on = _wants_horizontal(ctx) and orient == "vertical" and f == vis.GENERIC
+        if not on:
+            return {"enabled": False}, [], [b / "landscape.json"]
+        params = {"enabled": True, "fps": _fps(ctx, L, lang), "variation": L.spec.get("variation", {}),
+                  "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version")}
+        return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \
+            [b / "landscape.json", b / "master-h.mp4"]
+
+    def run(self, ctx, L, lang, log):
+        params, ins, outs = self.plan(ctx, L, lang)
+        b = L.build_dir(lang)
+        if not params["enabled"]:
+            outs[0].write_text(json.dumps({"enabled": False}), encoding="utf-8")
+            return {"enabled": False}
+        vis = STAGE_OBJS["visuals"]
+        cls = vis._spec(L)[1]
+        render = vis.render(ctx, L, lang, log, "horizontal", b / "media-h", f"{cls}_{lang}_h")
+        mux_audio(ctx.ffmpeg(), render, b / "master.mp4", outs[1])
+        info = {"enabled": True, "file": str(outs[1]), "seconds": round(audio.probe_seconds(ctx.ffmpeg(), outs[1]), 2)}
+        outs[0].write_text(json.dumps(info, indent=2), encoding="utf-8")
+        return info
+
+
+def mux_audio(ffmpeg: str, video: Path, audio_from: Path, out: Path) -> None:
+    """Picture from one file, sound from another, no re-encode; stops at the shorter of the two."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run([ffmpeg, "-y", "-v", "error", "-i", str(video), "-i", str(audio_from), "-map", "0:v:0", "-map", "1:a:0",
+                    "-c", "copy", "-shortest", "-movflags", "+faststart", str(out)], check=True)
 
 
 class Edit(Stage):
@@ -590,7 +654,7 @@ class Deliver(Stage):
         profs = config.profiles(ctx.cfg, ctx.topic.get("profiles"))
         params = {"profiles": profs}
         b = L.build_dir(lang)
-        return params, [b / "master.mp4"], [ctx.out_dir / f"{L.id}-{lang}.mp4", b / "deliver.json"]
+        return params, [b / "master.mp4", b / "landscape.json"], [ctx.out_dir / f"{L.id}-{lang}.mp4", b / "deliver.json"]
 
     def run(self, ctx, L, lang, log):
         params, ins, outs = self.plan(ctx, L, lang)
@@ -607,6 +671,9 @@ class Deliver(Stage):
         outs[0].parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ins[0], outs[0])
         info = {"seconds": round(secs, 2), "profiles": checks, "file": str(outs[0])}
+        hz = L.build_dir(lang) / "master-h.mp4"
+        if _read_json(ins[1]).get("enabled") and hz.exists():
+            info["file_horizontal"] = str(shutil.copy2(hz, ctx.out_dir / f"{L.id}-{lang}-h.mp4"))
         outs[1].write_text(json.dumps(info, indent=2), encoding="utf-8")
         return info
 
@@ -619,7 +686,7 @@ class Qa(Stage):
         a = ctx.cfg.get("audio", {})
         q = ctx.cfg.get("qa", {})
         b = L.build_dir(lang)
-        params = {"lufs": a.get("loudness_lufs", {}).get("shorts", -14), "tp": a.get("true_peak_dbfs", -1.5),
+        params = {"lufs": _lufs(ctx), "tp": a.get("true_peak_dbfs", -1.5),
                   "asr": q.get("asr", True), "asr_min": q.get("asr_min", 0.8)}
         return params, [b / "master.mp4", L.script_file(lang)], [b / "qa.json"]
 
@@ -694,6 +761,13 @@ class Licence(Stage):
         return {"records": result["records"]}
 
 
+def _read_json(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
 def _read_ok(path: Path) -> bool:
     """True when a QA file is missing or passed."""
     try:
@@ -712,14 +786,24 @@ class Package(Stage):
         b = L.build_dir(lang)
         pub = ctx.cfg.get("publishing", {})
         params = {"profiles": list(config.profiles(ctx.cfg, ctx.topic.get("profiles"))), "flags": pub.get("flags"),
-                  "disclosure": pub.get("disclosure_line", {}).get(lang), "youtube": pub.get("youtube")}
+                  "disclosure": pub.get("disclosure_line", {}).get(lang), "youtube": pub.get("youtube"),
+                  "captions": {"max_chars": 42, "max_lines": 2, "word_timing": "asr", **ctx.cfg.get("captions", {})}}
         outs = [ctx.out_dir / "publish" / f"{L.id}-{lang}" / "package.json"]
-        return params, [b / "master.mp4", b / "timing.json", L.script_file(lang)], outs
+        return params, [b / "master.mp4", b / "timing.json", L.script_file(lang), b / "landscape.json"], outs
 
     @staticmethod
-    def _srt_time(t):
-        ms = int(round(t * 1000))
-        return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+    def caption_cues(timing: dict, script: dict, words: dict | None, opts: dict) -> list[dict]:
+        """Cues in video time. words: segment id -> word (start, end) times inside that take, or None."""
+        from . import captions
+        by_id = {s["id"]: s for s in script["segments"]}
+        lead = timing.get("lead_in_s", 0.15)
+        segs = []
+        for t in timing["segments"]:
+            start = t["start_s"] + lead
+            w = (words or {}).get(t["id"])
+            segs.append({"start": start, "end": start + t["speech_s"] + 0.1, "text": by_id[t["id"]]["narration"].strip(),
+                         "words": [(start + a, start + b) for a, b in w] if w else None})
+        return captions.cues(segs, opts.get("max_chars", 42), opts.get("max_lines", 2))
 
     def run(self, ctx, L, lang, log):
         params, ins, outs = self.plan(ctx, L, lang)
@@ -727,17 +811,23 @@ class Package(Stage):
         timing = json.loads(ins[1].read_text(encoding="utf-8"))
         d = outs[0].parent
         d.mkdir(parents=True, exist_ok=True)
-        # captions
-        lines = []
-        by_id = {s["id"]: s for s in script["segments"]}
-        for i, t in enumerate(timing["segments"], start=1):
-            start = t["start_s"] + timing.get("lead_in_s", 0.15)
-            end = start + t["speech_s"] + 0.1
-            lines += [str(i), f"{self._srt_time(start)} --> {self._srt_time(end)}", by_id[t["id"]]["narration"].strip(), ""]
-        (d / f"{L.id}-{lang}.srt").write_text("\n".join(lines), encoding="utf-8")
+        # captions: short cues (2 lines of 42 characters), timed by the narrator's words when faster-whisper is there
+        from . import captions
+        words = None
+        if params["captions"].get("word_timing") == "asr":
+            words = {s["id"]: captions.words_for(w, lang) for s, w in zip(script["segments"], _paced_wavs(L, lang)) if w.exists()}
+            if not any(words.values()):
+                words = None
+                log("captions: timed by text length (install faster-whisper for word timing)")
+        cs = self.caption_cues(timing, script, words, params["captions"])
+        (d / f"{L.id}-{lang}.srt").write_text(captions.srt(cs), encoding="utf-8")
+        (d / f"{L.id}-{lang}.vtt").write_text(captions.vtt(cs), encoding="utf-8")
         # video + cover (frame at the end of the first beat: the hook's key visual)
         video = d / f"{L.id}-{lang}.mp4"
         shutil.copy2(ins[0], video)
+        video_h = None
+        if _read_json(ins[3]).get("enabled") and (L.build_dir(lang) / "master-h.mp4").exists():
+            video_h = Path(shutil.copy2(L.build_dir(lang) / "master-h.mp4", d / f"{L.id}-{lang}-h.mp4"))
         cover_t = max(0.5, timing["segments"][0]["fit_s"] - 0.3)
         subprocess.run([ctx.ffmpeg(), "-y", "-v", "error", "-ss", f"{cover_t:.2f}", "-i", str(ins[0]),
                         "-frames:v", "1", str(d / "cover.jpg")], check=True)
@@ -768,7 +858,8 @@ class Package(Stage):
         (d / "description.txt").write_text("\n".join(desc) + ("\n\n" + " ".join(tags) if tags else ""), encoding="utf-8")
         checks = script.get("checks", {})
         pkg = {"lesson": L.id, "language": lang, "title": title, "hashtags": tags, "video": video.name,
-               "captions": f"{L.id}-{lang}.srt", "cover": "cover.jpg", "platforms": params["profiles"],
+               "captions": f"{L.id}-{lang}.srt", "captions_vtt": f"{L.id}-{lang}.vtt",
+               "video_horizontal": video_h.name if video_h else None, "cover": "cover.jpg", "platforms": params["profiles"],
                "youtube": {**(params["youtube"] or {}), "defaultLanguage": lang, "defaultAudioLanguage": lang},
                "flags": params["flags"], "script_checks_ok": checks.get("ok", True),
                "needs_attention": (not checks.get("ok", True)) or bool(checks.get("review_flags"))
@@ -783,7 +874,7 @@ class Package(Stage):
         return {"folder": str(d), "needs_attention": pkg["needs_attention"]}
 
 
-STAGE_OBJS = {s.name: s for s in (Voice(), Demo(), Pace(), Timing(), Music(), Sfx(), Visuals(), Assemble(), Edit(), Deliver(), Qa(), Licence(), Package())}
+STAGE_OBJS = {s.name: s for s in (Voice(), Demo(), Pace(), Timing(), Music(), Sfx(), Visuals(), Assemble(), Landscape(), Edit(), Deliver(), Qa(), Licence(), Package())}
 
 
 # ----------------------------------------------------------------------------- runner

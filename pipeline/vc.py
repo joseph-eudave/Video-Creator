@@ -4,6 +4,7 @@
     python pipeline/vc.py plan "How noise-cancelling headphones work" --lessons 5
     python pipeline/vc.py write topics/how-noise-cancelling-headphones-work
     python pipeline/vc.py check topics/fourier                    script rules only
+    python pipeline/vc.py compile topics/fourier --lang en        long-form video with chapters (horizontal)
     python pipeline/vc.py eval --lang en                          golden-set eval of the brain (uses Claude)
     python pipeline/vc.py build topics/fourier                    every lesson x language
     python pipeline/vc.py build topics/fourier --lang es           one language
@@ -127,6 +128,17 @@ def cmd_check(a) -> int:
         for w in r["warnings"]:
             print(f"       note:  {w}")
     return 0 if all(r["ok"] for r in rows) else 1
+
+
+def cmd_compile(a) -> int:
+    """Join a topic's lessons into one long-form video with YouTube chapters."""
+    from core import compile as comp
+    r = comp.compile_topic(Path(a.topic), a.lang, a.orientation)
+    print(f"{r['file']} ({r['seconds'] / 60:.1f} min, joined by {r['joined']})\nchapters for the description:")
+    print("\n".join("  " + c for c in r["chapters"]))
+    for p in r["problems"]:
+        print(f"note: {p}")
+    return 0
 
 
 def cmd_eval(a) -> int:
@@ -341,6 +353,10 @@ def main(argv=None) -> int:
     th.add_argument("--topic")
     th.add_argument("--force", action="store_true")
     th.add_argument("--engine", choices=["ming-image-0.2", "minimax-h3-image"])
+    co = sub.add_parser("compile", help="join a topic's lessons into one long-form video with chapters")
+    co.add_argument("topic")
+    co.add_argument("--lang", default="en")
+    co.add_argument("--orientation", choices=["horizontal", "vertical"], default="horizontal")
     ev = sub.add_parser("eval", help="write the golden lessons and score them (uses Claude; compare prompt changes)")
     ev.add_argument("--lang", nargs="+")
     ev.add_argument("--lesson", nargs="+", help="golden lesson ids, e.g. g01-octave")
@@ -348,7 +364,7 @@ def main(argv=None) -> int:
     c.add_argument("topic")
     a = ap.parse_args(argv)
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "new": cmd_new, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs}[a.cmd](a)
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "new": cmd_new, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs}[a.cmd](a)
 
 
 if __name__ == "__main__":
