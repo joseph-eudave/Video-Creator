@@ -177,6 +177,8 @@
       "ollama"
     ],
     "_chain_doc": "claude-cli = Claude Code on this PC (its own login); claude-sdk only if ANTHROPIC_API_KEY is set; ollama = local fallback",
+    "structured_output": true,
+    "_structured_output_doc": "pass each reply's JSON Schema to claude -p (--json-schema) and Ollama; replies are checked against it either way, with one retry",
     "models": {
       "claude-cli": "sonnet",
       "claude-sdk": "claude-sonnet-5-5",

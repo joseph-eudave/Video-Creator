@@ -22,11 +22,14 @@ tool before building one; check its licence (monetised channel); nothing publish
 - [x] `CLAUDE.md`, `.claude/` hooks, permissions, skills and review agents
 - [x] Removed `pipeline/patches/` (already applied; rerunning would break build.py)
 
-## Phase 2: brain quality
-- [ ] Structured output: Pydantic models plus `claude -p --json-schema`, one retry with the error
-- [ ] Fact-check pass in both languages, with sources; review gates before voice
-- [ ] Golden set of scripts and an eval run (promptfoo or DeepEval) to compare prompt changes
-- [ ] Glossary check for EN/ES terms
+## Phase 2: brain quality (PR #3)
+- [x] Structured output: JSON Schemas (`brain/schemas.py`) sent with `claude -p --json-schema` and to Ollama,
+      every reply checked, one retry with the exact problems (plain schemas instead of Pydantic: no new dependency)
+- [x] Fact-check in every language, rechecked after a revision; open flags mark the package for the spot-check
+- [x] Golden set (`evals/golden.json`) and `vc eval` scoring with the pipeline's own checks
+      (promptfoo/DeepEval later if LLM-judged scores are needed)
+- [x] Glossary check for EN/ES terms (already in `brain/glossary.py`)
+- [ ] Owner: run `vc eval --lang en es` once on the PC to get the first baseline
 
 ## Phase 3: formats
 - [ ] Horizontal and vertical output from one build; long-form with chapters from micro-lessons

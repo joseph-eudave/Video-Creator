@@ -50,6 +50,7 @@ def _lesson_context(title: str) -> str:
 
 
 def draft(item: dict) -> dict:
+    from brain import schemas
     from brain.llm import Brain
     prompt = f"""A viewer commented on the video "{item['video_title']}".
 
@@ -65,7 +66,7 @@ Decide:
 - "needs_owner": business, sponsorship, collaboration, personal questions about the creator, legal or medical topics.
 - "skip": spam, abuse, bots, self-promotion, or nothing to answer.
 Return JSON: {{"action": "reply|needs_owner|skip", "reply": "...", "why": "few words"}}"""
-    r = Brain(config.load(), "writer", log=lambda *_: None).ask_json(prompt, SYSTEM)
+    r = Brain(config.load(), "writer", log=lambda *_: None).ask_json(prompt, SYSTEM, schemas.INBOX_REPLY)
     act = r.get("action") if r.get("action") in ("reply", "needs_owner", "skip") else "needs_owner"
     return {"status": {"reply": "drafted", "needs_owner": "needs you", "skip": "skipped"}[act],
             "draft": (r.get("reply") or "").strip()[:500] if act == "reply" else "", "why": r.get("why", "")}

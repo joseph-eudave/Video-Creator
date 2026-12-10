@@ -4,6 +4,7 @@
     python pipeline/vc.py plan "How noise-cancelling headphones work" --lessons 5
     python pipeline/vc.py write topics/how-noise-cancelling-headphones-work
     python pipeline/vc.py check topics/fourier                    script rules only
+    python pipeline/vc.py eval --lang en                          golden-set eval of the brain (uses Claude)
     python pipeline/vc.py build topics/fourier                    every lesson x language
     python pipeline/vc.py build topics/fourier --lang es           one language
     python pipeline/vc.py build topics/fourier --stage visuals     one stage (and nothing else)
@@ -126,6 +127,26 @@ def cmd_check(a) -> int:
         for w in r["warnings"]:
             print(f"       note:  {w}")
     return 0 if all(r["ok"] for r in rows) else 1
+
+
+def cmd_eval(a) -> int:
+    """Write the golden lessons (evals/golden.json) and score them, to compare prompt or model changes."""
+    from brain import evalset
+    r = evalset.run(config.load(), langs=a.lang, only=a.lesson)
+    for row in r["rows"]:
+        if "error" in row:
+            print(f"FAIL {row['lesson']} {row['lang']}: {row['error']}")
+            continue
+        why = [f"{row['errors']} rule errors"] * (not row["rules_ok"]) + [f"{row['flags_open']} open fact flags"] * bool(row["flags_open"]) \
+            + [f"missing {m}" for m in row["missing"]] + [f"says '{w}'" for w in row["wrong"]]
+        print(f"{'OK  ' if row['pass'] else 'FAIL'} {row['lesson']} {row['lang']}: {row['words']} words"
+              + (f" ({'; '.join(why)})" if why else ""))
+    s = r["summary"]
+    print(f"\npassed {s['passed']}/{s['scripts']}; fact flags before revision {s['flags_first']}, still open {s['flags_open']}")
+    for c in r["changes"]:
+        print(f"  vs last run: {c}")
+    print(f"run kept in {r['dir']}")
+    return 0 if s["passed"] == s["scripts"] else 1
 
 
 def cmd_new(a) -> int:
@@ -320,11 +341,14 @@ def main(argv=None) -> int:
     th.add_argument("--topic")
     th.add_argument("--force", action="store_true")
     th.add_argument("--engine", choices=["ming-image-0.2", "minimax-h3-image"])
+    ev = sub.add_parser("eval", help="write the golden lessons and score them (uses Claude; compare prompt changes)")
+    ev.add_argument("--lang", nargs="+")
+    ev.add_argument("--lesson", nargs="+", help="golden lesson ids, e.g. g01-octave")
     c = sub.add_parser("check", help="run the script rules on every lesson")
     c.add_argument("topic")
     a = ap.parse_args(argv)
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "new": cmd_new, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs}[a.cmd](a)
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "new": cmd_new, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs}[a.cmd](a)
 
 
 if __name__ == "__main__":
