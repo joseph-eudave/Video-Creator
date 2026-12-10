@@ -38,6 +38,8 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
   `pipeline/engines/`; the stage only builds the command. SFX: library first, then a generated sound (when
   `engines.fx.generate` is enabled; cached in `library/sfx/generated` with a `.licence.json` sidecar), then the
   procedural one-shots in `sound/sfx.py`.
+- Edit stage: `timeline.json` -> `edit/lesson.otio` (`core/otio_export.py`, plain OTIO JSON, opens in Kdenlive
+  25.04+) and FilmCraft `.fcproj` (`engines/filmcraft.py`; command ids in `config/filmcraft-commands.json`).
 - Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
   `visuals/beats.py`. Math expression strings always go through `visuals/safe_expr.py`.
 - After the build: `publish/thumbs.py` (ComfyUI), `publish/postiz.py` (schedule), `publish/inbox.py` (comment

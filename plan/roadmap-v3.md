@@ -45,8 +45,8 @@ tool before building one; check its licence (monetised channel); nothing publish
 - [x] ACE-Step adapter test; SFX engine (MOSS-SoundEffect) with licence check: Apache-2.0, off until set up
 
 ## Phase 5: editing
-- [ ] OpenTimelineIO export so Kdenlive (26.04) can open the edit
-- [ ] `filmcraft-commands.json` documented and tested
+- [x] OpenTimelineIO export so Kdenlive (26.04) can open the edit: edit/lesson.otio every build
+- [x] `filmcraft-commands.json` documented and tested
 
 ## Phase 6: GUI and jobs
 - [ ] NiceGUI front end; SqliteHuey job queue; Windows Job Objects so cancelled renders stop

@@ -13,12 +13,15 @@
 - Phase 4 PR `feat/phase4-audio`: voice cache key holds the sampling (first build after merge re-voices every
   lesson once), Qwen3-TTS fallback voice and MOSS-SoundEffect generated SFX (both Apache-2.0, both off until
   their venvs exist: setup lines at the top of `pipeline/engines/qwen3_tts.py` and `moss_sfx.py`).
+- Phase 5 PR `feat/phase5-editing`: every build writes `edit/lesson.otio` for Kdenlive (stems or clips
+  layout); FilmCraft command ids moved to `config/filmcraft-commands.json`.
 
 ## Next
 1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
 2. Owner, optional: set up the Qwen3-TTS venv, then `engines.voice.fallback = "qwen3-tts"`; set up MOSS and
    `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
-3. Phase 5: OTIO export so Kdenlive opens the edit; document and test `filmcraft-commands.json`.
+3. Owner: open one lesson's `build/<lang>/edit/lesson.otio` in Kdenlive (File > Import > OpenTimelineIO).
+4. Phase 6: NiceGUI, SqliteHuey job queue, Windows Job Objects.
 
 ## Gotchas
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
