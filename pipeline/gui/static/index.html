@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="vc-token" content="__VC_TOKEN__">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>video creator</title>
 <style>
@@ -194,7 +195,8 @@
 <script>
 const $ = s => document.querySelector(s);
 let S = null, openJob = null, reviewKey = null;
-const api = (p, body) => fetch(p, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {}).then(r => r.json());
+const VC_TOKEN = document.querySelector('meta[name=vc-token]').content;
+const api = (p, body) => fetch(p, body ? {method:'POST', headers:{'Content-Type':'application/json', 'X-VC-Token': VC_TOKEN}, body:JSON.stringify(body)} : {}).then(r => r.json());
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {

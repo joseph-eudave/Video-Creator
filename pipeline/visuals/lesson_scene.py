@@ -77,16 +77,7 @@ else:
     STAGE_W, STAGE_H, STAGE_Y, CAP_Y, TITLE_Y, WRAP = 12.0, 5.2, 0.3, -3.2, 3.4, 60
 config.background_color = BG
 
-SAFE_NAMES = {k: getattr(np, k) for k in ("sin", "cos", "tan", "exp", "log", "sqrt", "abs", "pi", "e",
-                                          "sinh", "cosh", "tanh", "arctan", "floor", "sign", "maximum", "minimum")}
-
-
-def f_of(expr: str):
-    code = compile(str(expr).replace("^", "**"), "<expr>", "eval")
-    for name in code.co_names:
-        if name not in SAFE_NAMES and name != "x":
-            raise ValueError(f"name {name!r} not allowed in expr {expr!r}")
-    return lambda x: float(eval(code, {"__builtins__": {}}, {**SAFE_NAMES, "x": x}))
+from safe_expr import SAFE_NAMES, f_of  # noqa: E402,F401 - expression strings -> functions, allow-listed
 
 
 _GLYPHS = {"⅐": "1/7", "⅑": "1/9", "⅒": "1/10", "⅙": "1/6", "⅛": "1/8", "⅚": "5/6", "⅜": "3/8", "⅝": "5/8",

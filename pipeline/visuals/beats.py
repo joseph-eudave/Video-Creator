@@ -64,9 +64,12 @@ def _expr_ok(expr: str) -> str | None:
     if bad:
         return f"names not allowed: {', '.join(sorted(bad))}"
     try:
-        compile(str(expr).replace("^", "**"), "<expr>", "eval")
+        import safe_expr                                   # same allow-list the scene uses at render time
+        safe_expr.check(expr)
     except SyntaxError as e:
         return f"syntax: {e.msg}"
+    except ValueError as e:
+        return str(e)
     return None
 
 
