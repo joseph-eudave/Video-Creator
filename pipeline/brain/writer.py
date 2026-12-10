@@ -36,6 +36,63 @@ def length_window(cfg: dict, names: list[str] | None) -> tuple[int, int, int]:
     return lo, target, hi
 
 
+def _profile_defs(cfg: dict) -> dict[str, dict]:
+    pp = cfg.get("formats", {}).get("platform_profiles", {})
+    return {k: v for k, v in pp.items() if isinstance(v, dict) and not k.startswith("_")}
+
+
+def resolve_length(cfg: dict, preset_id: str, profiles: list[str] | None, lessons: int | None = None) -> dict:
+    """Lesson length, platforms and orientation for a GUI length preset.
+
+    Before, the preset's seconds were clamped into the window every selected platform accepts, so with the
+    default Shorts/Reels/TikTok the 4-minute and 12-minute presets silently became 90 s. Now the preset
+    wins: platforms that can't take that length are dropped, and if none is left the defined platforms
+    that can take it (in the preset's orientation) are used instead. Every change is listed in "notes".
+
+    A preset with chapter_max_s is a topic compilation: each lesson becomes one chapter of at most
+    chapter_max_s seconds, the topic gets long_form (so `vc compile` can join them horizontally), and the
+    preset's target is the length of the whole compilation.
+    """
+    presets = {p["id"]: p for p in cfg.get("formats", {}).get("gui_duration_presets", []) if p.get("id")}
+    if preset_id not in presets:
+        raise ValueError(f"unknown length preset '{preset_id}'; known: {', '.join(presets) or 'none'}")
+    p = presets[preset_id]
+    defs = _profile_defs(cfg)
+    chosen = [n for n in (profiles or cfg["formats"]["platform_profiles"].get("selected", [])) if n in defs]
+    orient = p.get("orientation") or ["vertical", "horizontal"]
+    notes, long_form = [], bool(p.get("chapter_max_s"))
+    if long_form:
+        n = lessons or cfg.get("planning", {}).get("lessons_per_topic", {}).get("min", 3)
+        cap = int(p["chapter_max_s"])
+        target = max(60, min(cap, round(p["target_s"] / max(1, n))))
+        lo, hi = max(30, round(target * 0.75)), cap
+        notes.append(f"compilation: {n} lessons of ~{target}s (chapters up to {cap}s) for ~{p['target_s']}s in all")
+    else:
+        lo, target, hi = int(p.get("min_s", 0)), int(p["target_s"]), int(p.get("max_s", p["target_s"]))
+
+    def takes(name):
+        d = defs[name]
+        return d.get("min_s", 0) <= target <= d.get("max_s", 10 ** 6)
+
+    keep = [n for n in chosen if takes(n)]
+    dropped = [n for n in chosen if n not in keep]
+    if dropped:
+        notes.append(f"left out {', '.join(dropped)}: {target}s is outside what they accept")
+    if not keep:
+        keep = [n for n, d in defs.items() if takes(n) and d.get("orientation", "vertical") in orient]
+        if keep:
+            notes.append(f"using {', '.join(keep)} instead, the platforms that take {target}s")
+    if not keep:                                   # nothing takes it: keep platforms whose hard cap allows it
+        keep = [n for n in (chosen or defs) if target <= defs[n].get("max_s", 10 ** 6)
+                and defs[n].get("orientation", "vertical") in orient] or chosen
+        notes.append(f"no platform's usual window takes {target}s; kept {', '.join(keep) or 'none'}, "
+                     "and the delivery check will warn about length")
+    orients = {defs[n].get("orientation", "vertical") for n in keep}
+    orientation = "horizontal" if orients == {"horizontal"} else "vertical"
+    return {"profiles": keep, "lo": lo, "target": target, "hi": hi, "long_form": long_form,
+            "orientation": orientation, "notes": notes}
+
+
 def _rules():
     path = config.ROOT / "config" / "scripting-guidelines.md"
     return guidelines.load(path), path.read_text(encoding="utf-8-sig")
@@ -44,7 +101,7 @@ def _rules():
 def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | None = None,
                audience: str | None = None, profiles: list[str] | None = None, note: str | None = None,
                languages: list[str] | None = None, target_s: int | None = None, series: str | None = None,
-               search_question: str | None = None, log=print) -> Path:
+               search_question: str | None = None, preset: str | None = None, log=print) -> Path:
     slug = slug or slugify(text)
     tdir = config.ROOT / "topics" / slug
     if (tdir / "plan.json").exists():
@@ -59,9 +116,19 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
              "profiles": profiles or cfg["formats"]["platform_profiles"].get("selected", []),
              "creator_note": note, "glossary": {}}
     log = file_log(tdir / "logs" / "write.log", log)
-    lo, target, hi = length_window(cfg, topic["profiles"])
-    if target_s:                                   # GUI length preset, kept inside the platform window
-        target = min(max(int(target_s), lo), hi) if lo <= hi else int(target_s)
+    orientation = "vertical"
+    if preset:                                     # GUI length preset: the preset decides, platforms follow
+        r = resolve_length(cfg, preset, profiles, lessons)
+        lo, target, hi = r["lo"], r["target"], r["hi"]
+        topic["profiles"], topic["length_preset"], orientation = r["profiles"], preset, r["orientation"]
+        if r["long_form"]:
+            topic["long_form"] = True
+        for n in r["notes"]:
+            log(f"length preset '{preset}': {n}")
+    else:
+        lo, target, hi = length_window(cfg, topic["profiles"])
+        if target_s:                               # older callers: seconds kept inside the platform window
+            target = min(max(int(target_s), lo), hi) if lo <= hi else int(target_s)
     lp = cfg.get("planning", {}).get("lessons_per_topic", {})
     n_min, n_max = (lessons, lessons) if lessons else (lp.get("min", 3), lp.get("max", 12))
     _, md = _rules()
@@ -86,7 +153,7 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
         l["id"] = f"{i:02d}-{lid}"
         l["variation"] = v
         l["target_s"] = target
-        l["visuals"] = {"engine": "manim-beats", "orientation": "vertical"}
+        l["visuals"] = {"engine": "manim-beats", "orientation": orientation}
     tdir.mkdir(parents=True, exist_ok=True)
     (tdir / "topic.json").write_text(json.dumps(topic, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (tdir / "plan.json").write_text(json.dumps({"planned_by": brain.used, "planned_at": time.strftime("%Y-%m-%dT%H:%M:%S"),

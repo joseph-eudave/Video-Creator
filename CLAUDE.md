@@ -61,6 +61,8 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
   can carry YouTube comments and web text. Keep it that way.
 - The GUI binds 127.0.0.1 and checks Host, Origin and its per-launch token. New POST routes go through
   `do_POST` (which runs the guard) and validate ids with `_ids()`.
+- Child processes that may run long (GUI jobs) start through `core.proc.Tree` so a cancel stops the whole
+  tree; GUI jobs live in `core.jobs.Store` (SQLite), not in memory.
 - Never delete or overwrite something the owner may have edited by hand (FilmCraft projects, package.json,
   narrator anchors in `library/voices/`). Set it aside instead.
 - Paths: use `pathlib` and `config.local()`; no hard-coded `F:\` paths in new code.

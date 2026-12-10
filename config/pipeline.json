@@ -146,6 +146,15 @@
         "max_s": 900,
         "burn_captions": false,
         "chapters": true
+      },
+      "youtube_mid": {
+        "_doc": "A regular horizontal YouTube upload for the 3-6 min micro-lesson preset (Guo et al. 2014). Not selected by default; the GUI preset picks it when no selected profile takes that length.",
+        "orientation": "horizontal",
+        "target_s": 240,
+        "min_s": 180,
+        "max_s": 480,
+        "burn_captions": false,
+        "chapters": false
       }
     },
     "fps_audio": 60

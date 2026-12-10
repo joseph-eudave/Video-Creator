@@ -49,8 +49,14 @@ tool before building one; check its licence (monetised channel); nothing publish
 - [x] `filmcraft-commands.json` documented and tested
 
 ## Phase 6: GUI and jobs
-- [ ] NiceGUI front end; SqliteHuey job queue; Windows Job Objects so cancelled renders stop
-- [ ] Length presets; pt/fr/de language chips
+- [x] Jobs kept in SQLite (`core/jobs.py`), survive a GUI restart; jobs cut off by a restart show "interrupted"
+- [x] Cancel stops the whole process tree: Windows Job Object (`core/proc.py`), process group on Linux/macOS
+- [x] `vc batch run`: one run at a time (`data/queue.lock`); items left "running" go back to queued
+- [x] Length presets decide the length (`vc new --preset`); platforms that can't take it are dropped; new
+      `youtube_mid` profile for 3-6 min; the 12-15 min preset is a chaptered compilation (`long_form`)
+- [x] Language chips: only languages with a narrator voice can be picked; the rest say how to make one
+- [ ] Deferred: NiceGUI front end (the stdlib GUI stays until the owner has tested Phase 6 on Windows);
+      Huey not used (no cancel of running tasks, needs its own consumer); chat that only fills the form
 
 ## Phase 7: publishing
 - [ ] Postiz rate limit from config (not the hard-coded 28); explicit privacy on every upload

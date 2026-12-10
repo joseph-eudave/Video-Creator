@@ -182,6 +182,7 @@ def cmd_new(a) -> int:
     if not (tdir / "plan.json").exists():
         writer.plan_topic(cfg, a.topic, slug=slug, lessons=a.lessons, note=a.note or None,
                           profiles=a.profile, languages=a.lang, target_s=a.target_s,
+                          preset=getattr(a, "preset", None),
                           series=pick["pillar"] if pick else getattr(a, "series", None),
                           search_question=pick["question"] if pick else getattr(a, "search_question", None))
     rep = writer.write_topic(cfg, tdir)
@@ -226,13 +227,17 @@ def cmd_batch(a) -> int:
     if a.action == "remove":
         q = batch.load()
         n = int(a.topic) - 1
-        if 0 <= n < len(q) and q[n]["status"] != "running":
+        if 0 <= n < len(q) and (q[n]["status"] != "running" or not batch.run_active()):
             print("removed:", q.pop(n)["topic"])
             batch.save(q)
             return 0
         print("no such queued item")
         return 1
-    res = batch.run(max_hours=a.max_hours, stop_at=a.stop_at)
+    try:
+        res = batch.run(max_hours=a.max_hours, stop_at=a.stop_at)
+    except batch.AlreadyRunning as e:
+        print(f"batch: {e}; not starting a second run")
+        return 1
     print(json.dumps(res))
     return 0 if not res.get("failed") else 1
 
@@ -322,7 +327,9 @@ def main(argv=None) -> int:
     nw.add_argument("--note")
     nw.add_argument("--lang", nargs="+", help="languages for this topic (default: config)")
     nw.add_argument("--profile", nargs="+", help="platform profiles (default: config)")
-    nw.add_argument("--target-s", type=int, help="target seconds per lesson (GUI length preset)")
+    nw.add_argument("--target-s", type=int, help="target seconds per lesson, kept inside the platforms' window")
+    nw.add_argument("--preset", help="length preset id from formats.gui_duration_presets (short, hook, micro, long); "
+                                     "the preset sets the length and drops platforms that can't take it")
     lb = sub.add_parser("library", help="index or search library/ (sound effects, music, impulse responses)")
     lb.add_argument("action", choices=["index", "find"])
     lb.add_argument("tag", nargs="?")
