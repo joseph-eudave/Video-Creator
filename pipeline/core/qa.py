@@ -76,8 +76,54 @@ def asr_model(size: str = "small"):
     return None
 
 
-def _words(t: str) -> list[str]:
-    return re.sub(r"[^\w\s]", "", t.lower()).split()
+_EN = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
+_EN_T = "_ _ twenty thirty forty fifty sixty seventy eighty ninety".split()
+_ES = ("cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciséis diecisiete "
+       "dieciocho diecinueve veinte veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete "
+       "veintiocho veintinueve").split()
+_ES_T = "_ _ veinte treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
+_ES_H = "_ ciento doscientos trescientos cuatrocientos quinientos seiscientos setecientos ochocientos novecientos".split()
+
+
+def _num_words(n: int, lang: str) -> str:
+    """Spoken form of 0..999999 (fallback when num2words is not installed)."""
+    if lang == "es":
+        if n < 30:
+            return _ES[n]
+        if n < 100:
+            return _ES_T[n // 10] + ("" if n % 10 == 0 else " y " + _ES[n % 10])
+        if n < 1000:
+            return "cien" if n == 100 else _ES_H[n // 100] + ("" if n % 100 == 0 else " " + _num_words(n % 100, lang))
+        k, r = divmod(n, 1000)
+        return ("mil" if k == 1 else _num_words(k, lang) + " mil") + ("" if r == 0 else " " + _num_words(r, lang))
+    if n < 20:
+        return _EN[n]
+    if n < 100:
+        return _EN_T[n // 10] + ("" if n % 10 == 0 else " " + _EN[n % 10])
+    if n < 1000:
+        return _EN[n // 100] + " hundred" + ("" if n % 100 == 0 else " " + _num_words(n % 100, lang))
+    k, r = divmod(n, 1000)
+    return _num_words(k, lang) + " thousand" + ("" if r == 0 else " " + _num_words(r, lang))
+
+
+def _spell_numbers(t: str, lang: str) -> str:
+    """ASR writes "200 Hertz" where the script says "two hundred hertz": compare both as words."""
+    def one(m):
+        raw = m.group(0).replace(",", "") if lang != "es" else m.group(0).replace(".", "")
+        if not raw.isdigit() or len(raw) > 6:
+            return m.group(0)
+        try:
+            from num2words import num2words
+            return num2words(int(raw), lang=lang if lang in ("en", "es") else "en")
+        except Exception:                                                # noqa: BLE001
+            return _num_words(int(raw), lang)
+    return re.sub(r"\d{1,3}(?:[.,]\d{3})+|\d+", one, t)
+
+
+def _words(t: str, lang: str = "en") -> list[str]:
+    t = _spell_numbers(t, lang).lower().replace("-", " ")
+    t = re.sub(r"\bhz\b", "hertz", t)
+    return re.sub(r"[^\w\s]", "", t).split()
 
 
 def _audio16k(wav: Path):
@@ -108,7 +154,7 @@ def line_score(model, wav: Path, line: str, lang: str) -> tuple[float, str]:
     """0..1 word similarity between the script line and what the take actually says."""
     segs, _ = model.transcribe(_audio16k(wav), language=lang, beam_size=1, vad_filter=False)
     heard = " ".join(s.text for s in segs).strip()
-    return round(difflib.SequenceMatcher(None, _words(line), _words(heard)).ratio(), 3), heard
+    return round(difflib.SequenceMatcher(None, _words(line, lang), _words(heard, lang)).ratio(), 3), heard
 
 
 def asr_match(voice_wavs: list[Path], lines: list[str], lang: str) -> dict | None:
