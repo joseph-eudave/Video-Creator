@@ -18,12 +18,27 @@ try {
   git checkout --force $commit
   git -c submodule.external/audio.cpp-server-frontends.url=https://github.com/0xShug0/audio.cpp-server-frontends.git submodule update --init --recursive
   Write-Host '== 2/2 build (10-20 min)' -ForegroundColor Cyan
+  $bdir = Join-Path $src 'build\windows-cuda-release'
+  if (Test-Path "$bdir\CMakeCache.txt") { Remove-Item -Recurse -Force $bdir }
   $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
   $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
   if (-not $vs) { throw 'Visual Studio with "Desktop development with C++" is needed' }
   Write-Host "Using Visual Studio: $vs"
+  # CUDA's cudafe++ crashes (0xC0000005) with MSVC 14.51+ (VS 2026 updates); 14.50.x works.
+  # Build with the newest 14.50 toolset through a patched copy of audio.cpp's build script.
+  $good = Get-ChildItem "$vs\VC\Tools\MSVC" -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -like '14.50.*' } |
+          Sort-Object Name -Descending | Select-Object -First 1
+  if (-not $good) {
+    throw ('MSVC 14.50 is not installed (CUDA crashes with the newer 14.5x compilers). Open Visual Studio Installer > Modify > ' +
+           'Individual components, search "14.50", tick "MSVC v14.50 ... x64/x86 build tools", install, then run this again.')
+  }
+  Write-Host "Using MSVC toolset: $($good.Name)"
+  $bw = Get-Content -Raw .\scripts\build_windows.ps1
+  $bw = $bw.Replace('"$VsInstall\VC\Tools\MSVC\*\bin\Hostx64\x64\cl.exe"', ('"$VsInstall\VC\Tools\MSVC\' + $good.Name + '\bin\Hostx64\x64\cl.exe"'))
+  if ($bw -notmatch [regex]::Escape($good.Name)) { throw 'could not pin the MSVC toolset in build_windows.ps1' }
+  Set-Content -Encoding UTF8 .\scripts\build_windows.msvc1450.ps1 $bw
   $ErrorActionPreference = 'Continue'
-  & .\scripts\build_windows.ps1 -Preset windows-cuda-release -ModelSet custom -Models fish_drama3 -Target audiocpp_cli `
+  & .\scripts\build_windows.msvc1450.ps1 -Preset windows-cuda-release -ModelSet custom -Models fish_drama3 -Target audiocpp_cli `
     -Jobs $env:NUMBER_OF_PROCESSORS -CudaArchitectures 86 -VsInstall $vs 2>&1 | Tee-Object -FilePath (Join-Path $logs 'build-here-cmake.log')
   $ErrorActionPreference = 'Stop'
   Pop-Location
