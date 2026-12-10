@@ -31,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pipeline"))
 
+from core import config                                       # noqa: E402
 from engines import comfyui                                   # noqa: E402
 from visuals import thumbnail                                 # noqa: E402
 
@@ -44,7 +45,7 @@ TEXT_STYLE = ("YouTube thumbnail. Headline text, spelled exactly, with all accen
 
 
 def _cfg() -> dict:
-    cfg = json.loads((ROOT / "config" / "pipeline.json").read_text(encoding="utf-8"))
+    cfg = config.load()            # pipeline.json + this PC's pipeline.local.json
     t = {"engine": "ming-image-0.2", "comfyui_url": "http://127.0.0.1:8188", "variants": 3, "model_text": True,
          "workflows": {"ming-image-0.2": "config/comfy/ming_image_api.json",
                        "minimax-h3-image": "config/comfy/minimax_h3_image_api.json"},

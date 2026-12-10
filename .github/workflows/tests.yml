@@ -1,0 +1,20 @@
+name: tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    # Same OS as the studio PCs. No GPU here: tests marked gpu are skipped, and models, FFmpeg and
+    # Claude are never called (tests use fakes).
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest numpy ruff
+      - run: python -m ruff check .
+      - run: python -m pytest -m "not gpu"

@@ -32,6 +32,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "pipeline") not in sys.path:
     sys.path.insert(0, str(ROOT / "pipeline"))
+from core import config  # noqa: E402
+
 STATE = ROOT / "data" / "publish-schedule.json"
 CALLS = {"t": []}
 RATE = 28                                       # stay under 30 requests per hour
@@ -223,7 +225,7 @@ def main(argv=None) -> int:
     ap.add_argument("--integrations", action="store_true", help="list connected Postiz channels")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args(argv)
-    cfg = json.loads((ROOT / "config" / "pipeline.json").read_text(encoding="utf-8"))
+    cfg = config.load()            # pipeline.json + this PC's pipeline.local.json
     pz = cfg.get("publishing", {}).get("postiz", {})
     try:
         if a.integrations:

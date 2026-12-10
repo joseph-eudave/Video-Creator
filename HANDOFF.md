@@ -1,5 +1,24 @@
 # HANDOFF — video creator pipeline
 
+## Now (2026-12-10)
+- Roadmap v3 is the plan of record: `plan/roadmap-v3.md` (checklist). Older sections below are history.
+- PR #1 `fix/phase0-data-loss-and-safety`: rebuilds keep review/publish state, hand-edited FilmCraft
+  projects kept, brain gets no tools, GUI guard, safe expressions. 31 tests (`python -m pytest`).
+- PR #2 `chore/phase1-foundation` (stacked on PR #1): one config loader, GUI settings per PC, pyproject,
+  ruff, pre-commit, CI on Windows, CLAUDE.md and `.claude/` setup. `pipeline/patches/` removed.
+
+## Next
+1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
+2. Phase 2: Pydantic models for the lesson script and `--json-schema` in `brain/llm.py`.
+3. Phase 2: fact-check and review gates before the voice stage.
+4. Phase 3: horizontal plus vertical output from one build.
+
+## Gotchas
+- `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
+- `--bare` on `claude -p` needs an API key; use `--tools ""` instead.
+
+---
+
 **Written 2026-12-06 · resume from this file alone.**
 Read time: 8 minutes. Everything below is verified against the workspace as it stands, not against intention.
 
