@@ -18,6 +18,8 @@
 - Phase 6 PR `feat/phase6-gui-jobs`: GUI jobs in `.zwork/jobs/jobs.db`, cancel kills the whole process tree
   (Windows Job Object), one batch run at a time, length presets set the length (`vc new --preset micro`),
   language chips only for languages with a narrator voice.
+- Phase 7 PR `feat/phase7-publishing`: every post states its privacy (private / SELF_ONLY by default),
+  Postiz rate from config, horizontal YouTube upload, thumbnail prompts from the script, analytics totals fixed.
 
 ## Next
 1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
@@ -25,7 +27,9 @@
    `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
 3. Owner: open one lesson's `build/<lang>/edit/lesson.otio` in Kdenlive (File > Import > OpenTimelineIO).
 4. Owner: in the GUI, start a build and press Cancel; Task Manager should show no ffmpeg/Manim/PowerShell left.
-5. Phase 7: publishing (Postiz rate from config, explicit privacy, TikTok SELF_ONLY, thumbnails).
+5. Owner: when you want videos to go live, set `publishing.privacy` to public / PUBLIC_TO_EVERYONE in
+   `config/pipeline.local.json` (or per video in package.json "privacy"). Check with `vc publish --dry-run`.
+6. Phase 8: two PCs (no `F:\` paths, per-PC library index, WinGet configuration, Syncthing).
 
 ## Gotchas
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.

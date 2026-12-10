@@ -59,9 +59,14 @@ tool before building one; check its licence (monetised channel); nothing publish
       Huey not used (no cancel of running tasks, needs its own consumer); chat that only fills the form
 
 ## Phase 7: publishing
-- [ ] Postiz rate limit from config (not the hard-coded 28); explicit privacy on every upload
-- [ ] TikTok defaults; thumbnails use `thumbnail_prompt`; ComfyUI workflow JSON in the repo
-- [ ] Analytics fixes; YouTube quota changes (1 Jun 2026) and public-by-default uploads (2 Nov 2026)
+- [x] Postiz rate from config (`publishing.postiz.rate_per_hour`, default 28); a 429 waits for Retry-After once
+- [x] Privacy stated on every post (`publishing.privacy`): YouTube private, TikTok SELF_ONLY until the owner switches
+- [x] TikTok duet/stitch/comment in config; YouTube gets the horizontal copy for youtube_mid/youtube_long
+- [x] Thumbnails use the script's `thumbnail_prompt`/`thumbnail_text`; core-node ComfyUI template
+      `config/comfy/core_t2i_api.json` (Ming/MiniMax workflows still exported by the owner)
+- [x] Analytics: totals follow Postiz's `aggregation`; publish time compared as real instants; YouTube values
+      no longer lost when Postiz has a later day
+- [ ] Not needed: YouTube quota buckets (1 Jun 2026) touch videos.insert/search.list; uploads go through Postiz
 
 ## Phase 8: two PCs
 - [ ] No hard-coded `F:\` paths; per-PC `index.json`
