@@ -215,7 +215,32 @@
           "es": "library/voices/es/anchor.wav",
           "default": "library/voices/<lang>/anchor.wav"
         },
-        "seed": 123
+        "seed": 123,
+        "sampling": {
+          "_doc": "Drama 3 sampling, researched 2026-12-09. temperature 1.0 + top_p 0.9 = Fish Audio's own Drama 3 benchmark setup (huggingface.co/fishaudio/drama-3). top_k 4097 = no cap, as in Fish's official Drama 3 Space: top_k 30 left takes stuck in silence (audio.cpp docs/models/fish_drama3.md). No language-specific values are published, so EN and ES share these; per-language overrides go in sampling_by_lang.",
+          "temperature": 1.0,
+          "top_p": 0.9,
+          "top_k": 4097,
+          "max_tokens": 700
+        },
+        "sampling_by_lang": {
+          "_doc": "optional per-language overrides of sampling, e.g. {\"es\": {\"temperature\": 0.9}}",
+          "en": {},
+          "es": {}
+        },
+        "reference_guidance": "Fish Audio voice-cloning guidance: at least 10 s of one speaker, best 2-3 clips of 15-20 s forming one paragraph, quiet room, steady tone, ~0.5 s pauses between sentences; 30-60 s if the result sounds robotic. Current anchors are 6.2 s (en) and 7.7 s (es): below that guidance."
+      },
+      "s2pro": {
+        "_doc": "Fish Audio S2 Pro, TEST ONLY: Fish Audio Research License = non-commercial, never for published videos. Used by tools/voice_compare.ps1.",
+        "model": "F:/projects/models/Fish-S2-Pro-GGUF/Fish-Audio-S2-Pro-GGUF/fish-audio-s2-pro-q8_0.gguf",
+        "family": "fish_audio",
+        "licence": "fish-audio-research (non-commercial)",
+        "sampling": {
+          "_doc": "S2 Pro defaults used by its official serving stack (SGLang-Omni cookbook) and audio.cpp: temperature 0.8, top_p 0.8, top_k 30 (max 30), repetition_penalty 1.1 (not exposed by audio.cpp).",
+          "temperature": 0.8,
+          "top_p": 0.8,
+          "top_k": 30
+        }
       }
     },
     "music": {

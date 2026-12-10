@@ -60,3 +60,7 @@ desktop.ini
 .DS_Store
 .vscode/
 .idea/
+
+# ---- Voice comparison test (local only) ----
+VOICE COMPARE.bat
+tools/voice_compare.ps1

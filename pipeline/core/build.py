@@ -200,6 +200,11 @@ class Voice(Stage):
                "-Anchor", str(_anchor(ctx, lang)), "-StatusFile", str(status),
                "-Exe", str(config.local(d["runtime"])), "-Model", str(config.local(d["model"])),
                "-Seed", str(seed), "-CpuExpertLayers", str(d.get("cpu_expert_layers", 40))]
+        smp = {k: v for k, v in (d.get("sampling") or {}).items() if not k.startswith("_")}
+        smp.update({k: v for k, v in ((d.get("sampling_by_lang") or {}).get(lang) or {}).items() if not k.startswith("_")})
+        for k, flag in (("temperature", "-Temperature"), ("top_p", "-TopP"), ("top_k", "-TopK"), ("max_tokens", "-MaxTokens")):
+            if k in smp:
+                cmd += [flag, str(smp[k])]
         _stream(cmd, log)
         if not status.exists():
             raise RuntimeError("voice engine wrote no status file")

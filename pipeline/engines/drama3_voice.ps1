@@ -17,7 +17,11 @@ param(
   [string]$SeedText = '',
   [int]$Seed = 123,
   [int]$CpuExpertLayers = 40,
-  [int]$Candidates = 0
+  [int]$Candidates = 0,
+  [double]$Temperature = 1.0,
+  [double]$TopP = 0.9,
+  [int]$TopK = 4097,
+  [int]$MaxTokens = 700
 )
 $ErrorActionPreference = 'Stop'
 $utf8 = New-Object System.Text.UTF8Encoding($false)          # no BOM: audio.cpp reads raw bytes
@@ -41,9 +45,12 @@ function Text-Hash([string]$t) {
 }
 
 $common = @('--family', 'fish_drama3', '--backend', 'cuda', '--mode', 'offline', '--model', $Model,
-            '--max-tokens', '700', '--seed', "$Seed", '--threads', '14',
+            '--max-tokens', "$MaxTokens", '--seed', "$Seed", '--threads', '14',
             '--session-option', "fish_drama3.cpu_expert_layers=$CpuExpertLayers",
-            '--session-option', 'fish_drama3.context_length=2048', '--request-option', 'top_p=0.9')
+            '--session-option', 'fish_drama3.context_length=2048', '--request-option', "top_p=$($TopP.ToString([Globalization.CultureInfo]::InvariantCulture))",
+            '--request-option', "temperature=$($Temperature.ToString([Globalization.CultureInfo]::InvariantCulture))", '--request-option', "top_k=$TopK")
+# sampling other than the defaults is part of each line's cache key, so changing it re-voices the lines
+$sampleTag = if ($Temperature -eq 1.0 -and $TopP -eq 0.9 -and $TopK -eq 4097 -and $MaxTokens -eq 700) { '' } else { "|t$Temperature-p$TopP-k$TopK-m$MaxTokens" }
 try {
   foreach ($p in @($Exe, $Model)) { if (-not (Test-Path $p)) { throw "missing $p (run tools\drama3\2-setup.bat)" } }
   $script = Get-Content -Raw -Encoding UTF8 $ScriptFile | ConvertFrom-Json
@@ -87,7 +94,7 @@ try {
   $todo = @(); $copied = @()
   foreach ($seg in $segs) {
     $wav = Join-Path $OutDir "$($seg.id).wav"
-    $key = Text-Hash ($seg.narration.Trim() + '|' + $anchorHash)
+    $key = Text-Hash ($seg.narration.Trim() + '|' + $anchorHash + $sampleTag)
     if ((Test-Path $wav) -and $manifest[$seg.id] -eq $key) { continue }
     if ($seg.narration.Trim() -eq $anchorText) {
       Copy-Item -Force $Anchor $wav; $manifest[$seg.id] = $key; $copied += $seg.id; continue
@@ -101,7 +108,7 @@ try {
              '--batch-text-dir', $batchDir, '--out-dir', $OutDir,
              '--batch-manifest-out', (Join-Path $logDir 'batch-manifest.json'))) 'batch'
     foreach ($seg in $segs) {
-      if ($todo -contains $seg.id) { $manifest[$seg.id] = Text-Hash ($seg.narration.Trim() + '|' + $anchorHash) }
+      if ($todo -contains $seg.id) { $manifest[$seg.id] = Text-Hash ($seg.narration.Trim() + '|' + $anchorHash + $sampleTag) }
     }
   }
   $manifest | ConvertTo-Json | Set-Content -Encoding ASCII $mf
