@@ -27,7 +27,7 @@ All commands: `vc --help` (`vc.bat` runs `pipeline/vc.py` in `tools/.venv`).
 
 | Folder | Contents |
 |---|---|
-| `pipeline/` | the code: `brain/` (planning, writing, fact checks), `core/` (build stages, QA, mix, batch, analytics), `visuals/` (Manim beats), `sound/`, `engines/` (Drama 3, ACE-Step, FilmCraft, ComfyUI), `publish/` (packages, Postiz, comment inbox), `gui/` |
+| `pipeline/` | the code: `brain/` (planning, writing, fact checks), `core/` (build stages, QA, mix, batch, analytics), `visuals/` (Manim beats), `sound/`, `engines/` (Drama 3, Qwen3-TTS fallback, ACE-Step, MOSS-SoundEffect, FilmCraft, ComfyUI), `publish/` (packages, Postiz, comment inbox), `gui/` |
 | `config/` | `pipeline.json` (engines, paths, formats), series, glossary, scripting guidelines |
 | `topics/<slug>/` | per topic: `topic.json`, `plan.json`, and per lesson `script.<lang>.json`, `facts.json`; builds go to `build/` and `out/` (not committed) |
 | `library/` | narrator voices, sound effects index, licences |
