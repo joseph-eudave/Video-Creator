@@ -2,8 +2,10 @@
 rem Installs ACE-Step 1.5 (MIT, music generation) next to the project, for the music stage.
 rem Official steps: github.com/ACE-Step/ACE-Step-1.5 docs/en/INSTALL.md. About 10 GB of models.
 setlocal
-set "ACE=F:\projects\ACE-Step-1.5"
-set "PROJ=F:\projects\video creator"
+for %%I in ("%~dp0.") do set "PROJ=%%~fI"
+for %%I in ("%~dp0..") do set "PROJECTS=%%~fI"
+if defined VC_PROJECTS set "PROJECTS=%VC_PROJECTS%"
+set "ACE=%PROJECTS%\ACE-Step-1.5"
 where git >nul 2>nul || ( echo git is missing: install Git for Windows first & pause & exit /b 1 )
 where uv >nul 2>nul || powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 where uv >nul 2>nul || set "PATH=%USERPROFILE%\.local\bin;%PATH%"

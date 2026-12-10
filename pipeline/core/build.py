@@ -111,6 +111,15 @@ def anchor_path(cfg: dict, lang: str) -> Path:
     return config.local(rel)
 
 
+def _model_key(m: str | None) -> str | None:
+    """The model as the voice cache sees it: a file's name, or a hub id, never the folder it sits in, so
+    moving the models folder or using the other PC doesn't re-voice every lesson."""
+    if not m:
+        return m
+    s = str(m).replace("\\", "/")
+    return s.rsplit("/", 1)[-1] if s.lower().endswith((".gguf", ".safetensors", ".bin", ".pt")) or "{" in s or ":" in s else s
+
+
 def _anchor(ctx: Ctx, lang: str) -> Path:
     return anchor_path(ctx.cfg, lang)
 
@@ -173,7 +182,7 @@ class Voice(Stage):
     def plan(self, ctx, L, lang):
         name, d = _voice_engine(ctx)
         segs = L.script(lang)["segments"]
-        params = {"engine": name, "model": d.get("model"), "seed": d.get("seed", 123),
+        params = {"engine": name, "model": _model_key(d.get("model")), "seed": d.get("seed", 123),
                   "sampling": _sampling(d, lang), "lines": [[s["id"], s["narration"].strip()] for s in segs]}
         if name == "drama3":
             params["cpu_expert_layers"] = d.get("cpu_expert_layers", 40)
@@ -413,7 +422,7 @@ class Music(Stage):
 
     def _acestep(self, ctx, params, seconds, out, log):
         a = ctx.cfg["engines"]["music"].get("ace-step-1.5", {})
-        root = config.local(a.get("root", "F:/projects/ACE-Step-1.5"))
+        root = config.local(a.get("root", "{projects}/ACE-Step-1.5"))
         uv = shutil.which("uv")
         if not (root and root.exists() and uv):
             raise RuntimeError(f"ACE-Step checkout not found at {root} (or uv missing)")
@@ -429,7 +438,7 @@ class Music(Stage):
 
 class Sfx(Stage):
     """Sound effects: a transition at each beat change (audio.sfx.transitions) plus cues the script asks for
-    (segment "sfx": "impact" | ["pop", "rise"] | {"tag": "rise", "at": "end"}). Library first (library/index.json,
+    (segment "sfx": "impact" | ["pop", "rise"] | {"tag": "rise", "at": "end"}). Library first (the per-PC library index,
     by tag), then a generated one (fx.generate, MOSS-SoundEffect, when enabled; kept in library/sfx/generated
     and reused), else own procedural one-shots (whoosh, rise, click, pop, impact); an unknown tag with none of
     these is skipped and logged."""
@@ -446,7 +455,8 @@ class Sfx(Stage):
         b = L.build_dir(lang)
         sc = ctx.cfg.get("audio", {}).get("sfx", {"transitions": "whoosh", "rel_db": -14})
         cues = [[s["id"], s["sfx"]] for s in L.script(lang)["segments"] if s.get("sfx")]
-        idx = config.ROOT / "library" / "index.json"
+        from sound import sfxlib
+        idx = sfxlib.INDEX
         gen = self._generator(ctx)
         return {"sfx": sc, "cues": cues, "library": idx.stat().st_mtime if idx.exists() else 0,
                 "generate": [gen[0], gen[1].get("prompts", {}), gen[1].get("seconds", {})] if gen else None}, \
@@ -910,8 +920,9 @@ class Licence(Stage):
                          else "pipeline/sound/pad.py"})
         sj = L.build_dir(lang) / "sfx.json"
         lib_idx = {}
-        if (config.ROOT / "library" / "index.json").exists():
-            lib_idx = {r["path"]: r for r in json.loads((config.ROOT / "library" / "index.json").read_text(encoding="utf-8"))["files"]}
+        from sound import sfxlib
+        if (config.ROOT / "library").is_dir():                       # builds this PC's index on first use
+            lib_idx = {r["path"]: r for r in sfxlib.load().get("files", [])}
         for p_ in sorted({x["path"] for x in (json.loads(sj.read_text(encoding="utf-8")) if sj.exists() else [])}):
             norm = p_.replace(chr(92), "/")
             own = "/library/" not in norm

@@ -20,6 +20,9 @@
   language chips only for languages with a narrator voice.
 - Phase 7 PR `feat/phase7-publishing`: every post states its privacy (private / SELF_ONLY by default),
   Postiz rate from config, horizontal YouTube upload, thumbnail prompts from the script, analytics totals fixed.
+- Phase 8 PR `feat/phase8-two-pcs`: no drive letters in config or scripts (`{projects}` token), per-PC library
+  index in `.zwork/`, WinGet configuration in `config/winget/`, Syncthing for library audio and models
+  (`plan/two-pcs.md`). Roadmap v3 checklist complete.
 
 ## Next
 1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
@@ -29,7 +32,7 @@
 4. Owner: in the GUI, start a build and press Cancel; Task Manager should show no ffmpeg/Manim/PowerShell left.
 5. Owner: when you want videos to go live, set `publishing.privacy` to public / PUBLIC_TO_EVERYONE in
    `config/pipeline.local.json` (or per video in package.json "privacy"). Check with `vc publish --dry-run`.
-6. Phase 8: two PCs (no `F:\` paths, per-PC library index, WinGet configuration, Syncthing).
+6. Owner, second PC: follow `plan/two-pcs.md` (winget configure, Syncthing for `library` and `models`).
 
 ## Gotchas
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
@@ -53,7 +56,7 @@ Read time: 8 minutes. Everything below is verified against the workspace as it s
 ## 0. Resume in 60 seconds
 
 ```bash
-cd "F:/projects/video creator"
+cd "<project folder>"   # e.g. F:/projects/video creator on the studio PC
 python pipeline/orchestrate.py capabilities                     # what this machine has
 python pipeline/orchestrate.py --dry-run --project pipeline/examples/demo
 python pipeline/orchestrate.py validate --project pipeline/examples/demo

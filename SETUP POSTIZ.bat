@@ -2,8 +2,10 @@
 rem Self-hosted Postiz on this PC, reachable at https://<your host> through a Cloudflare Tunnel.
 rem Guide: plan\postiz-cloudflare-setup.md (do steps 1-2 there first: domain on Cloudflare + tunnel token).
 setlocal
-set "PZ=F:\projects\postiz"
-set "PROJ=F:\projects\video creator"
+for %%I in ("%~dp0.") do set "PROJ=%%~fI"
+for %%I in ("%~dp0..") do set "PROJECTS=%%~fI"
+if defined VC_PROJECTS set "PROJECTS=%VC_PROJECTS%"
+set "PZ=%PROJECTS%\postiz"
 set "PY=%PROJ%\tools\.venv\Scripts\python.exe"
 where docker >nul 2>nul || ( echo Docker Desktop is missing: install it, start it, then run this again & pause & exit /b 1 )
 where git >nul 2>nul || ( echo git is missing & pause & exit /b 1 )

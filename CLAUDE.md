@@ -65,7 +65,9 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
   tree; GUI jobs live in `core.jobs.Store` (SQLite), not in memory.
 - Never delete or overwrite something the owner may have edited by hand (FilmCraft projects, package.json,
   narrator anchors in `library/voices/`). Set it aside instead.
-- Paths: use `pathlib` and `config.local()`; no hard-coded `F:\` paths in new code.
+- Paths: use `pathlib` and `config.local()`; no drive letters in shared config or scripts. Sibling tools and
+  models are `{projects}/...` (the folder next to this one, or `VC_PROJECTS` / `paths.projects` in
+  `pipeline.local.json`). Scripts find themselves with `%~dp0` / `$PSScriptRoot`. See `plan/two-pcs.md`.
 - Publishing, posting replies, and anything that spends money or calls Postiz/YouTube for real needs the owner's
   yes. Use `--dry-run` while developing.
 - Windows first: test path handling with backslashes and spaces ("video creator" has a space).

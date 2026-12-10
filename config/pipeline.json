@@ -218,8 +218,8 @@
       "fallback": null,
       "_fallback_doc": "engine that voices the whole lesson when the default one fails, e.g. \"qwen3-tts\" once it is set up (pipeline/engines/qwen3_tts.py); null = no fallback",
       "drama3": {
-        "model": "F:/projects/models/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
-        "runtime": "F:/projects/audio.cpp/build/windows-cuda-release/bin/audiocpp_cli.exe",
+        "model": "{projects}/models/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
+        "runtime": "{projects}/audio.cpp/build/windows-cuda-release/bin/audiocpp_cli.exe",
         "cpu_expert_layers": 40,
         "licence": "fish-audio-community-1.0",
         "anchors": {
@@ -245,7 +245,7 @@
       },
       "qwen3-tts": {
         "_doc": "Qwen3-TTS 1.7B Base, fallback voice (checked 2026-12-10: code and weights Apache-2.0, github.com/QwenLM/Qwen3-TTS). Clones the same anchors as Drama 3. Runs in its own venv: see the setup lines at the top of pipeline/engines/qwen3_tts.py, then set python to that venv's python.exe and engines.voice.fallback to qwen3-tts.",
-        "python": "F:/projects/qwen3-tts/.venv/Scripts/python.exe",
+        "python": "{projects}/qwen3-tts/.venv/Scripts/python.exe",
         "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
         "licence": "apache-2.0",
         "attn": "sdpa",
@@ -265,7 +265,7 @@
       },
       "s2pro": {
         "_doc": "Fish Audio S2 Pro, TEST ONLY: Fish Audio Research License = non-commercial, never for published videos. Used by tools/voice_compare.ps1.",
-        "model": "F:/projects/models/Fish-S2-Pro-GGUF/Fish-Audio-S2-Pro-GGUF/fish-audio-s2-pro-q8_0.gguf",
+        "model": "{projects}/models/Fish-S2-Pro-GGUF/Fish-Audio-S2-Pro-GGUF/fish-audio-s2-pro-q8_0.gguf",
         "family": "fish_audio",
         "licence": "fish-audio-research (non-commercial)",
         "sampling": {
@@ -282,7 +282,7 @@
         "licence": "MIT",
         "mode": "instrumental",
         "duck_under_voice_db": -18,
-        "root": "F:/projects/ACE-Step-1.5",
+        "root": "{projects}/ACE-Step-1.5",
         "captions": {
           "curious": "light curious instrumental, soft plucked synths and warm pads, 84 bpm, unobtrusive, no vocals",
           "uplifting": "uplifting instrumental, gentle piano and soft strings, 96 bpm, positive, no vocals",
@@ -334,7 +334,7 @@
         "moss-soundeffect-v2": {
           "_doc": "MOSS-SoundEffect v2.0 (checked 2026-12-10: weights Apache-2.0 on huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0, code Apache-2.0 in github.com/OpenMOSS/MOSS-TTS). 48 kHz, up to 30 s. Runs in its own venv: see pipeline/engines/moss_sfx.py, then set python and enabled true.",
           "enabled": false,
-          "python": "F:/projects/MOSS-TTS/moss_soundeffect_v2/.venv/Scripts/python.exe",
+          "python": "{projects}/MOSS-TTS/moss_soundeffect_v2/.venv/Scripts/python.exe",
           "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
           "licence": "apache-2.0",
           "source_url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0",
@@ -468,11 +468,12 @@
         }
       ]
     },
-    "ffmpeg": "F:/projects/video creator/.zwork/fxbin/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe"
+    "ffmpeg": ".zwork/fxbin/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe"
   },
   "library": {
-    "root": "F:/projects/video creator/library",
-    "index": "library/index.json",
+    "root": "library",
+    "index": ".zwork/library-index.json",
+    "_index_doc": "built per PC by vc library index (file sizes and times differ between PCs), not in git",
     "licence_policy": "royalty-free",
     "declared_by": "owner 2026-12-06",
     "_doc": "All library content is royalty-free (owner). Provenance is recorded per folder in LICENCE.json; per-file sidecars are optional (for credits)."
