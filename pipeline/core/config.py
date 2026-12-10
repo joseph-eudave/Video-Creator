@@ -12,9 +12,23 @@ WINDOWS_ROOT = "F:/projects/video creator"           # how config/pipeline.json 
 IS_WINDOWS = os.name == "nt"
 
 
+PROJECTS_PREFIX = "F:/projects/"                       # sibling tools/models on the studio PC
+
+
+def _merge(base: dict, over: dict) -> dict:
+    for k, v in over.items():
+        base[k] = _merge(base.get(k, {}), v) if isinstance(v, dict) and isinstance(base.get(k), dict) else v
+    return base
+
+
 def load(path: Path | None = None) -> dict:
+    """config/pipeline.json, plus config/pipeline.local.json (not in git) for this computer's own values."""
     p = path or ROOT / "config" / "pipeline.json"
-    return json.loads(p.read_text(encoding="utf-8-sig"))
+    cfg = json.loads(p.read_text(encoding="utf-8-sig"))
+    loc = p.with_name("pipeline.local.json")
+    if path is None and loc.exists():
+        cfg = _merge(cfg, json.loads(loc.read_text(encoding="utf-8-sig")))
+    return cfg
 
 
 def local(path: str | os.PathLike | None) -> Path | None:
@@ -26,6 +40,9 @@ def local(path: str | os.PathLike | None) -> Path | None:
     if s.lower().startswith(WINDOWS_ROOT.lower()):
         return ROOT / s[len(WINDOWS_ROOT):].lstrip("/")
     p = Path(s)
+    if s.lower().startswith(PROJECTS_PREFIX.lower()) and not p.exists():
+        # another computer: F:/projects/<x> -> the folder next to this project (e.g. D:/projects/<x>)
+        return ROOT.parent / s[len(PROJECTS_PREFIX):]
     return p if p.is_absolute() else ROOT / p
 
 

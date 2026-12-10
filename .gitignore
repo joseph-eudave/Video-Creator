@@ -64,3 +64,7 @@ desktop.ini
 # ---- Voice comparison test (local only) ----
 VOICE COMPARE.bat
 tools/voice_compare.ps1
+
+# ---- Per-computer settings and tool logs ----
+config/pipeline.local.json
+tools/drama3/logs/
