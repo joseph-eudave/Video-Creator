@@ -32,34 +32,42 @@ class AlreadyRunning(RuntimeError):
     pass
 
 
+_RUN = None                                                      # our FileLock while a run is going
+
+
 def acquire_run_lock() -> None:
-    """One `vc batch run` at a time on this PC. A lock left by a run that died is taken over."""
-    from .proc import pid_alive
-    RUN_LOCK.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        info = json.loads(RUN_LOCK.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        info = {}
-    if info.get("pid") and info["pid"] != os.getpid() and pid_alive(info["pid"]):
-        raise AlreadyRunning(f"another batch run is active (pid {info['pid']}, since {info.get('since')})")
-    RUN_LOCK.write_text(json.dumps({"pid": os.getpid(), "since": time.strftime("%Y-%m-%dT%H:%M:%S")}), encoding="utf-8")
+    """One `vc batch run` at a time on this PC. The OS holds the lock, so a run that crashed or was killed
+    lets go of it by itself, and a process id reused by another program can't block the queue."""
+    global _RUN
+    from .proc import FileLock
+    if _RUN and _RUN.held:
+        return
+    lock = FileLock(RUN_LOCK)
+    if not lock.acquire():
+        try:
+            info = json.loads(RUN_LOCK.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            info = {}
+        who = f" (pid {info['pid']}, since {info.get('since')})" if info.get("pid") else ""
+        raise AlreadyRunning(f"another batch run is active{who}")
+    lock.write(json.dumps({"pid": os.getpid(), "since": time.strftime("%Y-%m-%dT%H:%M:%S")}))
+    _RUN = lock
 
 
 def run_active() -> bool:
-    from .proc import pid_alive
-    try:
-        pid = json.loads(RUN_LOCK.read_text(encoding="utf-8")).get("pid")
-    except (OSError, ValueError):
-        return False
-    return pid_alive(pid)
+    """True while some `vc batch run` holds the lock (this process included)."""
+    from .proc import is_locked
+    if _RUN and _RUN.held:
+        return True
+    return RUN_LOCK.exists() and is_locked(RUN_LOCK)
 
 
 def release_run_lock() -> None:
-    try:
-        if json.loads(RUN_LOCK.read_text(encoding="utf-8")).get("pid") == os.getpid():
-            RUN_LOCK.unlink()
-    except (OSError, ValueError):
-        pass
+    global _RUN
+    if _RUN:
+        _RUN.write("")
+        _RUN.release()
+        _RUN = None
 
 
 def reset_stale(q: list[dict], log=print) -> int:

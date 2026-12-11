@@ -8,6 +8,10 @@ sandbox that forbids it), `taskkill /T /F` is the fallback. On Linux and macOS t
 session and the whole process group gets SIGTERM, then SIGKILL after a grace period.
 
 Standard library only (ctypes); psutil would also work but would be one more install on two PCs.
+
+`FileLock` is an operating-system lock on a file (msvcrt on Windows, flock elsewhere). The OS lets go of
+it when the process ends, however it ends, so a crashed run never blocks the next one, and a process id
+that Windows has since given to another program can't make a dead run look alive.
 """
 
 from __future__ import annotations
@@ -75,18 +79,35 @@ class _WinJob:
         self.handle, self.ok = None, False
 
 
-class Tree:
-    """`subprocess.Popen` plus everything it starts. Use `kill()` to stop the lot."""
+DETACHED_PROCESS = 0x00000008
+CREATE_BREAKAWAY_FROM_JOB = 0x01000000
 
-    def __init__(self, cmd: list[str], **kw):
+
+class Tree:
+    """`subprocess.Popen` plus everything it starts. Use `kill()` to stop the lot.
+
+    `survive_close=True` is for work that must not be cut off halfway when the GUI closes, such as
+    scheduling posts: the child gets no console of its own, leaves any job object the GUI runs in, and is
+    not put in the kill-on-close job. `kill()` still stops its whole tree (taskkill /T on Windows)."""
+
+    def __init__(self, cmd: list[str], survive_close: bool = False, **kw):
         self.job = None
+        self.survive_close = survive_close
         if IS_WINDOWS:
             kw.setdefault("creationflags", 0)
             kw["creationflags"] |= subprocess.CREATE_NEW_PROCESS_GROUP
+            if survive_close:
+                kw["creationflags"] |= DETACHED_PROCESS
         else:
-            kw.setdefault("start_new_session", True)
-        self.p = subprocess.Popen(cmd, **kw)
-        if IS_WINDOWS:
+            kw.setdefault("start_new_session", True)     # its own session: closing the terminal doesn't end it
+        if IS_WINDOWS and survive_close:
+            try:                                          # leave the GUI's job, if it runs in one
+                self.p = subprocess.Popen(cmd, **dict(kw, creationflags=kw["creationflags"] | CREATE_BREAKAWAY_FROM_JOB))
+            except OSError:                               # that job forbids leaving it: start normally
+                self.p = subprocess.Popen(cmd, **kw)
+        else:
+            self.p = subprocess.Popen(cmd, **kw)
+        if IS_WINDOWS and not survive_close:
             try:
                 job = _WinJob()
                 if job.assign(self.p.pid):
@@ -129,6 +150,82 @@ class Tree:
     def close(self) -> None:
         if self.job:
             self.job.close()                                    # kill-on-close: ends anything still left
+
+
+class FileLock:
+    """An exclusive OS lock on `path`, held until `release()` or until this process ends.
+
+    Never blocks: `acquire()` says whether it got the lock. Other processes can still read the file (on
+    Windows the locked byte is far past the end), so the holder can write who it is for display."""
+
+    _WIN_OFFSET = 1 << 30
+
+    def __init__(self, path):
+        from pathlib import Path
+        self.path = Path(path)
+        self.fh = None
+
+    @property
+    def held(self) -> bool:
+        return self.fh is not None
+
+    def acquire(self) -> bool:
+        if self.fh:
+            return True
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        fh = open(self.path, "a+b")
+        try:
+            if IS_WINDOWS:
+                import msvcrt
+                fh.seek(self._WIN_OFFSET)
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            fh.close()
+            return False
+        self.fh = fh
+        return True
+
+    def write(self, text: str) -> None:
+        """Replace the file's text (best effort: it is only shown to people)."""
+        if not self.fh:
+            return
+        try:
+            self.fh.seek(0)
+            self.fh.truncate()
+            self.fh.write(text.encode("utf-8"))
+            self.fh.flush()
+        except OSError:
+            pass
+
+    def release(self) -> None:
+        """Let go. The file stays: deleting it could let two processes lock two different files."""
+        if not self.fh:
+            return
+        try:
+            if IS_WINDOWS:
+                import msvcrt
+                self.fh.seek(self._WIN_OFFSET)
+                msvcrt.locking(self.fh.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(self.fh.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+        finally:
+            self.fh.close()
+            self.fh = None
+
+
+def is_locked(path) -> bool:
+    """True if some process holds a FileLock on `path` right now."""
+    probe = FileLock(path)
+    if probe.acquire():
+        probe.release()
+        return False
+    return True
 
 
 def _group_alive(pgid: int) -> bool:

@@ -4,6 +4,7 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 
 import pytest
 
@@ -125,19 +126,149 @@ def test_batch_resets_items_left_running_and_refuses_a_second_run(tmp_path, monk
     batch.save([{"topic": "a", "status": "running", "added": "t1", "tries": 1},
                 {"topic": "b", "status": "queued", "added": "t2", "tries": 0}])
     seen = {}
-    monkeypatch.setattr(batch, "_run", lambda *a: seen.setdefault("q", batch.load()) and {"done": 0})
+
+    def fake_run(*a):
+        seen["q"] = batch.load()
+        seen["active"] = batch.run_active()
+        return {"done": 0}
+
+    monkeypatch.setattr(batch, "_run", fake_run)
     batch.run(log=lambda *_: None)
     assert [i["status"] for i in seen["q"]] == ["queued", "queued"]
-    assert not batch.RUN_LOCK.exists()
+    assert seen["active"] and not batch.run_active()             # held during the run, let go after
 
-    batch.RUN_LOCK.write_text(json.dumps({"pid": os.getppid(), "since": "now"}))   # a live process holds it
-    with pytest.raises(batch.AlreadyRunning):
-        batch.run(log=lambda *_: None)
-    assert batch.run_active()
-
-    batch.RUN_LOCK.write_text(json.dumps({"pid": 2 ** 22 + 12345, "since": "then"}))  # died long ago
+    other = proc.FileLock(batch.RUN_LOCK)                        # another run holds the OS lock
+    assert other.acquire()
+    other.write(json.dumps({"pid": 4242, "since": "now"}))
+    try:
+        assert batch.run_active()
+        with pytest.raises(batch.AlreadyRunning, match="pid 4242"):
+            batch.run(log=lambda *_: None)
+    finally:
+        other.release()
     assert not batch.run_active()
-    batch.run(log=lambda *_: None)                               # takes the stale lock over
+    batch.run(log=lambda *_: None)                               # free again
+
+
+def test_a_reused_process_id_does_not_block_the_queue(tmp_path, monkeypatch):
+    """The old lock trusted the pid in the file; after a crash Windows may give that pid to any program."""
+    monkeypatch.setattr(batch, "QUEUE", tmp_path / "queue.json")
+    monkeypatch.setattr(batch, "RUN_LOCK", tmp_path / "queue.lock")
+    batch.save([])
+    batch.RUN_LOCK.write_text(json.dumps({"pid": os.getppid(), "since": "then"}))   # a live, unrelated process
+    assert not batch.run_active()
+    monkeypatch.setattr(batch, "_run", lambda *a: {"done": 0})
+    assert batch.run(log=lambda *_: None) == {"done": 0}
+
+
+def test_a_lock_held_by_a_process_that_died_is_free(tmp_path):
+    f = tmp_path / "x.lock"
+    code = ("import sys; sys.path.insert(0, sys.argv[2]); from core import proc;"
+            "l = proc.FileLock(sys.argv[1]); assert l.acquire(); print('held', flush=True); sys.stdin.read()")
+    import subprocess
+    pipe = str(Path(proc.__file__).resolve().parents[1])
+    p = subprocess.Popen([sys.executable, "-c", code, str(f), pipe], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, text=True)
+    assert p.stdout.readline().strip() == "held"
+    assert proc.is_locked(f)
+    p.kill()
+    p.wait(5)
+    assert not proc.is_locked(f)
+
+
+# ----------------------------------------------------------------------------- GUI: one at a time, safe claims
+def test_a_second_gui_does_not_take_over_the_first_ones_jobs(tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "JOBS_DIR", tmp_path)
+    monkeypatch.setattr(server, "_STORE", jobs.Store(tmp_path / "jobs.db"))
+    monkeypatch.setattr(server, "_INSTANCE", None)
+    monkeypatch.setenv("VC_GUI_OPEN", "0")
+    first = proc.FileLock(tmp_path / "gui.lock")                 # the GUI that is already open
+    assert first.acquire()
+    try:
+        job = server.enqueue("build", ["build", "topics/x"])
+        server.store().claim_next()
+        calls = []
+        monkeypatch.setattr(server, "ThreadingHTTPServer", lambda *a, **k: calls.append(a))
+        server.main()                                            # returns at once
+        assert calls == []
+        assert server.store().get(job)["status"] == "running"   # not marked interrupted
+    finally:
+        first.release()
+    assert server.single_instance()
+    assert proc.is_locked(tmp_path / "gui.lock")
+    server._INSTANCE.release()
+
+
+def test_claim_never_takes_a_job_that_is_no_longer_queued(tmp_path, monkeypatch):
+    st = jobs.Store(tmp_path / "jobs.db")
+    a = st.add("a", ["x"], tmp_path)
+    b = st.add("b", ["y"], tmp_path)
+    real = st.db.execute
+    state = {"done": False}
+
+    class Spy:                                                   # someone cancels `a` between SELECT and UPDATE
+        def execute(self, sql, *args):
+            if sql.startswith("UPDATE jobs SET status='running'") and not state["done"]:
+                state["done"] = True
+                real("UPDATE jobs SET status='cancelled' WHERE id=?", (a["id"],))
+            return real(sql, *args)
+
+        def __getattr__(self, n):
+            return getattr(real.__self__, n)
+
+        def __enter__(self):
+            return real.__self__.__enter__()
+
+        def __exit__(self, *e):
+            return real.__self__.__exit__(*e)
+
+    st.db = Spy()
+    got = st.claim_next()
+    st.db = real.__self__
+    assert got["id"] == b["id"]
+    assert st.get(a["id"])["status"] == "cancelled"
+
+
+def test_publish_jobs_outlive_the_gui_and_are_reported_honestly(tmp_path, monkeypatch):
+    seen = {}
+
+    class FakeTree:
+        def __init__(self, cmd, survive_close=False, **kw):
+            seen.setdefault("survive", []).append(survive_close)
+            self.pid = 1
+
+        def wait(self, timeout=None):
+            return 0
+
+        def kill(self):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(server, "JOBS_DIR", tmp_path)
+    monkeypatch.setattr(server, "_STORE", jobs.Store(tmp_path / "jobs.db"))
+    monkeypatch.setattr(server.proc, "Tree", FakeTree)
+    for args in (["publish"], ["build", "topics/x"]):
+        server.enqueue("t", args)
+        server._run_job(server.store().claim_next())
+    assert seen["survive"] == [True, False]
+
+    st = jobs.Store(tmp_path / "jobs2.db")
+    pub, bld = st.add("p", ["publish"], tmp_path), st.add("b", ["build"], tmp_path)
+    for j in (pub, bld):
+        st.claim_next()
+        st.update(j["id"], pid=777)
+    st.recover(alive=lambda pid: pid == 777)
+    assert "carries on by itself" in st.get(pub["id"])["error"]
+    assert "start it again" in st.get(bld["id"])["error"]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX: the child has its own session")
+def test_a_survive_close_tree_can_still_be_cancelled():
+    t = proc.Tree([sys.executable, "-c", "import time; time.sleep(60)"], survive_close=True)
+    t.kill(grace=2)
+    assert t.wait(5) is not None
 
 
 # ----------------------------------------------------------------------------- length presets

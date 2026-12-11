@@ -21,6 +21,7 @@ from pathlib import Path
 FIELDS = ("id", "title", "args", "status", "created", "started", "finished", "code", "pid", "log", "error")
 ACTIVE = ("running", "cancelling")
 FINAL = ("done", "failed", "cancelled", "interrupted")
+SURVIVE_CLOSE = ("publish",)        # vc commands that keep running if the GUI closes (half a schedule is worse)
 
 
 class Store:
@@ -79,23 +80,45 @@ class Store:
             return cur.rowcount == 1
 
     def claim_next(self) -> dict | None:
-        """The oldest queued job, marked running in the same transaction."""
-        with self.lock, self.db:
-            r = self.db.execute("SELECT id FROM jobs WHERE status='queued' ORDER BY created LIMIT 1").fetchone()
-            if not r:
-                return None
-            self.db.execute("UPDATE jobs SET status='running', started=? WHERE id=?", (time.time(), r["id"]))
-        return self.get(r["id"])
+        """The oldest queued job, marked running. The update only takes a job that is still queued, so a
+        job cancelled in between, or claimed by another process using the same file, is never run twice."""
+        while True:
+            with self.lock, self.db:
+                r = self.db.execute("SELECT id FROM jobs WHERE status='queued' ORDER BY created LIMIT 1").fetchone()
+                if not r:
+                    return None
+                cur = self.db.execute("UPDATE jobs SET status='running', started=? WHERE id=? AND status='queued'",
+                                      (time.time(), r["id"]))
+                if cur.rowcount != 1:
+                    continue                                     # someone else changed it first: take the next
+            return self.get(r["id"])
 
-    def recover(self) -> list[str]:
-        """After a restart: jobs still marked running belonged to the old GUI. Returns their ids."""
+    def recover(self, alive=None) -> list[str]:
+        """After a restart: jobs still marked running belonged to the old GUI. Returns their ids.
+
+        Call it only while holding the GUI's single-instance lock, or it would mark the jobs of a GUI that
+        is still running. Jobs started with survive_close (publishing) may still be going; `alive(pid)`
+        tells which, and those get a message that says so instead of "start it again"."""
+        now = time.time()
         with self.lock, self.db:
-            ids = [r["id"] for r in self.db.execute(
-                f"SELECT id FROM jobs WHERE status IN ({','.join('?' * len(ACTIVE))})", ACTIVE)]
-            self.db.execute(f"UPDATE jobs SET status='interrupted', finished=?, error=? WHERE status IN "
-                            f"({','.join('?' * len(ACTIVE))})",
-                            (time.time(), "the GUI stopped while this job was running; start it again", *ACTIVE))
-        return ids
+            rows = list(self.db.execute(
+                f"SELECT id, args, pid FROM jobs WHERE status IN ({','.join('?' * len(ACTIVE))})", ACTIVE))
+            for r in rows:
+                try:
+                    detached = (json.loads(r["args"] or "[]") or [""])[0] in SURVIVE_CLOSE
+                except ValueError:
+                    detached = False
+                if detached and alive and alive(r["pid"]):
+                    why = ("the GUI closed while this was running; it carries on by itself. Read its log, and "
+                           "wait for it to finish before starting it again")
+                elif detached:
+                    why = ("the GUI closed while this was running; it may have finished by itself. Read its "
+                           "log before starting it again")
+                else:
+                    why = "the GUI stopped while this job was running; start it again"
+                self.db.execute("UPDATE jobs SET status='interrupted', finished=?, error=? WHERE id=?",
+                                (now, why, r["id"]))
+        return [r["id"] for r in rows]
 
     def prune(self, keep: int = 500) -> int:
         """Forget all but the newest `keep` finished jobs (their log files stay)."""
