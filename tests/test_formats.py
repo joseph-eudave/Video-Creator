@@ -122,7 +122,9 @@ def test_vertical_compile_does_not_overwrite_the_horizontal_one(tmp_path, monkey
     monkeypatch.setattr(build, "load_topic", lambda d: ({"topic": "fourier"}, [L, L, L]))
     monkeypatch.setattr(comp.config, "ffmpeg", lambda cfg: "ffmpeg")      # CI has no ffmpeg; nothing runs it
     monkeypatch.setattr(comp.audio, "probe_seconds", lambda ff, f: 60.0)
-    monkeypatch.setattr(comp, "join", lambda ff, files, out: seen.append(out.name) or "copy")
+    monkeypatch.setattr(comp, "join", lambda ff, files, out, **k: seen.append(out.name) or "copy")
+    monkeypatch.setattr(comp, "loudness_check", lambda *a, **k: {"lufs": -14.0, "true_peak": -1.6,
+                                                                   "peak_before": -1.6, "relimited": 0, "problems": []})
     for name in ("master-h.mp4", "master.mp4"):
         (L.build_dir("en") / name).parent.mkdir(parents=True, exist_ok=True)
         (L.build_dir("en") / name).write_bytes(b"x")
@@ -146,3 +148,50 @@ def test_captions_are_burned_only_where_a_platform_wants_them():
     assert not build._burn_captions(_burn(["shorts"], ), "horizontal")             # long-form compile only
     wide = {"fb_wide": {"orientation": "horizontal", "burn_captions": True}}
     assert build._burn_captions(_burn(["youtube_long", "fb_wide"], wide), "horizontal")
+
+
+# ----------------------------------------------------------------------------- long-form loudness
+def test_a_joined_video_over_the_peak_target_is_limited_again_and_measured():
+    readings = iter([(-14.0, -0.8), (-14.1, -1.3), (-14.1, -1.7)])
+    margins = []
+    r = comp.loudness_check("ffmpeg", Path("x.mp4"), -1.5, -14, measure_fn=lambda f: next(readings),
+                            relimit=lambda f, m: margins.append(m))
+    assert r["relimited"] == 2 and r["true_peak"] == -1.7 and r["peak_before"] == -0.8 and not r["problems"]
+    assert margins[1] > margins[0]                                # still over: more headroom the second time
+
+
+def test_a_peak_that_stays_over_or_wrong_loudness_is_reported():
+    r = comp.loudness_check("ffmpeg", Path("x.mp4"), -1.5, -14, measure_fn=lambda f: (-11.0, -0.5),
+                            relimit=lambda f, m: None, tries=2)
+    assert r["relimited"] == 2
+    assert any("true peak" in p for p in r["problems"]) and any("LUFS" in p for p in r["problems"])
+    ok = comp.loudness_check("ffmpeg", Path("x.mp4"), -1.5, -14, measure_fn=lambda f: (-14.2, -1.9),
+                             relimit=lambda f, m: pytest.fail("nothing to fix"))
+    assert ok["relimited"] == 0 and not ok["problems"]
+
+
+def test_the_limiter_aims_under_the_target_and_oversamples():
+    chain = comp.limiter(-1.5)
+    assert "aresample=192000,alimiter=limit=0.7499" in chain and "level=false" in chain
+    assert chain.endswith("aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo")
+
+
+def _hot_clip(path: Path, size: str, seed: int):
+    subprocess.run([FF, "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc=size={size}:rate=30:d=4",
+                    "-f", "lavfi", "-i", f"anoisesrc=color=pink:amplitude=0.6:d=4:seed={seed},"
+                    "aformat=channel_layouts=stereo,volume=13dB,alimiter=limit=0.93:level=false",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", str(path)],
+                   check=True)
+
+
+@needs_ffmpeg
+def test_joined_long_video_ends_under_the_true_peak_target(tmp_path):
+    _hot_clip(tmp_path / "a.mp4", "320x180", 1)
+    _hot_clip(tmp_path / "b.mp4", "640x360", 2)                   # different size: the sound is re-encoded
+    assert comp.measure(FF, tmp_path / "a.mp4")[1] > -1.5          # the parts are over the target already
+    out = tmp_path / "long.mp4"
+    assert comp.join(FF, [tmp_path / "a.mp4", tmp_path / "b.mp4"], out) == "re-encode"
+    r = comp.loudness_check(FF, out, -1.5)
+    assert r["true_peak"] <= -1.5 + 0.05 and not r["problems"]
+    assert comp.measure(FF, out)[1] <= -1.45
+    assert abs(_seconds(out) - 8.0) < 0.2                          # limiting never changes the length
