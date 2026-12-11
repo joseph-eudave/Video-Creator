@@ -220,6 +220,11 @@
       "drama3": {
         "model": "{projects}/models/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
         "runtime": "{projects}/audio.cpp/build/windows-cuda-release/bin/audiocpp_cli.exe",
+        "context": {
+          "_doc": "tone across lines (Joseph chose this 2026-12-11): each line is generated hearing the lines just before it, passed to Drama 3 as previous takes (audio.cpp previous_takes_file). lines = how many earlier lines (0 = off), max_chars = their combined length (about 15 characters a second), which keeps anchor + earlier lines + the new take inside context_length 2048. Each line is still its own WAV, so a bad line is redone alone and captions keep working.",
+          "lines": 2,
+          "max_chars": 300
+        },
         "cpu_expert_layers": 40,
         "licence": "fish-audio-community-1.0",
         "anchors": {

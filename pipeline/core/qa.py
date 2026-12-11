@@ -57,23 +57,36 @@ def stream_lengths(ffmpeg: str, media: Path) -> dict:
 
 
 _ASR = {}
+_ASR_WHY = {}
 
 
 def asr_model(size: str = "small"):
-    """faster-whisper model, loaded once per process: GPU when its CUDA libraries load, else CPU int8."""
+    """faster-whisper model, loaded once per process: GPU when its CUDA libraries load, else CPU int8.
+    None when it can't load; asr_missing() then says why."""
     if size in _ASR:
         return _ASR[size]
     try:
         from faster_whisper import WhisperModel
     except ImportError:
+        _ASR_WHY[size] = "pip install faster-whisper to enable"
         return None
+    last = None
     for dev, ct in (("cuda", "float16"), ("cpu", "int8")):
         try:
             _ASR[size] = WhisperModel(size, device=dev, compute_type=ct)
             return _ASR[size]
-        except Exception:                                                # noqa: BLE001 - missing CUDA DLLs etc.
+        except Exception as e:                                           # noqa: BLE001 - missing CUDA DLLs etc.
+            last = e
             continue
+    _ASR_WHY[size] = (f"faster-whisper is installed but its '{size}' model did not load: "
+                      f"{str(last).splitlines()[0][:160] if last else 'unknown error'}; check the internet "
+                      "connection for the first download, or the Hugging Face cache")
     return None
+
+
+def asr_missing(size: str = "small") -> str:
+    """Why asr_model(size) returned None, in words for the build log."""
+    return _ASR_WHY.get(size, "pip install faster-whisper to enable")
 
 
 _EN = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()

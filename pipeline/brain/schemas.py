@@ -13,7 +13,7 @@ STRS = {"type": "array", "items": STR}
 
 SEGMENT = {
     "type": "object",
-    "required": ["id", "narration", "visual"],
+    "required": ["id", "narration"],              # "visual" is optional: hand-made lessons (fourier) have their own scene.py
     "properties": {
         "id": {"type": "string", "pattern": r"^s\d{2,3}$"},
         "kind": STR,

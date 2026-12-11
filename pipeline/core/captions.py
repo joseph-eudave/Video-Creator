@@ -51,6 +51,23 @@ def _chunks(words: list[str], max_chars: int, max_lines: int) -> list[list[list[
     return cues
 
 
+def _no_lone_cue(groups: list[list[list[int]]], words: list[str]) -> list[list[list[int]]]:
+    """A cue of one word flashes past; give it the last word of the cue before (when that cue keeps at least
+    two words and the two words belong to the same sentence)."""
+    for n in range(1, len(groups)):
+        g, prev = groups[n], groups[n - 1]
+        if sum(map(len, g)) != 1 or sum(map(len, prev)) < 3:
+            continue
+        k = prev[-1][-1]
+        if SENTENCE_END.search(words[k]):
+            continue
+        prev[-1] = prev[-1][:-1]
+        if not prev[-1]:
+            prev.pop()
+        g[0] = [k, *g[0]]
+    return groups
+
+
 def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: float = 0.8) -> list[dict]:
     """segments: [{"start": s, "end": s, "text": narration, "words": [(start, end), ...] or None}] in seconds
     of the final video. Returns [{"start", "end", "text"}] in order, never overlapping."""
@@ -69,7 +86,7 @@ def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: f
                 k = min(len(heard) - 1, int(i * len(heard) / len(words)))
                 return min(t1, max(t0, float(heard[k][0])))
             return t0 + (t1 - t0) * sum(chars[:i]) / total
-        groups = _chunks(words, max_chars, max_lines)
+        groups = _no_lone_cue(_chunks(words, max_chars, max_lines), words)
         for n, g in enumerate(groups):
             start = at(g[0][0])
             end = at(groups[n + 1][0][0]) if n + 1 < len(groups) else t1

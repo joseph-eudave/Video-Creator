@@ -13,11 +13,17 @@
 - Phase 4 PR `feat/phase4-audio`: voice cache key holds the sampling (first build after merge re-voices every
   lesson once), Qwen3-TTS fallback voice and MOSS-SoundEffect generated SFX (both Apache-2.0, both off until
   their venvs exist: setup lines at the top of `pipeline/engines/qwen3_tts.py` and `moss_sfx.py`).
+  Each Drama 3 line now hears the two lines before it (`engines.voice.drama3.context`, audio.cpp
+  `previous_takes_file` in one `--request-sequence` session) so the tone carries over; the first build after
+  merge re-voices every lesson once. To check on the Windows PC: one lesson by ear, and
+  `build/<lang>/logs/drama3-cli.log` for "max_tokens reduced" or "generation budget reached".
 - Phase 5 PR `feat/phase5-editing`: every build writes `edit/lesson.otio` for Kdenlive (stems or clips
   layout); FilmCraft command ids moved to `config/filmcraft-commands.json`.
 - Phase 6 PR `feat/phase6-gui-jobs`: GUI jobs in `.zwork/jobs/jobs.db`, cancel kills the whole process tree
   (Windows Job Object), one batch run at a time, length presets set the length (`vc new --preset micro`),
   language chips only for languages with a narrator voice.
+  Only one GUI per PC (`.zwork/jobs/gui.lock`); a second start opens the first one. Publish jobs keep
+  running if the GUI closes. Batch and GUI locks are OS file locks, so a crash never leaves them stuck.
 - Phase 7 PR `feat/phase7-publishing`: every post states its privacy (private / SELF_ONLY by default),
   Postiz rate from config, horizontal YouTube upload, thumbnail prompts from the script, analytics totals fixed.
 - Phase 8 PR `feat/phase8-two-pcs`: no drive letters in config or scripts (`{projects}` token), per-PC library
@@ -30,6 +36,7 @@
    `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
 3. Owner: open one lesson's `build/<lang>/edit/lesson.otio` in Kdenlive (File > Import > OpenTimelineIO).
 4. Owner: in the GUI, start a build and press Cancel; Task Manager should show no ffmpeg/Manim/PowerShell left.
+   Then start `vc gui` a second time: it should only open the browser on the first GUI.
 5. Owner: when you want videos to go live, set `publishing.privacy` to public / PUBLIC_TO_EVERYONE in
    `config/pipeline.local.json` (or per video in package.json "privacy"). Check with `vc publish --dry-run`.
 6. Owner, second PC: follow `plan/two-pcs.md` (winget configure, Syncthing for `library` and `models`).
@@ -38,6 +45,10 @@
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
 - `--bare` on `claude -p` needs an API key; use `--tools ""` instead.
 - Voice fallback re-voices the whole lesson (never two voices in one video); retakes stay on the engine used.
+  Both engines key their lines in `voice/<lang>/voice-manifest.json`, so each re-voices any line the other
+  made; nothing is deleted before the fallback is known to start.
+- A `--request-sequence` call to audio.cpp takes no request options from the command line (it rejects
+  them): sampling goes in each request of the JSON.
 - Never `os.kill(pid, 0)` on Windows to test a pid: it ends the process. Use `core.proc.pid_alive`.
 
 ---
