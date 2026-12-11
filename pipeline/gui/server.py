@@ -78,7 +78,8 @@ def _run_job(job: dict) -> None:
         fh.write("$ vc " + " ".join(job["args"]) + "\n")
         fh.flush()
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
-        tree = proc.Tree(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env)
+        tree = proc.Tree(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env,
+                         survive_close=bool(job["args"]) and job["args"][0] in jobs.SURVIVE_CLOSE)
         RUNNING[job["id"]] = tree
         try:
             store().update(job["id"], pid=tree.pid)
@@ -612,9 +613,30 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"error": "not found"}, 404)
 
 
+_INSTANCE: "proc.FileLock | None" = None
+
+
+def single_instance() -> bool:
+    """Hold .zwork/jobs/gui.lock for as long as this GUI runs. False if another GUI already holds it: a
+    second GUI would mark the first one's running jobs as interrupted and could run the same queue."""
+    global _INSTANCE
+    lock = proc.FileLock(JOBS_DIR / "gui.lock")
+    if not lock.acquire():
+        return False
+    lock.write(json.dumps({"pid": os.getpid(), "since": time.strftime("%Y-%m-%dT%H:%M:%S")}))
+    _INSTANCE = lock
+    return True
+
+
 def main():
     port = int(os.environ.get("VC_GUI_PORT", "8765"))
-    lost = store().recover()
+    if not single_instance():
+        print(f"the video creator GUI is already open on this PC: http://127.0.0.1:{port}")
+        if os.environ.get("VC_GUI_OPEN", "1") == "1" and os.name == "nt":
+            import webbrowser
+            webbrowser.open(f"http://127.0.0.1:{port}")
+        return
+    lost = store().recover(alive=proc.pid_alive)
     if lost:
         print(f"{len(lost)} job(s) were running when the GUI last stopped; marked interrupted")
     store().prune()

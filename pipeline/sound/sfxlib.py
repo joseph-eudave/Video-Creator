@@ -67,6 +67,8 @@ def build(log=print) -> dict:
         rel = f.relative_to(LIB)
         side = f.with_name(f.name + ".licence.json")
         meta = json.loads(side.read_text(encoding="utf-8-sig")) if side.exists() else {}
+        if not side.exists() and rel.parts[:2] == ("sfx", "generated"):   # model output: the owner's
+            meta = {"licence": "unknown", "commercial_ok": False}         # declaration does not cover it
         st = f.stat()
         key = f"{st.st_size}:{int(st.st_mtime)}"
         prev = old.get(rel.as_posix())

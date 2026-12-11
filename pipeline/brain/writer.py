@@ -297,7 +297,6 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         if g_warn:                                   # one targeted revision, then keep as warnings
             script = writer.ask_json(prompts.revise(script, g_warn, md), prompts.SYSTEM, schemas.REVISE).get("script", script)
             script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
-            result["warnings"] = result.get("warnings", []) + glossary.check(script, en, lang, topic)
         prop = {k: v for k, v in (res.get("glossary_proposed") or {}).items()
                 if isinstance(v, str) and k not in glossary.entries(lang, topic)}
         if prop:                                     # owner promotes good ones into config/glossary.json
@@ -309,6 +308,8 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         script, result, rv = _fact_check(writer, reviewer, script, result,
                                          lambda sc, lang=lang: prompts.review_native(sc, en, lang, lesson),
                                          lang, rules, md, profs, log)
+        # glossary warnings last: the fact-check revision makes a fresh result, so earlier ones would be lost
+        result["warnings"] = list(dict.fromkeys(result.get("warnings", []) + glossary.check(script, en, lang, topic)))
         (ldir / f"review.{lang}.json").write_text(json.dumps(rv, indent=2, ensure_ascii=False), encoding="utf-8")
         script.update(language=lang, written_by=writer.used, reviewed_by=reviewer.used,
                       checks={"ok": result["ok"], "errors": result["errors"], "warnings": result["warnings"],
