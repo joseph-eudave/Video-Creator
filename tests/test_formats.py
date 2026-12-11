@@ -120,6 +120,7 @@ def test_vertical_compile_does_not_overwrite_the_horizontal_one(tmp_path, monkey
     seen = []
     L = build.Lesson("01-a", topic / "lessons" / "01-a", {})
     monkeypatch.setattr(build, "load_topic", lambda d: ({"topic": "fourier"}, [L, L, L]))
+    monkeypatch.setattr(comp.config, "ffmpeg", lambda cfg: "ffmpeg")      # CI has no ffmpeg; nothing runs it
     monkeypatch.setattr(comp.audio, "probe_seconds", lambda ff, f: 60.0)
     monkeypatch.setattr(comp, "join", lambda ff, files, out: seen.append(out.name) or "copy")
     for name in ("master-h.mp4", "master.mp4"):
