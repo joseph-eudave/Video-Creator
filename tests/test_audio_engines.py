@@ -458,6 +458,37 @@ def test_turning_context_on_or_off_re_voices_the_lesson(tmp_path):
     assert on["context"] == {"lines": 2, "max_chars": 300} and off != on
 
 
+def test_drama3_gpu_expert_cache_reaches_the_command_and_the_cache_key(tmp_path, monkeypatch):
+    monkeypatch.setattr(build.config, "IS_WINDOWS", True)
+    L = lesson(tmp_path)
+    st = L.build_dir("en") / "logs" / "voice-status.json"
+    st.parent.mkdir(parents=True)
+    off_cfg = voice_cfg()
+    off, _, _ = build.STAGE_OBJS["voice"].plan(ctx(off_cfg), L, "en")
+    _, d = build._voice_engine(ctx(off_cfg), "drama3")
+    cmd = build.Voice._drama3_cmd(ctx(off_cfg), L, "en", d, 123, st)
+    assert "expert_cache" not in off and "-ExpertCacheSlots" not in cmd and "-PinExperts" not in cmd
+
+    on_cfg = voice_cfg()
+    on_cfg["engines"]["voice"]["drama3"].update(cpu_expert_layers=0, expert_cache={"enabled": True, "slots": 4, "pin": True})
+    on, _, _ = build.STAGE_OBJS["voice"].plan(ctx(on_cfg), L, "en")
+    assert on["expert_cache"] == {"slots": 8, "pin": True} and on != off      # slots clamped to audio.cpp's 8..256
+    _, d = build._voice_engine(ctx(on_cfg), "drama3")
+    cmd = build.Voice._drama3_cmd(ctx(on_cfg), L, "en", d, 123, st)
+    assert cmd[cmd.index("-ExpertCacheSlots") + 1] == "8" and "-PinExperts" in cmd
+    assert cmd[cmd.index("-CpuExpertLayers") + 1] == "0"
+
+    on_cfg["engines"]["voice"]["drama3"]["expert_cache"]["pin"] = False
+    _, d = build._voice_engine(ctx(on_cfg), "drama3")
+    assert "-PinExperts" not in build.Voice._drama3_cmd(ctx(on_cfg), L, "en", d, 123, st)
+
+
+def test_the_drama3_script_turns_the_expert_cache_into_session_options():
+    ps = (ROOT / "pipeline" / "engines" / "drama3_voice.ps1").read_text(encoding="utf-8")
+    assert "fish_drama3.disk_experts=true" in ps and "fish_drama3.expert_cache_size=$ExpertCacheSlots" in ps
+    assert "fish_drama3.pin_experts=true" in ps and "[switch]$PinExperts" in ps
+
+
 def test_the_drama3_script_sends_earlier_lines_as_previous_takes():
     ps = (ROOT / "pipeline" / "engines" / "drama3_voice.ps1").read_text(encoding="utf-8")
     assert "previous_takes_file" in ps and "--request-sequence" in ps and "--batch-text-dir" not in ps

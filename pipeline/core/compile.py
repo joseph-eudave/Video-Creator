@@ -17,7 +17,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from . import audio, build, config
+from . import audio, build, config, encode
 
 
 def stamp(t: float) -> str:
@@ -120,7 +120,8 @@ def _relimit(ffmpeg: str, f: Path, true_peak: float, margin: float) -> None:
     tmp.replace(f)
 
 
-def join(ffmpeg: str, files: list[Path], out: Path, probe=None, true_peak: float = -1.5) -> str:
+def join(ffmpeg: str, files: list[Path], out: Path, probe=None, true_peak: float = -1.5,
+         cfg: dict | None = None) -> str:
     """Concatenate mp4 files; returns "copy" or "re-encode". Stream copy only when every part has the same
     size, frame rate, pixel format and sound format, since a copy-join of different parts plays at the wrong
     speed or not at all. Otherwise every part is scaled to the first one's frame and the highest frame rate,
@@ -150,7 +151,7 @@ def join(ffmpeg: str, files: list[Path], out: Path, probe=None, true_peak: float
     graph += "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][araw];"
     graph += f"[araw]{limiter(true_peak)}[a]"
     subprocess.run([ffmpeg, "-y", "-v", "error", *inputs, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
-                    "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-c:a", "aac", "-b:a", "192k",
+                    *encode.video_args(cfg, ffmpeg), "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", str(out)], check=True)
     return "re-encode"
 
@@ -188,7 +189,7 @@ def compile_topic(topic_dir: Path, lang: str, orientation: str = "horizontal", l
     acfg = cfg.get("audio", {})
     true_peak = float(acfg.get("true_peak_dbfs", -1.5))
     target = (acfg.get("loudness_lufs") or {}).get("youtube")
-    how = join(config.ffmpeg(cfg), files, out, true_peak=true_peak)
+    how = join(config.ffmpeg(cfg), files, out, true_peak=true_peak, cfg=cfg)
     level = loudness_check(config.ffmpeg(cfg), out, true_peak, target)
     if level["relimited"]:
         log(f"compile: true peak was {level['peak_before']:.1f} dBTP, limited to {level['true_peak']:.1f}")

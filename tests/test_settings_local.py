@@ -34,3 +34,14 @@ def test_local_values_survive_and_merge(tmp_path, monkeypatch):
     assert local["tools"] == {"ffmpeg": "D:/ffmpeg.exe"}
     assert local["formats"]["platform_profiles"]["selected"] == ["tiktok"]
     assert config.load()["formats"]["platform_profiles"]["selected"] == ["tiktok"]
+
+
+def test_gui_renderer_toggle_goes_to_the_local_file_and_rejects_unknown(tmp_path, monkeypatch):
+    cfg_dir = setup(tmp_path, monkeypatch)
+    assert server.settings_state(config.load())["renderer"] == "cairo"
+    state = server.save_settings({"renderer": "opengl"})
+    assert state["renderer"] == "opengl"
+    local = json.loads((cfg_dir / "pipeline.local.json").read_text())
+    assert local == {"engines": {"visuals": {"manim": {"renderer": "opengl"}}}}
+    assert json.loads((cfg_dir / "pipeline.json").read_text()) == BASE
+    assert server.save_settings({"renderer": "vulkan"})["renderer"] == "opengl"

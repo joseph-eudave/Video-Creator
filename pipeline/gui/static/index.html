@@ -185,6 +185,8 @@
             <select id="setMusic"><option value="ace-step-1.5">ACE-Step 1.5 (GPU)</option><option value="pad">Procedural pad</option><option value="none">No music</option></select></div>
           <div><label for="setMusicDb">Music under the voice (dB)</label><input id="setMusicDb" type="number" min="-40" max="-6" step="1"></div>
         </div>
+        <label for="setRenderer">Animation renderer</label>
+        <select id="setRenderer"><option value="cairo">Cairo (CPU, default)</option><option value="opengl">OpenGL (GPU, experimental)</option></select>
         <label for="setSfx">Transition effect</label>
         <select id="setSfx"><option>whoosh</option><option>rise</option><option>click</option><option>pop</option><option>impact</option><option>none</option></select>
         <div class="row" style="margin-top:14px"><button class="go" id="saveSettings">Save</button><span class="sub" id="setMsg"></span></div>
@@ -225,7 +227,7 @@ function initForms() {
   chips($('#langs'), vl.map(v => v.code), st.languages, null, noVoice);
   chips($('#setLangs'), vl.map(v => v.code), st.languages, null, noVoice);
   chips($('#setProfiles'), Object.keys(st.profiles), st.profiles_selected);
-  $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx;
+  $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx; $('#setRenderer').value = st.renderer || 'cairo';
   const sc = st.spot_check || {};
   $('#setInfo').textContent = `Spot-check: first ${sc.first_per_series ?? 3} of each series, ${Math.round((sc.sample_rate ?? .2)*100)} % sample, and anything flagged. Brain: ${st.brain_chain.join(' → ')}.`;
 }
@@ -455,7 +457,7 @@ document.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => {
 
 $('#saveSettings').onclick = async () => {
   const r = await api('/api/settings', {languages: picked($('#setLangs')), profiles_selected: picked($('#setProfiles')),
-    music: $('#setMusic').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value});
+    music: $('#setMusic').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value, renderer: $('#setRenderer').value});
   $('#setMsg').textContent = r.error || 'Saved.'; refresh(true);
 };
 

@@ -225,7 +225,13 @@
           "lines": 2,
           "max_chars": 300
         },
-        "cpu_expert_layers": 40,
+        "cpu_expert_layers": 0,
+        "expert_cache": {
+          "_doc": "GPU expert cache (audio.cpp disk_experts): with cpu_expert_layers 0 all expert maths runs on the GPU and only `slots` experts per layer (8-256) stay in VRAM; pin keeps the full expert banks in pinned host RAM (about the model's size; needs the 32 GB PC). Benchmarked 2026-12-11 on the RTX 3070 8 GB, 3 lines: 8 slots + pin 56 s, 16 slots 61 s, all 40 layers on CPU 71 s; 30/20 CPU layers or 32/64 slots overflowed 8 GB and took 98-251 s. enabled false = the old setting (set cpu_expert_layers back to 40).",
+          "enabled": true,
+          "slots": 8,
+          "pin": true
+        },
         "licence": "fish-audio-community-1.0",
         "anchors": {
           "_doc": "channel narrator per language (anchor.wav + anchor.txt transcript); never clone across languages",
@@ -317,7 +323,9 @@
       "default": "manim",
       "manim": {
         "version": "0.22.1",
-        "venv": "tools/.venv"
+        "venv": "tools/.venv",
+        "renderer": "cairo",
+        "_renderer_doc": "cairo (CPU) or opengl (GPU); per PC from the GUI (Settings). Tested 2026-12-11 on the RTX 3070 with every static beat: OpenGL rendered 68 s vs Cairo 53 s for a 60 s lesson and needed scene fixes (no z-index, no move_to aligned_edge on rectangles); live audio beats untested under OpenGL. Changing it re-renders every lesson once."
       },
       "blender": {
         "enabled": false
@@ -473,7 +481,8 @@
         }
       ]
     },
-    "ffmpeg": ".zwork/fxbin/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe"
+    "ffmpeg": null,
+    "_ffmpeg_doc": "null = the first full ffmpeg on PATH (winget install Gyan.FFmpeg; a cut-down copy such as TouchDesigner's is skipped). Set a path in pipeline.local.json only to override it on one PC."
   },
   "library": {
     "root": "library",
@@ -482,6 +491,10 @@
     "licence_policy": "royalty-free",
     "declared_by": "owner 2026-12-06",
     "_doc": "All library content is royalty-free (owner). Provenance is recorded per folder in LICENCE.json; per-file sidecars are optional (for credits)."
+  },
+  "encode": {
+    "_doc": "video encoder for master.mp4 and vc compile: h264_nvenc = the NVIDIA GPU's hardware encoder at high-quality settings (pipeline/core/encode.py); libx264 = CPU. A PC where NVENC doesn't work falls back to libx264 on its own. Changing this re-mixes every lesson once.",
+    "video": "h264_nvenc"
   },
   "audio": {
     "loudness_lufs": {

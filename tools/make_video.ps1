@@ -44,8 +44,9 @@ try {
   if (-not $Langs -or $Langs.Count -eq 0) { $Langs = @($pj.languages) }
   if (-not $Langs) { $Langs = @('en') }
   $sceneFile = $pj.scene.file; $sceneClass = $pj.scene.class
-  $ff = Join-Path $root '.zwork\fxbin\ffmpeg-master-latest-win64-gpl\bin\ffmpeg.exe'
-  if (-not (Test-Path $ff)) { $c = Get-Command ffmpeg -ErrorAction SilentlyContinue; if ($c) { $ff = $c.Source } else { throw 'ffmpeg not found' } }
+  # the first ffmpeg on PATH (winget install Gyan.FFmpeg); keep a cut-down copy such as TouchDesigner's after it
+  $c = Get-Command ffmpeg -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($c) { $ff = $c.Source } else { throw 'ffmpeg not found on PATH (winget install Gyan.FFmpeg)' }
   $report.languages = $Langs
 
   Step 'environment' {

@@ -28,7 +28,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, cache, config, publish_state
+from . import audio, cache, config, encode, publish_state
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
@@ -192,6 +192,14 @@ def _context_plan(segments: list[dict], lines: int, max_chars: int) -> dict[str,
     return plan
 
 
+def _expert_cache(d: dict) -> dict | None:
+    """Drama 3 GPU expert cache (engines.voice.drama3.expert_cache): None when off, else {"slots", "pin"}."""
+    e = d.get("expert_cache") or {}
+    if not e.get("enabled"):
+        return None
+    return {"slots": max(8, min(256, int(e.get("slots", 8)))), "pin": bool(e.get("pin", True))}
+
+
 def _voice_context(d: dict) -> dict:
     """engines.voice.drama3.context with defaults: 2 earlier lines, 300 characters; lines 0 turns it off."""
     c = {k: v for k, v in (d.get("context") or {}).items() if not k.startswith("_")}
@@ -213,6 +221,9 @@ class Voice(Stage):
         if name == "drama3":
             params["cpu_expert_layers"] = d.get("cpu_expert_layers", 40)
             params["context"] = _voice_context(d)
+            ec = _expert_cache(d)
+            if ec:
+                params["expert_cache"] = ec
         fb = ctx.cfg["engines"]["voice"].get("fallback")
         if fb:
             params["fallback"] = fb
@@ -351,6 +362,9 @@ class Voice(Stage):
                "-Anchor", str(_anchor(ctx, lang)), "-StatusFile", str(status),
                "-Exe", str(config.local(d["runtime"])), "-Model", str(config.local(d["model"])),
                "-Seed", str(seed), "-CpuExpertLayers", str(d.get("cpu_expert_layers", 40))]
+        ec = _expert_cache(d)
+        if ec:
+            cmd += ["-ExpertCacheSlots", str(ec["slots"])] + (["-PinExperts"] if ec["pin"] else [])
         smp = _sampling(d, lang)
         for k, flag in (("temperature", "-Temperature"), ("top_p", "-TopP"), ("top_k", "-TopK"), ("max_tokens", "-MaxTokens")):
             if k in smp:
@@ -712,6 +726,8 @@ class Visuals(Stage):
                   "fps": _fps(ctx, L, lang), "quality": "h",
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version"),
                   "variation": L.spec.get("variation", {}), "captions": _burn_captions(ctx, orient)}
+        if _renderer(ctx) != "cairo":                 # only then, so Cairo renders made before the toggle stay cached
+            params["renderer"] = _renderer(ctx)
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
                   config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py"]
         return params, inputs, [L.build_dir(lang) / "render.mp4"]
@@ -743,6 +759,8 @@ class Visuals(Stage):
         cmd = [config.render_python(ctx.cfg), "-m", "manim", "-qh", "--fps", str(_fps(ctx, L, lang)),
                str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
                "--config_file", str(cfg_file)]
+        if _renderer(ctx) == "opengl":
+            cmd.append("--renderer=opengl")
         try:
             _stream(cmd, log, cwd=L.dir, env=env)
         except RuntimeError as e:
@@ -754,6 +772,12 @@ class Visuals(Stage):
         if not found:
             raise RuntimeError(f"manim wrote no {name}.mp4 under {media}")
         return found[-1]
+
+
+def _renderer(ctx: Ctx) -> str:
+    """Manim renderer, engines.visuals.manim.renderer: "cairo" (CPU, default) or "opengl" (GPU). GUI: Settings."""
+    r = ctx.cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo")
+    return r if r in ("cairo", "opengl") else "cairo"
 
 
 def _lufs(ctx: Ctx) -> float:
@@ -792,6 +816,7 @@ class Assemble(Stage):
         params = {"lufs": _lufs(ctx), "true_peak": a.get("true_peak_dbfs", -1.5), "music": None}
         b = L.build_dir(lang)
         params["music_rel_db"] = ctx.cfg.get("audio", {}).get("music_rel_db", -20)
+        params["video_encoder"] = encode.wanted(ctx.cfg)
         return params, [b / "render.mp4", b / "timing.json", *_paced_wavs(L, lang), *_demo_wavs(L, lang),
                         b / "music.wav", b / "sfx.json"], [b / "master.mp4", b / "timeline.json"]
 
@@ -802,7 +827,7 @@ class Assemble(Stage):
         bs = _bed_and_sfx(ctx, L, lang)
         res = audio.mix(ctx.ffmpeg(), b / "render.mp4", _paced_dir(L, lang), timing, outs[0],
                         lufs=params["lufs"], true_peak=params["true_peak"], log=log,
-                        demo_dir=_demo_dir(L, lang), stems_dir=b / "stems", **bs)
+                        demo_dir=_demo_dir(L, lang), stems_dir=b / "stems", cfg=ctx.cfg, **bs)
         from . import timeline
         tl = timeline.build(ctx.ffmpeg(), b, timing, _paced_dir(L, lang), _demo_dir(L, lang), bs["sfx"], bs["music"],
                             res, timeline.video_info(ctx.ffmpeg(), b / "render.mp4"), params["true_peak"],
@@ -828,6 +853,8 @@ class Landscape(Stage):
         params = {"enabled": True, "fps": _fps(ctx, L, lang), "variation": L.spec.get("variation", {}),
                   "captions": _burn_captions(ctx, "horizontal"),
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version")}
+        if _renderer(ctx) != "cairo":
+            params["renderer"] = _renderer(ctx)
         return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \
             [b / "landscape.json", b / "master-h.mp4"]
 

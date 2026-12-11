@@ -276,6 +276,7 @@ def settings_state(cfg: dict) -> dict:
         "profiles_selected": pp.get("selected", []),
         "presets": f.get("gui_duration_presets", []),
         "music": cfg.get("engines", {}).get("music", {}).get("default"),
+        "renderer": cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo"),
         "music_rel_db": cfg.get("audio", {}).get("music_rel_db", -20),
         "sfx": cfg.get("audio", {}).get("sfx", {}).get("transitions", "whoosh"),
         "pace_target": cfg.get("audio", {}).get("pace", {}).get("target_wps", {}),
@@ -305,10 +306,13 @@ def save_settings(body: dict) -> dict:
         cfg["engines"]["music"]["default"] = body["music"]
     if "music_rel_db" in body:
         cfg.setdefault("audio", {})["music_rel_db"] = max(-40.0, min(-6.0, float(body["music_rel_db"])))
+    if "renderer" in body and body["renderer"] in ("cairo", "opengl"):
+        cfg.setdefault("engines", {}).setdefault("visuals", {}).setdefault("manim", {})["renderer"] = body["renderer"]
     if "sfx" in body and body["sfx"] in ("whoosh", "rise", "click", "pop", "impact", "none"):
         cfg.setdefault("audio", {}).setdefault("sfx", {})["transitions"] = body["sfx"]
     for path in (("languages",), ("formats", "platform_profiles", "selected"), ("engines", "music", "default"),
-                 ("audio", "music_rel_db"), ("audio", "sfx", "transitions")):
+                 ("audio", "music_rel_db"), ("audio", "sfx", "transitions"),
+                 ("engines", "visuals", "manim", "renderer")):
         new, old = cfg, before
         for k in path:
             new, old = (new or {}).get(k), (old or {}).get(k)

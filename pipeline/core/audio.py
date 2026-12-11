@@ -14,6 +14,8 @@ import subprocess
 import wave
 from pathlib import Path
 
+from . import encode
+
 LEAD_IN = 0.15     # silence before each line
 GAP = 0.35         # breath after each line
 END_HOLD = 0.9     # last picture holds after the last word
@@ -83,7 +85,7 @@ def loudness(ffmpeg: str, wav: Path) -> float:
 def mix(ffmpeg: str, video: Path, voice_dir: Path, timing: dict, out: Path,
         lufs: float = -14.0, true_peak: float = -1.5, log=print, demo_dir: Path | None = None,
         music: Path | None = None, music_rel_db: float = -20.0, sfx: list | None = None,
-        stems_dir: Path | None = None) -> dict:
+        stems_dir: Path | None = None, cfg: dict | None = None) -> dict:
     """Narration + audio demos + music bed + one-shot effects, finished to `lufs` with a true-peak limiter.
     Demos (demo_dir/<id>.wav) sit 1 dB under the narration (12 dB when beneath it). The music bed sits
     `music_rel_db` under the narration, ducks further while someone speaks (sidechain), and fades out
@@ -166,8 +168,8 @@ def mix(ffmpeg: str, video: Path, voice_dir: Path, timing: dict, out: Path,
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.stem + ".part.mp4")
     cmd = [ffmpeg, "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters),
-           "-map", "0:v", "-map", "[aout]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
-           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+           "-map", "0:v", "-map", "[aout]", *encode.video_args(cfg, ffmpeg, log, x264_preset="veryfast"),
+           "-c:a", "aac", "-b:a", "192k", "-ac", "2",
            "-movflags", "+faststart", "-t", f"{total}", str(tmp)]
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:

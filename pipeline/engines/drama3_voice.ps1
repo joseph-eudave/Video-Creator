@@ -22,6 +22,8 @@ param(
   [string]$SeedText = '',
   [int]$Seed = 123,
   [int]$CpuExpertLayers = 40,
+  [int]$ExpertCacheSlots = 0,      # >0: experts read from the GGUF into a GPU cache of this many slots per layer (disk_experts)
+  [switch]$PinExperts,            # with ExpertCacheSlots: full expert banks in pinned host RAM, cache misses upload directly
   [int]$Candidates = 0,
   [double]$Temperature = 1.0,
   [double]$TopP = 0.9,
@@ -65,6 +67,14 @@ function Sampled([hashtable]$r) {
 $session = @('--family', 'fish_drama3', '--backend', 'cuda', '--mode', 'offline', '--model', $Model, '--threads', '14',
              '--session-option', "fish_drama3.cpu_expert_layers=$CpuExpertLayers",
              '--session-option', 'fish_drama3.context_length=2048')
+# GPU expert cache (audio.cpp docs/models/fish_drama3.md, "Disk-backed experts"): with cpu_expert_layers=0 every
+# expert matmul runs on the GPU while only ExpertCacheSlots experts per layer stay in VRAM. On the 8 GB RTX 3070,
+# 8 slots + pinned experts voiced 3 lines in 56 s vs 71 s with all 40 layers on the CPU (2026-12-11).
+if ($ExpertCacheSlots -gt 0) {
+  $session += @('--session-option', 'fish_drama3.disk_experts=true', '--session-option', "fish_drama3.expert_cache_size=$ExpertCacheSlots")
+  if ($PinExperts) { $session += @('--session-option', 'fish_drama3.pin_experts=true') }
+}
+$report.expert_cache_slots = $ExpertCacheSlots; $report.pin_experts = [bool]$PinExperts
 $single = @('--max-tokens', "$MaxTokens", '--seed', "$Seed", '--request-option', "top_p=$($TopP.ToString($inv))",
             '--request-option', "temperature=$($Temperature.ToString($inv))", '--request-option', "top_k=$TopK")
 # sampling other than the defaults is part of each line's cache key, so changing it re-voices the lines

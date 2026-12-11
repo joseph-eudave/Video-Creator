@@ -84,6 +84,12 @@ _GLYPHS = {"⅐": "1/7", "⅑": "1/9", "⅒": "1/10", "⅙": "1/6", "⅛": "1/8"
            "⅞": "7/8", "⅖": "2/5", "⅗": "3/5", "⅘": "4/5"}
 
 
+def z(m, n: int):
+    """z-index where the renderer has one (Cairo). OpenGL mobjects have none: they draw in the order they were
+    added, and the scene adds captions and labels after the picture, so they still land on top."""
+    return m.set_z_index(n) if hasattr(m, "set_z_index") else m
+
+
 def T(text, size=34, color=INK, weight=NORMAL, width=None):
     """Wrapped text. Fraction glyphs the fonts lack (they render as white boxes) are spelled out."""
     width = width or STAGE_W
@@ -211,12 +217,12 @@ class Lesson(Scene):
             t.next_to(cap, UP, buff=0.18)
         else:
             t.move_to(UP * (CAP_Y + 0.6))
-        return t.set_z_index(10)
+        return z(t, 10)
 
     def caption(self, text):
         t = T(text, 28 if ORIENT == "vertical" else 30, WHITE, width=STAGE_W)
         bg = BackgroundRectangle(t, color=BLACK, fill_opacity=0.55, buff=0.18, corner_radius=0.1)
-        return VGroup(bg, t).move_to(UP * CAP_Y).set_z_index(10)
+        return z(VGroup(bg, t).move_to(UP * CAP_Y), 10)
 
     def swap(self, new: Mobject, rt=0.8):
         new.move_to(UP * STAGE_Y) if not getattr(new, "_placed", False) else None
@@ -402,14 +408,15 @@ class Lesson(Scene):
             lab = T(l, 22, MUTED, width=w * 0.95)
             bars.add(VGroup(r, val, lab))
         for i, g in enumerate(bars):
-            g[0].move_to(RIGHT * (i - (len(bars) - 1) / 2) * w, aligned_edge=DOWN).shift(DOWN * STAGE_H * 0.25)
+            # bottom edge on the baseline; move_to(aligned_edge=DOWN) fails on OpenGL rectangles in Manim 0.22
+            g[0].move_to(RIGHT * (i - (len(bars) - 1) / 2) * w + UP * g[0].height / 2).shift(DOWN * STAGE_H * 0.25)
             g[1].next_to(g[0], UP, buff=0.1)
             g[2].next_to(g[0], DOWN, buff=0.15)
         bars.move_to(UP * STAGE_Y)
         bars._placed = True
         if self.current is not None:
             self.play(FadeOut(self.current), run_time=0.4 * PACE)
-        self.play(*[GrowFromEdge(g[0], DOWN) for g in bars], *[FadeIn(g[2]) for g in bars], run_time=self.rt(budget, 0.4))
+        self.play(*[GrowFromPoint(g[0], g[0].get_bottom()) for g in bars], *[FadeIn(g[2]) for g in bars], run_time=self.rt(budget, 0.4))
         self.play(*[FadeIn(g[1], shift=UP * 0.1) for g in bars], run_time=0.4 * PACE)
         self.current = bars
 
@@ -519,7 +526,7 @@ class Lesson(Scene):
         for m in range(lo, hi + 1):
             if m % 12 in (1, 3, 6, 8, 10) and m - 1 in pos:
                 k = Rectangle(width=ww * 0.6, height=ww * 2.9, stroke_width=0, fill_color="#1C2638", fill_opacity=1)
-                k.move_to(pos[m - 1].get_top() + RIGHT * ww / 2 + DOWN * ww * 1.45).set_z_index(2)
+                z(k.move_to(pos[m - 1].get_top() + RIGHT * ww / 2 + DOWN * ww * 1.45), 2)
                 keys.add(k)
                 pos[m] = k
         names = b.get("labels") or [None] * len(notes)
@@ -529,7 +536,7 @@ class Lesson(Scene):
             k = pos[m]
             col = color_at(b, j)
             mark = Circle(radius=ww * 0.22, color=col, fill_opacity=1, stroke_width=0)
-            mark.move_to(k.get_bottom() + UP * ww * (0.55 if m % 12 in (0, 2, 4, 5, 7, 9, 11) else 0.5)).set_z_index(3)
+            z(mark.move_to(k.get_bottom() + UP * ww * (0.55 if m % 12 in (0, 2, 4, 5, 7, 9, 11) else 0.5)), 3)
             lit.add(mark)
             txt = names[j] if j < len(names) and names[j] else rcp.midi_to_name(m)
             labels.add(Text(str(txt), font_size=24, color=col, weight=BOLD).next_to(k, DOWN, buff=0.2))

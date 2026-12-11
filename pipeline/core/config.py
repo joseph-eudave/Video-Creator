@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import json
 import os
 import sys
@@ -72,14 +73,39 @@ def local(path: str | os.PathLike | None) -> Path | None:
 
 
 def ffmpeg(cfg: dict) -> str:
+    """The ffmpeg to use: tools.ffmpeg when it is set and exists (an override in pipeline.local.json), else the
+    first full ffmpeg on PATH. A cut-down build earlier on PATH (TouchDesigner ships one without lavfi, the test
+    sources the pipeline and tests use) is skipped; if every one is cut down the first is returned as before."""
     p = local(cfg.get("tools", {}).get("ffmpeg"))
     if p and p.exists() and (IS_WINDOWS or p.suffix.lower() != ".exe"):
         return str(p)
-    import shutil
-    found = shutil.which("ffmpeg")
+    found = _ffmpegs_on_path()
     if not found:
-        raise FileNotFoundError("ffmpeg not found: set tools.ffmpeg in config/pipeline.json")
-    return found
+        raise FileNotFoundError("ffmpeg not found on PATH: install a full build (winget install Gyan.FFmpeg)")
+    return next((f for f in found if _full_ffmpeg(f)), found[0])
+
+
+def _ffmpegs_on_path() -> list[str]:
+    exe = "ffmpeg.exe" if IS_WINDOWS else "ffmpeg"
+    seen, out = set(), []
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        f = os.path.join(d, exe) if d else ""
+        if f and f.lower() not in seen and os.path.isfile(f):
+            seen.add(f.lower())
+            out.append(f)
+    return out
+
+
+@functools.lru_cache(maxsize=16)
+def _full_ffmpeg(path: str) -> bool:
+    """True when this ffmpeg has the lavfi input (test sources, silence padding). Asked once per path."""
+    import subprocess
+    try:
+        r = subprocess.run([path, "-hide_banner", "-formats"], capture_output=True, text=True, timeout=30,
+                           encoding="utf-8", errors="replace")
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return any(ln.split()[1:2] == ["lavfi"] for ln in r.stdout.splitlines() if ln.strip())
 
 
 def render_python(cfg: dict) -> str:
