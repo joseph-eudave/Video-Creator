@@ -1,0 +1,29 @@
+# Tooling only. The render environment (tools\.venv with Manim 0.22.1) is still made by tools\make_video.ps1;
+# this file adds the developer tools and their settings on top, so nothing about running the pipeline changes.
+[project]
+name = "video-creator"
+version = "0.3.0"
+description = "Local pipeline that turns a topic into narrated, animated lessons for Sinwave (EN/ES)"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "numpy>=1.26", "ruff>=0.8"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["gpu: needs the RTX PC (Drama 3, ACE-Step, ComfyUI); skipped in CI"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["tools/.venv", "pipeline/legacy"]
+
+[tool.ruff.lint]
+# Start with the checks that catch real bugs (syntax errors, undefined names, misused comparisons).
+# Widen this list one rule family at a time, fixing the code as we go, never all at once.
+select = ["E9", "F63", "F7", "F82"]

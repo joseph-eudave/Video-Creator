@@ -217,8 +217,12 @@ def settings_state(cfg: dict) -> dict:
 
 
 def save_settings(body: dict) -> dict:
-    p = ROOT / "config" / "pipeline.json"
-    cfg = json.loads(p.read_text(encoding="utf-8"))
+    """GUI settings go to config/pipeline.local.json (this PC, not in git), never the tracked pipeline.json,
+    so SYNC FROM GITHUB never stops on local edits. Only the keys the GUI changes are written there."""
+    p = ROOT / "config" / "pipeline.local.json"
+    local = json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
+    cfg = config.load()
+    before = json.loads(json.dumps(cfg))
     if "languages" in body:
         cfg["languages"] = [l for l in body["languages"] if re.fullmatch(r"[a-z]{2}", l)]
     if "profiles_selected" in body:
@@ -230,8 +234,18 @@ def save_settings(body: dict) -> dict:
         cfg.setdefault("audio", {})["music_rel_db"] = max(-40.0, min(-6.0, float(body["music_rel_db"])))
     if "sfx" in body and body["sfx"] in ("whoosh", "rise", "click", "pop", "impact", "none"):
         cfg.setdefault("audio", {}).setdefault("sfx", {})["transitions"] = body["sfx"]
-    p.write_text(json.dumps(cfg, indent=2, ensure_ascii=False), encoding="utf-8")
-    return settings_state(cfg)
+    for path in (("languages",), ("formats", "platform_profiles", "selected"), ("engines", "music", "default"),
+                 ("audio", "music_rel_db"), ("audio", "sfx", "transitions")):
+        new, old = cfg, before
+        for k in path:
+            new, old = (new or {}).get(k), (old or {}).get(k)
+        if new != old:
+            node = local
+            for k in path[:-1]:
+                node = node.setdefault(k, {})
+            node[path[-1]] = new
+    p.write_text(json.dumps(local, indent=2, ensure_ascii=False), encoding="utf-8")
+    return settings_state(config.load())
 
 
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,80}")

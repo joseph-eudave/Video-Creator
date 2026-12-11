@@ -1,0 +1,62 @@
+# Video-Creator
+
+Local pipeline that turns a topic into short narrated, animated lessons about audio and music for the
+Sinwave channel (sinwav.es), in English and Spanish. It runs on Windows PCs (RTX 3070 8 GB, 32 GB RAM);
+most of it never touches the internet. The owner works from more than one PC and syncs through GitHub.
+
+Plan of record: `plan/roadmap-v3.md`. Session notes: `HANDOFF.md` (update it at the end of a session).
+
+## Commands
+
+```
+python -m pytest                       # fast tests, no GPU/Manim/FFmpeg/Claude needed (CI runs these on Windows)
+python -m ruff check .                 # lint (rule set grows over time, see pyproject.toml)
+vc build topics\fourier --dry-run      # what would run, nothing rendered (Windows)
+vc build topics\fourier --lang es --stage visuals   # one stage of one language
+vc new "topic" --lessons 3             # plan + write + build
+python pipeline\gui\server.py          # local GUI on http://127.0.0.1:8765
+```
+
+`vc` is `vc.bat`: it runs `pipeline\vc.py` with the render environment `tools\.venv` (Python 3.12, Manim 0.22.1,
+made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint and brain-free code paths run.
+
+## How it fits together
+
+- Brain (`pipeline/brain/`): `plan` -> `write` (EN) -> rule checks (`visuals/beats.py`, `brain/facts.py`) ->
+  reviewer model -> native ES script. LLM calls go through `brain/llm.py` (claude CLI, then SDK, then Ollama).
+- Build (`pipeline/core/build.py`), stages in order: voice -> demo -> pace -> timing -> music -> sfx -> visuals ->
+  assemble -> edit -> deliver -> qa -> licence -> package. Each stage has `plan()` (params, inputs, outputs, used
+  for the content-hash cache in `.stamps`) and `run()`. GPU stages take `.zwork/gpu.lock`.
+- Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
+  `visuals/beats.py`. Math expression strings always go through `visuals/safe_expr.py`.
+- After the build: `publish/thumbs.py` (ComfyUI), `publish/postiz.py` (schedule), `publish/inbox.py` (comment
+  replies), `core/analytics.py`. `out/publish/<lesson>-<lang>/package.json` is shared state: write it only through
+  `core/publish_state.py` or a read-modify-write that keeps keys you don't own.
+- Config: `config/pipeline.json` (shared, in git) + `config/pipeline.local.json` (this PC, not in git). Always load
+  with `core.config.load()`; never read `pipeline.json` directly, never write it from code.
+- Legacy, do not extend: `pipeline/orchestrate.py`, `stages.py`, `adapters.py`, `schema.py`, `pipeline/config/`,
+  `pipeline/examples/`, `pipeline/schemas/`, `skill/`. `pipeline/licence.py` is shared and still used.
+
+## Rules
+
+- Open source first: before building something, look for a maintained open-source project that does it and
+  record why it was or wasn't used. Any new model, library or asset needs a licence check that allows a
+  monetised channel (note revenue caps). Use the `licence-check` skill.
+- Every behaviour change comes with a test in `tests/`. Tests must not need the GPU, network or a Claude login;
+  mark anything that does with `@pytest.mark.gpu`.
+- The brain never gets tools: `brain/llm.py` runs `claude -p --tools ""` from an empty temp folder because prompts
+  can carry YouTube comments and web text. Keep it that way.
+- The GUI binds 127.0.0.1 and checks Host, Origin and its per-launch token. New POST routes go through
+  `do_POST` (which runs the guard) and validate ids with `_ids()`.
+- Never delete or overwrite something the owner may have edited by hand (FilmCraft projects, package.json,
+  narrator anchors in `library/voices/`). Set it aside instead.
+- Paths: use `pathlib` and `config.local()`; no hard-coded `F:\` paths in new code.
+- Publishing, posting replies, and anything that spends money or calls Postiz/YouTube for real needs the owner's
+  yes. Use `--dry-run` while developing.
+- Windows first: test path handling with backslashes and spaces ("video creator" has a space).
+
+## Working style
+
+- Small branches and pull requests, one roadmap item each. Don't merge to main yourself.
+- Skills in `.claude/skills/` cover the common jobs (add a visual beat, add a stage, run a topic end to end,
+  licence check, debug a render, update the handoff).
