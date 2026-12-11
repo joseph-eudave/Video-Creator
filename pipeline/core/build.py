@@ -28,7 +28,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, cache, config
+from . import audio, cache, config, publish_state
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
@@ -776,7 +776,9 @@ class Package(Stage):
                "voice_flagged_lines": _voice_flags(L, lang),
                "youtube_audio_track": audio_track.name if audio_track else None,
                "status": "awaiting spot-check"}
-        outs[0].write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
+        pkg = publish_state.write(outs[0], pkg)          # keeps review, thumbnails and Postiz ids from before
+        if pkg.get("rebuilt_after_scheduling"):
+            log("package: this video was already scheduled in Postiz; the scheduled post still uses the old upload")
         log(f"package: {d}")
         return {"folder": str(d), "needs_attention": pkg["needs_attention"]}
 

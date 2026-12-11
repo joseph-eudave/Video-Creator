@@ -16,6 +16,7 @@ import mimetypes
 import os
 import queue
 import re
+import secrets
 import subprocess
 import sys
 import threading
@@ -51,22 +52,35 @@ def enqueue(title: str, args: list[str]) -> str:
 
 
 def worker():
+    """One job at a time. An error in one job is logged on that job; the worker keeps serving the queue."""
     while True:
         jid = JOB_Q.get()
         job = JOBS[jid]
         if job["status"] == "cancelled":
             continue
-        job["status"], job["started"] = "running", time.time()
-        with open(job["log"], "w", encoding="utf-8") as fh:
-            cmd = [sys.executable, "-u", str(PIPE / "vc.py"), *job["args"]]
-            fh.write("$ vc " + " ".join(job["args"]) + "\n")
-            fh.flush()
-            env = dict(os.environ, PYTHONIOENCODING="utf-8")
-            p = subprocess.Popen(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env)
-            job["pid"] = p.pid
-            job["code"] = p.wait()
-        job["status"] = "done" if job["code"] == 0 else ("cancelled" if job["status"] == "cancelling" else "failed")
-        job["finished"] = time.time()
+        try:
+            _run_job(job)
+        except Exception as e:                                           # noqa: BLE001 - keep the queue alive
+            job["status"], job["error"], job["finished"] = "failed", str(e)[:500], time.time()
+            try:
+                with open(job["log"], "a", encoding="utf-8") as fh:
+                    fh.write(f"\nGUI worker error: {e}\n")
+            except OSError:
+                pass
+
+
+def _run_job(job: dict) -> None:
+    job["status"], job["started"] = "running", time.time()
+    with open(job["log"], "w", encoding="utf-8") as fh:
+        cmd = [sys.executable, "-u", str(PIPE / "vc.py"), *job["args"]]
+        fh.write("$ vc " + " ".join(job["args"]) + "\n")
+        fh.flush()
+        env = dict(os.environ, PYTHONIOENCODING="utf-8")
+        p = subprocess.Popen(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env)
+        job["pid"] = p.pid
+        job["code"] = p.wait()
+    job["status"] = "done" if job["code"] == 0 else ("cancelled" if job["status"] == "cancelling" else "failed")
+    job["finished"] = time.time()
 
 
 # ----------------------------------------------------------------------------- state
@@ -142,6 +156,7 @@ ART = {"render": "render.mp4", "master": "master.mp4", "music": "music.wav",
 
 def lesson_detail(slug: str, lesson: str, lang: str) -> dict:
     """Everything a lesson x language has produced so far, for the GUI's detail view."""
+    slug, lesson, lang = _ids(slug, lesson, lang)
     tdir = ROOT / "topics" / slug
     ldir = tdir / "lessons" / lesson
     b = ldir / "build" / lang
@@ -171,6 +186,7 @@ def lesson_detail(slug: str, lesson: str, lang: str) -> dict:
 
 
 def open_filmcraft(slug: str, lesson: str, lang: str) -> dict:
+    slug, lesson, lang = _ids(slug, lesson, lang)
     proj = ROOT / "topics" / slug / "lessons" / lesson / "build" / lang / "edit" / "lesson.fcproj"
     if not proj.exists() or ".." in (slug + lesson + lang):
         raise ValueError("no FilmCraft project for this lesson yet")
@@ -218,7 +234,20 @@ def save_settings(body: dict) -> dict:
     return settings_state(cfg)
 
 
+_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,80}")
+_LANG = re.compile(r"[a-z]{2}")
+
+
+def _ids(slug, lesson, lang) -> tuple[str, str, str]:
+    """Topic slug, lesson id and language as sent by the page; anything that could leave topics/ is refused."""
+    slug, lesson, lang = str(slug), str(lesson), str(lang)
+    if not (_ID.fullmatch(slug) and _ID.fullmatch(lesson) and _LANG.fullmatch(lang)):
+        raise ValueError("bad topic, lesson or language")
+    return slug, lesson, lang
+
+
 def set_package_status(slug: str, lesson: str, lang: str, status: str, note: str) -> dict:
+    slug, lesson, lang = _ids(slug, lesson, lang)
     f = ROOT / "topics" / slug / "out" / "publish" / f"{lesson}-{lang}" / "package.json"
     if status not in ("approved", "needs fix", "rejected", "awaiting spot-check") or not f.exists():
         raise ValueError("unknown package or status")
@@ -230,6 +259,7 @@ def set_package_status(slug: str, lesson: str, lang: str, status: str, note: str
 
 def set_primary_thumb(slug: str, lesson: str, lang: str, name: str) -> dict:
     """Move the chosen thumbnail to the front: Postiz uploads thumbnails[0] to YouTube."""
+    slug, lesson, lang = _ids(slug, lesson, lang)
     f = ROOT / "topics" / slug / "out" / "publish" / f"{lesson}-{lang}" / "package.json"
     pkg = json.loads(f.read_text(encoding="utf-8"))
     th = pkg.get("thumbnails") or []
@@ -238,6 +268,35 @@ def set_primary_thumb(slug: str, lesson: str, lang: str, name: str) -> dict:
     pkg["thumbnails"] = [name] + [t for t in th if t != name]
     f.write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
     return pkg
+
+
+# ----------------------------------------------------------------------------- who may call the API
+# The GUI listens on 127.0.0.1 only, but every web page open in a browser on this PC can still send it
+# requests (cross-site request forgery), and a hostile domain can point its name at 127.0.0.1 (DNS
+# rebinding). Three checks stop both: the Host header must name this machine, a POST must come from
+# this page (Origin), and it must carry the token this server put into the page when it started.
+TOKEN = secrets.token_urlsafe(32)
+LOCAL_HOSTS = ("127.0.0.1", "localhost", "[::1]")
+
+
+def request_allowed(method: str, headers, port: int, token: str = None) -> tuple[bool, int, str]:
+    token = TOKEN if token is None else token
+    host = (headers.get("Host") or "").strip().lower()
+    allowed = {f"{h}:{port}" for h in LOCAL_HOSTS} | (set(LOCAL_HOSTS) if port == 80 else set())
+    if host not in allowed:
+        return False, 421, "unknown host"
+    if method == "GET":
+        return True, 200, ""
+    origin = (headers.get("Origin") or "").strip().lower()
+    if origin and origin not in {f"http://{h}:{port}" for h in LOCAL_HOSTS}:
+        return False, 403, "request from another site"
+    if (headers.get("Sec-Fetch-Site") or "same-origin").lower() not in ("same-origin", "none"):
+        return False, 403, "request from another site"
+    if not (headers.get("Content-Type") or "").lower().startswith("application/json"):
+        return False, 415, "JSON only"
+    if not secrets.compare_digest(headers.get("X-VC-Token") or "", token):
+        return False, 403, "missing or wrong GUI token (reload the page)"
+    return True, 200, ""
 
 
 # ----------------------------------------------------------------------------- chat
@@ -322,10 +381,29 @@ class Handler(BaseHTTPRequestHandler):
                     return
                 left -= len(chunk)
 
+    def _guard(self, method: str) -> bool:
+        ok, code, why = request_allowed(method, self.headers, self.server.server_address[1])
+        if not ok:
+            self._json({"error": why}, code)
+        return ok
+
+    def _index(self):
+        page = (HERE / "static" / "index.html").read_text(encoding="utf-8").replace("__VC_TOKEN__", TOKEN)
+        data = page.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Frame-Options", "DENY")
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
+        if not self._guard("GET"):
+            return
         u = urlparse(self.path)
         if u.path in ("/", "/index.html"):
-            return self._file(HERE / "static" / "index.html")
+            return self._index()
         if u.path == "/api/state":
             cfg = config.load()
             with LOCK:
@@ -374,6 +452,8 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"error": "not found"}, 404)
 
     def do_POST(self):
+        if not self._guard("POST"):
+            return
         u = urlparse(self.path)
         try:
             b = self._body()

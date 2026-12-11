@@ -75,15 +75,24 @@ class QuotaError(LLMError):
 QUOTA_RE = re.compile(r"usage limit|limit reached|rate.?limit|quota|out of (extra )?usage|credit balance|resets? at", re.I)
 
 
+# The brain only writes text: it never needs to read files, run commands or browse. Prompts can carry text
+# from outside (YouTube comments in the inbox, web research), so the CLI runs with every tool switched off
+# and no MCP servers, from an empty temporary folder. Anything a comment says can then only change the
+# reply text, which the owner approves before it is posted.
+CLI_LOCKDOWN = ["--tools", "", "--strict-mcp-config", "--no-session-persistence"]
+
+
 def _claude_cli(prompt: str, system: str, model: str | None, timeout: int) -> str:
     exe = shutil.which("claude")
     if not exe:
         raise LLMError("claude CLI not found")
-    cmd = [exe, "-p", "--output-format", "json", "--append-system-prompt", system]
+    cmd = [exe, "-p", *CLI_LOCKDOWN, "--output-format", "json", "--append-system-prompt", system]
     if model:
         cmd += ["--model", model]
-    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", timeout=timeout)
+    import tempfile
+    with tempfile.TemporaryDirectory(prefix="vc-brain-") as cwd:     # no repo CLAUDE.md, hooks or .mcp.json
+        r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=timeout, cwd=cwd)
     if r.returncode != 0:
         why = (r.stderr or "").strip()
         try:                                        # with --output-format json the reason is in stdout

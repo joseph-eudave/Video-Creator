@@ -91,14 +91,35 @@ def _new_project(c: Cli, name: str) -> bool:
     return False
 
 
+def _digest(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def set_aside_if_edited(proj: Path, stamp: str | None = None) -> Path | None:
+    """Before a rebuild replaces the project: if it changed since the pipeline wrote it (hand edits in
+    FilmCraft), or we can't tell, move it to edit/kept/ instead of deleting it. Returns where it went."""
+    if not proj.exists():
+        return None
+    mark = proj.with_name(proj.name + ".sha256")
+    if mark.exists() and mark.read_text(encoding="utf-8").strip() == _digest(proj):
+        proj.unlink()                                              # untouched pipeline output: safe to replace
+        return None
+    import time
+    kept = proj.parent / "kept" / f"{proj.stem}-{stamp or time.strftime('%Y%m%d-%H%M%S')}{proj.suffix}"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(proj), str(kept))
+    return kept
+
+
 def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str) -> dict:
     steps: list = []
     c = Cli(exe, proj, steps)
     proj.parent.mkdir(parents=True, exist_ok=True)
-    if proj.exists():
-        proj.unlink()
+    kept = set_aside_if_edited(proj)
     if not _new_project(c, name):
-        return {"ok": False, "status": "could not create a project (see filmcraft-steps.json)", "steps": steps}
+        return {"ok": False, "status": "could not create a project (see filmcraft-steps.json)", "steps": steps,
+                "kept_previous": str(kept) if kept else None}
     c.ex("file.newSequence", name=name, width=int(tl.get("width") or 1080), height=int(tl.get("height") or 1920),
          fps=float(tl.get("fps") or 30), sampleRate=48000, video=1, audio=max(1, len(tl["stems"])))
     files = {"V1": (b / tl["video"][0]["path"]).resolve()}
@@ -131,8 +152,11 @@ def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str) -> dict:
                      durationSeconds=round(cap["end_s"] - cap["start_s"], 3))
             c.ex("captions.setTrack", "captions off", track="C1", enabled=False)
     ok = "V1" in placed and len(placed) == len(files)
+    if proj.exists():                                              # lets the next rebuild spot hand edits
+        proj.with_name(proj.name + ".sha256").write_text(_digest(proj), encoding="utf-8")
     return {"ok": ok, "status": "project" if ok else f"partial project: placed {placed or 'nothing'} of {list(files)}",
-            "project": str(proj), "items": ids, "placed": placed, "steps": steps}
+            "project": str(proj), "items": ids, "placed": placed, "steps": steps,
+            "kept_previous": str(kept) if kept else None}
 
 
 def build(cfg: dict, b: Path, log=print, export: bool = False) -> dict:
@@ -152,5 +176,7 @@ def build(cfg: dict, b: Path, log=print, export: bool = False) -> dict:
         r = subprocess.run([exe, "--project", str(ed / "lesson.fcproj"), "export", str(mp4), "--preset", preset],
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=3600)
         res.update(export_ok=r.returncode == 0 and mp4.exists(), export=str(mp4), export_log=r.stderr[-800:])
+    if res.get("kept_previous"):
+        log(f"filmcraft: the previous project had edits; kept it as {res['kept_previous']}")
     log(f"filmcraft: {res['status']}" + (f", export {'ok' if res.get('export_ok') else 'failed'}" if export else ""))
     return res

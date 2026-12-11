@@ -74,6 +74,16 @@ def check(code: str) -> list[str]:
                 errs.append(f"manim code: range() needs a literal bound <= {MAX_RANGE}")
         elif isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and abs(n.value) > 1e6:
             errs.append("manim code: number too large")
+        elif isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("curve", "graph"):
+            ex = n.args[0 if n.func.id == "curve" else 1] if len(n.args) > (0 if n.func.id == "curve" else 1) else None
+            if not (isinstance(ex, ast.Constant) and isinstance(ex.value, str)):
+                errs.append(f"manim code: {n.func.id}() needs its expression as a literal string")
+            else:
+                try:
+                    import safe_expr
+                    safe_expr.check(ex.value)
+                except (SyntaxError, ValueError) as e:
+                    errs.append(f"manim code: {e}")
     return list(dict.fromkeys(errs))[:6]
 
 
