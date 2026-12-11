@@ -206,9 +206,16 @@
   "engines": {
     "voice": {
       "default": "drama3",
+      "fallback": null,
+      "_fallback_doc": "engine that voices the whole lesson when the default one fails, e.g. \"qwen3-tts\" once it is set up (pipeline/engines/qwen3_tts.py); null = no fallback",
       "drama3": {
         "model": "F:/projects/models/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
         "runtime": "F:/projects/audio.cpp/build/windows-cuda-release/bin/audiocpp_cli.exe",
+        "context": {
+          "_doc": "tone across lines (Joseph chose this 2026-12-11): each line is generated hearing the lines just before it, passed to Drama 3 as previous takes (audio.cpp previous_takes_file). lines = how many earlier lines (0 = off), max_chars = their combined length (about 15 characters a second), which keeps anchor + earlier lines + the new take inside context_length 2048. Each line is still its own WAV, so a bad line is redone alone and captions keep working.",
+          "lines": 2,
+          "max_chars": 300
+        },
         "cpu_expert_layers": 40,
         "licence": "fish-audio-community-1.0",
         "anchors": {
@@ -231,6 +238,26 @@
           "es": {}
         },
         "reference_guidance": "Fish Audio voice-cloning guidance: at least 10 s of one speaker, best 2-3 clips of 15-20 s forming one paragraph, quiet room, steady tone, ~0.5 s pauses between sentences; 30-60 s if the result sounds robotic. Current anchors are 6.2 s (en) and 7.7 s (es): below that guidance."
+      },
+      "qwen3-tts": {
+        "_doc": "Qwen3-TTS 1.7B Base, fallback voice (checked 2026-12-10: code and weights Apache-2.0, github.com/QwenLM/Qwen3-TTS). Clones the same anchors as Drama 3. Runs in its own venv: see the setup lines at the top of pipeline/engines/qwen3_tts.py, then set python to that venv's python.exe and engines.voice.fallback to qwen3-tts.",
+        "python": "F:/projects/qwen3-tts/.venv/Scripts/python.exe",
+        "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+        "licence": "apache-2.0",
+        "attn": "sdpa",
+        "languages": {
+          "en": "English",
+          "es": "Spanish",
+          "pt": "Portuguese",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian"
+        },
+        "seed": 123,
+        "sampling": {
+          "_doc": "left empty = the model's own generation defaults; set temperature / top_p / top_k to override"
+        },
+        "sampling_by_lang": {}
       },
       "s2pro": {
         "_doc": "Fish Audio S2 Pro, TEST ONLY: Fish Audio Research License = non-commercial, never for published videos. Used by tools/voice_compare.ps1.",
@@ -298,7 +325,31 @@
       ],
       "_doc": "library first (all royalty-free), then one-shot generation, then web with licence provenance",
       "generate": {
-        "default": "stable-audio-3-small-sfx",
+        "default": "moss-soundeffect-v2",
+        "_doc": "used by the sfx stage when the library has no sound for a tag and the default engine is enabled; the result is kept in library/sfx/generated with a licence sidecar and reused",
+        "moss-soundeffect-v2": {
+          "_doc": "MOSS-SoundEffect v2.0 (checked 2026-12-10: weights Apache-2.0 on huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0, code Apache-2.0 in github.com/OpenMOSS/MOSS-TTS). 48 kHz, up to 30 s. Runs in its own venv: see pipeline/engines/moss_sfx.py, then set python and enabled true.",
+          "enabled": false,
+          "python": "F:/projects/MOSS-TTS/moss_soundeffect_v2/.venv/Scripts/python.exe",
+          "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+          "licence": "apache-2.0",
+          "source_url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+          "steps": 100,
+          "cfg_scale": 4.0,
+          "seconds": {
+            "default": 1.5,
+            "rise": 2.5,
+            "impact": 2.0
+          },
+          "prompts": {
+            "whoosh": "a short soft airy whoosh passing by, clean, no music",
+            "rise": "a smooth rising synth swell building tension, clean, no music",
+            "click": "a single crisp soft user interface click",
+            "pop": "a single soft bubbly pop",
+            "impact": "a single deep cinematic impact hit with a short tail",
+            "chime": "a single bright gentle chime"
+          }
+        },
         "stable-audio-3-small-sfx": {
           "enabled": true,
           "use": "one-shot SFX (whooshes, clicks, risers, impacts)",

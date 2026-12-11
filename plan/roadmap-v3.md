@@ -40,9 +40,9 @@ tool before building one; check its licence (monetised channel); nothing publish
 - [ ] Postiz picks the horizontal file for horizontal platforms (Phase 7)
 
 ## Phase 4: audio
-- [ ] TTS fallback adapter (Qwen3-TTS or VoxCPM2) behind the Drama 3 interface
-- [ ] Voice cache key includes sampling settings
-- [ ] ACE-Step adapter test; SFX engine (MOSS-SoundEffect) with licence check
+- [x] TTS fallback adapter (Qwen3-TTS or VoxCPM2) behind the Drama 3 interface: Qwen3-TTS (Apache-2.0), off until set up
+- [x] Voice cache key includes sampling settings
+- [x] ACE-Step adapter test; SFX engine (MOSS-SoundEffect) with licence check: Apache-2.0, off until set up
 
 ## Phase 5: editing
 - [ ] OpenTimelineIO export so Kdenlive (26.04) can open the edit

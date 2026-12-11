@@ -6,16 +6,32 @@
   projects kept, brain gets no tools, GUI guard, safe expressions. 31 tests (`python -m pytest`).
 - PR #2 `chore/phase1-foundation` (stacked on PR #1): one config loader, GUI settings per PC, pyproject,
   ruff, pre-commit, CI on Windows, CLAUDE.md and `.claude/` setup. `pipeline/patches/` removed.
+- PR #3 `feat/phase2-brain-structured`: every LLM call has a JSON schema (`brain/schemas.py`), fact-check
+  re-review after a revision, `vc eval` with `evals/golden.json`.
+- PR #4 `feat/phase3-formats`: word-timed .srt/.vtt captions, optional 16:9 copy (`landscape` stage),
+  `vc compile` for long-form with chapters.
+- Phase 4 PR `feat/phase4-audio`: voice cache key holds the sampling (first build after merge re-voices every
+  lesson once), Qwen3-TTS fallback voice and MOSS-SoundEffect generated SFX (both Apache-2.0, both off until
+  their venvs exist: setup lines at the top of `pipeline/engines/qwen3_tts.py` and `moss_sfx.py`).
+  Each Drama 3 line now hears the two lines before it (`engines.voice.drama3.context`, audio.cpp
+  `previous_takes_file` in one `--request-sequence` session) so the tone carries over; the first build after
+  merge re-voices every lesson once. To check on the Windows PC: one lesson by ear, and
+  `build/<lang>/logs/drama3-cli.log` for "max_tokens reduced" or "generation budget reached".
 
 ## Next
 1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
-2. Phase 2: Pydantic models for the lesson script and `--json-schema` in `brain/llm.py`.
-3. Phase 2: fact-check and review gates before the voice stage.
-4. Phase 3: horizontal plus vertical output from one build.
+2. Owner, optional: set up the Qwen3-TTS venv, then `engines.voice.fallback = "qwen3-tts"`; set up MOSS and
+   `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
+3. Phase 5: OTIO export so Kdenlive opens the edit; document and test `filmcraft-commands.json`.
 
 ## Gotchas
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
 - `--bare` on `claude -p` needs an API key; use `--tools ""` instead.
+- Voice fallback re-voices the whole lesson (never two voices in one video); retakes stay on the engine used.
+  Both engines key their lines in `voice/<lang>/voice-manifest.json`, so each re-voices any line the other
+  made; nothing is deleted before the fallback is known to start.
+- A `--request-sequence` call to audio.cpp takes no request options from the command line (it rejects
+  them): sampling goes in each request of the JSON.
 
 ---
 

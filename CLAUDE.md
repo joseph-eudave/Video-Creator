@@ -32,6 +32,12 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
 - Build (`pipeline/core/build.py`), stages in order: voice -> demo -> pace -> timing -> music -> sfx -> visuals ->
   assemble -> landscape (16:9 copy when asked) -> edit -> deliver -> qa -> licence -> package. Each stage has `plan()` (params, inputs, outputs, used
   for the content-hash cache in `.stamps`) and `run()`. GPU stages take `.zwork/gpu.lock`.
+- Audio engines: voice uses `engines.voice.default` (Drama 3); if it fails and `engines.voice.fallback` is set
+  (Qwen3-TTS), that engine re-voices the whole lesson, so a video never mixes two voices, and retakes stay on it.
+  Heavy models (Qwen3-TTS, ACE-Step, MOSS-SoundEffect) run in their own venvs through a script in
+  `pipeline/engines/`; the stage only builds the command. SFX: library first, then a generated sound (when
+  `engines.fx.generate` is enabled; cached in `library/sfx/generated` with a `.licence.json` sidecar), then the
+  procedural one-shots in `sound/sfx.py`.
 - Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
   `visuals/beats.py`. Math expression strings always go through `visuals/safe_expr.py`.
 - After the build: `publish/thumbs.py` (ComfyUI), `publish/postiz.py` (schedule), `publish/inbox.py` (comment

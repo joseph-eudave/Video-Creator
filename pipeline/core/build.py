@@ -121,33 +121,96 @@ class Stage:
         raise NotImplementedError
 
 
+VOICE_SOURCES = {"drama3": DRAMA3_SOURCE, "qwen3-tts": "https://github.com/QwenLM/Qwen3-TTS/blob/main/LICENSE"}
+
+
+def _voice_engine(ctx: Ctx, name: str | None = None) -> tuple[str, dict]:
+    """(engine name, its config) from engines.voice; name None = engines.voice.default."""
+    v = ctx.cfg["engines"]["voice"]
+    name = name or v.get("default", "drama3")
+    if name not in v or not isinstance(v[name], dict):
+        raise RuntimeError(f"engines.voice.{name} is not configured")
+    return name, v[name]
+
+
+def _model_ref(m: str) -> str:
+    """A local model folder when it exists on this PC, else the name as given (a Hugging Face repo id)."""
+    lp = config.local(m)
+    return str(lp) if lp and lp.exists() else str(m)
+
+
+def _sampling(d: dict, lang: str) -> dict:
+    """An engine's sampling settings with the per-language overrides applied (keys starting with _ are notes)."""
+    smp = {k: v for k, v in (d.get("sampling") or {}).items() if not k.startswith("_")}
+    smp.update({k: v for k, v in ((d.get("sampling_by_lang") or {}).get(lang) or {}).items() if not k.startswith("_")})
+    return smp
+
+
+def _context_plan(segments: list[dict], lines: int, max_chars: int) -> dict[str, list[str]]:
+    """For each line, the lines just before it that Drama 3 hears as earlier takes (oldest first), so the
+    narrator's tone carries from line to line. At most `lines` of them and `max_chars` characters together
+    (about 15 characters a second of speech), which keeps the prompt inside the model's context."""
+    plan, said = {}, []
+    for s in segments:
+        text = (s.get("narration") or "").strip()
+        if not text:
+            continue
+        prev, size = [], 0
+        for sid, t in reversed(said[-lines:] if lines > 0 else []):
+            if size + len(t) > max_chars:
+                break
+            prev.insert(0, sid)
+            size += len(t)
+        plan[s["id"]] = prev
+        said.append((s["id"], text))
+    return plan
+
+
+def _voice_context(d: dict) -> dict:
+    """engines.voice.drama3.context with defaults: 2 earlier lines, 300 characters; lines 0 turns it off."""
+    c = {k: v for k, v in (d.get("context") or {}).items() if not k.startswith("_")}
+    return {"lines": int(c.get("lines", 2)), "max_chars": int(c.get("max_chars", 300))}
+
+
 class Voice(Stage):
+    """Narration, one WAV per segment, cloned from the channel's anchor voice for that language.
+    engines.voice.default (Drama 3 on Windows) makes the takes; when it fails and engines.voice.fallback names
+    another engine (Qwen3-TTS), that engine makes the lines still missing. Each line is then checked by ASR
+    and re-voiced if it doesn't say its text."""
     name, gpu = "voice", True
 
     def plan(self, ctx, L, lang):
-        d = _drama3(ctx)
+        name, d = _voice_engine(ctx)
         segs = L.script(lang)["segments"]
-        params = {"engine": "drama3", "model": d["model"], "seed": d.get("seed", 123),
-                  "cpu_expert_layers": d.get("cpu_expert_layers", 40),
-                  "lines": [[s["id"], s["narration"].strip()] for s in segs]}
+        params = {"engine": name, "model": d.get("model"), "seed": d.get("seed", 123),
+                  "sampling": _sampling(d, lang), "lines": [[s["id"], s["narration"].strip()] for s in segs]}
+        if name == "drama3":
+            params["cpu_expert_layers"] = d.get("cpu_expert_layers", 40)
+            params["context"] = _voice_context(d)
+        fb = ctx.cfg["engines"]["voice"].get("fallback")
+        if fb:
+            params["fallback"] = fb
         anchor = _anchor(ctx, lang)
-        return params, [anchor, anchor.with_suffix(".txt")], _seg_wavs(L, lang)
+        return params, [anchor, anchor.with_suffix(".txt")], _seg_wavs(L, lang) + [L.build_dir(lang) / "voice-engine.json"]
 
     def run(self, ctx, L, lang, log):
-        if not config.IS_WINDOWS:
-            raise RuntimeError("voice needs the Windows PC (Drama 3 on the RTX 3070); run vc build there")
-        d = _drama3(ctx)
-        st = self._take(ctx, L, lang, log, int(d.get("seed", 123)))
-        out = {"generated": st.get("generated", []), "anchor_created": st.get("anchor_created", False),
-               "seconds_cli": st.get("batch", {}).get("seconds")}
+        name, d = _voice_engine(ctx)
+        seed = int(d.get("seed", 123))
+        st = self._take(ctx, L, lang, log, seed)
+        out = {"engine": st.get("engine", name), "generated": st.get("generated", []),
+               "anchor_created": st.get("anchor_created", False), "seconds_cli": st.get("batch", {}).get("seconds")}
+        if st.get("fallback_reason"):
+            out["fallback_reason"] = st["fallback_reason"]
         try:
-            out["check"] = self._check_and_retake(ctx, L, lang, log, int(d.get("seed", 123)))
+            out["check"] = self._check_and_retake(ctx, L, lang, log, seed, out["engine"])
         except Exception as e:                       # a broken checker never throws away good takes
             log(f"voice check skipped: {e}")
             out["check"] = {"skipped": str(e)}
+        (L.build_dir(lang) / "voice-engine.json").write_text(
+            json.dumps({"engine": out["engine"]}), encoding="utf-8")
         return out
 
-    def _check_and_retake(self, ctx, L, lang, log, seed):
+    def _check_and_retake(self, ctx, L, lang, log, seed, engine=None):
         """ASR each line; a take that doesn't say its line (mumbles, skips, repeats) is re-voiced with another
         seed, up to voice.retakes times; the best take of each line is kept. Needs faster-whisper, else skipped."""
         from . import qa
@@ -156,7 +219,7 @@ class Voice(Stage):
             return {"checked": False}
         model = qa.asr_model(vc.get("model", "small"))
         if model is None:
-            log("voice check: skipped (pip install faster-whisper to enable)")
+            log(f"voice check: skipped ({qa.asr_missing(vc.get('model', 'small'))})")
             return {"checked": False}
         need, tries = float(vc.get("min_match", 0.85)), int(vc.get("retakes", 2))
         lines = {s["id"]: s["narration"].strip() for s in L.script(lang)["segments"]}
@@ -173,7 +236,7 @@ class Voice(Stage):
                 f"({', '.join(str(best[s]['score']) for s in bad)} < {need})")
             for sid in bad:                                   # keep the old take aside; the engine redoes missing wavs
                 os.replace(vd / f"{sid}.wav", vd / f"{sid}.take{best[sid]['take']}.wav")
-            self._take(ctx, L, lang, log, seed + 1000 * attempt)
+            self._take(ctx, L, lang, log, seed + 1000 * attempt, engine)
             for sid in bad:
                 sc, heard = qa.line_score(model, vd / f"{sid}.wav", lines[sid], lang)
                 old = vd / f"{sid}.take{best[sid]['take']}.wav"
@@ -189,30 +252,110 @@ class Voice(Stage):
             log(f"voice check: still below {need} after retakes: {', '.join(rep['flagged'])} (flagged for spot-check)")
         return {k: rep[k] for k in ("checked", "flagged")}
 
-    def _take(self, ctx, L, lang, log, seed):
-        d = _drama3(ctx)
+    def _take(self, ctx, L, lang, log, seed, engine=None):
+        """Voice every line that is missing or was made from other text or by another engine (each engine keys
+        its lines in voice-manifest.json). engine None: the default engine, retried after a passing GPU error;
+        if it still fails, the fallback engine voices the lesson. Nothing is deleted first: the fallback
+        re-voices every line it did not make itself, so one video never mixes two voices. Retakes pass the
+        engine used."""
+        if engine:
+            return {"engine": engine, **self._take_with(engine, ctx, L, lang, log, seed)}
+        name, _ = _voice_engine(ctx)
+        fb = ctx.cfg["engines"]["voice"].get("fallback")
+        if not fb or fb == name:                  # no fallback: the stage's own retries cover passing errors
+            return {"engine": name, **self._take_with(name, ctx, L, lang, log, seed)}
+        try:
+            return {"engine": name, **self._take_retrying(name, ctx, L, lang, log, seed)}
+        except Exception as e:                                          # noqa: BLE001
+            why = str(e).splitlines()[0][:200]
+            try:
+                _, fd = _voice_engine(ctx, fb)
+                self._cmd(fb, ctx, L, lang, fd, seed, L.build_dir(lang) / "logs" / "voice-status.json")
+            except Exception as e2:                                     # noqa: BLE001
+                raise RuntimeError(f"voice: {name} failed ({why}), and the fallback {fb} cannot start "
+                                   f"({str(e2).splitlines()[0][:200]})") from e
+            log(f"voice: {name} failed ({why}); the fallback engine {fb} voices the whole lesson")
+            return {"engine": fb, "fallback_reason": why, **self._take_with(fb, ctx, L, lang, log, seed)}
+
+    def _take_retrying(self, name, ctx, L, lang, log, seed):
+        """_take_with, tried again after a pause when the error is a passing one (GPU memory, a locked file),
+        qa.retries times, the same as any stage; so a brief out-of-memory doesn't hand the lesson to the
+        fallback voice."""
+        tries = int(ctx.cfg.get("qa", {}).get("retries", 2))
+        waits = [30, 120, 300]
+        for n in range(tries + 1):
+            try:
+                return self._take_with(name, ctx, L, lang, log, seed)
+            except Exception as e:                                      # noqa: BLE001
+                if n >= tries or not TRANSIENT.search(f"{type(e).__name__}: {e}"):
+                    raise
+                w = waits[min(n, len(waits) - 1)]
+                log(f"voice: {name} retry {n + 1}/{tries} in {w}s after a passing error: {str(e).splitlines()[0][:200]}")
+                time.sleep(w)
+
+    def _cmd(self, name, ctx, L, lang, d, seed, status):
+        if name == "drama3":
+            return self._drama3_cmd(ctx, L, lang, d, seed, status)
+        if name == "qwen3-tts":
+            return self._qwen3_cmd(ctx, L, lang, d, seed, status)
+        raise RuntimeError(f"no adapter for voice engine '{name}' (drama3, qwen3-tts)")
+
+    def _take_with(self, name, ctx, L, lang, log, seed):
         status = L.build_dir(lang) / "logs" / "voice-status.json"
         status.parent.mkdir(parents=True, exist_ok=True)
         if status.exists():
             status.unlink()
+        _, d = _voice_engine(ctx, name)
+        cmd = self._cmd(name, ctx, L, lang, d, seed, status)
+        _stream(cmd, log)
+        if not status.exists():
+            raise RuntimeError(f"voice engine {name} wrote no status file")
+        st = json.loads(status.read_text(encoding="utf-8-sig"))
+        if not st.get("ok"):
+            raise RuntimeError(f"voice ({name}): {st.get('message')}")
+        return st
+
+    @staticmethod
+    def _drama3_cmd(ctx, L, lang, d, seed, status):
+        if not config.IS_WINDOWS:
+            raise RuntimeError("Drama 3 needs the Windows PC (audio.cpp on the RTX 3070); run vc build there")
         cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                str(config.ROOT / "pipeline" / "engines" / "drama3_voice.ps1"),
                "-ScriptFile", str(L.script_file(lang)), "-OutDir", str(L.voice_dir(lang)),
                "-Anchor", str(_anchor(ctx, lang)), "-StatusFile", str(status),
                "-Exe", str(config.local(d["runtime"])), "-Model", str(config.local(d["model"])),
                "-Seed", str(seed), "-CpuExpertLayers", str(d.get("cpu_expert_layers", 40))]
-        smp = {k: v for k, v in (d.get("sampling") or {}).items() if not k.startswith("_")}
-        smp.update({k: v for k, v in ((d.get("sampling_by_lang") or {}).get(lang) or {}).items() if not k.startswith("_")})
+        smp = _sampling(d, lang)
         for k, flag in (("temperature", "-Temperature"), ("top_p", "-TopP"), ("top_k", "-TopK"), ("max_tokens", "-MaxTokens")):
             if k in smp:
                 cmd += [flag, str(smp[k])]
-        _stream(cmd, log)
-        if not status.exists():
-            raise RuntimeError("voice engine wrote no status file")
-        st = json.loads(status.read_text(encoding="utf-8-sig"))
-        if not st.get("ok"):
-            raise RuntimeError(f"voice: {st.get('message')}")
-        return st
+        c = _voice_context(d)
+        if c["lines"] > 0:                       # each line hears the lines before it (tone carries over)
+            plan = Path(status).parent / "voice-context.json"
+            plan.write_text(json.dumps(_context_plan(L.script(lang)["segments"], c["lines"], c["max_chars"]),
+                                       indent=1, ensure_ascii=False), encoding="utf-8")
+            cmd += ["-ContextFile", str(plan)]
+        return cmd
+
+    @staticmethod
+    def _qwen3_cmd(ctx, L, lang, d, seed, status):
+        py = config.local(d.get("python")) if d.get("python") else None
+        if not (py and py.exists()):
+            raise RuntimeError(f"Qwen3-TTS python not found at {py}: set engines.voice.qwen3-tts.python "
+                               "(see pipeline/engines/qwen3_tts.py for the one-time setup)")
+        anchor = _anchor(ctx, lang)
+        cmd = [str(py), str(config.ROOT / "pipeline" / "engines" / "qwen3_tts.py"),
+               "--script", str(L.script_file(lang)), "--out-dir", str(L.voice_dir(lang)),
+               "--anchor", str(anchor), "--status", str(status), "--seed", str(seed),
+               "--model", _model_ref(d.get("model") or "Qwen/Qwen3-TTS-12Hz-1.7B-Base"),
+               "--language", (d.get("languages") or {}).get(lang, lang)]
+        smp = _sampling(d, lang)
+        for k in ("temperature", "top_p", "top_k"):
+            if k in smp:
+                cmd += ["--" + k.replace("_", "-"), str(smp[k])]
+        if d.get("attn"):
+            cmd += ["--attn", str(d["attn"])]
+        return cmd
 
 
 def _demo_dir(L: Lesson, lang: str) -> Path:
@@ -328,26 +471,83 @@ class Music(Stage):
 class Sfx(Stage):
     """Sound effects: a transition at each beat change (audio.sfx.transitions) plus cues the script asks for
     (segment "sfx": "impact" | ["pop", "rise"] | {"tag": "rise", "at": "end"}). Library first (library/index.json,
-    by tag), else own procedural one-shots (whoosh, rise, click, pop, impact); an unknown tag with no library
-    match is skipped and logged."""
+    by tag), then a generated one (fx.generate, MOSS-SoundEffect, when enabled; kept in library/sfx/generated
+    and reused), else own procedural one-shots (whoosh, rise, click, pop, impact); an unknown tag with none of
+    these is skipped and logged."""
     name = "sfx"
+
+    @staticmethod
+    def _generator(ctx) -> tuple[str, dict] | None:
+        g = (ctx.cfg.get("engines", {}).get("fx") or ctx.cfg.get("fx") or {}).get("generate") or {}
+        name = g.get("default")
+        e = g.get(name) if name else None
+        return (name, e) if isinstance(e, dict) and e.get("enabled") else None
 
     def plan(self, ctx, L, lang):
         b = L.build_dir(lang)
         sc = ctx.cfg.get("audio", {}).get("sfx", {"transitions": "whoosh", "rel_db": -14})
         cues = [[s["id"], s["sfx"]] for s in L.script(lang)["segments"] if s.get("sfx")]
         idx = config.ROOT / "library" / "index.json"
-        return {"sfx": sc, "cues": cues, "library": idx.stat().st_mtime if idx.exists() else 0}, \
+        gen = self._generator(ctx)
+        return {"sfx": sc, "cues": cues, "library": idx.stat().st_mtime if idx.exists() else 0,
+                "generate": [gen[0], gen[1].get("prompts", {}), gen[1].get("seconds", {})] if gen else None}, \
             [b / "timing.json"], [b / "sfx.json"]
 
-    def _resolve(self, tag, L, lang, idx, cache, log):
+    @staticmethod
+    def generated_path(engine: str, tag: str, prompt: str, seconds: float) -> Path:
+        h = hashlib.sha256(f"{engine}|{prompt}|{seconds}".encode()).hexdigest()[:8]
+        safe = re.sub(r"[^a-z0-9]+", "-", tag.lower()).strip("-") or "sfx"
+        return config.ROOT / "library" / "sfx" / "generated" / f"{safe}-{h}.wav"
+
+    def _generate(self, ctx, tag, log) -> str | None:
+        """One sound for the tag from the enabled generator, cached in library/sfx/generated with a licence
+        sidecar; None when there is no generator, no prompt for the tag, or it fails (procedural takes over)."""
+        gen = self._generator(ctx)
+        if not gen:
+            return None
+        name, e = gen
+        prompt = (e.get("prompts") or {}).get(tag)
+        if not prompt:
+            return None
+        secs = (e.get("seconds") or {})
+        seconds = float(secs.get(tag, secs.get("default", 1.5)))
+        out = self.generated_path(name, tag, prompt, seconds)
+        side = out.with_name(out.name + ".licence.json")
+        if out.exists() and side.exists():
+            return str(out)
+        py = config.local(e.get("python")) if e.get("python") else None
+        if not (py and py.exists()):
+            log(f"sfx: {name} python not found at {py}; using the built-in sound")
+            return None
+        cmd = [str(py), str(config.ROOT / "pipeline" / "engines" / "moss_sfx.py"), "--prompt", prompt,
+               "--seconds", f"{seconds:g}", "--seed", str(int(e.get("seed", 7))), "--model", _model_ref(e.get("model", "")),
+               "--steps", str(int(e.get("steps", 100))), "--cfg-scale", str(e.get("cfg_scale", 4.0)), "--out", str(out)]
+        out.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log):
+                _stream(cmd, log)
+        except Exception as ex:                                         # noqa: BLE001
+            log(f"sfx: {name} failed for '{tag}' ({str(ex).splitlines()[0][:160]}); using the built-in sound")
+            return None
+        if not out.exists():
+            return None
+        side.write_text(json.dumps({
+            "licence": e.get("licence", "unknown"), "commercial_ok": True, "source_url": e.get("source_url", ""),
+            "engine": name, "prompt": prompt, "tags": [tag, "generated"]}, indent=1), encoding="utf-8")
+        log(f"sfx: generated '{tag}' with {name} ({seconds:g}s)")
+        return str(out)
+
+    def _resolve(self, tag, L, lang, idx, cache, log, ctx=None):
         if tag in cache:
             return cache[tag]
         sys.path.insert(0, str(config.ROOT / "pipeline"))
         from sound import sfx as proc, sfxlib
         hit = sfxlib.pick(tag, L.id, idx=idx)
+        gen = None if hit or ctx is None else self._generate(ctx, tag, log)
         if hit:
             path = str(config.ROOT / "library" / hit["path"])
+        elif gen:
+            path = gen
         elif tag in proc.KINDS:
             out = L.build_dir(lang) / "sfx" / f"{tag}.wav"
             proc.render_to(tag, out)
@@ -369,7 +569,7 @@ class Sfx(Stage):
         order = list(timing)
         items, cache = [], {}
         if kind and kind != "none":
-            path = self._resolve(kind, L, lang, idx, cache, log)
+            path = self._resolve(kind, L, lang, idx, cache, log, ctx)
             if path:
                 for sid in order[1:]:
                     items.append({"path": path, "at_s": round(max(0.0, timing[sid]["start_s"] - 0.25), 3),
@@ -379,7 +579,7 @@ class Sfx(Stage):
                 continue
             for c in (cue if isinstance(cue, list) else [cue]):
                 c = c if isinstance(c, dict) else {"tag": str(c)}
-                path = self._resolve(str(c.get("tag", "")).strip().lower(), L, lang, idx, cache, log)
+                path = self._resolve(str(c.get("tag", "")).strip().lower(), L, lang, idx, cache, log, ctx)
                 if not path:
                     continue
                 t = timing[sid]
@@ -715,7 +915,7 @@ class Qa(Stage):
         for w in res["warnings"]:
             log(f"QA note: {w}")
         if not res["asr_checked"] and params["asr"]:
-            log("QA: narration not checked against the script (pip install faster-whisper to enable)")
+            log(f"QA: narration not checked against the script ({qa.asr_missing()})")
         return {"ok": res["ok"], "errors": len(res["errors"])}
 
 
@@ -724,14 +924,15 @@ class Licence(Stage):
 
     def plan(self, ctx, L, lang):
         b = L.build_dir(lang)
-        return {"gate": "v1", "opt_in": ctx.cfg.get("licence", {}).get("opt_in", [])}, \
-            [b / "master.mp4", *_seg_wavs(L, lang)], [b / "licences.json"]
+        return {"gate": "v2", "opt_in": ctx.cfg.get("licence", {}).get("opt_in", [])}, \
+            [b / "master.mp4", b / "voice-engine.json", *_seg_wavs(L, lang)], [b / "licences.json"]
 
     def run(self, ctx, L, lang, log):
         b = L.build_dir(lang)
-        d = _drama3(ctx)
-        recs = [{"path": str(w.relative_to(L.dir)), "licence": d.get("licence", "fish-audio-community-1.0"),
-                 "source_url": DRAMA3_SOURCE, "commercial_ok": True, "engine": "drama3"}
+        eng = _read_json(b / "voice-engine.json").get("engine") or "drama3"
+        d = ctx.cfg["engines"]["voice"].get(eng) or {}
+        recs = [{"path": str(w.relative_to(L.dir)), "licence": d.get("licence", "unknown"),
+                 "source_url": VOICE_SOURCES.get(eng) or d.get("source_url", ""), "commercial_ok": True, "engine": eng}
                 for w in _seg_wavs(L, lang)]
         recs.append({"path": str((b / "render.mp4").relative_to(L.dir)), "licence": "MIT",
                      "source_url": "https://github.com/ManimCommunity/manim", "commercial_ok": True,
@@ -757,7 +958,13 @@ class Licence(Stage):
             if own:
                 recs.append({"path": p_, "commercial_ok": True, "licence": "own-synthesis", "source_url": "pipeline/sound/sfx.py"})
                 continue
-            r = lib_idx.get(norm.split("/library/", 1)[1], {})
+            rel = norm.split("/library/", 1)[1]
+            side = _read_json(Path(p_ + ".licence.json"))
+            if rel.startswith("sfx/generated/"):          # made by a model: only its own licence file counts
+                r = side or {"licence": "unknown", "commercial_ok": False, "source_url": "",
+                             "note": "generated sound without its .licence.json"}
+            else:
+                r = lib_idx.get(rel) or side
             recs.append({"path": p_, "commercial_ok": r.get("commercial_ok", True),
                          "licence": r.get("licence") or "royalty-free-library",
                          "source_url": r.get("source_url") or "library/LICENCE.json",
