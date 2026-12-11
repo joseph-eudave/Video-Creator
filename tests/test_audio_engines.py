@@ -72,17 +72,52 @@ def _fake_takes(monkeypatch, fail=()):
     return calls
 
 
-def test_fallback_engine_revoices_the_whole_lesson(tmp_path, monkeypatch):
+def fb_cfg(tmp_path, python=True):
+    cfg = voice_cfg(fallback="qwen3-tts")
+    py = tmp_path / "qwen-python.exe"
+    if python:
+        py.write_text("")
+    cfg["engines"]["voice"]["qwen3-tts"]["python"] = str(py)
+    return cfg
+
+
+def test_fallback_engine_voices_the_lesson_without_deleting_takes_first(tmp_path, monkeypatch):
     L = lesson(tmp_path)
     L.voice_dir("en").mkdir(parents=True)
     (L.voice_dir("en") / "s01.wav").write_bytes(b"drama3 take")      # made before Drama 3 failed
     calls = _fake_takes(monkeypatch, fail={"drama3"})
     logs = []
-    st = build.Voice()._take(ctx(voice_cfg(fallback="qwen3-tts")), L, "en", logs.append, 123)
+    st = build.Voice()._take(ctx(fb_cfg(tmp_path)), L, "en", logs.append, 123)
     assert [c[0] for c in calls] == ["drama3", "qwen3-tts"]
     assert st["engine"] == "qwen3-tts" and st["fallback_reason"] == "drama3 broke"
-    assert not (L.voice_dir("en") / "s01.wav").exists()             # never one video with two voices
+    assert (L.voice_dir("en") / "s01.wav").exists()      # the fallback re-voices it (its manifest key differs)
     assert any("fallback" in m for m in logs)
+
+
+def test_a_fallback_that_cannot_start_keeps_the_drama3_takes_and_says_both(tmp_path, monkeypatch):
+    L = lesson(tmp_path)
+    L.voice_dir("en").mkdir(parents=True)
+    (L.voice_dir("en") / "s01.wav").write_bytes(b"drama3 take")
+    calls = _fake_takes(monkeypatch, fail={"drama3"})
+    with pytest.raises(RuntimeError, match="drama3 broke.*qwen3-tts cannot start.*python not found"):
+        build.Voice()._take(ctx(fb_cfg(tmp_path, python=False)), L, "en", print, 123)
+    assert [c[0] for c in calls] == ["drama3"]
+    assert (L.voice_dir("en") / "s01.wav").read_bytes() == b"drama3 take"
+
+
+def test_a_passing_gpu_error_retries_drama3_before_the_fallback(tmp_path, monkeypatch):
+    L = lesson(tmp_path)
+    calls, slept = [], []
+
+    def take_with(self, name, c, L, lang, log, seed):
+        calls.append(name)
+        if name == "drama3" and calls.count("drama3") == 1:
+            raise RuntimeError("voice (drama3): batch failed (exit 1): CUDA error: out of memory")
+        return {"ok": True, "generated": ["s01"]}
+    monkeypatch.setattr(build.Voice, "_take_with", take_with)
+    monkeypatch.setattr(build.time, "sleep", slept.append)
+    st = build.Voice()._take(ctx(fb_cfg(tmp_path)), L, "en", print, 123)
+    assert calls == ["drama3", "drama3"] and st["engine"] == "drama3" and slept == [30]
 
 
 def test_no_fallback_means_the_error_stands(tmp_path, monkeypatch):
@@ -152,9 +187,28 @@ def test_qwen3_script_voices_only_missing_lines_and_always_reports(tmp_path):
     (out / "s02.wav").write_bytes(b"x")
     (tmp_path / "a.wav").write_bytes(b"x")
     (tmp_path / "a.txt").write_text("ref", encoding="utf-8")
+    import hashlib
+    ah = hashlib.sha256(b"x").hexdigest()
+    settings = json.dumps({"model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base"}, sort_keys=True)
+    q.write_manifest(out, {"s01": q.line_key("a", ah, settings), "s02": q.line_key("b", ah, settings)})
     rc = q.main(["--script", str(sf), "--out-dir", str(out), "--anchor", str(tmp_path / "a.wav"),
                  "--status", str(st)])
     assert rc == 0 and json.loads(st.read_text(encoding="utf-8"))["message"] == "nothing to voice"
+
+
+def test_qwen3_revoices_edited_lines_and_lines_drama3_made(tmp_path):
+    q = _load("qwen3_tts")
+    out = tmp_path / "voice"
+    out.mkdir()
+    for sid in ("s01", "s02", "s03"):
+        (out / f"{sid}.wav").write_bytes(b"x")
+    script = {"segments": [{"id": "s01", "narration": "same"}, {"id": "s02", "narration": "edited"},
+                           {"id": "s03", "narration": "drama"}]}
+    keys = {"s01": q.line_key("same", "h", "{}"), "s02": q.line_key("edited", "h", "{}"),
+            "s03": q.line_key("drama", "h", "{}")}
+    q.write_manifest(out, {"s01": keys["s01"], "s02": q.line_key("old text", "h", "{}"),
+                           "s03": "9f2c0e"})                     # a plain hash: Drama 3 made this take
+    assert q.lines_to_voice(script, out, keys) == [("s02", "edited"), ("s03", "drama")]
 
 
 # ----------------------------------------------------------------------------- licence records follow the engine
@@ -298,3 +352,129 @@ def test_moss_and_qwen_are_apache_in_the_shipped_config():
     assert m["default"] == "moss-soundeffect-v2" and m["moss-soundeffect-v2"]["licence"] == "apache-2.0"
     assert m["moss-soundeffect-v2"]["enabled"] is False          # off until the owner sets it up
     assert cfg["engines"]["voice"]["fallback"] is None
+
+
+def _licence_records(tmp_path, monkeypatch, sfx_paths):
+    L = lesson(tmp_path, 1)
+    b = L.build_dir("en")
+    b.mkdir(parents=True, exist_ok=True)
+    (b / "sfx.json").write_text(json.dumps([{"path": p} for p in sfx_paths]), encoding="utf-8")
+    seen = {}
+
+    def check(project):
+        seen["recs"] = json.loads((Path(project) / "licences.json").read_text(encoding="utf-8"))["records"]
+        return {"ok": 1, "fail": 0, "exit_code": 0, "records": len(seen["recs"]), "denied": []}
+    monkeypatch.setattr(build.licence_gate, "check", check)
+    monkeypatch.setattr(build.config, "ROOT", tmp_path)
+    build.STAGE_OBJS["licence"].run(ctx(voice_cfg()), L, "en", print)
+    return {r["path"]: r for r in seen["recs"]}
+
+
+def test_a_generated_sound_without_its_licence_file_fails_the_gate(tmp_path, monkeypatch):
+    gen = tmp_path / "library" / "sfx" / "generated" / "rise-abcd1234.wav"
+    gen.parent.mkdir(parents=True)
+    gen.write_bytes(b"RIFF")
+    (tmp_path / "library" / "index.json").write_text(json.dumps({"files": [
+        {"path": "sfx/generated/rise-abcd1234.wav", "licence": "royalty-free", "commercial_ok": True,
+         "source_url": "local:library"}]}), encoding="utf-8")                 # indexed under the owner's declaration
+    r = _licence_records(tmp_path, monkeypatch, [str(gen)])[str(gen)]
+    assert r["commercial_ok"] is False and r["licence"] == "unknown"
+    from licence import _denied_by_class
+    assert _denied_by_class(r["licence"])
+    gen.with_name(gen.name + ".licence.json").write_text(json.dumps(
+        {"licence": "apache-2.0", "commercial_ok": True, "source_url": "https://example.org/moss"}), encoding="utf-8")
+    r = _licence_records(tmp_path, monkeypatch, [str(gen)])[str(gen)]
+    assert r["commercial_ok"] is True and r["licence"] == "apache-2.0"
+
+
+def test_a_generated_sound_whose_licence_file_is_lost_is_made_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    calls = []
+
+    def stream(cmd, log, cwd=None, env=None):
+        calls.append(cmd)
+        Path(cmd[cmd.index("--out") + 1]).write_bytes(b"RIFF")
+    monkeypatch.setattr(build, "_stream", stream)
+    c = sfx_ctx(tmp_path)
+    p = Path(build.Sfx()._generate(c, "rise", print))
+    Path(str(p) + ".licence.json").unlink()
+    assert Path(build.Sfx()._generate(c, "rise", print)) == p and len(calls) == 2
+    assert Path(str(p) + ".licence.json").exists()
+
+
+def test_the_library_index_does_not_give_generated_sounds_the_owner_licence(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    from sound import sfxlib
+    lib = tmp_path / "library"
+    (lib / "sfx" / "generated").mkdir(parents=True)
+    (lib / "LICENCE.json").write_text(json.dumps({"licence": "royalty-free", "commercial_ok": True}), encoding="utf-8")
+    (lib / "sfx" / "generated" / "pop-1.wav").write_bytes(b"RIFF")
+    (lib / "sfx" / "pop-own.wav").write_bytes(b"RIFF")
+    monkeypatch.setattr(sfxlib, "LIB", lib)
+    monkeypatch.setattr(sfxlib, "_seconds", lambda f: 1.0)
+    files = {r["path"]: r for r in sfxlib.build(log=lambda *_: None)["files"]}
+    assert files["sfx/generated/pop-1.wav"]["commercial_ok"] is False
+    assert files["sfx/pop-own.wav"]["commercial_ok"] is True
+
+
+# ----------------------------------------------------------------------------- lines that hear earlier lines
+def test_each_line_hears_up_to_two_earlier_lines():
+    segs = [{"id": "s01", "narration": "One."}, {"id": "s02", "narration": "Two."},
+            {"id": "s03", "narration": ""}, {"id": "s04", "narration": "Four."}, {"id": "s05", "narration": "Five."}]
+    plan = build._context_plan(segs, 2, 300)
+    assert plan == {"s01": [], "s02": ["s01"], "s04": ["s01", "s02"], "s05": ["s02", "s04"]}
+    assert build._context_plan(segs, 0, 300)["s05"] == []
+
+
+def test_earlier_lines_stop_at_the_character_budget():
+    segs = [{"id": "a", "narration": "x" * 200}, {"id": "b", "narration": "y" * 150}, {"id": "c", "narration": "z"},
+            {"id": "d", "narration": "w"}]
+    plan = build._context_plan(segs, 2, 300)
+    assert plan["c"] == ["b"]                     # a + b would be 350 characters
+    assert plan["d"] == ["b", "c"]
+    assert build._context_plan([{"id": "a", "narration": "x" * 400}, {"id": "b", "narration": "y"}], 2, 300)["b"] == []
+
+
+def test_drama3_command_writes_the_context_plan(tmp_path, monkeypatch):
+    monkeypatch.setattr(build.config, "IS_WINDOWS", True)
+    L = lesson(tmp_path, 3)
+    st = L.build_dir("en") / "logs" / "voice-status.json"
+    st.parent.mkdir(parents=True)
+    cfg = voice_cfg()
+    _, d = build._voice_engine(ctx(cfg), "drama3")
+    cmd = build.Voice._drama3_cmd(ctx(cfg), L, "en", d, 123, st)
+    plan = json.loads(Path(cmd[cmd.index("-ContextFile") + 1]).read_text(encoding="utf-8"))
+    assert plan == {"s01": [], "s02": ["s01"], "s03": ["s01", "s02"]}
+    d["context"] = {"lines": 0}
+    assert "-ContextFile" not in build.Voice._drama3_cmd(ctx(cfg), L, "en", d, 123, st)
+
+
+def test_turning_context_on_or_off_re_voices_the_lesson(tmp_path):
+    L = lesson(tmp_path)
+    on, _, _ = build.STAGE_OBJS["voice"].plan(ctx(voice_cfg()), L, "en")
+    cfg = voice_cfg()
+    cfg["engines"]["voice"]["drama3"]["context"] = {"lines": 0}
+    off, _, _ = build.STAGE_OBJS["voice"].plan(ctx(cfg), L, "en")
+    assert on["context"] == {"lines": 2, "max_chars": 300} and off != on
+
+
+def test_the_drama3_script_sends_earlier_lines_as_previous_takes():
+    ps = (ROOT / "pipeline" / "engines" / "drama3_voice.ps1").read_text(encoding="utf-8")
+    assert "previous_takes_file" in ps and "--request-sequence" in ps and "--batch-text-dir" not in ps
+    seq_calls = [ln for ln in ps.splitlines() if "--request-sequence" in ln and "Run-Cli" in ln]
+    assert seq_calls and all("$single" not in ln and "$common" not in ln for ln in seq_calls)
+
+
+def test_asr_log_names_the_real_reason(monkeypatch):
+    from core import qa
+    monkeypatch.setattr(qa, "_ASR", {})
+    monkeypatch.setattr(qa, "_ASR_WHY", {})
+
+    class WM:
+        def __init__(self, *a, **k):
+            raise OSError("couldn't connect to huggingface.co")
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.SimpleNamespace(WhisperModel=WM))
+    assert qa.asr_model("small") is None
+    assert "installed" in qa.asr_missing("small") and "pip install" not in qa.asr_missing("small")
+    monkeypatch.setitem(sys.modules, "faster_whisper", None)
+    assert qa.asr_model("tiny") is None and "pip install faster-whisper" in qa.asr_missing("tiny")
