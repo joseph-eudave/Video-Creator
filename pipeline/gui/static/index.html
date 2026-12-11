@@ -38,6 +38,8 @@
   .st { font-size:12px; border-radius:6px; padding:1px 7px; }
   .st.running { background:rgba(106,169,255,.18); color:var(--blue); } .st.queued { color:var(--muted); border:1px solid var(--line); }
   .st.done { background:rgba(79,209,165,.15); color:var(--mint); } .st.failed { background:rgba(255,107,107,.15); color:var(--coral); }
+  .st.interrupted, .st.cancelling { color:#FFC46B; border:1px solid var(--line); } .st.cancelled { color:var(--muted); }
+  .chip.off { opacity:.45; cursor:not-allowed; border-style:dashed; }
   pre.log { background:#0A101C; border-radius:8px; padding:10px; max-height:320px; overflow:auto; font:12px/1.4 ui-monospace, Consolas, monospace; white-space:pre-wrap; color:#C9D1DD; }
   .topic { margin-bottom:22px; }
   .topic h3 { margin:0 0 4px; font-size:18px; } .sub { color:var(--muted); font-size:13px; }
@@ -204,18 +206,24 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   ['create','review','analytics','settings'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
 });
 
-function chips(el, items, on, onToggle) {
-  el.innerHTML = items.map(i => `<span class="chip ${on.includes(i)?'on':''}" data-v="${esc(i)}">${esc(i)}</span>`).join('');
-  el.querySelectorAll('.chip').forEach(c => c.onclick = () => { c.classList.toggle('on'); onToggle && onToggle(); });
+function chips(el, items, on, onToggle, disabled = {}) {
+  el.innerHTML = items.map(i => disabled[i]
+    ? `<span class="chip off" data-v="${esc(i)}" title="${esc(disabled[i])}">${esc(i)}</span>`
+    : `<span class="chip ${on.includes(i)?'on':''}" data-v="${esc(i)}">${esc(i)}</span>`).join('');
+  el.querySelectorAll('.chip:not(.off)').forEach(c => c.onclick = () => { c.classList.toggle('on'); onToggle && onToggle(); });
 }
 const picked = el => [...el.querySelectorAll('.chip.on')].map(c => c.dataset.v);
 
 function initForms() {
   const st = S.settings;
-  $('#preset').innerHTML = st.presets.map(p => `<option value="${p.target_s}">${esc(p.label)}</option>`).join('');
+  $('#preset').innerHTML = st.presets.map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
   chips($('#profiles'), Object.keys(st.profiles), st.profiles_selected);
-  chips($('#langs'), ['en','es','pt','fr','de'], st.languages);
-  chips($('#setLangs'), ['en','es','pt','fr','de'], st.languages);
+  // only languages with a narrator voice can be picked; the others say how to make one
+  const vl = st.voice_languages || st.languages.map(code => ({code, ready: true}));
+  const noVoice = Object.fromEntries(vl.filter(v => !v.ready).map(v =>
+    [v.code, `No narrator voice for ${v.code} yet. Run: vc narrator --lang ${v.code} --candidates 5, then --pick N`]));
+  chips($('#langs'), vl.map(v => v.code), st.languages, null, noVoice);
+  chips($('#setLangs'), vl.map(v => v.code), st.languages, null, noVoice);
   chips($('#setProfiles'), Object.keys(st.profiles), st.profiles_selected);
   $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx;
   const sc = st.spot_check || {};
@@ -420,7 +428,7 @@ loadBacklog();
 $('#make').onclick = async () => {
   const topic = $('#topic').value.trim(); if (!topic) { $('#makeMsg').textContent = 'Write a topic first.'; return; }
   const r = await api('/api/new', {topic, lessons: +$('#lessons').value, note: $('#note').value.trim(),
-    target_s: +$('#preset').value, profiles: picked($('#profiles')), languages: picked($('#langs')),
+    preset: $('#preset').value, profiles: picked($('#profiles')), languages: picked($('#langs')),
     series: pickedIdea && pickedIdea.pillar, search_question: pickedIdea && pickedIdea.question});
   $('#makeMsg').textContent = r.error || 'Queued.'; if (r.job) { openJob = r.job; $('#topic').value = ''; } refresh();
 };

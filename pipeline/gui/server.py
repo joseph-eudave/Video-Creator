@@ -14,14 +14,12 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
-import queue
 import re
 import secrets
 import subprocess
 import sys
 import threading
 import time
-import uuid
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -32,36 +30,41 @@ PIPE = HERE.parent
 ROOT = PIPE.parent
 sys.path.insert(0, str(PIPE))
 
-from core import config  # noqa: E402
+from core import config, jobs, proc  # noqa: E402
 
 JOBS_DIR = ROOT / ".zwork" / "jobs"
-JOBS: dict[str, dict] = {}
-JOB_Q: "queue.Queue[str]" = queue.Queue()
-LOCK = threading.Lock()
+_STORE: "jobs.Store | None" = None
+RUNNING: dict[str, "proc.Tree"] = {}               # job id -> its process tree, while it runs
+WAKE = threading.Event()
 
 
-# ----------------------------------------------------------------------------- jobs (one at a time)
+def store() -> "jobs.Store":
+    global _STORE
+    if _STORE is None:
+        _STORE = jobs.Store(JOBS_DIR / "jobs.db")
+    return _STORE
+
+
+# ----------------------------------------------------------------------------- jobs (one at a time, kept on disk)
 def enqueue(title: str, args: list[str]) -> str:
-    jid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
-    with LOCK:
-        JOBS[jid] = {"id": jid, "title": title, "args": args, "status": "queued", "created": time.time(),
-                     "log": str(JOBS_DIR / f"{jid}.log"), "code": None}
-    JOB_Q.put(jid)
+    jid = store().add(title, args, JOBS_DIR)["id"]
+    WAKE.set()
     return jid
 
 
 def worker():
-    """One job at a time. An error in one job is logged on that job; the worker keeps serving the queue."""
+    """One job at a time, from the job table. An error in one job is logged on that job; the worker keeps going."""
     while True:
-        jid = JOB_Q.get()
-        job = JOBS[jid]
-        if job["status"] == "cancelled":
+        job = store().claim_next()
+        if not job:
+            WAKE.wait(2)
+            WAKE.clear()
             continue
         try:
             _run_job(job)
         except Exception as e:                                           # noqa: BLE001 - keep the queue alive
-            job["status"], job["error"], job["finished"] = "failed", str(e)[:500], time.time()
+            store().update(job["id"], status="failed", error=str(e)[:500], finished=time.time())
             try:
                 with open(job["log"], "a", encoding="utf-8") as fh:
                     fh.write(f"\nGUI worker error: {e}\n")
@@ -70,17 +73,40 @@ def worker():
 
 
 def _run_job(job: dict) -> None:
-    job["status"], job["started"] = "running", time.time()
     with open(job["log"], "w", encoding="utf-8") as fh:
         cmd = [sys.executable, "-u", str(PIPE / "vc.py"), *job["args"]]
         fh.write("$ vc " + " ".join(job["args"]) + "\n")
         fh.flush()
         env = dict(os.environ, PYTHONIOENCODING="utf-8")
-        p = subprocess.Popen(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env)
-        job["pid"] = p.pid
-        job["code"] = p.wait()
-    job["status"] = "done" if job["code"] == 0 else ("cancelled" if job["status"] == "cancelling" else "failed")
-    job["finished"] = time.time()
+        tree = proc.Tree(cmd, cwd=ROOT, stdout=fh, stderr=subprocess.STDOUT, env=env,
+                         survive_close=bool(job["args"]) and job["args"][0] in jobs.SURVIVE_CLOSE)
+        RUNNING[job["id"]] = tree
+        try:
+            store().update(job["id"], pid=tree.pid)
+            if (store().get(job["id"]) or {}).get("status") == "cancelling":   # cancelled while starting
+                tree.kill()
+            code = tree.wait()
+        finally:
+            RUNNING.pop(job["id"], None)
+            tree.close()
+    cancelled = (store().get(job["id"]) or {}).get("status") == "cancelling"
+    store().update(job["id"], code=code, finished=time.time(),
+                   status="cancelled" if cancelled else ("done" if code == 0 else "failed"))
+
+
+def cancel(jid: str) -> dict:
+    """Queued: never starts. Running: the whole process tree is stopped (Manim, ffmpeg, voice engines too)."""
+    st = store()
+    if st.set_status_if(jid, ("queued",), "cancelled"):
+        st.update(jid, finished=time.time())
+        return {"ok": True, "status": "cancelled"}
+    if st.set_status_if(jid, ("running",), "cancelling"):
+        tree = RUNNING.get(jid)
+        if tree:
+            tree.kill()
+        return {"ok": True, "status": "cancelling"}
+    job = st.get(jid)
+    return {"ok": False, "status": job and job["status"], "error": "no such job" if not job else "job already finished"}
 
 
 # ----------------------------------------------------------------------------- state
@@ -199,11 +225,53 @@ def open_filmcraft(slug: str, lesson: str, lang: str) -> dict:
     return {"ok": True, "opened": str(proj)}
 
 
+def _voice_languages(cfg: dict) -> list[dict]:
+    from core import build
+    try:
+        return build.voice_languages(cfg)
+    except (KeyError, TypeError):
+        return [{"code": c, "ready": True} for c in cfg.get("languages", [])]
+
+
+def check_new_topic(cfg: dict, b: dict) -> list[str]:
+    """`vc new` arguments for the New topic form, or ValueError with what to fix."""
+    topic = str(b.get("topic", "")).strip()
+    if not topic or len(topic) > 200:
+        raise ValueError("topic required (max 200 characters)")
+    args = ["new", topic, "--lessons", str(max(1, min(12, int(b.get("lessons", 3)))))]
+    if b.get("note"):
+        args += ["--note", str(b["note"])[:500]]
+    presets = {p.get("id") for p in cfg.get("formats", {}).get("gui_duration_presets", [])}
+    if b.get("preset"):
+        if b["preset"] not in presets:
+            raise ValueError(f"unknown length preset '{b['preset']}'")
+        args += ["--preset", str(b["preset"])]
+    elif b.get("target_s"):
+        args += ["--target-s", str(int(b["target_s"]))]
+    if b.get("profiles"):
+        known = {k for k, v in cfg["formats"]["platform_profiles"].items() if isinstance(v, dict) and not k.startswith("_")}
+        args += ["--profile", *[str(p) for p in b["profiles"] if p in known]]
+    if b.get("languages"):
+        langs = [l for l in b["languages"] if isinstance(l, str) and re.fullmatch(r"[a-z]{2}", l)]
+        ready = {v["code"] for v in _voice_languages(cfg) if v["ready"]}
+        missing = [l for l in langs if l not in ready]
+        if missing:
+            raise ValueError(f"no narrator voice yet for {', '.join(missing)}; make one first with "
+                             f"vc narrator --lang {missing[0]} --candidates 5, then --pick N")
+        args += ["--lang", *langs]
+    if b.get("series") and re.fullmatch(r"[a-z0-9_-]{1,40}", str(b["series"])):
+        args += ["--series", str(b["series"])]
+    if b.get("search_question"):
+        args += ["--search-question", str(b["search_question"])[:200]]
+    return args
+
+
 def settings_state(cfg: dict) -> dict:
     f = cfg.get("formats", {})
     pp = f.get("platform_profiles", {})
     return {
         "languages": cfg.get("languages", []),
+        "voice_languages": _voice_languages(cfg),
         "profiles": {k: v for k, v in pp.items() if not k.startswith("_") and k != "selected"},
         "profiles_selected": pp.get("selected", []),
         "presets": f.get("gui_duration_presets", []),
@@ -224,7 +292,12 @@ def save_settings(body: dict) -> dict:
     cfg = config.load()
     before = json.loads(json.dumps(cfg))
     if "languages" in body:
-        cfg["languages"] = [l for l in body["languages"] if re.fullmatch(r"[a-z]{2}", l)]
+        langs = [l for l in body["languages"] if isinstance(l, str) and re.fullmatch(r"[a-z]{2}", l)]
+        ready = {v["code"] for v in _voice_languages(cfg) if v["ready"]}
+        missing = [l for l in langs if l not in ready]
+        if missing:
+            raise ValueError(f"no narrator voice yet for {', '.join(missing)}; run vc narrator --lang {missing[0]} --candidates 5 first")
+        cfg["languages"] = langs
     if "profiles_selected" in body:
         known = set(cfg["formats"]["platform_profiles"])
         cfg["formats"]["platform_profiles"]["selected"] = [x for x in body["profiles_selected"] if x in known]
@@ -421,9 +494,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._index()
         if u.path == "/api/state":
             cfg = config.load()
-            with LOCK:
-                jobs = sorted(JOBS.values(), key=lambda j: -j["created"])[:20]
-            return self._json({"settings": settings_state(cfg), "topics": topics_state(), "jobs": jobs,
+            return self._json({"settings": settings_state(cfg), "topics": topics_state(), "jobs": store().recent(20),
                                "chat": _read(CHAT_LOG, [])[-30:]})
         if u.path == "/api/backlog":
             return self._json(_read(ROOT / "data" / "backlog.json", {"candidates": []}))
@@ -453,7 +524,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"text": f.read_text(encoding="utf-8", errors="replace")[-20000:] if f.exists() else ""})
         if u.path == "/api/log":
             jid = parse_qs(u.query).get("id", [""])[0]
-            job = JOBS.get(jid)
+            job = store().get(jid)
             if not job:
                 return self._json({"error": "no such job"}, 404)
             text = Path(job["log"]).read_text(encoding="utf-8", errors="replace") if Path(job["log"]).exists() else ""
@@ -473,23 +544,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             b = self._body()
             if u.path == "/api/new":
-                topic = str(b.get("topic", "")).strip()
-                if not topic or len(topic) > 200:
-                    return self._json({"error": "topic required (max 200 characters)"}, 400)
-                args = ["new", topic, "--lessons", str(max(1, min(12, int(b.get("lessons", 3)))))]
-                if b.get("note"):
-                    args += ["--note", str(b["note"])[:500]]
-                if b.get("target_s"):
-                    args += ["--target-s", str(int(b["target_s"]))]
-                if b.get("profiles"):
-                    args += ["--profile", *[str(p) for p in b["profiles"]]]
-                if b.get("languages"):
-                    args += ["--lang", *[l for l in b["languages"] if re.fullmatch(r"[a-z]{2}", l)]]
-                if b.get("series") and re.fullmatch(r"[a-z0-9_-]{1,40}", str(b["series"])):
-                    args += ["--series", str(b["series"])]
-                if b.get("search_question"):
-                    args += ["--search-question", str(b["search_question"])[:200]]
-                return self._json({"job": enqueue(f"New topic: {topic}", args)})
+                args = check_new_topic(config.load(), b)
+                return self._json({"job": enqueue(f"New topic: {args[1]}", args)})
             if u.path == "/api/backlog":
                 return self._json({"job": enqueue("Refresh topic backlog", ["backlog"])})
             if u.path == "/api/queue":
@@ -508,7 +564,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif act == "remove":
                     q = batch.load()
                     n = int(b.get("n", 0)) - 1
-                    if 0 <= n < len(q) and q[n]["status"] != "running":
+                    if 0 <= n < len(q) and (q[n]["status"] != "running" or not batch.run_active()):
                         q.pop(n)
                         batch.save(q)
                 elif act == "run":
@@ -545,16 +601,7 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/thumb_primary":
                 return self._json(set_primary_thumb(b["slug"], b["lesson"], b["lang"], str(b["name"])))
             if u.path == "/api/cancel":
-                job = JOBS.get(b.get("id"))
-                if job and job["status"] == "queued":
-                    job["status"] = "cancelled"
-                elif job and job["status"] == "running" and job.get("pid"):
-                    job["status"] = "cancelling"
-                    try:
-                        os.kill(job["pid"], 15)
-                    except OSError:
-                        pass
-                return self._json({"ok": True})
+                return self._json(cancel(str(b.get("id", ""))))
             if u.path == "/api/review":
                 return self._json(set_package_status(b["slug"], b["lesson"], b["lang"], b["status"], b.get("note", "")))
             if u.path == "/api/settings":
@@ -566,8 +613,33 @@ class Handler(BaseHTTPRequestHandler):
         return self._json({"error": "not found"}, 404)
 
 
+_INSTANCE: "proc.FileLock | None" = None
+
+
+def single_instance() -> bool:
+    """Hold .zwork/jobs/gui.lock for as long as this GUI runs. False if another GUI already holds it: a
+    second GUI would mark the first one's running jobs as interrupted and could run the same queue."""
+    global _INSTANCE
+    lock = proc.FileLock(JOBS_DIR / "gui.lock")
+    if not lock.acquire():
+        return False
+    lock.write(json.dumps({"pid": os.getpid(), "since": time.strftime("%Y-%m-%dT%H:%M:%S")}))
+    _INSTANCE = lock
+    return True
+
+
 def main():
     port = int(os.environ.get("VC_GUI_PORT", "8765"))
+    if not single_instance():
+        print(f"the video creator GUI is already open on this PC: http://127.0.0.1:{port}")
+        if os.environ.get("VC_GUI_OPEN", "1") == "1" and os.name == "nt":
+            import webbrowser
+            webbrowser.open(f"http://127.0.0.1:{port}")
+        return
+    lost = store().recover(alive=proc.pid_alive)
+    if lost:
+        print(f"{len(lost)} job(s) were running when the GUI last stopped; marked interrupted")
+    store().prune()
     threading.Thread(target=worker, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
     print(f"video creator GUI: http://127.0.0.1:{port}  (Ctrl+C to stop)")

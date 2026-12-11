@@ -19,13 +19,20 @@
   `build/<lang>/logs/drama3-cli.log` for "max_tokens reduced" or "generation budget reached".
 - Phase 5 PR `feat/phase5-editing`: every build writes `edit/lesson.otio` for Kdenlive (stems or clips
   layout); FilmCraft command ids moved to `config/filmcraft-commands.json`.
+- Phase 6 PR `feat/phase6-gui-jobs`: GUI jobs in `.zwork/jobs/jobs.db`, cancel kills the whole process tree
+  (Windows Job Object), one batch run at a time, length presets set the length (`vc new --preset micro`),
+  language chips only for languages with a narrator voice.
+  Only one GUI per PC (`.zwork/jobs/gui.lock`); a second start opens the first one. Publish jobs keep
+  running if the GUI closes. Batch and GUI locks are OS file locks, so a crash never leaves them stuck.
 
 ## Next
 1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
 2. Owner, optional: set up the Qwen3-TTS venv, then `engines.voice.fallback = "qwen3-tts"`; set up MOSS and
    `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
 3. Owner: open one lesson's `build/<lang>/edit/lesson.otio` in Kdenlive (File > Import > OpenTimelineIO).
-4. Phase 6: NiceGUI, SqliteHuey job queue, Windows Job Objects.
+4. Owner: in the GUI, start a build and press Cancel; Task Manager should show no ffmpeg/Manim/PowerShell left.
+   Then start `vc gui` a second time: it should only open the browser on the first GUI.
+5. Phase 7: publishing (Postiz rate from config, explicit privacy, TikTok SELF_ONLY, thumbnails).
 
 ## Gotchas
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
@@ -35,6 +42,7 @@
   made; nothing is deleted before the fallback is known to start.
 - A `--request-sequence` call to audio.cpp takes no request options from the command line (it rejects
   them): sampling goes in each request of the JSON.
+- Never `os.kill(pid, 0)` on Windows to test a pid: it ends the process. Use `core.proc.pid_alive`.
 
 ---
 

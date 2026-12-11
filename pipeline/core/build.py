@@ -104,10 +104,27 @@ def _drama3(ctx: Ctx) -> dict:
     return ctx.cfg["engines"]["voice"]["drama3"]
 
 
-def _anchor(ctx: Ctx, lang: str) -> Path:
-    anchors = _drama3(ctx).get("anchors", {})
+def anchor_path(cfg: dict, lang: str) -> Path:
+    """The channel narrator for a language (anchor.wav; its transcript is anchor.txt beside it)."""
+    anchors = cfg["engines"]["voice"]["drama3"].get("anchors", {})
     rel = anchors.get(lang) or anchors.get("default", "library/voices/<lang>/anchor.wav").replace("<lang>", lang)
     return config.local(rel)
+
+
+def _anchor(ctx: Ctx, lang: str) -> Path:
+    return anchor_path(ctx.cfg, lang)
+
+
+def voice_languages(cfg: dict) -> list[dict]:
+    """Languages a topic could use, each with whether its narrator voice exists yet. A language without one
+    needs `vc narrator --lang xx --candidates 5` and `--pick N` first; never clone across languages."""
+    v = cfg.get("engines", {}).get("voice", {})
+    codes = list(dict.fromkeys([*cfg.get("languages", []), *(v.get("qwen3-tts", {}).get("languages") or {})]))
+    out = []
+    for c in codes:
+        a = anchor_path(cfg, c)
+        out.append({"code": c, "ready": a.exists() and a.with_suffix(".txt").exists()})
+    return out
 
 
 class Stage:
