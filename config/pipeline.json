@@ -377,6 +377,11 @@
       },
       "ffmpeg": {
         "role": "fallback assembler and mixer"
+      },
+      "otio": {
+        "_doc": "every build also writes edit/lesson.otio (OpenTimelineIO) for Kdenlive 25.04+ (File > Import > OpenTimelineIO) or Resolve. mode stems = picture + 4 audio stems at master levels; clips = every line, demo, effect and the music as separate clips (levels not carried).",
+        "enabled": true,
+        "mode": "stems"
       }
     },
     "thumbnails": {

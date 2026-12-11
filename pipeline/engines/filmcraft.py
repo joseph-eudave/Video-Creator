@@ -2,7 +2,8 @@
 
 FilmCraft (MIT/Apache-2.0, github.com/storytold/filmcraft), driven headless with filmcraft-cli 0.21:
     filmcraft-cli [--project p.fcproj] [--save | --save-as path] exec <command-id> key=value ...
-Command ids and parameters were read from this PC's catalog (FILMCRAFT PROBE.bat, 2026-12-07):
+Command ids and parameters were read from this PC's catalog (FILMCRAFT PROBE.bat, 2026-12-07); the ids live in
+config/filmcraft-commands.json (COMMANDS below is the same map, used when that file is missing):
     file.newProject {name} · file.newSequence {name,width,height,fps,sampleRate,video,audio}
     file.import {paths:[str]} -> project items · timeline.place {item, track "V1"|"A1", seconds}
     playhead.set + markers.add {target:"program", name} · captions.newTrack / captions.add {text, seconds, durationSeconds}
@@ -27,6 +28,27 @@ from core import config
 
 CANDIDATES = [r"C:\Program Files\ArtCraft\FilmCraft\filmcraft-cli.exe", r"C:\Program Files\FilmCraft\filmcraft-cli.exe",
               os.path.expandvars(r"%LOCALAPPDATA%\Programs\FilmCraft\filmcraft-cli.exe")]
+
+
+COMMANDS = {"new_project": "file.newProject", "new_sequence": "file.newSequence", "import": "file.import",
+            "place": "timeline.place", "playhead": "playhead.set", "marker": "markers.add",
+            "caption_track": "captions.newTrack", "caption_add": "captions.add", "caption_set_track": "captions.setTrack"}
+
+
+def load_commands(path: Path | None = None) -> dict[str, str]:
+    """Action -> FilmCraft command id: COMMANDS, overridden by config/filmcraft-commands.json. A broken file
+    or an entry without an id is ignored (the built-in id stays), so a typo can't stop the edit stage."""
+    path = path or config.ROOT / "config" / "filmcraft-commands.json"
+    out = dict(COMMANDS)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig")).get("commands", {})
+    except (OSError, ValueError, AttributeError):
+        return out
+    for action, entry in data.items():
+        cid = entry.get("id") if isinstance(entry, dict) else entry
+        if action in out and isinstance(cid, str) and cid.strip():
+            out[action] = cid.strip()
+    return out
 
 
 def find_cli(cfg: dict) -> str | None:
@@ -82,9 +104,9 @@ def _ids_for(obj, wanted: dict[str, str], found: dict[str, str]):
             _ids_for(v, wanted, found)
 
 
-def _new_project(c: Cli, name: str) -> bool:
-    for args in (["--save-as", str(c.proj), "exec", "file.newProject", f"name={name}"],
-                 ["--demo", "--save-as", str(c.proj), "exec", "file.newProject", f"name={name}"]):
+def _new_project(c: Cli, name: str, cid: str = COMMANDS["new_project"]) -> bool:
+    for args in (["--save-as", str(c.proj), "exec", cid, f"name={name}"],
+                 ["--demo", "--save-as", str(c.proj), "exec", cid, f"name={name}"]):
         c.call(args, "new project")
         if c.proj.exists():
             return True
@@ -112,20 +134,21 @@ def set_aside_if_edited(proj: Path, stamp: str | None = None) -> Path | None:
     return kept
 
 
-def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str) -> dict:
+def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str, cmds: dict | None = None) -> dict:
     steps: list = []
+    cmd = {**COMMANDS, **(cmds or {})}
     c = Cli(exe, proj, steps)
     proj.parent.mkdir(parents=True, exist_ok=True)
     kept = set_aside_if_edited(proj)
-    if not _new_project(c, name):
+    if not _new_project(c, name, cmd["new_project"]):
         return {"ok": False, "status": "could not create a project (see filmcraft-steps.json)", "steps": steps,
                 "kept_previous": str(kept) if kept else None}
-    c.ex("file.newSequence", name=name, width=int(tl.get("width") or 1080), height=int(tl.get("height") or 1920),
+    c.ex(cmd["new_sequence"], "new sequence", name=name, width=int(tl.get("width") or 1080), height=int(tl.get("height") or 1920),
          fps=float(tl.get("fps") or 30), sampleRate=48000, video=1, audio=max(1, len(tl["stems"])))
     files = {"V1": (b / tl["video"][0]["path"]).resolve()}
     for i, rel in enumerate(tl["stems"].values(), start=1):
         files[f"A{i}"] = (b / rel).resolve()
-    imp = c.ex("file.import", paths=[str(f) for f in files.values()])
+    imp = c.ex(cmd["import"], "import", paths=[str(f) for f in files.values()])
     ids: dict[str, str] = {}
     want = {k: f.name for k, f in files.items()}
     want_full = {k: f.as_posix() for k, f in files.items()}
@@ -138,19 +161,19 @@ def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str) -> dict:
     for track, f in files.items():
         if track not in ids:
             continue
-        r = c.ex("timeline.place", f"place {track}", item=ids[track], track=track, seconds=0)
+        r = c.ex(cmd["place"], f"place {track}", item=ids[track], track=track, seconds=0)
         if r["exit"] == 0:
             placed.append(track)
     for mk in tl.get("markers", []):
-        c.ex("playhead.set", "playhead", seconds=float(mk["at_s"]))
-        c.ex("markers.add", f"marker {mk['label']}", target="program", name=mk["label"])
+        c.ex(cmd["playhead"], "playhead", seconds=float(mk["at_s"]))
+        c.ex(cmd["marker"], f"marker {mk['label']}", target="program", name=mk["label"])
     caps = tl.get("caption_lines") or []
     if caps:
-        if c.ex("captions.newTrack", "captions", format="Subtitle", name="Captions", language=tl.get("language", "en"))["exit"] == 0:
+        if c.ex(cmd["caption_track"], "captions", format="Subtitle", name="Captions", language=tl.get("language", "en"))["exit"] == 0:
             for cap in caps:
-                c.ex("captions.add", "caption", track="C1", text=cap["text"], seconds=cap["start_s"],
+                c.ex(cmd["caption_add"], "caption", track="C1", text=cap["text"], seconds=cap["start_s"],
                      durationSeconds=round(cap["end_s"] - cap["start_s"], 3))
-            c.ex("captions.setTrack", "captions off", track="C1", enabled=False)
+            c.ex(cmd["caption_set_track"], "captions off", track="C1", enabled=False)
     ok = "V1" in placed and len(placed) == len(files)
     if proj.exists():                                              # lets the next rebuild spot hand edits
         proj.with_name(proj.name + ".sha256").write_text(_digest(proj), encoding="utf-8")
@@ -168,7 +191,7 @@ def build(cfg: dict, b: Path, log=print, export: bool = False) -> dict:
         return {"ok": False, "status": "no stems (rebuild assemble)"}
     if not exe:
         return {"ok": False, "status": "filmcraft-cli not found (set engines.editor.filmcraft.cli)"}
-    res = build_project(exe, tl, b, ed / "lesson.fcproj", tl.get("name") or b.parent.name)
+    res = build_project(exe, tl, b, ed / "lesson.fcproj", tl.get("name") or b.parent.name, load_commands())
     (ed / "filmcraft-steps.json").write_text(json.dumps(res.pop("steps"), indent=1, ensure_ascii=False), encoding="utf-8")
     if export and res["ok"]:
         mp4 = ed / "filmcraft.mp4"

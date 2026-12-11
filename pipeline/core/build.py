@@ -827,21 +827,33 @@ def mux_audio(ffmpeg: str, video: Path, audio_from: Path, out: Path) -> None:
 
 
 class Edit(Stage):
-    """Editable project (M5): timeline.json -> FilmCraft .fcproj (engines/filmcraft.py). Never blocks delivery:
-    without filmcraft-cli or its probed command map it records why and the FFmpeg master ships as before."""
+    """Editable project (M5): timeline.json -> edit/lesson.otio (OpenTimelineIO, opens in Kdenlive 25.04+) and
+    FilmCraft .fcproj (engines/filmcraft.py, ids from config/filmcraft-commands.json). Never blocks delivery:
+    whatever can't be made is recorded in edit/status.json and the FFmpeg master ships as before."""
     name = "edit"
 
     def plan(self, ctx, L, lang):
         ed = ctx.cfg.get("engines", {}).get("editor", {})
         b = L.build_dir(lang)
         mp = config.ROOT / "config" / "filmcraft-commands.json"
+        ot = ed.get("otio", {"enabled": True, "mode": "stems"})
         params = {"editor": ed.get("default", "filmcraft"), "export": bool(ed.get("filmcraft", {}).get("export_with_filmcraft")),
-                  "map": mp.stat().st_mtime if mp.exists() else 0}
+                  "map": hashlib.sha256(mp.read_bytes()).hexdigest()[:12] if mp.exists() else None,
+                  "otio": ot.get("mode", "stems") if ot.get("enabled", True) else None}
         return params, [b / "timeline.json"], [b / "edit" / "status.json"]
 
     def run(self, ctx, L, lang, log):
         params, _, outs = self.plan(ctx, L, lang)
         b = L.build_dir(lang)
+        otio = None
+        if params["otio"]:
+            from . import otio_export
+            try:
+                tl = json.loads((b / "timeline.json").read_text(encoding="utf-8"))
+                otio = str(otio_export.write(tl, b, b / "edit" / "lesson.otio", params["otio"]))
+                log(f"edit: OpenTimelineIO ({params['otio']}) for Kdenlive: {otio}")
+            except Exception as e:                                       # noqa: BLE001 - never block delivery
+                log(f"edit: OpenTimelineIO export failed: {e}")
         if params["editor"] != "filmcraft":
             res = {"ok": False, "status": f"editor {params['editor']}: timeline.json only"}
         else:
@@ -853,6 +865,7 @@ class Edit(Stage):
                 res = {"ok": False, "status": f"error: {e}"}
         if not res.get("ok"):
             log(f"edit: {res['status']} (the FFmpeg master is delivered as usual)")
+        res["otio"] = otio
         outs[0].parent.mkdir(parents=True, exist_ok=True)
         outs[0].write_text(json.dumps(res, indent=2), encoding="utf-8")
         return res

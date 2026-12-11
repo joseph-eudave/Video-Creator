@@ -17,12 +17,15 @@
   `previous_takes_file` in one `--request-sequence` session) so the tone carries over; the first build after
   merge re-voices every lesson once. To check on the Windows PC: one lesson by ear, and
   `build/<lang>/logs/drama3-cli.log` for "max_tokens reduced" or "generation budget reached".
+- Phase 5 PR `feat/phase5-editing`: every build writes `edit/lesson.otio` for Kdenlive (stems or clips
+  layout); FilmCraft command ids moved to `config/filmcraft-commands.json`.
 
 ## Next
 1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
 2. Owner, optional: set up the Qwen3-TTS venv, then `engines.voice.fallback = "qwen3-tts"`; set up MOSS and
    `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
-3. Phase 5: OTIO export so Kdenlive opens the edit; document and test `filmcraft-commands.json`.
+3. Owner: open one lesson's `build/<lang>/edit/lesson.otio` in Kdenlive (File > Import > OpenTimelineIO).
+4. Phase 6: NiceGUI, SqliteHuey job queue, Windows Job Objects.
 
 ## Gotchas
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
