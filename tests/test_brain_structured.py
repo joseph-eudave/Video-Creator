@@ -102,3 +102,30 @@ def test_tone_notes_alone_get_a_revision_but_no_second_review(monkeypatch):
     reviewer, wr = FakeBrain([{"claims": [], "tone": ["s01: hype"]}]), FakeBrain([{"script": GOOD_SCRIPT}])
     _, _, rv = writer._fact_check(wr, reviewer, {"title": "old"}, {}, lambda sc: "r", "en", {}, "", {}, lambda *_: None)
     assert len(reviewer.prompts) == 1 and rv["flags_first"] == 0
+
+
+def test_hand_made_scripts_without_visuals_still_fit_the_schema():
+    from core import config
+    for f in (config.ROOT / "projects" / "fourier-30s").glob("script*.json"):
+        assert schemas.problems(json.loads(f.read_text(encoding="utf-8-sig")), schemas.SCRIPT) == [], f
+
+
+def test_glossary_warnings_survive_the_fact_check_revision(tmp_path, monkeypatch):
+    tdir = tmp_path / "t"
+    ldir = tdir / "lessons" / "l1"
+    ldir.mkdir(parents=True)
+    (tdir / "topic.json").write_text(json.dumps({"topic": "x"}), encoding="utf-8")
+    (ldir / "script.en.json").write_text(json.dumps(GOOD_SCRIPT), encoding="utf-8")
+    brains = {"writer": FakeBrain([{"script": GOOD_SCRIPT}, {"script": GOOD_SCRIPT}]), "reviewer": FakeBrain([])}
+    monkeypatch.setattr(writer, "Brain", lambda cfg, role, log: brains[role])
+    monkeypatch.setattr(writer, "_fix_loop", lambda br, sc, *a: (sc, {"ok": True, "errors": [], "warnings": []}))
+    monkeypatch.setattr(writer.glossary, "for_script", lambda *a: {})
+    monkeypatch.setattr(writer.glossary, "check", lambda *a: ["glossary: 'sine wave' should be 'onda senoidal' in es"])
+    monkeypatch.setattr(writer, "_fact_check",          # a revision: a fresh result without earlier warnings
+                        lambda wr, rv, sc, res, ask, lang, *a: (sc, {"ok": True, "errors": [], "warnings": []},
+                                                                {"claims": [], "flags_first": 1}))
+    cfg = {"engines": {"visuals": {"preflight": False}}, "formats": {"platform_profiles": {}}}
+    rep = writer.write_lesson(cfg, tdir, {"id": "l1"}, ["en", "es"], log=lambda *_: None)
+    assert rep["languages"]["es"]["warnings"] == ["glossary: 'sine wave' should be 'onda senoidal' in es"]
+    saved = json.loads((ldir / "script.es.json").read_text(encoding="utf-8"))
+    assert saved["checks"]["warnings"] == rep["languages"]["es"]["warnings"]
