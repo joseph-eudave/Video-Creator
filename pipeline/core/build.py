@@ -1106,6 +1106,7 @@ class Package(Stage):
         (d / "description.txt").write_text("\n".join(desc) + ("\n\n" + " ".join(tags) if tags else ""), encoding="utf-8")
         checks = script.get("checks", {})
         pkg = {"lesson": L.id, "language": lang, "title": title, "hashtags": tags, "video": video.name,
+               "thumbnail_text": pk.get("thumbnail_text"), "thumbnail_prompt": pk.get("thumbnail_prompt"),
                "captions": f"{L.id}-{lang}.srt", "captions_vtt": f"{L.id}-{lang}.vtt",
                "video_horizontal": video_h.name if video_h else None, "cover": "cover.jpg", "platforms": params["profiles"],
                "youtube": {**(params["youtube"] or {}), "defaultLanguage": lang, "defaultAudioLanguage": lang},

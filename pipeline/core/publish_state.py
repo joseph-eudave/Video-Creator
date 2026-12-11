@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 
 # Keys written after the build (GUI review, thumbs.py, postiz.py). The build never owns them.
-KEPT_KEYS = ("postiz", "licences", "review_note", "reviewed_at", "review_history")
+KEPT_KEYS = ("postiz", "privacy", "licences", "review_note", "reviewed_at", "review_history")
 THUMB_KEYS = ("thumbnails", "thumbnail_source")
 REVIEWED = ("approved", "needs fix", "rejected")
 

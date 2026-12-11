@@ -9,8 +9,17 @@ Config (config/pipeline.json -> publishing.postiz):
   accounts    {"youtube": {"en": "<integration id>"}, "tiktok": {"en": "...", "es": "..."}, "instagram": {...}}
   slots       {"youtube": ["18:30"], "tiktok": ["19:15"], "instagram": ["20:00"]}   local times, one post per slot
   utc_offset  "-06:00"
+  rate_per_hour     requests per hour this client allows itself (default 28). Postiz's docs give 30/hour in
+                    one place and 90/hour (self-hosted, env API_LIMIT) for creating posts in another; 28 is safe
+                    for both. A 429 answer waits for Retry-After and tries once more.
+Privacy (publishing.privacy) is sent on every post, never left to the platform's default:
+  youtube  "private" | "unlisted" | "public"            tiktok  "SELF_ONLY" | "FOLLOWER_OF_CREATOR" |
+                                                                "MUTUAL_FOLLOW_FRIENDS" | "PUBLIC_TO_EVERYONE"
+  Default private / SELF_ONLY until the owner switches it. A package can override it: package.json "privacy".
+YouTube gets the horizontal video (package "video_horizontal") as a regular upload when the lesson has a
+horizontal YouTube profile (youtube_mid, youtube_long); with "shorts" too, both are posted.
 The API key is read from the environment variable POSTIZ_API_KEY (Postiz Settings -> Public API); it is
-never written to the project. Postiz rate limit: 30 requests/hour, so long batches pause between calls.
+never written to the project.
 
 Per the playbook: YouTube Spanish goes in as an extra audio track on the English video (multi-language
 audio), which the API cannot do, so ES packages are not posted to YouTube; TikTok gets the AI label.
@@ -36,7 +45,10 @@ from core import config  # noqa: E402
 
 STATE = ROOT / "data" / "publish-schedule.json"
 CALLS = {"t": []}
-RATE = 28                                       # stay under 30 requests per hour
+RATE = 28                                       # default; publishing.postiz.rate_per_hour overrides
+PRIVACY = {"youtube": ("private", "unlisted", "public"),
+           "tiktok": ("SELF_ONLY", "FOLLOWER_OF_CREATOR", "MUTUAL_FOLLOW_FRIENDS", "PUBLIC_TO_EVERYONE")}
+PRIVACY_DEFAULT = {"youtube": "private", "tiktok": "SELF_ONLY"}
 
 
 class PostizError(RuntimeError):
@@ -44,21 +56,24 @@ class PostizError(RuntimeError):
 
 
 # ----------------------------------------------------------------------------- http
-def _throttle(log):
+def _throttle(log, rate: int = RATE, reserve: bool = True):
+    """Wait until one more request fits in the hour. reserve=False only waits (the request comes next)."""
     now = time.time()
     CALLS["t"] = [t for t in CALLS["t"] if now - t < 3600]
-    if len(CALLS["t"]) >= RATE:
+    if len(CALLS["t"]) >= max(1, rate):
         wait = 3600 - (now - CALLS["t"][0]) + 1
         log(f"Postiz rate limit: waiting {wait / 60:.0f} min")
         time.sleep(wait)
-    CALLS["t"].append(time.time())
+        CALLS["t"] = [t for t in CALLS["t"] if time.time() - t < 3600]
+    if reserve:
+        CALLS["t"].append(time.time())
 
 
 def _req(cfg, method, path, body=None, files=None, log=print):
     key = os.environ.get("POSTIZ_API_KEY")
     if not key:
         raise PostizError("set POSTIZ_API_KEY (Postiz Settings -> Public API) in your environment first")
-    _throttle(log)
+    _throttle(log, int(cfg.get("rate_per_hour") or RATE))
     url = cfg["base_url"].rstrip("/") + path
     headers = {"Authorization": key}
     data = None
@@ -71,15 +86,36 @@ def _req(cfg, method, path, body=None, files=None, log=print):
         data = b"".join(parts)
         headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
     elif body is not None:
-        data = json.dumps(body).encode()
         headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, method=method, headers=headers)
+    for attempt in (1, 2):
+        if body is not None and not files:              # a callable body is built at send time (fresh slot)
+            data = json.dumps(body() if callable(body) else body).encode()
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                raw = r.read()
+                return json.loads(raw) if raw else {}
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt == 1:
+                wait = _retry_after(e.headers.get("Retry-After"))
+                log(f"Postiz says too many requests; waiting {wait / 60:.0f} min, then trying once more")
+                time.sleep(wait)
+                continue
+            raise PostizError(f"{method} {path}: HTTP {e.code} {e.read()[:400]!r}") from e
+    raise PostizError(f"{method} {path}: still rate limited")
+
+
+def _retry_after(value) -> float:
+    """Seconds to wait from a Retry-After header (seconds or HTTP date); 15 min if missing, at most an hour."""
     try:
-        with urllib.request.urlopen(req, timeout=600) as r:
-            raw = r.read()
-            return json.loads(raw) if raw else {}
-    except urllib.error.HTTPError as e:
-        raise PostizError(f"{method} {path}: HTTP {e.code} {e.read()[:400]!r}") from e
+        return min(3600.0, max(1.0, float(value)))
+    except (TypeError, ValueError):
+        pass
+    try:
+        from email.utils import parsedate_to_datetime
+        return min(3600.0, max(1.0, (parsedate_to_datetime(value) - datetime.now(timezone.utc)).total_seconds()))
+    except (TypeError, ValueError, IndexError):
+        return 900.0
 
 
 def integrations(cfg, log=print) -> list[dict]:
@@ -111,7 +147,8 @@ def next_slot(cfg, platform: str, lang: str, st: dict, now: datetime | None = No
     hh, mm = off.lstrip("+-").split(":")
     tz = timezone(sign * timedelta(hours=int(hh), minutes=int(mm)))
     now = (now or datetime.now(tz)).astimezone(tz)
-    times = cfg.get("slots", {}).get(platform) or ["18:00"]
+    slots = cfg.get("slots", {})
+    times = slots.get(platform) or slots.get(platform.split("_")[0]) or ["18:00"]     # youtube_h -> youtube
     taken = set(st["taken"].get(f"{platform}:{lang}", []))
     day = now.date()
     for _ in range(366):
@@ -124,22 +161,57 @@ def next_slot(cfg, platform: str, lang: str, st: dict, now: datetime | None = No
     raise PostizError("no free slot within a year")
 
 
-def _settings(platform: str, pkg: dict, thumb: dict | None, flags: dict) -> dict:
+def privacy(cfg_all: dict, platform: str, pkg: dict | None = None) -> str | None:
+    """The privacy every post states explicitly: package override, else publishing.privacy, else private."""
+    if platform not in PRIVACY:
+        return None
+    val = ((pkg or {}).get("privacy") or {}).get(platform) \
+        or (cfg_all.get("publishing", {}).get("privacy") or {}).get(platform) or PRIVACY_DEFAULT[platform]
+    if val not in PRIVACY[platform]:
+        raise PostizError(f"privacy '{val}' is not valid for {platform}; use one of {', '.join(PRIVACY[platform])}")
+    return val
+
+
+def _settings(platform: str, pkg: dict, thumb: dict | None, flags: dict, priv: str | None = None,
+              tiktok: dict | None = None) -> dict:
     if platform == "youtube":
-        s = {"__type": "youtube", "title": pkg["title"][:100], "type": "public",
+        s = {"__type": "youtube", "title": pkg["title"][:100], "type": priv or PRIVACY_DEFAULT["youtube"],
              "selfDeclaredMadeForKids": "yes" if flags.get("selfDeclaredMadeForKids") else "no",
              "tags": [{"value": t.lstrip("#"), "label": t.lstrip("#")} for t in pkg.get("hashtags", [])]}
         if thumb:
             s["thumbnail"] = thumb
         return s
     if platform == "tiktok":
-        return {"__type": "tiktok", "privacy_level": "PUBLIC_TO_EVERYONE", "duet": True, "stitch": True,
-                "comment": True, "autoAddMusic": "no", "brand_content_toggle": False, "brand_organic_toggle": False,
+        tk = {"duet": True, "stitch": True, "comment": True, **(tiktok or {})}
+        return {"__type": "tiktok", "privacy_level": priv or PRIVACY_DEFAULT["tiktok"], "duet": bool(tk["duet"]),
+                "stitch": bool(tk["stitch"]), "comment": bool(tk["comment"]), "autoAddMusic": "no",
+                "brand_content_toggle": False, "brand_organic_toggle": False,
                 "video_made_with_ai": bool((flags.get("ai_label") or {}).get("tiktok", True)),
                 "content_posting_method": "DIRECT_POST"}
     if platform == "instagram":
         return {"__type": "instagram", "post_type": "post", "is_trial_reel": False, "collaborators": []}
     return {"__type": platform}
+
+
+def youtube_variants(cfg_all: dict, pkg: dict) -> list[tuple[str, str]]:
+    """(post key, package field) for YouTube: "youtube" = the vertical video (a Short), "youtube_h" = the
+    horizontal copy as a regular upload, when the lesson has a horizontal YouTube profile and the copy exists."""
+    defs = cfg_all.get("formats", {}).get("platform_profiles", {})
+    names = pkg.get("platforms") or []
+    horiz = [n for n in names if n.startswith("youtube") and (defs.get(n) or {}).get("orientation") == "horizontal"]
+    out = []
+    if not horiz or "shorts" in names:
+        out.append(("youtube", "video"))
+    if horiz and pkg.get("video_horizontal"):
+        out.append(("youtube_h", "video_horizontal"))
+    return out or [("youtube", "video")]
+
+
+def _scheduled_before_variants(done: dict) -> bool:
+    """True if this package went to YouTube before posts were split into "youtube" and "youtube_h". Those
+    entries carry no "platform" field. Such a package is on YouTube once already; adding the horizontal
+    copy now would publish the same lesson twice."""
+    return any(k.startswith("youtube") and isinstance(v, dict) and "platform" not in v for k, v in done.items())
 
 
 def plan(cfg_all: dict) -> list[dict]:
@@ -162,9 +234,16 @@ def plan(cfg_all: dict) -> list[dict]:
                     lang != dist["youtube"].get("primary_language", "en"):
                 continue                                   # ES = audio track on the EN video (manual in Studio)
             integ = (by_lang or {}).get(lang)
-            if not integ or platform in done:
+            if not integ:
                 continue
-            out.append({"package": f, "pkg": pkg, "platform": platform, "lang": lang, "integration": integ})
+            variants = youtube_variants(cfg_all, pkg) if platform == "youtube" else [(platform, "video")]
+            if platform == "youtube" and _scheduled_before_variants(done):
+                continue                                   # already on YouTube from before the horizontal upload
+            for key, field in variants:
+                if key in done:
+                    continue
+                out.append({"package": f, "pkg": pkg, "platform": platform, "key": key, "video_field": field,
+                            "lang": lang, "integration": integ, "privacy": privacy(cfg_all, platform, pkg)})
     return out
 
 
@@ -174,6 +253,7 @@ def run(cfg_all: dict, dry_run: bool = False, log=print) -> int:
         log("publishing.postiz.base_url is not set in config/pipeline.json")
         return 2
     flags = cfg_all.get("publishing", {}).get("flags", {})
+    tiktok = cfg_all.get("publishing", {}).get("tiktok", {})
     if not dry_run:
         try:                                            # packages approved before thumbnails existed
             from publish import thumbs
@@ -187,35 +267,47 @@ def run(cfg_all: dict, dry_run: bool = False, log=print) -> int:
         return 0
     uploaded: dict[str, dict] = {}
     for item in todo:
-        f, pkg, platform, lang = item["package"], item["pkg"], item["platform"], item["lang"]
+        f, pkg, platform, lang, key = item["package"], item["pkg"], item["platform"], item["lang"], item["key"]
         d = f.parent
-        when = next_slot(pz, platform, lang, st)
         caption = (d / "description.txt").read_text(encoding="utf-8") if (d / "description.txt").exists() else pkg["title"]
         if platform != "youtube":
             caption = pkg["title"] + "\n\n" + caption
-        log(f"{'[dry run] ' if dry_run else ''}{platform:9} {lang}  {when:%Y-%m-%d %H:%M}  {pkg['title']}")
         if dry_run:
-            st["taken"].setdefault(f"{platform}:{lang}", []).append(when.isoformat())
+            when = next_slot(pz, key, lang, st)
+            log(f"[dry run] {key:9} {lang}  {when:%Y-%m-%d %H:%M}  {item['privacy'] or '-':10} {pkg['title']}")
+            st["taken"].setdefault(f"{key}:{lang}", []).append(when.isoformat())
             continue
-        key = str(d)
-        if key not in uploaded:
+        if str(d) not in uploaded:
             thumb = d / ((pkg.get("thumbnails") or [None])[0] or pkg.get("cover", ""))   # vc thumbs output first
-            uploaded[key] = {"video": upload(pz, d / pkg["video"], log),
-                             "cover": upload(pz, thumb, log) if thumb.is_file() and thumb != d else None}
-        media = uploaded[key]
-        body = {"type": "schedule", "date": when.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
-                "shortLink": False, "tags": [],
-                "posts": [{"integration": {"id": item["integration"]},
-                           "value": [{"content": caption[:2200], "image": [media["video"]]}],
-                           "settings": _settings(platform, pkg, media["cover"] if platform == "youtube" else None, flags)}]}
+            uploaded[str(d)] = {"cover": upload(pz, thumb, log) if thumb.is_file() and thumb != d else None}
+        media = uploaded[str(d)]
+        if item["video_field"] not in media:
+            media[item["video_field"]] = upload(pz, d / pkg[item["video_field"]], log)
+        picked = {}
+
+        def body():
+            # The slot is picked when the post is sent, after the uploads and any rate-limit wait, so a long
+            # wait can never schedule a post in the past or closer than 30 minutes.
+            picked["when"] = when = next_slot(pz, key, lang, st)
+            return {"type": "schedule", "date": when.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    "shortLink": False, "tags": [],
+                    "posts": [{"integration": {"id": item["integration"]},
+                               "value": [{"content": caption[:2200], "image": [media[item["video_field"]]]}],
+                               "settings": _settings(platform, pkg, media["cover"] if platform == "youtube" else None,
+                                                     flags, item["privacy"], tiktok)}]}
+
+        _throttle(log, int(pz.get("rate_per_hour") or RATE), reserve=False)   # wait for room before picking
         res = _req(pz, "POST", "/posts", body=body, log=log)
+        when = picked["when"]
+        log(f"{key:9} {lang}  {when:%Y-%m-%d %H:%M}  {item['privacy'] or '-':10} {pkg['title']}")
         post_id = (res[0].get("postId") if isinstance(res, list) and res else res.get("id") or res.get("postId")) \
             if res else None
         pkg = json.loads(f.read_text(encoding="utf-8"))          # re-read: GUI may have changed it
-        pkg.setdefault("postiz", {})[platform] = {"post": post_id, "scheduled_at": when.isoformat()}
+        pkg.setdefault("postiz", {})[key] = {"post": post_id, "scheduled_at": when.isoformat(), "privacy": item["privacy"],
+                                             "platform": platform}
         pkg["status"] = "scheduled"
         f.write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
-        st["taken"].setdefault(f"{platform}:{lang}", []).append(when.isoformat())
+        st["taken"].setdefault(f"{key}:{lang}", []).append(when.isoformat())
         _save_state(st)
     if dry_run:
         log("dry run: nothing was uploaded or scheduled")
