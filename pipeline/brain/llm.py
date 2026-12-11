@@ -16,6 +16,8 @@ import shutil
 import subprocess
 import urllib.request
 
+from . import schemas
+
 
 class LLMError(RuntimeError):
     pass
@@ -82,13 +84,15 @@ QUOTA_RE = re.compile(r"usage limit|limit reached|rate.?limit|quota|out of (extr
 CLI_LOCKDOWN = ["--tools", "", "--strict-mcp-config", "--no-session-persistence"]
 
 
-def _claude_cli(prompt: str, system: str, model: str | None, timeout: int) -> str:
+def _claude_cli(prompt: str, system: str, model: str | None, timeout: int, schema: dict | None = None) -> str:
     exe = shutil.which("claude")
     if not exe:
         raise LLMError("claude CLI not found")
     cmd = [exe, "-p", *CLI_LOCKDOWN, "--output-format", "json", "--append-system-prompt", system]
     if model:
         cmd += ["--model", model]
+    if schema:
+        cmd += ["--json-schema", json.dumps(cli_safe(schema), separators=(",", ":"))]
     import tempfile
     with tempfile.TemporaryDirectory(prefix="vc-brain-") as cwd:     # no repo CLAUDE.md, hooks or .mcp.json
         r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
@@ -111,12 +115,14 @@ def _claude_cli(prompt: str, system: str, model: str | None, timeout: int) -> st
         u = data.get("usage") or {}
         LAST_USAGE.update(cost_usd=data.get("total_cost_usd"), input_tokens=u.get("input_tokens"),
                           output_tokens=u.get("output_tokens"), cache_read=u.get("cache_read_input_tokens"))
+        if data.get("structured_output") is not None:     # --json-schema puts the checked object here
+            return json.dumps(data["structured_output"], ensure_ascii=False)
         return data.get("result", "")
     except json.JSONDecodeError:
         return r.stdout
 
 
-def _claude_sdk(prompt: str, system: str, model: str | None, timeout: int) -> str:
+def _claude_sdk(prompt: str, system: str, model: str | None, timeout: int, schema: dict | None = None) -> str:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise LLMError("ANTHROPIC_API_KEY not set")
     try:
@@ -129,9 +135,9 @@ def _claude_sdk(prompt: str, system: str, model: str | None, timeout: int) -> st
     return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
 
 
-def _ollama(prompt: str, system: str, model: str | None, timeout: int) -> str:
+def _ollama(prompt: str, system: str, model: str | None, timeout: int, schema: dict | None = None) -> str:
     host = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
-    body = json.dumps({"model": model or "qwen3:8b", "stream": False, "format": "json",
+    body = json.dumps({"model": model or "qwen3:8b", "stream": False, "format": schema or "json",
                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}],
                        "options": {"temperature": 0.6}}).encode()
     req = urllib.request.Request(host + "/api/chat", data=body, headers={"Content-Type": "application/json"})
@@ -140,6 +146,16 @@ def _ollama(prompt: str, system: str, model: str | None, timeout: int) -> str:
             return json.loads(resp.read())["message"]["content"]
     except OSError as e:
         raise LLMError(f"ollama unreachable at {host}: {e}") from e
+
+
+def cli_safe(schema):
+    """The schema without regex patterns: on Windows claude may be a .cmd file, and cmd.exe treats ^ | < > & %
+    specially even inside the quoted argument. Patterns are still checked here, in schemas.problems()."""
+    if isinstance(schema, dict):
+        return {k: cli_safe(v) for k, v in schema.items() if k != "pattern"}
+    if isinstance(schema, list):
+        return [cli_safe(v) for v in schema]
+    return schema
 
 
 BACKENDS = {"claude-cli": _claude_cli, "claude-sdk": _claude_sdk, "ollama": _ollama}
@@ -155,11 +171,14 @@ class Brain:
         self.chain = r.get("chain") or b.get("chain") or ["claude-cli", "claude-sdk", "ollama"]
         self.models = {**b.get("models", {}), **r.get("models", {})}
         self.timeout = int(b.get("timeout_s", 600))
+        self.structured = bool(b.get("structured_output", True))    # pass the schema to backends that take one
         self.log = log
         self.used = None
         self.role = role
 
-    def ask_json(self, prompt: str, system: str):
+    def ask_json(self, prompt: str, system: str, schema: dict | None = None):
+        """One JSON object from the first backend that answers. With a schema, the reply is checked and a reply
+        that doesn't fit gets one retry on the same backend with the exact problems; then the next backend."""
         errors = []
         for name in self.chain:
             fn = BACKENDS.get(name)
@@ -170,12 +189,24 @@ class Brain:
                 LAST_USAGE.clear()
                 t0 = time.time()
                 self.log(f"  brain: {self.role} -> {name} ({self.models.get(name) or 'default'}), {len(prompt)} chars")
-                text = fn(prompt, system, self.models.get(name), self.timeout)
+                text = fn(prompt, system, self.models.get(name), self.timeout,
+                          schema if (schema and self.structured) else None)
                 self.used = name
                 self.log(f"  brain: {self.role} answered in {time.time() - t0:.0f}s")
                 _usage_metric(role=self.role, backend=name, model=self.models.get(name), seconds=round(time.time() - t0, 1),
                               prompt_chars=len(prompt), reply_chars=len(text or ""), **LAST_USAGE)
-                return extract_json(text)
+                data = extract_json(text)
+                bad = schemas.problems(data, schema) if schema else []
+                if bad:
+                    self.log(f"  brain: {self.role} reply doesn't fit ({bad[0]}); asking once more")
+                    retry = (prompt + "\n\nYOUR PREVIOUS REPLY DID NOT FIT THE REQUIRED JSON:\n- " + "\n- ".join(bad)
+                             + "\nReply again with the complete JSON object.")
+                    data = extract_json(fn(retry, system, self.models.get(name), self.timeout,
+                                           schema if self.structured else None))
+                    bad = schemas.problems(data, schema)
+                    if bad:
+                        raise LLMError("reply still doesn't fit the schema: " + "; ".join(bad[:3]))
+                return data
             except (LLMError, subprocess.TimeoutExpired, json.JSONDecodeError) as e:
                 errors.append(f"{name}: {e}")
                 self.log(f"brain: {name} failed, trying next ({str(e).splitlines()[0][:120]})")

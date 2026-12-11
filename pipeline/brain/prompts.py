@@ -131,3 +131,21 @@ Return JSON:
 {{"claims": [{{"segment": "s02", "claim": "...", "verdict": "correct|wrong|uncertain", "fix": "...", "cite": "publication or organisation that states it, e.g. NASA, 2023 or Wikipedia, Sine wave; never describe how you checked it; omit for computed numbers"}}],
   "tone": ["segment: problem"], "removable": ["segment: words that add nothing"],
   "one_idea": true, "takeaway_ok": true, "sources": ["URLs that confirm the claims"]}}"""
+
+
+def review_native(script: dict, en_script: dict, lang: str, lesson: dict) -> str:
+    return f"""You are the fact-checker and editor for the {lang} version of an educational video. Be strict.
+The English script below was already fact-checked; use it as the reference for meaning, not as proof.
+
+LESSON OBJECTIVE: {lesson.get('objective')}
+ENGLISH SCRIPT (reference): {json.dumps(en_script, ensure_ascii=False)}
+{lang.upper()} SCRIPT (check this one): {json.dumps(script, ensure_ascii=False)}
+
+1. List every factual claim in the {lang} script (numbers, names, dates, definitions, technical terms). Mark it wrong
+   when it is false, when a number or unit differs from the English script, or when a technical term is not the one
+   used by {lang} speakers in the field; uncertain when you cannot tell. Give a fix in {lang}.
+2. Flag tone problems in {lang}: literal translation, unnatural phrasing, wrong register, filler.
+
+Return JSON:
+{{"claims": [{{"segment": "s02", "claim": "...", "verdict": "correct|wrong|uncertain", "fix": "..."}}],
+  "tone": ["segment: problem"], "removable": ["segment: words that add nothing"]}}"""

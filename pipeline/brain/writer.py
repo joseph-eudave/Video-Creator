@@ -9,7 +9,7 @@ import unicodedata
 from pathlib import Path
 
 from core import config
-from . import facts, glossary, guidelines, prompts, validate, variation
+from . import facts, glossary, guidelines, prompts, schemas, validate, variation
 from visuals import beats, preflight
 from .llm import Brain
 from . import llm as brain_llm
@@ -72,7 +72,7 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     if searches:
         log(f"  search demand: {len(searches)} related questions")
     topic["searches"] = searches
-    res = brain.ask_json(prompts.plan(topic, md, n_min, n_max, target, searches), prompts.SYSTEM)
+    res = brain.ask_json(prompts.plan(topic, md, n_min, n_max, target, searches), prompts.SYSTEM, schemas.PLAN)
     items = res.get("lessons", [])
     if not items:
         raise ValueError("planner returned no lessons")
@@ -118,9 +118,42 @@ def _fix_loop(brain: Brain, script: dict, lang: str, rules: dict, md: str, profs
         if result["ok"]:
             break
         log(f"  {lang}: {len(result['errors'])} problems, revision {n + 1}")
-        script = brain.ask_json(prompts.revise(script, result["errors"], md), prompts.SYSTEM).get("script", script)
+        script = brain.ask_json(prompts.revise(script, result["errors"], md), prompts.SYSTEM, schemas.REVISE).get("script", script)
         result = _checked(script, lang, rules, profs)
     return script, result
+
+
+def flagged(rv: dict) -> list[dict]:
+    return [c for c in rv.get("claims", []) if c.get("verdict") != "correct"]
+
+
+def review_fixes(rv: dict) -> list[str]:
+    """The reviewer's findings as revision instructions: claims not marked correct, tone, removable words."""
+    return ([f"{c.get('segment')}: '{c.get('claim')}' is {c.get('verdict')}; fix: {c.get('fix') or 'remove it'}"
+             for c in flagged(rv)] + [f"tone: {t}" for t in rv.get("tone", [])] +
+            [f"remove: {r}" for r in rv.get("removable", [])])
+
+
+def _fact_check(writer: Brain, reviewer: Brain, script: dict, result: dict, ask, lang: str, rules: dict, md: str,
+                profs: dict, log) -> tuple[dict, dict, dict]:
+    """Review gate: the reviewer checks the script; if it flags anything, the writer revises once and the
+    reviewer checks the revised script again. The returned review is the last one, so review_flags (which marks
+    the package for attention before publishing) counts only what is still open."""
+    rv = reviewer.ask_json(ask(script), prompts.SYSTEM, schemas.REVIEW)
+    first = len(flagged(rv))
+    fixes = review_fixes(rv)
+    if fixes:
+        log(f"  {lang}: reviewer flagged {len(fixes)} items")
+        script = writer.ask_json(prompts.revise(script, fixes, md), prompts.SYSTEM, schemas.REVISE).get("script", script)
+        script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
+        if first:                                    # wrong or uncertain facts: check the revision itself
+            sources = rv.get("sources", [])
+            rv = reviewer.ask_json(ask(script), prompts.SYSTEM, schemas.REVIEW)
+            rv["sources"] = list(dict.fromkeys(sources + rv.get("sources", [])))
+            if flagged(rv):
+                log(f"  {lang}: {len(flagged(rv))} claims still flagged after revision; marked for your spot-check")
+    rv["flags_first"] = first
+    return script, result, rv
 
 
 _BAD_CITE = re.compile(r"check|comput|calculat|verif|derived|manim|code|script|segment|=|≈|\bwhich is\b|"
@@ -155,21 +188,13 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         budget = int((target - 2.5) * wps)
         log(f"{lesson['id']} en: writing (~{budget} words)")
         res = writer.ask_json(prompts.write_en(lesson, md, budget, wps, f"target {target}s, window {lo}-{hi}s",
-                                               lesson.get("variation", {})), prompts.SYSTEM)
+                                               lesson.get("variation", {})), prompts.SYSTEM, schemas.WRITE_EN)
         script = res.get("script", res)
         script, result = _fix_loop(writer, script, "en", rules, md, profs, log)
-        # fact-check by the reviewer, then one more revision if anything is wrong or uncertain
-        rv = {}
-        if True:  # owner rule 2026-12-07: every topic is fact-checked; there is no switch
-            rv = reviewer.ask_json(prompts.review(script, lesson), prompts.SYSTEM)
-            bad = [c for c in rv.get("claims", []) if c.get("verdict") != "correct"]
-            fixes = [f"{c.get('segment')}: '{c.get('claim')}' is {c.get('verdict')}; fix: {c.get('fix') or 'remove it'}"
-                     for c in bad] + [f"tone: {t}" for t in rv.get("tone", [])] + \
-                    [f"remove: {r}" for r in rv.get("removable", [])]
-            if fixes:
-                log(f"  en: reviewer flagged {len(fixes)} items")
-                script = writer.ask_json(prompts.revise(script, fixes, md), prompts.SYSTEM).get("script", script)
-                script, result = _fix_loop(writer, script, "en", rules, md, profs, log)
+        # owner rule 2026-12-07: every topic is fact-checked; there is no switch
+        script, result, rv = _fact_check(writer, reviewer, script, result, lambda sc: prompts.review(sc, lesson),
+                                         "en", rules, md, profs, log)
+        if True:
             if rv.get("sources"):
                 script["sources"] = list(dict.fromkeys(script.get("sources", []) + rv["sources"]))[:5]
             # on-screen citation for specific facts (numbers, dates) the checker confirmed
@@ -182,7 +207,7 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
                             sg.setdefault("cite", _good_cite(c.get("cite")))
         script.update(language="en", hooks=res.get("hooks"), written_by=writer.used, reviewed_by=reviewer.used,
                       checks={"ok": result["ok"], "errors": result["errors"], "warnings": result["warnings"],
-                              "review_flags": len([c for c in rv.get("claims", []) if c.get("verdict") != "correct"])})
+                              "review_flags": len(flagged(rv)), "review_flags_first": rv.get("flags_first", 0)})
         en_file.write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         _, fx = facts.check(script)
         (ldir / "facts.json").write_text(json.dumps(fx, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -198,14 +223,13 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         budget = int((target - 2.5) * wps)
         log(f"{lesson['id']} {lang}: writing natively (~{budget} words)")
         terms = glossary.for_script(lang, topic, en)
-        res = writer.ask_json(prompts.write_native(en, lang, md, budget, terms), prompts.SYSTEM)
+        res = writer.ask_json(prompts.write_native(en, lang, md, budget, terms), prompts.SYSTEM, schemas.WRITE_NATIVE)
         script = res.get("script", res)
         script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
         g_warn = glossary.check(script, en, lang, topic)
         if g_warn:                                   # one targeted revision, then keep as warnings
-            script = writer.ask_json(prompts.revise(script, g_warn, md), prompts.SYSTEM).get("script", script)
+            script = writer.ask_json(prompts.revise(script, g_warn, md), prompts.SYSTEM, schemas.REVISE).get("script", script)
             script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
-            result["warnings"] = result.get("warnings", []) + glossary.check(script, en, lang, topic)
         prop = {k: v for k, v in (res.get("glossary_proposed") or {}).items()
                 if isinstance(v, str) and k not in glossary.entries(lang, topic)}
         if prop:                                     # owner promotes good ones into config/glossary.json
@@ -213,8 +237,16 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
             t = json.loads(tf.read_text(encoding="utf-8-sig"))
             t.setdefault("glossary_proposed", {}).setdefault(lang, {}).update(prop)
             tf.write_text(json.dumps(t, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        script.update(language=lang, written_by=writer.used,
-                      checks={"ok": result["ok"], "errors": result["errors"], "warnings": result["warnings"]})
+        # fact-check this language too: numbers, units and terms must match the checked English version
+        script, result, rv = _fact_check(writer, reviewer, script, result,
+                                         lambda sc, lang=lang: prompts.review_native(sc, en, lang, lesson),
+                                         lang, rules, md, profs, log)
+        # glossary warnings last: the fact-check revision makes a fresh result, so earlier ones would be lost
+        result["warnings"] = list(dict.fromkeys(result.get("warnings", []) + glossary.check(script, en, lang, topic)))
+        (ldir / f"review.{lang}.json").write_text(json.dumps(rv, indent=2, ensure_ascii=False), encoding="utf-8")
+        script.update(language=lang, written_by=writer.used, reviewed_by=reviewer.used,
+                      checks={"ok": result["ok"], "errors": result["errors"], "warnings": result["warnings"],
+                              "review_flags": len(flagged(rv)), "review_flags_first": rv.get("flags_first", 0)})
         f.write_text(json.dumps(script, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         report["languages"][lang] = result
     return report

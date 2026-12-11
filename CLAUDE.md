@@ -14,6 +14,7 @@ python -m ruff check .                 # lint (rule set grows over time, see pyp
 vc build topics\fourier --dry-run      # what would run, nothing rendered (Windows)
 vc build topics\fourier --lang es --stage visuals   # one stage of one language
 vc new "topic" --lessons 3             # plan + write + build
+vc eval --lang en                      # golden-set eval of the brain (uses Claude); compare before/after a prompt change
 python pipeline\gui\server.py          # local GUI on http://127.0.0.1:8765
 ```
 
@@ -23,7 +24,10 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
 ## How it fits together
 
 - Brain (`pipeline/brain/`): `plan` -> `write` (EN) -> rule checks (`visuals/beats.py`, `brain/facts.py`) ->
-  reviewer model -> native ES script. LLM calls go through `brain/llm.py` (claude CLI, then SDK, then Ollama).
+  reviewer model (fact-check gate, rechecked after a revision) -> native ES script -> its own fact-check.
+  LLM calls go through `brain/llm.py` (claude CLI, then SDK, then Ollama); every call passes a schema from
+  `brain/schemas.py`, and a reply that doesn't fit gets one retry. A new prompt needs a schema there too.
+  `evals/golden.json` + `brain/evalset.py` score prompt changes (`vc eval`).
 - Build (`pipeline/core/build.py`), stages in order: voice -> demo -> pace -> timing -> music -> sfx -> visuals ->
   assemble -> edit -> deliver -> qa -> licence -> package. Each stage has `plan()` (params, inputs, outputs, used
   for the content-hash cache in `.stamps`) and `run()`. GPU stages take `.zwork/gpu.lock`.

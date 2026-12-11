@@ -322,6 +322,7 @@ CHAT_SYSTEM = ("You are the assistant inside an educational-video pipeline GUI. 
 
 
 def chat(message: str) -> dict:
+    from brain import schemas
     from brain.llm import Brain
     hist = _read(CHAT_LOG, [])[-12:]
     ctx = "\n".join(f"{h['role']}: {h['text']}" for h in hist)
@@ -329,7 +330,7 @@ def chat(message: str) -> dict:
     brain = Brain(config.load(), "planner", log=lambda *_: None)
     try:
         res = brain.ask_json(f"Existing topics: {topics or 'none'}\n\nConversation so far:\n{ctx}\n\nowner: {message}",
-                             CHAT_SYSTEM)
+                             CHAT_SYSTEM, schemas.GUI_CHAT)
         reply = res.get("reply") if isinstance(res, dict) else str(res)
     except Exception as e:                                       # noqa: BLE001
         reply = f"(no model reachable: {str(e).splitlines()[0]})"
