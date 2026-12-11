@@ -152,6 +152,9 @@ def plan(cfg_all: dict) -> list[dict]:
         pkg = json.loads(f.read_text(encoding="utf-8"))
         if pkg.get("status") not in ("approved", "scheduled"):   # scheduled: finish platforms a failed run missed
             continue
+        rebuilt = pkg.get("rebuilt_after_scheduling")
+        if rebuilt and (pkg.get("reviewed_at") or "") < rebuilt:   # new video nobody has approved yet
+            continue
         lang = pkg.get("language", "en")
         done = pkg.get("postiz", {})
         for platform, by_lang in pz.get("accounts", {}).items():

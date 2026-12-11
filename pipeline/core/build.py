@@ -625,7 +625,7 @@ class Visuals(Stage):
         params = {"engine": "manim", "class": cls, "orientation": orient,
                   "fps": _fps(ctx, L, lang), "quality": "h",
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version"),
-                  "variation": L.spec.get("variation", {})}
+                  "variation": L.spec.get("variation", {}), "captions": _burn_captions(ctx, orient)}
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
                   config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py"]
         return params, inputs, [L.build_dir(lang) / "render.mp4"]
@@ -653,7 +653,7 @@ class Visuals(Stage):
         env = dict(os.environ, VC_LANG=lang, VC_SCRIPT=str(L.script_file(lang)),
                    VC_TIMING=str(b / "timing.json"), PYTHONIOENCODING="utf-8",
                    VC_ORIENTATION=orientation, VC_VARIATION=json.dumps(L.spec.get("variation", {})),
-                   VC_DEMO_DIR=str(_demo_dir(L, lang)))
+                   VC_DEMO_DIR=str(_demo_dir(L, lang)), VC_CAPTIONS="1" if _burn_captions(ctx, orientation) else "0")
         cmd = [config.render_python(ctx.cfg), "-m", "manim", "-qh", "--fps", str(_fps(ctx, L, lang)),
                str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
                "--config_file", str(cfg_file)]
@@ -686,6 +686,16 @@ def _wants_horizontal(ctx: Ctx) -> bool:
     return ("horizontal" in ctx.cfg.get("formats", {}).get("orientation", [])
             or any(p.get("orientation") == "horizontal" for p in profs.values())
             or bool(ctx.topic.get("long_form")))
+
+
+def _burn_captions(ctx: Ctx, orientation: str) -> bool:
+    """Captions are drawn into the picture when a selected platform of this orientation asks for it
+    (burn_captions). With no such platform, vertical copies keep them (short-form habit) and horizontal copies
+    leave them out: long-form viewers get the .srt as soft captions instead."""
+    profs = [p for p in config.profiles(ctx.cfg, ctx.topic.get("profiles")).values()
+             if p.get("orientation", "vertical") == orientation]
+    default = orientation == "vertical"
+    return any(p.get("burn_captions", default) for p in profs) if profs else default
 
 
 class Assemble(Stage):
@@ -730,6 +740,7 @@ class Landscape(Stage):
         if not on:
             return {"enabled": False}, [], [b / "landscape.json"]
         params = {"enabled": True, "fps": _fps(ctx, L, lang), "variation": L.spec.get("variation", {}),
+                  "captions": _burn_captions(ctx, "horizontal"),
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version")}
         return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \
             [b / "landscape.json", b / "master-h.mp4"]
