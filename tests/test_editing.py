@@ -131,3 +131,14 @@ def test_project_is_built_with_the_mapped_ids(tmp_path, monkeypatch):
     assert ids.count("timeline.placeClip") == 5 and "timeline.place" not in ids
     assert ids.count("markers.add") == 2 and ids[-1] == "captions.setTrack"
     assert res["ok"] and res["placed"] == ["V1", "A1", "A2", "A3", "A4"]
+
+
+def test_a_clip_never_starts_before_its_time():
+    rate = 30.0
+    items = [{"at_s": 0.15 + k * 0.0131, "dur_s": 0.2, "name": f"c{k}", "path": Path("x.wav")} for k in range(40)]
+    for it in items:
+        kids = otio_export._sequence([it], rate)
+        start = sum(c["source_range"]["duration"]["value"] for c in kids[:-1]) / rate
+        assert it["at_s"] - 1e-9 <= start < it["at_s"] + 1 / rate
+    exact = otio_export._sequence([{"at_s": 5.0, "dur_s": 1, "name": "a", "path": Path("x.wav")}], rate)
+    assert exact[0]["source_range"]["duration"]["value"] == 150          # an exact frame stays where it is

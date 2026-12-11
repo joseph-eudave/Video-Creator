@@ -17,6 +17,7 @@ A marker per segment sits on the timeline. Media are absolute file:// URLs, as O
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 
@@ -67,10 +68,11 @@ def lanes(items: list[dict]) -> list[list[dict]]:
 
 
 def _sequence(lane: list[dict], rate: float) -> list:
-    """Clips with gaps in between, in frames, so rounding never makes a clip start early."""
+    """Clips with gaps in between, in frames. A start is rounded up to the next frame, so a clip never starts
+    early (a sound before its picture reads as a mistake; up to one frame late is not heard)."""
     children, frame = [], 0
     for it in lane:
-        start = round(it["at_s"] * rate)
+        start = math.ceil(it["at_s"] * rate - 1e-6)
         if start > frame:
             children.append(_gap((start - frame) / rate, rate))
             frame = start
