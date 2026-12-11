@@ -68,15 +68,48 @@ def _no_lone_cue(groups: list[list[list[int]]], words: list[str]) -> list[list[l
     return groups
 
 
+def _layout(idxs: list[int], words: list[str], max_chars: int) -> list[list[int]]:
+    """Word indexes filled into lines of at most max_chars."""
+    lines, line, size = [], [], 0
+    for k in idxs:
+        add = len(words[k]) + (1 if line else 0)
+        if line and size + add > max_chars:
+            lines.append(line)
+            line, size, add = [], 0, len(words[k])
+        line.append(k)
+        size += add
+    return lines + ([line] if line else [])
+
+
+def _hold_last(groups, words, at, until: float, max_chars: int, max_lines: int, min_s: float):
+    """The last cue of a line may stay up past the line's end, until the next line starts. When even that
+    is shorter than min_s, it takes words from the end of the cue before (same sentence only, keeping that
+    cue readable), so it starts earlier instead of flashing past."""
+    while len(groups) > 1:
+        last, prev = groups[-1], groups[-2]
+        if until - at(last[0][0]) >= min_s:
+            return groups
+        flat_prev = [k for ln in prev for k in ln]
+        k = flat_prev[-1]
+        moved = _layout([k] + [j for ln in last for j in ln], words, max_chars)
+        if (len(flat_prev) < 3 or SENTENCE_END.search(words[k]) or len(moved) > max_lines
+                or at(k) - at(flat_prev[0]) < min_s):
+            return groups
+        groups = groups[:-2] + [_layout(flat_prev[:-1], words, max_chars), moved]
+    return groups
+
+
 def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: float = 0.8) -> list[dict]:
     """segments: [{"start": s, "end": s, "text": narration, "words": [(start, end), ...] or None}] in seconds
-    of the final video. Returns [{"start", "end", "text"}] in order, never overlapping."""
+    of the final video. Returns [{"start", "end", "text"}] in order, never overlapping. The last cue of a
+    line may run into the pause after it, so a short last phrase is still on screen for min_s."""
     out = []
-    for seg in segments:
+    for si, seg in enumerate(segments):
         words = seg["text"].split()
         if not words:
             continue
         t0, t1 = float(seg["start"]), float(seg["end"])
+        until = max(t1, float(segments[si + 1]["start"])) if si + 1 < len(segments) else t1 + min_s
         heard = seg.get("words") or []
         chars = [len(w) + 1 for w in words]
         total = sum(chars)
@@ -87,13 +120,16 @@ def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: f
                 return min(t1, max(t0, float(heard[k][0])))
             return t0 + (t1 - t0) * sum(chars[:i]) / total
         groups = _no_lone_cue(_chunks(words, max_chars, max_lines), words)
+        groups = _hold_last(groups, words, at, until, max_chars, max_lines, min_s)
         for n, g in enumerate(groups):
             start = at(g[0][0])
-            end = at(groups[n + 1][0][0]) if n + 1 < len(groups) else t1
+            last = n + 1 == len(groups)
+            end = t1 if last else at(groups[n + 1][0][0])
             if len(g) == 2 and len(g[1]) == 1 and len(g[0]) > 2:     # no lone word on the second line
                 g = [g[0][:-1], [g[0][-1], *g[1]]]
             text = "\n".join(" ".join(words[k] for k in ln) for ln in g)
-            out.append({"start": start, "end": min(t1, max(end, start + min_s)), "text": text})
+            cap = until if last else t1
+            out.append({"start": start, "end": min(cap, max(end, start + min_s)), "text": text})
     for a, b in zip(out, out[1:]):                   # a long minimum must not run into the next cue
         a["end"] = min(a["end"], b["start"])
     return out
