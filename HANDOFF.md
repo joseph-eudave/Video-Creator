@@ -13,6 +13,10 @@
 - Phase 4 PR `feat/phase4-audio`: voice cache key holds the sampling (first build after merge re-voices every
   lesson once), Qwen3-TTS fallback voice and MOSS-SoundEffect generated SFX (both Apache-2.0, both off until
   their venvs exist: setup lines at the top of `pipeline/engines/qwen3_tts.py` and `moss_sfx.py`).
+  Each Drama 3 line now hears the two lines before it (`engines.voice.drama3.context`, audio.cpp
+  `previous_takes_file` in one `--request-sequence` session) so the tone carries over; the first build after
+  merge re-voices every lesson once. To check on the Windows PC: one lesson by ear, and
+  `build/<lang>/logs/drama3-cli.log` for "max_tokens reduced" or "generation budget reached".
 - Phase 5 PR `feat/phase5-editing`: every build writes `edit/lesson.otio` for Kdenlive (stems or clips
   layout); FilmCraft command ids moved to `config/filmcraft-commands.json`.
 - Phase 6 PR `feat/phase6-gui-jobs`: GUI jobs in `.zwork/jobs/jobs.db`, cancel kills the whole process tree
@@ -31,6 +35,10 @@
 - `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
 - `--bare` on `claude -p` needs an API key; use `--tools ""` instead.
 - Voice fallback re-voices the whole lesson (never two voices in one video); retakes stay on the engine used.
+  Both engines key their lines in `voice/<lang>/voice-manifest.json`, so each re-voices any line the other
+  made; nothing is deleted before the fallback is known to start.
+- A `--request-sequence` call to audio.cpp takes no request options from the command line (it rejects
+  them): sampling goes in each request of the JSON.
 - Never `os.kill(pid, 0)` on Windows to test a pid: it ends the process. Use `core.proc.pid_alive`.
 
 ---

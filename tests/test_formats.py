@@ -57,8 +57,8 @@ def test_chapters_follow_youtube_rules():
     assert comp.stamp(3725) == "1:02:05"
 
 
-def _clip(path: Path, seconds: float, size="320x180", freq=440):
-    subprocess.run([FF, "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc=size={size}:rate=30:d={seconds}",
+def _clip(path: Path, seconds: float, size="320x180", freq=440, rate=30):
+    subprocess.run([FF, "-y", "-v", "error", "-f", "lavfi", "-i", f"testsrc=size={size}:rate={rate}:d={seconds}",
                     "-f", "lavfi", "-i", f"sine=frequency={freq}:duration={seconds}", "-c:v", "libx264",
                     "-pix_fmt", "yuv420p", "-c:a", "aac", "-shortest", str(path)], check=True)
 
@@ -86,4 +86,62 @@ def test_join_concatenates_lessons(tmp_path):
     assert comp.join(FF, [tmp_path / f"{i}.mp4" for i in range(3)], tmp_path / "long.mp4") == "copy"
     assert abs(_seconds(tmp_path / "long.mp4") - 3) < 0.3
     _clip(tmp_path / "odd.mp4", 1, "640x360")                                  # different size: re-encoded
-    assert comp.join(FF, [tmp_path / "0.mp4", tmp_path / "odd.mp4"], tmp_path / "mix.mp4") in ("copy", "re-encode")
+    assert comp.join(FF, [tmp_path / "0.mp4", tmp_path / "odd.mp4"], tmp_path / "mix.mp4") == "re-encode"
+
+
+def _fps_and_size(p: Path):
+    st = json.loads(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries",
+                                    "stream=width,height,r_frame_rate", "-of", "json", str(p)],
+                                   capture_output=True, text=True).stdout)["streams"][0]
+    return st["r_frame_rate"], (st["width"], st["height"])
+
+
+@needs_ffmpeg
+def test_parts_at_30_and_60_fps_are_re_encoded_at_the_higher_rate(tmp_path):
+    _clip(tmp_path / "a.mp4", 1)
+    _clip(tmp_path / "b.mp4", 1, rate=60)                                     # a lesson with audio demos
+    assert comp.join(FF, [tmp_path / "a.mp4", tmp_path / "b.mp4"], tmp_path / "m.mp4") == "re-encode"
+    assert _fps_and_size(tmp_path / "m.mp4") == ("60/1", (320, 180))
+    assert abs(_seconds(tmp_path / "m.mp4") - 2) < 0.3
+
+
+@needs_ffmpeg
+def test_a_quote_in_a_folder_name_does_not_break_the_join(tmp_path):
+    d = tmp_path / "Joseph's lessons"
+    d.mkdir()
+    for i in range(2):
+        _clip(d / f"{i}.mp4", 1)
+    assert comp.join(FF, [d / "0.mp4", d / "1.mp4"], tmp_path / "out" / "long.mp4") == "copy"
+    assert abs(_seconds(tmp_path / "out" / "long.mp4") - 2) < 0.3
+
+
+def test_vertical_compile_does_not_overwrite_the_horizontal_one(tmp_path, monkeypatch):
+    topic = tmp_path / "fourier"
+    seen = []
+    L = build.Lesson("01-a", topic / "lessons" / "01-a", {})
+    monkeypatch.setattr(build, "load_topic", lambda d: ({"topic": "fourier"}, [L, L, L]))
+    monkeypatch.setattr(comp.audio, "probe_seconds", lambda ff, f: 60.0)
+    monkeypatch.setattr(comp, "join", lambda ff, files, out: seen.append(out.name) or "copy")
+    for name in ("master-h.mp4", "master.mp4"):
+        (L.build_dir("en") / name).parent.mkdir(parents=True, exist_ok=True)
+        (L.build_dir("en") / name).write_bytes(b"x")
+    monkeypatch.setattr(build.Lesson, "script", lambda self, lang: {"title": "A"})
+    comp.compile_topic(topic, "en", "horizontal", log=lambda *_: None)
+    comp.compile_topic(topic, "en", "vertical", log=lambda *_: None)
+    assert seen == ["fourier-en.mp4", "fourier-en-vertical.mp4"]
+
+
+def _burn(profiles, extra=None):
+    c = ctx(profiles)
+    c.cfg["formats"]["platform_profiles"]["shorts"]["burn_captions"] = True
+    c.cfg["formats"]["platform_profiles"]["youtube_long"]["burn_captions"] = False
+    c.cfg["formats"]["platform_profiles"].update(extra or {})
+    return c
+
+
+def test_captions_are_burned_only_where_a_platform_wants_them():
+    assert build._burn_captions(_burn(["shorts", "youtube_long"]), "vertical")
+    assert not build._burn_captions(_burn(["shorts", "youtube_long"]), "horizontal")
+    assert not build._burn_captions(_burn(["shorts"], ), "horizontal")             # long-form compile only
+    wide = {"fb_wide": {"orientation": "horizontal", "burn_captions": True}}
+    assert build._burn_captions(_burn(["youtube_long", "fb_wide"], wide), "horizontal")

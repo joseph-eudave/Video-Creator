@@ -163,6 +163,32 @@ def _sampling(d: dict, lang: str) -> dict:
     return smp
 
 
+def _context_plan(segments: list[dict], lines: int, max_chars: int) -> dict[str, list[str]]:
+    """For each line, the lines just before it that Drama 3 hears as earlier takes (oldest first), so the
+    narrator's tone carries from line to line. At most `lines` of them and `max_chars` characters together
+    (about 15 characters a second of speech), which keeps the prompt inside the model's context."""
+    plan, said = {}, []
+    for s in segments:
+        text = (s.get("narration") or "").strip()
+        if not text:
+            continue
+        prev, size = [], 0
+        for sid, t in reversed(said[-lines:] if lines > 0 else []):
+            if size + len(t) > max_chars:
+                break
+            prev.insert(0, sid)
+            size += len(t)
+        plan[s["id"]] = prev
+        said.append((s["id"], text))
+    return plan
+
+
+def _voice_context(d: dict) -> dict:
+    """engines.voice.drama3.context with defaults: 2 earlier lines, 300 characters; lines 0 turns it off."""
+    c = {k: v for k, v in (d.get("context") or {}).items() if not k.startswith("_")}
+    return {"lines": int(c.get("lines", 2)), "max_chars": int(c.get("max_chars", 300))}
+
+
 class Voice(Stage):
     """Narration, one WAV per segment, cloned from the channel's anchor voice for that language.
     engines.voice.default (Drama 3 on Windows) makes the takes; when it fails and engines.voice.fallback names
@@ -177,6 +203,7 @@ class Voice(Stage):
                   "sampling": _sampling(d, lang), "lines": [[s["id"], s["narration"].strip()] for s in segs]}
         if name == "drama3":
             params["cpu_expert_layers"] = d.get("cpu_expert_layers", 40)
+            params["context"] = _voice_context(d)
         fb = ctx.cfg["engines"]["voice"].get("fallback")
         if fb:
             params["fallback"] = fb
@@ -209,7 +236,7 @@ class Voice(Stage):
             return {"checked": False}
         model = qa.asr_model(vc.get("model", "small"))
         if model is None:
-            log("voice check: skipped (pip install faster-whisper to enable)")
+            log(f"voice check: skipped ({qa.asr_missing(vc.get('model', 'small'))})")
             return {"checked": False}
         need, tries = float(vc.get("min_match", 0.85)), int(vc.get("retakes", 2))
         lines = {s["id"]: s["narration"].strip() for s in L.script(lang)["segments"]}
@@ -243,22 +270,52 @@ class Voice(Stage):
         return {k: rep[k] for k in ("checked", "flagged")}
 
     def _take(self, ctx, L, lang, log, seed, engine=None):
-        """Voice every line whose WAV is missing. engine None: the default engine, and if it fails, the fallback
-        engine re-voices the whole lesson (so one video never mixes two voices). Retakes pass the engine used."""
+        """Voice every line that is missing or was made from other text or by another engine (each engine keys
+        its lines in voice-manifest.json). engine None: the default engine, retried after a passing GPU error;
+        if it still fails, the fallback engine voices the lesson. Nothing is deleted first: the fallback
+        re-voices every line it did not make itself, so one video never mixes two voices. Retakes pass the
+        engine used."""
         if engine:
             return {"engine": engine, **self._take_with(engine, ctx, L, lang, log, seed)}
         name, _ = _voice_engine(ctx)
         fb = ctx.cfg["engines"]["voice"].get("fallback")
-        try:
+        if not fb or fb == name:                  # no fallback: the stage's own retries cover passing errors
             return {"engine": name, **self._take_with(name, ctx, L, lang, log, seed)}
+        try:
+            return {"engine": name, **self._take_retrying(name, ctx, L, lang, log, seed)}
         except Exception as e:                                          # noqa: BLE001
-            if not fb or fb == name:
-                raise
             why = str(e).splitlines()[0][:200]
+            try:
+                _, fd = _voice_engine(ctx, fb)
+                self._cmd(fb, ctx, L, lang, fd, seed, L.build_dir(lang) / "logs" / "voice-status.json")
+            except Exception as e2:                                     # noqa: BLE001
+                raise RuntimeError(f"voice: {name} failed ({why}), and the fallback {fb} cannot start "
+                                   f"({str(e2).splitlines()[0][:200]})") from e
             log(f"voice: {name} failed ({why}); the fallback engine {fb} voices the whole lesson")
-            for w in _seg_wavs(L, lang):
-                w.unlink(missing_ok=True)
             return {"engine": fb, "fallback_reason": why, **self._take_with(fb, ctx, L, lang, log, seed)}
+
+    def _take_retrying(self, name, ctx, L, lang, log, seed):
+        """_take_with, tried again after a pause when the error is a passing one (GPU memory, a locked file),
+        qa.retries times, the same as any stage; so a brief out-of-memory doesn't hand the lesson to the
+        fallback voice."""
+        tries = int(ctx.cfg.get("qa", {}).get("retries", 2))
+        waits = [30, 120, 300]
+        for n in range(tries + 1):
+            try:
+                return self._take_with(name, ctx, L, lang, log, seed)
+            except Exception as e:                                      # noqa: BLE001
+                if n >= tries or not TRANSIENT.search(f"{type(e).__name__}: {e}"):
+                    raise
+                w = waits[min(n, len(waits) - 1)]
+                log(f"voice: {name} retry {n + 1}/{tries} in {w}s after a passing error: {str(e).splitlines()[0][:200]}")
+                time.sleep(w)
+
+    def _cmd(self, name, ctx, L, lang, d, seed, status):
+        if name == "drama3":
+            return self._drama3_cmd(ctx, L, lang, d, seed, status)
+        if name == "qwen3-tts":
+            return self._qwen3_cmd(ctx, L, lang, d, seed, status)
+        raise RuntimeError(f"no adapter for voice engine '{name}' (drama3, qwen3-tts)")
 
     def _take_with(self, name, ctx, L, lang, log, seed):
         status = L.build_dir(lang) / "logs" / "voice-status.json"
@@ -266,12 +323,7 @@ class Voice(Stage):
         if status.exists():
             status.unlink()
         _, d = _voice_engine(ctx, name)
-        if name == "drama3":
-            cmd = self._drama3_cmd(ctx, L, lang, d, seed, status)
-        elif name == "qwen3-tts":
-            cmd = self._qwen3_cmd(ctx, L, lang, d, seed, status)
-        else:
-            raise RuntimeError(f"no adapter for voice engine '{name}' (drama3, qwen3-tts)")
+        cmd = self._cmd(name, ctx, L, lang, d, seed, status)
         _stream(cmd, log)
         if not status.exists():
             raise RuntimeError(f"voice engine {name} wrote no status file")
@@ -294,6 +346,12 @@ class Voice(Stage):
         for k, flag in (("temperature", "-Temperature"), ("top_p", "-TopP"), ("top_k", "-TopK"), ("max_tokens", "-MaxTokens")):
             if k in smp:
                 cmd += [flag, str(smp[k])]
+        c = _voice_context(d)
+        if c["lines"] > 0:                       # each line hears the lines before it (tone carries over)
+            plan = Path(status).parent / "voice-context.json"
+            plan.write_text(json.dumps(_context_plan(L.script(lang)["segments"], c["lines"], c["max_chars"]),
+                                       indent=1, ensure_ascii=False), encoding="utf-8")
+            cmd += ["-ContextFile", str(plan)]
         return cmd
 
     @staticmethod
@@ -471,7 +529,8 @@ class Sfx(Stage):
         secs = (e.get("seconds") or {})
         seconds = float(secs.get(tag, secs.get("default", 1.5)))
         out = self.generated_path(name, tag, prompt, seconds)
-        if out.exists():
+        side = out.with_name(out.name + ".licence.json")
+        if out.exists() and side.exists():
             return str(out)
         py = config.local(e.get("python")) if e.get("python") else None
         if not (py and py.exists()):
@@ -489,7 +548,7 @@ class Sfx(Stage):
             return None
         if not out.exists():
             return None
-        out.with_name(out.name + ".licence.json").write_text(json.dumps({
+        side.write_text(json.dumps({
             "licence": e.get("licence", "unknown"), "commercial_ok": True, "source_url": e.get("source_url", ""),
             "engine": name, "prompt": prompt, "tags": [tag, "generated"]}, indent=1), encoding="utf-8")
         log(f"sfx: generated '{tag}' with {name} ({seconds:g}s)")
@@ -642,7 +701,7 @@ class Visuals(Stage):
         params = {"engine": "manim", "class": cls, "orientation": orient,
                   "fps": _fps(ctx, L, lang), "quality": "h",
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version"),
-                  "variation": L.spec.get("variation", {})}
+                  "variation": L.spec.get("variation", {}), "captions": _burn_captions(ctx, orient)}
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
                   config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py"]
         return params, inputs, [L.build_dir(lang) / "render.mp4"]
@@ -670,7 +729,7 @@ class Visuals(Stage):
         env = dict(os.environ, VC_LANG=lang, VC_SCRIPT=str(L.script_file(lang)),
                    VC_TIMING=str(b / "timing.json"), PYTHONIOENCODING="utf-8",
                    VC_ORIENTATION=orientation, VC_VARIATION=json.dumps(L.spec.get("variation", {})),
-                   VC_DEMO_DIR=str(_demo_dir(L, lang)))
+                   VC_DEMO_DIR=str(_demo_dir(L, lang)), VC_CAPTIONS="1" if _burn_captions(ctx, orientation) else "0")
         cmd = [config.render_python(ctx.cfg), "-m", "manim", "-qh", "--fps", str(_fps(ctx, L, lang)),
                str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
                "--config_file", str(cfg_file)]
@@ -703,6 +762,16 @@ def _wants_horizontal(ctx: Ctx) -> bool:
     return ("horizontal" in ctx.cfg.get("formats", {}).get("orientation", [])
             or any(p.get("orientation") == "horizontal" for p in profs.values())
             or bool(ctx.topic.get("long_form")))
+
+
+def _burn_captions(ctx: Ctx, orientation: str) -> bool:
+    """Captions are drawn into the picture when a selected platform of this orientation asks for it
+    (burn_captions). With no such platform, vertical copies keep them (short-form habit) and horizontal copies
+    leave them out: long-form viewers get the .srt as soft captions instead."""
+    profs = [p for p in config.profiles(ctx.cfg, ctx.topic.get("profiles")).values()
+             if p.get("orientation", "vertical") == orientation]
+    default = orientation == "vertical"
+    return any(p.get("burn_captions", default) for p in profs) if profs else default
 
 
 class Assemble(Stage):
@@ -747,6 +816,7 @@ class Landscape(Stage):
         if not on:
             return {"enabled": False}, [], [b / "landscape.json"]
         params = {"enabled": True, "fps": _fps(ctx, L, lang), "variation": L.spec.get("variation", {}),
+                  "captions": _burn_captions(ctx, "horizontal"),
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version")}
         return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \
             [b / "landscape.json", b / "master-h.mp4"]
@@ -875,7 +945,7 @@ class Qa(Stage):
         for w in res["warnings"]:
             log(f"QA note: {w}")
         if not res["asr_checked"] and params["asr"]:
-            log("QA: narration not checked against the script (pip install faster-whisper to enable)")
+            log(f"QA: narration not checked against the script ({qa.asr_missing()})")
         return {"ok": res["ok"], "errors": len(res["errors"])}
 
 
@@ -918,7 +988,13 @@ class Licence(Stage):
             if own:
                 recs.append({"path": p_, "commercial_ok": True, "licence": "own-synthesis", "source_url": "pipeline/sound/sfx.py"})
                 continue
-            r = lib_idx.get(norm.split("/library/", 1)[1]) or _read_json(Path(p_ + ".licence.json"))
+            rel = norm.split("/library/", 1)[1]
+            side = _read_json(Path(p_ + ".licence.json"))
+            if rel.startswith("sfx/generated/"):          # made by a model: only its own licence file counts
+                r = side or {"licence": "unknown", "commercial_ok": False, "source_url": "",
+                             "note": "generated sound without its .licence.json"}
+            else:
+                r = lib_idx.get(rel) or side
             recs.append({"path": p_, "commercial_ok": r.get("commercial_ok", True),
                          "licence": r.get("licence") or "royalty-free-library",
                          "source_url": r.get("source_url") or "library/LICENCE.json",
