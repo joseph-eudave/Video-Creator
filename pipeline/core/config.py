@@ -7,12 +7,17 @@ import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]          # F:\projects\video creator
-WINDOWS_ROOT = "F:/projects/video creator"           # how config/pipeline.json spells ROOT
+ROOT = Path(__file__).resolve().parents[2]          # this project, on whichever PC
 IS_WINDOWS = os.name == "nt"
 
-
-PROJECTS_PREFIX = "F:/projects/"                       # sibling tools/models on the studio PC
+# Paths in config/pipeline.json are relative to ROOT, or start with {projects}: the folder that holds the
+# sibling tools and models (audio.cpp, ACE-Step-1.5, models/...). It is the folder next to this project
+# unless the environment variable VC_PROJECTS or pipeline.local.json "paths": {"projects": "..."} says
+# otherwise, so the same config works on both PCs whatever drive letter they use.
+# Older configs spelled absolute paths of the studio PC; they still resolve (see local()).
+LEGACY_ROOT = "F:/projects/video creator"
+LEGACY_PROJECTS = "F:/projects/"
+_PROJECTS: dict[str, Path] = {}
 
 
 def _merge(base: dict, over: dict) -> dict:
@@ -31,18 +36,38 @@ def load(path: Path | None = None) -> dict:
     return cfg
 
 
+def projects_dir() -> Path:
+    """Where sibling tools and models live on this PC (see the note at the top)."""
+    env = os.environ.get("VC_PROJECTS")
+    if env:
+        return Path(env)
+    if "dir" not in _PROJECTS:
+        loc = ROOT / "config" / "pipeline.local.json"
+        val = None
+        try:
+            val = json.loads(loc.read_text(encoding="utf-8-sig")).get("paths", {}).get("projects")
+        except (OSError, ValueError, AttributeError):
+            pass
+        _PROJECTS["dir"] = Path(val) if val else ROOT.parent
+    return _PROJECTS["dir"]
+
+
 def local(path: str | os.PathLike | None) -> Path | None:
-    """A config path on this machine: relative -> under ROOT; the Windows root -> ROOT
-    (so the same config works in the Linux VM for tests)."""
+    """A config path on this machine: "{projects}/x" -> the projects folder, "{root}/x" or a relative path ->
+    under this project. Old absolute studio paths (F:/projects/...) map the same way when they don't exist."""
     if path is None:
         return None
     s = str(path).replace("\\", "/")
-    if s.lower().startswith(WINDOWS_ROOT.lower()):
-        return ROOT / s[len(WINDOWS_ROOT):].lstrip("/")
+    low = s.lower()
+    if low.startswith("{projects}"):
+        return projects_dir() / s[len("{projects}"):].lstrip("/")
+    if low.startswith("{root}"):
+        return ROOT / s[len("{root}"):].lstrip("/")
+    if low.startswith(LEGACY_ROOT.lower()):
+        return ROOT / s[len(LEGACY_ROOT):].lstrip("/")
     p = Path(s)
-    if s.lower().startswith(PROJECTS_PREFIX.lower()) and not p.exists():
-        # another computer: F:/projects/<x> -> the folder next to this project (e.g. D:/projects/<x>)
-        return ROOT.parent / s[len(PROJECTS_PREFIX):]
+    if low.startswith(LEGACY_PROJECTS.lower()) and not p.exists():
+        return projects_dir() / s[len(LEGACY_PROJECTS):]
     return p if p.is_absolute() else ROOT / p
 
 

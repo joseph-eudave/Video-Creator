@@ -9,7 +9,7 @@
 # Lines are cloned from their language's anchor. A missing anchor is generated natively (no reference).
 # Cloning across languages (e.g. Spanish lines from the English anchor) carries the English accent.
 param(
-  [string]$Project = 'F:\projects\video creator\projects\fourier-30s',
+  [string]$Project = (Join-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) 'projects\fourier-30s'),
   [ValidatePattern('^[a-z]{2}$')][string]$Lang = 'en',
   [string]$Only = '',
   [switch]$SkipExisting,
@@ -20,8 +20,9 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $logs  = Join-Path $PSScriptRoot 'logs'
-$exe   = 'F:\projects\audio.cpp\build\windows-cuda-release\bin\audiocpp_cli.exe'
-$model = 'F:\projects\models\Drama-3-GGUF\drama-3-backbone-8bit-experts-Q3_K_S.gguf'
+$projects = if ($env:VC_PROJECTS) { $env:VC_PROJECTS } else { Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent }
+$exe   = Join-Path $projects 'audio.cpp\build\windows-cuda-release\bin\audiocpp_cli.exe'
+$model = Join-Path $projects 'models\Drama-3-GGUF\drama-3-backbone-8bit-experts-Q3_K_S.gguf'
 $utf8  = New-Object System.Text.UTF8Encoding($false)   # no BOM: the CLI reads the bytes as-is
 Start-Transcript -Path (Join-Path $logs "voice-$Lang.log") -Force | Out-Null
 $report = [ordered]@{ lang = $Lang; model = 'drama-3 Q3_K_S (Jmica/Drama-3-GGUF)'; licence = 'fish-audio-community-1.0';

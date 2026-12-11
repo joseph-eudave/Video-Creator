@@ -69,8 +69,11 @@ tool before building one; check its licence (monetised channel); nothing publish
 - [ ] Not needed: YouTube quota buckets (1 Jun 2026) touch videos.insert/search.list; uploads go through Postiz
 
 ## Phase 8: two PCs
-- [ ] No hard-coded `F:\` paths; per-PC `index.json`
-- [ ] WinGet configuration file to set up a PC; Syncthing for large media
+- [x] No hard-coded `F:\` paths: `{projects}` token in config, scripts find themselves; old `F:/projects` paths
+      still resolve; voice cache keys on the model's file name, not its folder
+- [x] Per-PC library index in `.zwork/library-index.json` (old `library/index.json` read once, then untracked)
+- [x] WinGet configuration (`config/winget/`); Syncthing for the library media and models (`plan/two-pcs.md`)
+- [x] `tools/drama3/build_here.ps1`: newer MSVC refused only with CUDA older than 13.4; `-Force` to try anyway
 
 ## Open questions for the owner
 See the Doc. Defaults taken so far: no Docker yet; legacy `vp` pipeline kept; GUI settings per PC.

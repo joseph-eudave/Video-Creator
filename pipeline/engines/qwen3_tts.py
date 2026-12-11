@@ -7,9 +7,9 @@ Runs in its OWN Python environment (not tools/.venv), started by the voice stage
 
 One-time setup on the Windows PC (Python 3.12, from github.com/QwenLM/Qwen3-TTS, Apache-2.0):
 
-    py -3.12 -m venv F:/projects/qwen3-tts/.venv
-    F:/projects/qwen3-tts/.venv/Scripts/python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
-    F:/projects/qwen3-tts/.venv/Scripts/python -m pip install -U qwen-tts soundfile
+    py -3.12 -m venv <projects>/qwen3-tts/.venv
+    <projects>/qwen3-tts/.venv/Scripts/python -m pip install torch --index-url https://download.pytorch.org/whl/cu128
+    <projects>/qwen3-tts/.venv/Scripts/python -m pip install -U qwen-tts soundfile
 
 then set engines.voice.qwen3-tts.python to that python.exe and engines.voice.fallback to "qwen3-tts".
 attn "sdpa" avoids flash-attn, which is hard to build on Windows. The 1.7B Base model in bfloat16 fits the

@@ -1,6 +1,6 @@
 """Library index (M4): every audio file under library/ with tags, length and licence, searchable.
 
-    vc library index          rebuild library/index.json
+    vc library index          rebuild the library index (.zwork/library-index.json, one per PC, not in git)
     vc library find impact    best matches for a tag
 
 Tags come from the folder names and the file name ("sfx/impacts/Big_Boom_03.wav" -> impacts, impact, big,
@@ -21,6 +21,8 @@ from pathlib import Path
 from core import config
 
 LIB = config.ROOT / "library"
+INDEX = config.ROOT / ".zwork" / "library-index.json"   # per PC: sizes, times and lengths differ between PCs
+LEGACY_INDEX = LIB / "index.json"                         # the old shared copy, read once to save re-probing
 AUDIO = {".wav", ".flac", ".ogg", ".mp3", ".aif", ".aiff"}
 SYN = {"impacts": "impact", "hits": "hit", "whooshes": "whoosh", "swooshes": "whoosh", "swoosh": "whoosh",
        "risers": "rise", "riser": "rise", "rises": "rise", "clicks": "click", "pops": "pop", "boom": "impact",
@@ -55,11 +57,13 @@ def _seconds(f: Path) -> float | None:
 def build(log=print) -> dict:
     base = json.loads((LIB / "LICENCE.json").read_text(encoding="utf-8-sig")) if (LIB / "LICENCE.json").exists() else {}
     old = {}
-    if (LIB / "index.json").exists():
-        try:
-            old = {r["path"]: r for r in json.loads((LIB / "index.json").read_text(encoding="utf-8"))["files"]}
-        except (ValueError, KeyError):
-            old = {}
+    for src in (INDEX, LEGACY_INDEX):
+        if src.exists():
+            try:
+                old = {r["path"]: r for r in json.loads(src.read_text(encoding="utf-8"))["files"]}
+                break
+            except (ValueError, KeyError):
+                old = {}
     files = []
     for f in sorted(LIB.rglob("*")):
         if f.suffix.lower() not in AUDIO or not f.is_file() or "tex-cache" in f.parts:
@@ -80,16 +84,21 @@ def build(log=print) -> dict:
                       "credit_line": meta.get("credit_line") if meta.get("attribution_required") else None,
                       "source_url": meta.get("source_url") or base.get("source_url")})
     idx = {"built_with": "pipeline/sound/sfxlib.py", "count": len(files), "files": files}
-    (LIB / "index.json").write_text(json.dumps(idx, indent=1, ensure_ascii=False), encoding="utf-8")
+    INDEX.parent.mkdir(parents=True, exist_ok=True)
+    tmp = INDEX.with_suffix(".tmp")
+    tmp.write_text(json.dumps(idx, indent=1, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(INDEX)
     log(f"library index: {len(files)} audio files")
     return idx
 
 
 def load() -> dict:
-    f = LIB / "index.json"
-    if not f.exists():
+    if not INDEX.exists():
         return build(log=lambda *_: None)
-    return json.loads(f.read_text(encoding="utf-8"))
+    try:
+        return json.loads(INDEX.read_text(encoding="utf-8"))
+    except ValueError:
+        return build(log=lambda *_: None)
 
 
 def find(tag: str, kind: str = "sfx", max_s: float | None = 4.0, idx: dict | None = None) -> list[dict]:

@@ -4,7 +4,8 @@ param([switch]$SkipDownload, [switch]$NoPause)
 $ErrorActionPreference = 'Stop'
 $here   = $PSScriptRoot
 $logs   = Join-Path $here 'logs'
-$src    = 'F:\projects\audio.cpp'
+$projects = if ($env:VC_PROJECTS) { $env:VC_PROJECTS } else { Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent }
+$src    = Join-Path $projects 'audio.cpp'
 $commit = '4faef969850e2dd485e717fe2159875b91cfa3dc'
 New-Item -ItemType Directory -Force $logs | Out-Null
 Start-Transcript -Path (Join-Path $logs 'setup.log') -Force | Out-Null
