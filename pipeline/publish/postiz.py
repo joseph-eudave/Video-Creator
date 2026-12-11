@@ -56,14 +56,17 @@ class PostizError(RuntimeError):
 
 
 # ----------------------------------------------------------------------------- http
-def _throttle(log, rate: int = RATE):
+def _throttle(log, rate: int = RATE, reserve: bool = True):
+    """Wait until one more request fits in the hour. reserve=False only waits (the request comes next)."""
     now = time.time()
     CALLS["t"] = [t for t in CALLS["t"] if now - t < 3600]
     if len(CALLS["t"]) >= max(1, rate):
         wait = 3600 - (now - CALLS["t"][0]) + 1
         log(f"Postiz rate limit: waiting {wait / 60:.0f} min")
         time.sleep(wait)
-    CALLS["t"].append(time.time())
+        CALLS["t"] = [t for t in CALLS["t"] if time.time() - t < 3600]
+    if reserve:
+        CALLS["t"].append(time.time())
 
 
 def _req(cfg, method, path, body=None, files=None, log=print):
@@ -83,9 +86,10 @@ def _req(cfg, method, path, body=None, files=None, log=print):
         data = b"".join(parts)
         headers["Content-Type"] = f"multipart/form-data; boundary={boundary}"
     elif body is not None:
-        data = json.dumps(body).encode()
         headers["Content-Type"] = "application/json"
     for attempt in (1, 2):
+        if body is not None and not files:              # a callable body is built at send time (fresh slot)
+            data = json.dumps(body() if callable(body) else body).encode()
         req = urllib.request.Request(url, data=data, method=method, headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=600) as r:
@@ -203,6 +207,13 @@ def youtube_variants(cfg_all: dict, pkg: dict) -> list[tuple[str, str]]:
     return out or [("youtube", "video")]
 
 
+def _scheduled_before_variants(done: dict) -> bool:
+    """True if this package went to YouTube before posts were split into "youtube" and "youtube_h". Those
+    entries carry no "platform" field. Such a package is on YouTube once already; adding the horizontal
+    copy now would publish the same lesson twice."""
+    return any(k.startswith("youtube") and isinstance(v, dict) and "platform" not in v for k, v in done.items())
+
+
 def plan(cfg_all: dict) -> list[dict]:
     """Every (package, platform) pair that should be scheduled."""
     pub = cfg_all.get("publishing", {})
@@ -226,6 +237,8 @@ def plan(cfg_all: dict) -> list[dict]:
             if not integ:
                 continue
             variants = youtube_variants(cfg_all, pkg) if platform == "youtube" else [(platform, "video")]
+            if platform == "youtube" and _scheduled_before_variants(done):
+                continue                                   # already on YouTube from before the horizontal upload
             for key, field in variants:
                 if key in done:
                     continue
@@ -256,13 +269,12 @@ def run(cfg_all: dict, dry_run: bool = False, log=print) -> int:
     for item in todo:
         f, pkg, platform, lang, key = item["package"], item["pkg"], item["platform"], item["lang"], item["key"]
         d = f.parent
-        when = next_slot(pz, key, lang, st)
         caption = (d / "description.txt").read_text(encoding="utf-8") if (d / "description.txt").exists() else pkg["title"]
         if platform != "youtube":
             caption = pkg["title"] + "\n\n" + caption
-        log(f"{'[dry run] ' if dry_run else ''}{key:9} {lang}  {when:%Y-%m-%d %H:%M}  {item['privacy'] or '-':10} "
-            f"{pkg['title']}")
         if dry_run:
+            when = next_slot(pz, key, lang, st)
+            log(f"[dry run] {key:9} {lang}  {when:%Y-%m-%d %H:%M}  {item['privacy'] or '-':10} {pkg['title']}")
             st["taken"].setdefault(f"{key}:{lang}", []).append(when.isoformat())
             continue
         if str(d) not in uploaded:
@@ -271,13 +283,23 @@ def run(cfg_all: dict, dry_run: bool = False, log=print) -> int:
         media = uploaded[str(d)]
         if item["video_field"] not in media:
             media[item["video_field"]] = upload(pz, d / pkg[item["video_field"]], log)
-        body = {"type": "schedule", "date": when.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
-                "shortLink": False, "tags": [],
-                "posts": [{"integration": {"id": item["integration"]},
-                           "value": [{"content": caption[:2200], "image": [media[item["video_field"]]]}],
-                           "settings": _settings(platform, pkg, media["cover"] if platform == "youtube" else None, flags,
-                                                 item["privacy"], tiktok)}]}
+        picked = {}
+
+        def body():
+            # The slot is picked when the post is sent, after the uploads and any rate-limit wait, so a long
+            # wait can never schedule a post in the past or closer than 30 minutes.
+            picked["when"] = when = next_slot(pz, key, lang, st)
+            return {"type": "schedule", "date": when.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                    "shortLink": False, "tags": [],
+                    "posts": [{"integration": {"id": item["integration"]},
+                               "value": [{"content": caption[:2200], "image": [media[item["video_field"]]]}],
+                               "settings": _settings(platform, pkg, media["cover"] if platform == "youtube" else None,
+                                                     flags, item["privacy"], tiktok)}]}
+
+        _throttle(log, int(pz.get("rate_per_hour") or RATE), reserve=False)   # wait for room before picking
         res = _req(pz, "POST", "/posts", body=body, log=log)
+        when = picked["when"]
+        log(f"{key:9} {lang}  {when:%Y-%m-%d %H:%M}  {item['privacy'] or '-':10} {pkg['title']}")
         post_id = (res[0].get("postId") if isinstance(res, list) and res else res.get("id") or res.get("postId")) \
             if res else None
         pkg = json.loads(f.read_text(encoding="utf-8"))          # re-read: GUI may have changed it

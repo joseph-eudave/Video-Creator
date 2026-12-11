@@ -202,3 +202,62 @@ def test_dry_run_lists_privacy_and_both_youtube_uploads(cfg, tmp_path, monkeypat
     text = "\n".join(lines)
     assert "youtube   en" in text and "youtube_h en" in text and "tiktok    en" in text
     assert text.count("private") == 2 and "SELF_ONLY" in text
+
+
+def _approved_pkg(tmp_path, **extra):
+    d = tmp_path / "topics" / "reverb" / "out" / "publish" / "01-intro-en"
+    d.mkdir(parents=True, exist_ok=True)
+    pkg = {"lesson": "01-intro", "language": "en", "title": "How reverb works", "status": "approved",
+           "video": "v.mp4", "video_horizontal": "v-h.mp4", "platforms": ["shorts", "youtube_mid"], **extra}
+    (d / "package.json").write_text(json.dumps(pkg))
+    (d / "v.mp4").write_bytes(b"v")
+    (d / "v-h.mp4").write_bytes(b"h")
+    return d
+
+
+def test_a_package_on_youtube_from_before_gets_no_second_youtube_upload(cfg, tmp_path, monkeypatch):
+    """Before the split, every YouTube post was "youtube" with no "platform" field. Adding "youtube_h" now
+    would put the same lesson on the channel twice."""
+    _approved_pkg(tmp_path, status="scheduled",
+                  postiz={"youtube": {"post": "p1", "scheduled_at": "2026-12-01T18:30:00-06:00"}})
+    monkeypatch.setattr(postiz, "ROOT", tmp_path)
+    c = json.loads(json.dumps(cfg))
+    c["publishing"]["postiz"]["accounts"] = {"youtube": {"en": "yt1"}, "tiktok": {"en": "tk1"}}
+    assert [i["key"] for i in postiz.plan(c)] == ["tiktok"]
+
+    _approved_pkg(tmp_path, status="scheduled",            # written by the new code: the missing one is added
+                  postiz={"youtube": {"post": "p1", "scheduled_at": "x", "platform": "youtube"}})
+    assert [i["key"] for i in postiz.plan(c)] == ["youtube_h", "tiktok"]
+
+
+def test_the_slot_is_picked_after_the_uploads_and_the_rate_wait(cfg, tmp_path, monkeypatch):
+    d = _approved_pkg(tmp_path)
+    monkeypatch.setattr(postiz, "ROOT", tmp_path)
+    monkeypatch.setattr(postiz, "STATE", tmp_path / "state.json")
+    tz = timezone(timedelta(hours=-6))
+    clock = {"now": datetime(2026, 12, 10, 17, 50, tzinfo=tz)}       # 18:30 is free and 40 min away
+    real_next = postiz.next_slot
+    monkeypatch.setattr(postiz, "next_slot", lambda *a, **k: real_next(*a, now=clock["now"]))
+    sent = []
+
+    def fake_req(pz, method, path, body=None, files=None, log=print):
+        if path == "/upload":
+            clock["now"] += timedelta(minutes=45)                     # a slow upload plus a rate-limit wait
+            return {"id": "m", "path": "/m"}
+        sent.append(body() if callable(body) else body)
+        return [{"postId": "p"}]
+
+    monkeypatch.setattr(postiz, "_req", fake_req)
+    monkeypatch.setattr(postiz, "_throttle", lambda *a, **k: None)
+    monkeypatch.setattr(thumbs, "run", lambda **k: None)
+    c = json.loads(json.dumps(cfg))
+    c["publishing"]["postiz"]["accounts"] = {"youtube": {"en": "yt1"}}
+    c["publishing"]["postiz"]["slots"] = {"youtube": ["18:30"]}
+    c["publishing"]["postiz"]["utc_offset"] = "-06:00"
+    assert postiz.run(c, log=lambda *_: None) == 0
+    for body in sent:
+        when = datetime.fromisoformat(body["date"].replace("Z", "+00:00"))
+        assert when > clock["now"].astimezone(timezone.utc)          # never in the past
+    pkg = json.loads((d / "package.json").read_text())
+    assert pkg["postiz"]["youtube"]["scheduled_at"].startswith("2026-12-11T18:30")
+    assert pkg["postiz"]["youtube"]["platform"] == "youtube"
