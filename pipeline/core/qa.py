@@ -60,9 +60,19 @@ _ASR = {}
 _ASR_WHY = {}
 
 
-def asr_model(size: str = "small"):
+def asr_size() -> str:
+    """The faster-whisper model size chosen in Settings (audio.voice_check.model), small when unset."""
+    try:
+        from . import config
+        return (config.load().get("audio", {}).get("voice_check", {}).get("model") or "small")
+    except Exception:                                                    # noqa: BLE001 - config errors: the default
+        return "small"
+
+
+def asr_model(size: str | None = None):
     """faster-whisper model, loaded once per process: GPU when its CUDA libraries load, else CPU int8.
-    None when it can't load; asr_missing() then says why."""
+    None when it can't load; asr_missing() then says why. Without a size, the one chosen in Settings."""
+    size = size or asr_size()
     if size in _ASR:
         return _ASR[size]
     try:
@@ -84,9 +94,9 @@ def asr_model(size: str = "small"):
     return None
 
 
-def asr_missing(size: str = "small") -> str:
+def asr_missing(size: str | None = None) -> str:
     """Why asr_model(size) returned None, in words for the build log."""
-    return _ASR_WHY.get(size, "pip install faster-whisper to enable")
+    return _ASR_WHY.get(size or asr_size(), "pip install faster-whisper to enable")
 
 
 _EN = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()

@@ -112,6 +112,8 @@ def find(tag: str, kind: str = "sfx", max_s: float | None = 4.0, idx: dict | Non
             continue
         if max_s and r.get("seconds") and r["seconds"] > max_s:
             continue
+        if not (LIB / r["path"]).exists():           # index older than the folder (file moved or deleted)
+            continue
         score = sum(2 if w == r["tags"][-1] else 1 for w in want if w in r["tags"])
         if score:
             hits.append((score, r))

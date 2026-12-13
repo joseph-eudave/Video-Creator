@@ -1,0 +1,98 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Moving the bottom note (C) up gives E, G, C, which is still a C major chord",
+      "verdict": "correct",
+      "cite": "Wikipedia, Inversion (music)"
+    },
+    {
+      "segment": "s02",
+      "claim": "C major triad is C, E, G; with C at the bottom it is root position",
+      "verdict": "correct",
+      "cite": "Wikipedia, Chord (music)"
+    },
+    {
+      "segment": "s03",
+      "claim": "Lifting the low C one octave moves it to the next C up (C4 to C5)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Inversion (music)"
+    },
+    {
+      "segment": "s04",
+      "claim": "With E as the lowest note (E, G, C), the chord is in first inversion",
+      "verdict": "correct",
+      "cite": "Open Music Theory, Inversion and Figured Bass"
+    },
+    {
+      "segment": "s05",
+      "claim": "An inverted chord keeps its name and pitch classes but changes its bass note and sound",
+      "verdict": "correct",
+      "cite": "Wikipedia, Inversion (music)"
+    },
+    {
+      "segment": "s06",
+      "claim": "Lifting E from E-G-C leaves G as the lowest note",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s07",
+      "claim": "G, C, E (G in the bass) is second inversion of C major",
+      "verdict": "correct",
+      "cite": "Open Music Theory, Inversion and Figured Bass"
+    },
+    {
+      "segment": "s08",
+      "claim": "Lifting G from G-C-E puts C back at the bottom (C5, E5, G5)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s09",
+      "claim": "C5-E5-G5 is root position again, one octave above the start",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s10",
+      "claim": "A three-note chord has three positions (root, first, second inversion) that repeat in a cycle",
+      "verdict": "correct",
+      "cite": "Wikipedia, Inversion (music)"
+    },
+    {
+      "segment": "s11",
+      "claim": "C, F, A is F major in second inversion",
+      "verdict": "correct",
+      "cite": "Open Music Theory, Inversion and Figured Bass"
+    },
+    {
+      "segment": "s12",
+      "claim": "Moving from C-E-G to C-F-A keeps C and moves the other two notes up by step (E to F, G to A), so the right hand barely moves",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "An inversion keeps the same chord notes with a different bottom (bass) note",
+      "verdict": "correct",
+      "cite": "Wikipedia, Inversion (music)"
+    }
+  ],
+  "tone": [
+    "s11: 'The payoff:' is a slightly hyped hook; 'One use:' or 'Why it matters:' is more neutral",
+    "s11-s12: the C major to F major example teaches voice leading between two chords, which is a second idea; it also shows F major while the C4-E4-G4 anchor stays on screen, which may confuse viewers",
+    "s13: the recap defines inversion but leaves out the circle, which is the stated objective; consider 'Lift the bottom note, and the shapes cycle back to the start.'"
+  ],
+  "removable": [
+    "s03: 'Now'",
+    "s08: 'Now'",
+    "s09: 'just'",
+    "s10: 'So'",
+    "s04: 'This is called' (could be 'That is first inversion.')"
+  ],
+  "one_idea": false,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Inversion_(music)",
+    "https://en.wikipedia.org/wiki/Chord_(music)",
+    "https://viva.pressbooks.pub/openmusictheory/chapter/inversion-and-figured-bass/"
+  ],
+  "flags_first": 0
+}

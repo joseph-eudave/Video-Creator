@@ -1,14 +1,15 @@
 import json
-import shutil
 import subprocess
 from pathlib import Path
 
 import pytest
 
-from core import build, compile as comp
+from core import build, compile as comp, config
 
-FF = shutil.which("ffmpeg")
-needs_ffmpeg = pytest.mark.skipif(not FF, reason="ffmpeg not installed")
+# the same choice the pipeline makes: the first ffmpeg on PATH that has lavfi and libx264 (not a cut-down copy)
+FF = next((str(f) for f in config._ffmpegs_on_path() if config._full_ffmpeg(str(f))), None)
+FP = str(Path(FF).with_name("ffprobe" + Path(FF).suffix)) if FF else None
+needs_ffmpeg = pytest.mark.skipif(not FF, reason="no full ffmpeg on PATH")
 
 
 def ctx(profiles, table=None, orientation=None, topic_extra=None):
@@ -64,7 +65,7 @@ def _clip(path: Path, seconds: float, size="320x180", freq=440, rate=30):
 
 
 def _seconds(p: Path) -> float:
-    return float(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-show_entries", "format=duration",
+    return float(subprocess.run([FP, "-v", "error", "-show_entries", "format=duration",
                                  "-of", "csv=p=0", str(p)], capture_output=True, text=True).stdout)
 
 
@@ -73,7 +74,7 @@ def test_mux_takes_picture_from_one_file_and_sound_from_another(tmp_path):
     _clip(tmp_path / "h.mp4", 2, "320x180", 440)
     _clip(tmp_path / "v.mp4", 2, "180x320", 880)
     build.mux_audio(FF, tmp_path / "h.mp4", tmp_path / "v.mp4", tmp_path / "out.mp4")
-    info = json.loads(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-show_streams", "-of", "json",
+    info = json.loads(subprocess.run([FP, "-v", "error", "-show_streams", "-of", "json",
                                       str(tmp_path / "out.mp4")], capture_output=True, text=True).stdout)
     v = next(s for s in info["streams"] if s["codec_type"] == "video")
     assert (v["width"], v["height"]) == (320, 180) and any(s["codec_type"] == "audio" for s in info["streams"])
@@ -90,7 +91,7 @@ def test_join_concatenates_lessons(tmp_path):
 
 
 def _fps_and_size(p: Path):
-    st = json.loads(subprocess.run([shutil.which("ffprobe"), "-v", "error", "-select_streams", "v:0", "-show_entries",
+    st = json.loads(subprocess.run([FP, "-v", "error", "-select_streams", "v:0", "-show_entries",
                                     "stream=width,height,r_frame_rate", "-of", "json", str(p)],
                                    capture_output=True, text=True).stdout)["streams"][0]
     return st["r_frame_rate"], (st["width"], st["height"])

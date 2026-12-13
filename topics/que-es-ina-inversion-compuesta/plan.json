@@ -1,0 +1,36 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-12T01:11:30",
+  "lessons": [
+    {
+      "title": "Círculo de inversión: el truco del piano",
+      "objective": "Explicar cómo la inversión de una acordesto es un solo círculo en el piano.",
+      "search_question": "¿Qué es una inversión de acorde?",
+      "hook_idea": "Puedes tocar cualquier acorde en otra posición sin cambiar su sonido.",
+      "key_visual": "Un acorde mayor (C-E-G) se muestra y luego se reordena verticalmente (G-C-E) mientras el audio sigue siendo exactamente el mismo.",
+      "visual_beats": [
+        "Muestra un acorde de Do Mayor en posición cerrada.",
+        "Sube cada nota una octava para formar la primera inversión.",
+        "Sube las notas nuevamente para formar la segunda inversión.",
+        "El sonido no cambia entre las tres formas."
+      ],
+      "facts_to_verify": [
+        "La definición de inversión como traslación vertical del acorde.",
+        "Que el timbre y la función armónica se mantienen iguales en una inversión simple."
+      ],
+      "id": "01-circulo-de-inversion-el-truco-del-piano",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "none"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

@@ -96,8 +96,23 @@ def cmd_narrator(a) -> int:
 def cmd_plan(a) -> int:
     from brain import writer
     tdir = writer.plan_topic(config.load(), a.topic, slug=a.slug, lessons=a.lessons, audience=a.audience,
-                             profiles=a.profile, note=a.note)
+                             profiles=a.profile, note=a.note, guide=a.guide)
     print(f"\nnext: vc write {tdir.relative_to(config.ROOT)}")
+    return 0
+
+
+def cmd_guides(a) -> int:
+    """List the topic guides, show one, or say which one a topic would get."""
+    from brain import topic_guides
+    if a.show:
+        print(topic_guides.load(a.show) if topic_guides.path(a.show).exists() else f"no guide '{a.show}'")
+        return 0
+    if a.pick:
+        print(topic_guides.pick(a.pick))
+        return 0
+    for g in topic_guides.list_guides():
+        print(f"{g['id']:20} {g['name']}" + (f"  (audience: {g['audience']})" if g.get("audience") else ""))
+    print(f"\nedit them in config/topic-guides/ or in the GUI (Topic guides); new topics pick one by their words")
     return 0
 
 
@@ -184,7 +199,13 @@ def cmd_new(a) -> int:
                           profiles=a.profile, languages=a.lang, target_s=a.target_s,
                           preset=getattr(a, "preset", None),
                           series=pick["pillar"] if pick else getattr(a, "series", None),
-                          search_question=pick["question"] if pick else getattr(a, "search_question", None))
+                          search_question=pick["question"] if pick else getattr(a, "search_question", None),
+                          guide=getattr(a, "guide", None))
+    if getattr(a, "review_script", False):
+        tj = tdir / "topic.json"
+        topic = json.loads(tj.read_text(encoding="utf-8-sig"))
+        topic["script_review"] = True
+        tj.write_text(json.dumps(topic, indent=2, ensure_ascii=False), encoding="utf-8")
     rep = writer.write_topic(cfg, tdir)
     for l in rep["lessons"]:
         for lang, r in l.get("languages", {}).items():
@@ -192,6 +213,43 @@ def cmd_new(a) -> int:
                 print(f"note {l['lesson']} {lang}: script still breaks {len(r['errors'])} rule(s); flagged for your spot-check")
     print()
     return cmd_build(argparse.Namespace(topic=str(tdir), lang=None, lesson=None, stage=None, force=False, dry_run=False))
+
+
+def cmd_retake(a) -> int:
+    """Voice some lines again (GUI: Details > Script and voice > Redo), then rebuild that lesson's video."""
+    from core import build
+    build.retake_lines(Path(a.topic), a.lesson, a.lang, a.line)
+    if a.no_build:
+        return 0
+    return cmd_build(argparse.Namespace(topic=a.topic, lang=[a.lang], lesson=[a.lesson], stage=None, force=False, dry_run=False))
+
+
+def cmd_health(a) -> int:
+    from core import health
+    r = health.run()
+    for c in r["checks"]:
+        mark = "OK  " if c["ok"] else ("--  " if c["ok"] is None else "FAIL")
+        print(f"{mark} {c['name']}: {c['detail']}" + (f"\n       fix: {c['fix']}" if c["fix"] and c["ok"] is not True else ""))
+    print("\nready to build" if r["ok"] else "\nnot ready: " + ", ".join(r["blocking"]))
+    return 0 if r["ok"] else 1
+
+
+def cmd_install(a) -> int:
+    from core import health, installers
+    if a.list:
+        for i in installers.listing():
+            print(f"{i['id']:10} {i['name']} ({i['size']})")
+        return 0
+    ids = list(a.what or [])
+    if a.missing:
+        optional = {i["id"] for i in installers.listing() if not i["default"]}       # e.g. Ollama: only when named
+        ids += [r["install"] for r in health.run()["checks"]
+                if r.get("install") and r["install"] not in ids and r["install"] not in optional]
+    if not ids:
+        print("nothing to install (vc install --list shows what can be)")
+        return 0
+    r = installers.run(ids, dry_run=a.dry_run, log=lambda m: print(m, flush=True))
+    return 1 if r["failed"] else 0
 
 
 def cmd_backlog(a) -> int:
@@ -312,6 +370,7 @@ def main(argv=None) -> int:
     p.add_argument("--audience")
     p.add_argument("--profile", nargs="+", help="platform profiles, default from config")
     p.add_argument("--note", help="your own angle or insight for this topic")
+    p.add_argument("--guide", help="topic guide id from config/topic-guides (default: picked from the topic's words)")
     w = sub.add_parser("write", help="write, check and fact-check every lesson script (brain)")
     w.add_argument("topic")
     w.add_argument("--lesson", nargs="+")
@@ -330,6 +389,24 @@ def main(argv=None) -> int:
     nw.add_argument("--target-s", type=int, help="target seconds per lesson, kept inside the platforms' window")
     nw.add_argument("--preset", help="length preset id from formats.gui_duration_presets (short, hook, micro, long); "
                                      "the preset sets the length and drops platforms that can't take it")
+    nw.add_argument("--guide", help="topic guide id from config/topic-guides (default: picked from the topic's words)")
+    nw.add_argument("--review-script", action="store_true",
+                    help="stop after writing: voice and render a lesson only once you approved its script in the GUI")
+    gd = sub.add_parser("guides", help="list the topic guides (config/topic-guides), show one, or pick one for a topic")
+    gd.add_argument("--show", metavar="ID")
+    gd.add_argument("--pick", metavar="TOPIC")
+    rt = sub.add_parser("retake", help="voice some lines of a lesson again with a new seed (old takes kept)")
+    rt.add_argument("topic")
+    rt.add_argument("--lesson", required=True)
+    rt.add_argument("--lang", required=True)
+    rt.add_argument("--line", nargs="+", required=True, help="segment ids, e.g. s02")
+    rt.add_argument("--no-build", action="store_true", help="only the new takes; skip rebuilding the video")
+    sub.add_parser("health", help="check ffmpeg, GPU, Drama 3, the brain, ComfyUI... before a run")
+    p = sub.add_parser("install", help="install a missing tool or model (ffmpeg, latex, drama3, whisper, acestep...)")
+    p.add_argument("what", nargs="*", help="ids from vc install --list")
+    p.add_argument("--missing", action="store_true", help="everything the health check finds missing")
+    p.add_argument("--list", action="store_true")
+    p.add_argument("--dry-run", action="store_true", help="print the commands, install nothing")
     lb = sub.add_parser("library", help="index or search library/ (sound effects, music, impulse responses)")
     lb.add_argument("action", choices=["index", "find"])
     lb.add_argument("tag", nargs="?")
@@ -371,7 +448,8 @@ def main(argv=None) -> int:
     c.add_argument("topic")
     a = ap.parse_args(argv)
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "new": cmd_new, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs}[a.cmd](a)
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "new": cmd_new, "guides": cmd_guides, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "retake": cmd_retake, "health": cmd_health, "install": cmd_install}[a.cmd](a)
 
 
 if __name__ == "__main__":

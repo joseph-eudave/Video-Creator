@@ -1,0 +1,42 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-12T18:19:00",
+  "lessons": [
+    {
+      "id": "01-what-is-bitcoin",
+      "title": "What is Bitcoin?",
+      "objective": "Understand that Bitcoin is digital money whose shared record of payments is kept by a network of computers instead of a bank.",
+      "search_question": "what is bitcoin and how does it work",
+      "hook_idea": "What if money had no bank keeping track of it?",
+      "key_visual": "A bank icon holding a ledger fades away, and identical copies of the ledger appear on many connected computers, with a coin moving between two people.",
+      "visual_beats": [
+        "A bank icon with one ledger records a coin moving from one person to another",
+        "The bank fades and the same ledger is copied across a network of computers",
+        "A payment is sent and the computers check that the sender has the coins",
+        "Miners group checked payments into a new block that links to a chain of earlier blocks",
+        "A supply bar stops at a cap of 21 million, beside a price line that swings up and down",
+        "A coin sits above the shared ledger as the takeaway: money recorded by a network, not a bank"
+      ],
+      "facts_to_verify": [
+        "Bitcoin is a digital currency that runs on a peer-to-peer network without a central bank or single administrator",
+        "Payments are recorded on a public ledger called the blockchain, and full nodes keep copies of it",
+        "Network nodes verify that the sender has the right to spend the coins before accepting a transaction",
+        "Miners group transactions into blocks using proof of work, each block links to the previous one, and miners are rewarded in bitcoin",
+        "The protocol limits total supply to 21 million bitcoin",
+        "Bitcoin's price is highly volatile, as securities regulators such as the SEC and CNMV warn"
+      ],
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "center_stage",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

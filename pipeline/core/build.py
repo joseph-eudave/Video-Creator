@@ -726,15 +726,24 @@ class Visuals(Stage):
                   "fps": _fps(ctx, L, lang), "quality": "h",
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version"),
                   "variation": L.spec.get("variation", {}), "captions": _burn_captions(ctx, orient)}
+        if params["captions"]:
+            params["burned_captions"] = _burned_cues(ctx)
         if _renderer(ctx) != "cairo":                 # only then, so Cairo renders made before the toggle stay cached
             params["renderer"] = _renderer(ctx)
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
-                  config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py"]
-        return params, inputs, [L.build_dir(lang) / "render.mp4"]
+                  config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py",
+                  config.ROOT / "pipeline" / "visuals" / "beats.py", config.ROOT / "pipeline" / "core" / "captions.py",
+                  *VISUAL_TOOLS]
+        return params, inputs, [L.build_dir(lang) / "render.mp4", L.build_dir(lang) / "assets.json"]
 
     def run(self, ctx, L, lang, log):
         f, cls, orient = self._spec(L)
         b = L.build_dir(lang)
+        if f == self.GENERIC:
+            man = prepare_assets(ctx, L, lang, log)
+            (b / "assets.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
+        else:
+            (b / "assets.json").write_text(json.dumps({"records": []}), encoding="utf-8")
         found = self.render(ctx, L, lang, log, orient, b / "media", f"{cls}_{lang}")
         shutil.copy2(found, b / "render.mp4")
         return {"render": str(found)}
@@ -755,7 +764,10 @@ class Visuals(Stage):
         env = dict(os.environ, VC_LANG=lang, VC_SCRIPT=str(L.script_file(lang)),
                    VC_TIMING=str(b / "timing.json"), PYTHONIOENCODING="utf-8",
                    VC_ORIENTATION=orientation, VC_VARIATION=json.dumps(L.spec.get("variation", {})),
-                   VC_DEMO_DIR=str(_demo_dir(L, lang)), VC_CAPTIONS="1" if _burn_captions(ctx, orientation) else "0")
+                   VC_DEMO_DIR=str(_demo_dir(L, lang)), VC_CAPTIONS="1" if _burn_captions(ctx, orientation) else "0",
+                   VC_ASSETS=str(b / "assets.json") if (b / "assets.json").exists() else "",
+                   VC_OVERLAYS=str(b / f"overlays-{name}.json"),
+                   VC_CAPTION_CHARS=str(_burned_cues(ctx)["max_chars"]), VC_CAPTION_LINES=str(_burned_cues(ctx)["max_lines"]))
         cmd = [config.render_python(ctx.cfg), "-m", "manim", "-qh", "--fps", str(_fps(ctx, L, lang)),
                str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
                "--config_file", str(cfg_file)]
@@ -771,7 +783,75 @@ class Visuals(Stage):
         found = sorted(media.rglob(f"{name}.mp4"), key=lambda p: p.stat().st_mtime)
         if not found:
             raise RuntimeError(f"manim wrote no {name}.mp4 under {media}")
+        clips = _read_json(b / "assets.json").get("overlays") or {}
+        if clips:
+            from visuals import overlays
+            return overlays.composite(ctx.ffmpeg(), found[-1], b / f"overlays-{name}.json", clips,
+                                      found[-1].with_name(f"{name}-overlaid.mp4"),
+                                      encode.video_args(ctx.cfg, ctx.ffmpeg(), log), log)
         return found[-1]
+
+
+VISUAL_TOOLS = [config.ROOT / "pipeline" / "visuals" / n for n in ("assets.py", "overlays.py", "raster_icons.py")] + \
+    [config.ROOT / "pipeline" / "engines" / n for n in ("blender_shot.py", "blender_turntable.py", "effectcraft_title.py")]
+ACCENT_HEX = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B"}      # same as visuals/lesson_scene.py
+STAGE_BG = "#0F1726"                                                          # lesson_scene.BG: icons are flattened on it
+
+
+def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log) -> dict:
+    """Pictures for icon, icons, image, object and title beats and the anchor, before Manim runs:
+    icons and photos (visuals/assets.py), icons as PNGs (visuals/raster_icons.py, Cairo), Blender turntables
+    and EffectCraft titles as transparent frame sequences. The scene reads the manifest (VC_ASSETS); whatever is
+    missing falls back to text. Never fails the stage: a picture problem is logged and skipped."""
+    sys.path.insert(0, str(config.ROOT / "pipeline"))
+    from visuals import assets
+    lib = config.ROOT / "library"
+    sc = L.script(lang)
+    try:
+        man = assets.prepare(sc, lib, log=log)
+    except Exception as e:                                          # noqa: BLE001
+        log(f"assets: skipped ({e})")
+        man = {"icons": {}, "images": {}, "records": [], "missing": []}
+    accent = ACCENT_HEX.get(L.spec.get("variation", {}).get("accent", "amber"), ACCENT_HEX["amber"])
+    jobs = []
+    for info in man["icons"].values():
+        colour = None if info.get("colour") else accent
+        png = Path(info["svg"]).with_suffix(f".{(colour or 'own').lstrip('#').lower()}-on-{STAGE_BG.lstrip('#').lower()}.png")
+        info["png"] = str(png)
+        if not png.exists():
+            jobs.append({"svg": info["svg"], "png": str(png), "colour": colour, "bg": STAGE_BG})
+    if jobs:
+        jf = L.build_dir(lang) / "icon-jobs.json"
+        jf.write_text(json.dumps(jobs), encoding="utf-8")
+        try:
+            r = subprocess.run([config.render_python(ctx.cfg), str(config.ROOT / "pipeline" / "visuals" / "raster_icons.py"),
+                                str(jf)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
+            log((r.stdout or r.stderr).strip().splitlines()[-1] if (r.stdout or r.stderr).strip() else "icons: no output")
+        except (subprocess.SubprocessError, OSError) as e:
+            log(f"icons: rasterising failed ({e})")
+    man["overlays"] = {}
+    tpath = L.build_dir(lang) / "timing.json"
+    fit_s = {s["id"]: float(s["fit_s"]) for s in _read_json(tpath).get("segments", [])} if tpath.exists() else {}
+    from engines import blender_shot, effectcraft_title
+    for seg in sc.get("segments", []):
+        b, sid = seg.get("visual") or {}, seg.get("id")
+        clip = None
+        try:
+            if b.get("type") == "title" and b.get("text"):
+                clip = effectcraft_title.render(ctx.cfg, b["text"], fit_s.get(sid, 4.0), lib,
+                                                b.get("preset") or "bounceInWords", log)
+            elif b.get("type") == "object":
+                icon = man["icons"].get(str(b.get("icon") or ""), {}).get("svg")
+                clip = blender_shot.render(ctx.cfg, b, lib, icon, assets.http_get,
+                                           lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
+        except Exception as e:                                      # noqa: BLE001 - the beat falls back to Manim
+            log(f"{sid}: {b.get('type')} clip skipped ({e})")
+        if clip:
+            man["records"] += clip.pop("records", None) or [clip.pop("record")]
+            clip.pop("record", None)
+            man["overlays"][sid] = {**clip, "kind": b["type"]}
+            log(f"{sid}: {b['type']} clip ready")
+    return man
 
 
 def _renderer(ctx: Ctx) -> str:
@@ -796,6 +876,12 @@ def _wants_horizontal(ctx: Ctx) -> bool:
     return ("horizontal" in ctx.cfg.get("formats", {}).get("orientation", [])
             or any(p.get("orientation") == "horizontal" for p in profs.values())
             or bool(ctx.topic.get("long_form")))
+
+
+def _burned_cues(ctx: Ctx) -> dict:
+    """Size of the captions drawn into the picture: a few words at a time (captions.burned in the config)."""
+    b = ctx.cfg.get("captions", {}).get("burned", {})
+    return {"max_chars": int(b.get("max_chars", 26)), "max_lines": int(b.get("max_lines", 1))}
 
 
 def _burn_captions(ctx: Ctx, orientation: str) -> bool:
@@ -992,7 +1078,7 @@ class Licence(Stage):
     def plan(self, ctx, L, lang):
         b = L.build_dir(lang)
         return {"gate": "v2", "opt_in": ctx.cfg.get("licence", {}).get("opt_in", [])}, \
-            [b / "master.mp4", b / "voice-engine.json", *_seg_wavs(L, lang)], [b / "licences.json"]
+            [b / "master.mp4", b / "voice-engine.json", b / "assets.json", *_seg_wavs(L, lang)], [b / "licences.json"]
 
     def run(self, ctx, L, lang, log):
         b = L.build_dir(lang)
@@ -1037,6 +1123,9 @@ class Licence(Stage):
                          "licence": r.get("licence") or "royalty-free-library",
                          "source_url": r.get("source_url") or "library/LICENCE.json",
                          **({"credit_line": r["credit_line"]} if r.get("credit_line") else {})})
+        for a in _read_json(b / "assets.json").get("records", []):      # icons, photos, models, overlay clips
+            recs.append({k: v for k, v in a.items() if k in ("path", "licence", "source_url", "commercial_ok", "engine",
+                                                             "note", "attribution_required", "credit_line")})
         for extra in L.spec.get("licences", []):
             recs.append(extra)
         (b / "licences.json").write_text(json.dumps({"records": recs}, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -1269,6 +1358,70 @@ def _spot_check(ctx: Ctx, lessons: list[Lesson]) -> None:
     (pub / "SPOT-CHECK.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def script_hash(script: dict) -> str:
+    """What the owner approves: the spoken lines and the title. A rewrite after approval changes it."""
+    import hashlib
+    words = [script.get("title") or ""] + [(s.get("id"), (s.get("narration") or "").strip())
+                                           for s in script.get("segments", [])]
+    return hashlib.sha256(json.dumps(words, ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+
+
+def script_approved(topic: dict, L: "Lesson", lang: str) -> bool:
+    """Topics made with "review the script first" build a lesson only once the owner approved this exact text."""
+    if not topic.get("script_review"):
+        return True
+    try:
+        sc = L.script(lang)
+    except (OSError, ValueError, KeyError):
+        return False
+    ap = sc.get("approved") or {}
+    return bool(ap) and ap.get("hash") == script_hash(sc)
+
+
+def retake_lines(topic_dir: Path, lesson: str, lang: str, line_ids: list[str], log=print) -> dict:
+    """Voice some lines again with a new seed, on the engine that voiced the lesson (one video, one voice).
+    The old takes are kept beside them as <id>.prev-<time>.wav; if the engine fails they are put back.
+    The next build picks the new takes up (pace, timing, mix and the rest rerun on their own)."""
+    import random
+    cfg = config.load()
+    topic_dir = topic_dir.resolve()
+    topic, all_lessons = load_topic(topic_dir)
+    L = next((x for x in all_lessons if x.id == lesson), None)
+    if L is None:
+        raise ValueError(f"no lesson {lesson}")
+    ids = {s["id"] for s in L.script(lang)["segments"]}
+    bad = [i for i in line_ids if i not in ids]
+    if bad or not line_ids:
+        raise ValueError(f"unknown line(s): {', '.join(bad) or '(none given)'}")
+    ctx = Ctx(cfg, topic_dir, topic, [lang], False, False)
+    vd = L.voice_dir(lang)
+    eng = _read_json(L.build_dir(lang) / "voice-engine.json").get("engine")
+    stamp = time.strftime("%Y%m%d-%H%M%S")
+    aside = {}
+    for sid in line_ids:
+        w = vd / f"{sid}.wav"
+        if w.exists():
+            aside[sid] = vd / f"{sid}.prev-{stamp}.wav"
+            os.replace(w, aside[sid])
+    seed = int(_voice_engine(ctx)[1].get("seed", 123)) + random.randint(1, 10**6)
+    lg = Logger(L.build_dir(lang) / "logs" / "retake.log", f"{lesson} {lang} retake")
+    try:
+        with gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=lg):
+            STAGE_OBJS["voice"]._take(ctx, L, lang, lg, seed, eng)
+        missing = [sid for sid in line_ids if not (vd / f"{sid}.wav").exists()]
+        if missing:
+            raise RuntimeError(f"the engine made no new take for {', '.join(missing)}")
+    except Exception:
+        for sid, old in aside.items():                       # never lose a take: the old one goes back
+            if not (vd / f"{sid}.wav").exists():
+                os.replace(old, vd / f"{sid}.wav")
+        raise
+    finally:
+        lg.close()
+    log(f"retake: {', '.join(line_ids)} voiced again (seed {seed}); old takes kept as *.prev-{stamp}.wav")
+    return {"lines": line_ids, "seed": seed, "engine": eng, "kept": [str(p) for p in aside.values()]}
+
+
 def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | None = None,
           stages: list[str] | None = None, force: bool = False, dry_run: bool = False) -> dict:
     cfg = config.load()
@@ -1282,6 +1435,9 @@ def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | 
     report = {"topic": topic.get("topic", topic_dir.name), "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
               "languages": langs, "stages": run_stages, "lessons": {}, "dry_run": dry_run}
     failed: set[tuple[str, str]] = set()
+    waiting = {(L.id, lang) for L in todo for lang in langs if not script_approved(topic, L, lang)}
+    for lid, lang in sorted(waiting):
+        print(f"[{lid} {lang}] waiting: the script needs your approval first (GUI > Details > Script)")
     t_all = time.time()
 
     for sname in run_stages:
@@ -1289,6 +1445,9 @@ def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | 
         for L in todo:
             for lang in langs:
                 entry = report["lessons"].setdefault(L.id, {}).setdefault(lang, {"stages": {}})
+                if (L.id, lang) in waiting:
+                    entry["stages"][sname] = {"status": "waiting"}
+                    continue
                 if (L.id, lang) in failed:
                     entry["stages"][sname] = {"status": "skipped"}
                     continue
@@ -1330,20 +1489,23 @@ def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | 
     for L in todo:
         for lang in langs:
             e = report["lessons"][L.id][lang]
-            e["ok"] = (L.id, lang) not in failed
+            e["ok"] = (L.id, lang) not in failed and (L.id, lang) not in waiting
+            if (L.id, lang) in waiting:
+                e["waiting"] = "script not approved yet"
             dj = L.build_dir(lang) / "deliver.json"
             if e["ok"] and dj.exists():
                 d = json.loads(dj.read_text(encoding="utf-8"))
                 e["output"] = d["file"]
                 e["warnings"] = [f"{p}: {'; '.join(c['problems'])}" for p, c in d["profiles"].items() if not c["ok"]]
-    report["ok"] = not failed
+    report["ok"] = not failed and not waiting
+    report["waiting"] = len(waiting)
     report["minutes"] = round((time.time() - t_all) / 60, 2)
     report["finished"] = time.strftime("%Y-%m-%dT%H:%M:%S")
     if not dry_run:
         _metric("build", topic=ctx.topic.get("topic"), lessons=len(todo), languages=len(langs),
                 ok=not failed, failed=len(failed), minutes=report["minutes"])
     if not dry_run:
-        _spot_check(ctx, todo)
+        _spot_check(ctx, [L for L in todo if any((L.id, lg) not in waiting for lg in langs)])
         ctx.out_dir.mkdir(parents=True, exist_ok=True)
         (ctx.out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report

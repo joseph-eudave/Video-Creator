@@ -58,6 +58,15 @@
       }
     },
     "fps": 30,
+    "project_presets": [
+      {"id": "shorts-en-es", "label": "Shorts + Reels + TikTok · EN + ES", "profiles": ["shorts", "reels", "tiktok"], "languages": ["en", "es"], "length": "short"},
+      {"id": "shorts-en", "label": "Shorts + Reels · English", "profiles": ["shorts", "reels"], "languages": ["en"], "length": "short"},
+      {"id": "tiktok-es", "label": "TikTok · Spanish", "profiles": ["tiktok"], "languages": ["es"], "length": "short"},
+      {"id": "youtube-mid", "label": "YouTube micro-lesson (16:9) · EN + ES", "profiles": ["youtube_mid"], "languages": ["en", "es"], "length": "micro"},
+      {"id": "youtube-long", "label": "YouTube long-form (16:9) · English", "profiles": ["youtube_long"], "languages": ["en"], "length": "long"},
+      {"id": "hook-teaser", "label": "Hook teaser 20–40 s · EN + ES", "profiles": ["shorts", "reels"], "languages": ["en", "es"], "length": "hook"}
+    ],
+    "_project_presets_doc": "GUI New topic > Preset fills platforms, languages and length in one pick; the GUI can save more on this PC (pipeline.local.json formats.project_presets_local)",
     "gui_duration_presets": [
       {
         "id": "short",
@@ -183,14 +192,21 @@
     "chain": [
       "claude-cli",
       "claude-sdk",
+      "cloud",
+      "lmstudio",
       "ollama"
     ],
-    "_chain_doc": "claude-cli = Claude Code on this PC (its own login); claude-sdk only if ANTHROPIC_API_KEY is set; ollama = local fallback",
+    "_chain_doc": "claude-cli = Claude Code on this PC (its own login); claude-sdk = the Claude API with ANTHROPIC_API_KEY or the key saved in Settings > Brain (data/secrets/api-keys.json, not in git); cloud = another OpenAI-compatible cloud API chosen there (brain.cloud), skipped when none is set; lmstudio = LM Studio's local server (also what Bionic runs on); ollama = local fallback. The GUI (Settings > Brain) can put lmstudio first on this PC.",
+    "lmstudio_host": "http://127.0.0.1:1234",
+    "lmstudio_thinking": false,
+    "_lmstudio_thinking_doc": "false sends reasoning_effort none: a thinking model (Qwen 3.5) answers in about a minute instead of 6-8; true lets it think first",
     "structured_output": true,
     "_structured_output_doc": "pass each reply's JSON Schema to claude -p (--json-schema) and Ollama; replies are checked against it either way, with one retry",
     "models": {
       "claude-cli": "sonnet",
       "claude-sdk": "claude-sonnet-5-5",
+      "cloud": null,
+      "lmstudio": null,
       "ollama": "qwen3:8b"
     },
     "roles": {
@@ -328,7 +344,12 @@
         "_renderer_doc": "cairo (CPU) or opengl (GPU); per PC from the GUI (Settings). Tested 2026-12-11 on the RTX 3070 with every static beat: OpenGL rendered 68 s vs Cairo 53 s for a 60 s lesson and needed scene fixes (no z-index, no move_to aligned_edge on rectangles); live audio beats untested under OpenGL. Changing it re-renders every lesson once."
       },
       "blender": {
-        "enabled": false
+        "enabled": true,
+        "_doc": "object beats: a Blender turntable (engines/blender_shot.py), EEVEE 720x720, cached in library/renders/blender. Found on PATH or in C:/Program Files/Blender Foundation; set exe in pipeline.local.json if it lives elsewhere. A PC without Blender shows the object's icon instead."
+      },
+      "effectcraft": {
+        "enabled": true,
+        "_doc": "title beats: an EffectCraft kinetic title laid over the render (engines/effectcraft_title.py). Found on PATH or in C:/Program Files/EffectCraft; set cli in pipeline.local.json otherwise. Without it the title is drawn as a Manim statement."
       },
       "motion-canvas": {
         "enabled": false
@@ -702,7 +723,8 @@
   "qa": {
     "asr": true,
     "asr_min": 0.8,
-    "_doc": "ASR runs only if faster-whisper is installed"
+    "asr_engine": "faster-whisper",
+    "_doc": "ASR runs only if faster-whisper is installed; its model size is audio.voice_check.model. CrisperWhisper is not an option: its weights licence is non-commercial"
   },
   "channel": {
     "name": "Sinwave",
@@ -714,6 +736,8 @@
     "_doc": "caption files in each publish package (.srt and .vtt): short cues, timed by the narrator's words when faster-whisper is installed (word_timing asr), else by text length",
     "max_chars": 42,
     "max_lines": 2,
-    "word_timing": "asr"
+    "word_timing": "asr",
+    "burned": {"max_chars": 26, "max_lines": 1},
+    "_burned_doc": "captions drawn into the picture (vertical copies): a few words at a time, changing with the voice; the .srt/.vtt files keep max_chars/max_lines above"
   }
 }

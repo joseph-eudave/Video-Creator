@@ -1,7 +1,11 @@
 """LLM backends for the brain. Claude first, local Ollama as fallback.
 
 claude-cli  `claude -p` (Claude Code, headless) using this PC's own Claude login. No key in the repo.
-claude-sdk  the `anthropic` package, only if ANTHROPIC_API_KEY is already set in the environment.
+claude-sdk  the Claude API through the official `anthropic` package: ANTHROPIC_API_KEY, or the key saved in
+            Settings > Brain (data/secrets/api-keys.json, not in git).
+cloud       another cloud model behind an OpenAI-compatible API (OpenAI, OpenRouter, Gemini, Groq, DeepSeek, Mistral,
+            or any such address), with its key saved the same way.
+lmstudio    LM Studio's local server (OpenAI-compatible, default http://127.0.0.1:1234; Bionic uses it too).
 ollama      http://localhost:11434 (offline / over budget fallback).
 
 Every call asks for JSON and returns the parsed object.
@@ -14,6 +18,7 @@ import os
 import re
 import shutil
 import subprocess
+import urllib.error
 import urllib.request
 
 from . import schemas
@@ -123,13 +128,15 @@ def _claude_cli(prompt: str, system: str, model: str | None, timeout: int, schem
 
 
 def _claude_sdk(prompt: str, system: str, model: str | None, timeout: int, schema: dict | None = None) -> str:
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise LLMError("ANTHROPIC_API_KEY not set")
+    """The Claude API through the official SDK, with ANTHROPIC_API_KEY or the key saved in Settings > Brain."""
+    key = _api_key("anthropic")
+    if not key:
+        raise LLMError("no Claude API key (Settings > Brain > Cloud AI API, or ANTHROPIC_API_KEY)")
     try:
         import anthropic
     except ImportError as e:
-        raise LLMError("anthropic package not installed") from e
-    client = anthropic.Anthropic(timeout=timeout)
+        raise LLMError("anthropic package not installed (Health > Install)") from e
+    client = anthropic.Anthropic(api_key=key, timeout=timeout)
     msg = client.messages.create(model=model or "claude-sonnet-5-5", max_tokens=8000, system=system,
                                  messages=[{"role": "user", "content": prompt}])
     return "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
@@ -148,6 +155,139 @@ def _ollama(prompt: str, system: str, model: str | None, timeout: int, schema: d
         raise LLMError(f"ollama unreachable at {host}: {e}") from e
 
 
+LMSTUDIO_DEFAULT = "http://127.0.0.1:1234"
+LMSTUDIO = {"host": None,                   # set from brain.lmstudio_host by Brain(); LMSTUDIO_HOST env wins
+            "thinking": False}               # brain.lmstudio_thinking: off sends reasoning_effort "none"
+
+
+def normalize_lmstudio_host(h: str | None) -> str:
+    """The server root as people paste it: 'localhost:1235', 'http://localhost:1235/v1/' -> 'http://localhost:1235'."""
+    h = str(h or "").strip().rstrip("/")
+    if h and "://" not in h:
+        h = "http://" + h
+    if h.lower().endswith("/v1"):
+        h = h[:-3].rstrip("/")
+    return h
+
+
+def lmstudio_host() -> str:
+    return normalize_lmstudio_host(os.environ.get("LMSTUDIO_HOST") or LMSTUDIO["host"]) or LMSTUDIO_DEFAULT
+
+
+def _lms_error(e: Exception) -> str:
+    """LM Studio's own words for a refused request (it explains a 400: no model loaded, unknown model...)."""
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            body = json.loads(e.read() or b"{}")
+            msg = (body.get("error") or {}).get("message") if isinstance(body.get("error"), dict) else body.get("error")
+        except (ValueError, OSError, AttributeError):
+            msg = None
+        return f"LM Studio says: {msg}" if msg else f"HTTP {e.code} {e.reason}"
+    return str(e)
+
+
+def lmstudio_models(host: str | None = None, timeout: int = 5) -> list[str]:
+    """Model ids LM Studio's local server offers (LM Studio, or Bionic using LM Studio for inference)."""
+    host = normalize_lmstudio_host(host) or lmstudio_host()
+    try:
+        with urllib.request.urlopen(host + "/v1/models", timeout=timeout) as resp:
+            data = json.loads(resp.read()).get("data", [])
+    except (OSError, ValueError) as e:
+        raise LLMError(f"LM Studio server unreachable at {host}: {e} (start it in LM Studio: Developer > "
+                       f"Start server, or `lms server start`)") from e
+    return [m["id"] for m in data if isinstance(m, dict) and m.get("id") and "embed" not in m["id"].lower()]
+
+
+def _lms_post(host: str, body: dict, timeout: int) -> dict:
+    req = urllib.request.Request(host + "/v1/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read())
+
+
+def _lmstudio(prompt: str, system: str, model: str | None, timeout: int, schema: dict | None = None) -> str:
+    """LM Studio's OpenAI-compatible server. No tools are ever sent: the brain only gets text in, JSON out."""
+    host = lmstudio_host()
+    if not model:
+        found = lmstudio_models(host)
+        if not found:
+            raise LLMError(f"LM Studio at {host} has no model loaded; load one in LM Studio first")
+        model = found[0]
+    body = {"model": model, "temperature": 0.6, "stream": False,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+    if schema:
+        body["response_format"] = {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema}}
+    if not LMSTUDIO.get("thinking"):
+        # Thinking models (Qwen 3.5) otherwise spend ~8000 hidden tokens per reply: 7 min instead of about 1.
+        body["reasoning_effort"] = "none"
+    try:
+        data = _lms_post(host, body, timeout)
+    except urllib.error.HTTPError as e:                 # reached, but refused: pass on LM Studio's reason
+        why = _lms_error(e)
+        if e.code == 400 and "reasoning_effort" in body:  # an older server or model that refuses the option
+            body.pop("reasoning_effort")
+            try:
+                data = _lms_post(host, body, timeout)
+            except urllib.error.HTTPError as e2:
+                raise LLMError(f"LM Studio at {host} refused the request (model {model}): {_lms_error(e2)}") from e2
+            except OSError as e2:
+                raise LLMError(f"LM Studio unreachable at {host}: {e2}") from e2
+        else:
+            raise LLMError(f"LM Studio at {host} refused the request (model {model}): {why}") from e
+    except OSError as e:
+        raise LLMError(f"LM Studio unreachable at {host}: {e}") from e
+    try:
+        u = data.get("usage") or {}
+        LAST_USAGE.update({k: u[k] for k in ("prompt_tokens", "completion_tokens") if k in u})
+        return data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as e:
+        raise LLMError(f"LM Studio: unexpected reply {str(data)[:200]}") from e
+
+
+CLOUD_BASES = {"openai": "https://api.openai.com/v1", "openrouter": "https://openrouter.ai/api/v1",
+               "gemini": "https://generativelanguage.googleapis.com/v1beta/openai", "groq": "https://api.groq.com/openai/v1",
+               "deepseek": "https://api.deepseek.com/v1", "mistral": "https://api.mistral.ai/v1"}
+CLOUD = {"provider": None, "base_url": None,   # set from brain.cloud by Brain(); Anthropic goes through claude-sdk
+         "key": None, "key_for": None}           # a key typed in Settings but not saved: the GUI's Test button only
+
+
+def _api_key(provider: str) -> str | None:
+    from core import apikeys
+    return CLOUD["key"] if CLOUD.get("key") and CLOUD.get("key_for") == provider else apikeys.get(provider)
+
+
+def _cloud(prompt: str, system: str, model: str | None, timeout: int, schema: dict | None = None) -> str:
+    """A cloud model behind an OpenAI-compatible API (OpenAI, OpenRouter, Gemini, Groq, DeepSeek, Mistral or another
+    such server). Text in, JSON out: no tools are ever sent. Claude keys use claude-sdk, the official SDK."""
+    provider = CLOUD["provider"]
+    if not provider or provider == "anthropic":
+        raise LLMError("no OpenAI-compatible cloud API chosen (Settings > Brain > Cloud AI API)")
+    base = (CLOUD["base_url"] if provider == "custom" else CLOUD_BASES.get(provider)) or ""
+    key = _api_key(provider)
+    if not base or not key or not model:
+        raise LLMError(f"cloud API {provider}: " + ("no address" if not base else "no API key" if not key else "no model set"))
+    body = {"model": model, "temperature": 0.6, "stream": False,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
+    if schema and provider in ("openai", "openrouter"):
+        body["response_format"] = {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema}}
+    req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read())
+    except urllib.error.HTTPError as e:
+        raise LLMError(f"cloud API {provider} refused the request (model {model}): "
+                       f"{_lms_error(e).replace('LM Studio says', 'it says')}") from e
+    except OSError as e:
+        raise LLMError(f"cloud API {provider} unreachable: {e}") from e
+    try:
+        u = data.get("usage") or {}
+        LAST_USAGE.update({k: u[k] for k in ("prompt_tokens", "completion_tokens") if k in u})
+        return data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as e:
+        raise LLMError(f"cloud API {provider}: unexpected reply {str(data)[:200]}") from e
+
+
 def cli_safe(schema):
     """The schema without regex patterns: on Windows claude may be a .cmd file, and cmd.exe treats ^ | < > & %
     specially even inside the quoted argument. Patterns are still checked here, in schemas.problems()."""
@@ -158,7 +298,8 @@ def cli_safe(schema):
     return schema
 
 
-BACKENDS = {"claude-cli": _claude_cli, "claude-sdk": _claude_sdk, "ollama": _ollama}
+BACKENDS = {"claude-cli": _claude_cli, "claude-sdk": _claude_sdk, "cloud": _cloud, "lmstudio": _lmstudio,
+            "ollama": _ollama}
 
 
 class Brain:
@@ -170,6 +311,10 @@ class Brain:
         r = roles.get(role, {})
         self.chain = r.get("chain") or b.get("chain") or ["claude-cli", "claude-sdk", "ollama"]
         self.models = {**b.get("models", {}), **r.get("models", {})}
+        LMSTUDIO["host"] = normalize_lmstudio_host(b.get("lmstudio_host")) or None
+        LMSTUDIO["thinking"] = bool(b.get("lmstudio_thinking", False))
+        cloud = b.get("cloud") or {}
+        CLOUD.update(provider=cloud.get("provider") or None, base_url=cloud.get("base_url") or None)
         self.timeout = int(b.get("timeout_s", 600))
         self.structured = bool(b.get("structured_output", True))    # pass the schema to backends that take one
         self.log = log

@@ -1,0 +1,134 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Al subir la nota más grave, do mayor pasa a mi, sol, do (E4-G4-C5) y sigue siendo do mayor",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s02",
+      "claim": "Do mayor = do, mi, sol con do en el bajo (C4-E4-G4); se llama 'posición fundamental'",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s03",
+      "claim": "El do grave sube una octava hasta el siguiente do (C4→C5)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s04",
+      "claim": "Con mi como nota más grave (E4-G4-C5) es la primera inversión",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s05",
+      "claim": "Se mantienen las notas do, mi, sol; cambian la nota más grave y el sonido",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s14",
+      "claim": "El acorde toma su nombre de la fundamental (do) aunque no esté en el bajo; en E4-G4-C5 la fundamental está arriba",
+      "verdict": "correct",
+      "fix": "Es correcto, pero el segmento no está en el guion en inglés. Elimínalo o haz que lo aprueben, porque repite lo de s05."
+    },
+    {
+      "segment": "s15",
+      "claim": "La nota más grave se llama 'bajo'; la primera inversión tiene mi en el bajo",
+      "verdict": "correct",
+      "fix": "Es correcto ('bajo' es el término que se usa en español), pero el segmento no está en el guion en inglés y repite la demo de s04. Elimínalo."
+    },
+    {
+      "segment": "s06",
+      "claim": "Al subir mi una octava, sol queda como nota más grave",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s07",
+      "claim": "Sol, do, mi (G4-C5-E5) es la segunda inversión",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s08",
+      "claim": "Al subir sol, do vuelve a ser la más grave (C5-E5-G5)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s09",
+      "claim": "Se vuelve a la posición fundamental una octava más arriba",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s10",
+      "claim": "Un acorde de tres notas tiene tres formas que forman un círculo",
+      "verdict": "correct",
+      "fix": "Este acorde de tres notas tiene tres formas, en un círculo que se repite."
+    },
+    {
+      "segment": "s16",
+      "claim": "Una tríada tiene solo dos inversiones",
+      "verdict": "correct",
+      "fix": "Es correcto, pero el segmento no está en el guion en inglés. Elimínalo o haz que lo aprueben."
+    },
+    {
+      "segment": "s16",
+      "claim": "'Con la tercera nota arriba, el ciclo empieza otra vez'",
+      "verdict": "wrong",
+      "fix": "Por eso solo hay dos inversiones: al subir la tercera nota, vuelves a la posición fundamental. ('La tercera nota arriba' es ambiguo, se confunde con la tercera del acorde, y al cerrar el ciclo la nota de arriba es sol, la quinta.)"
+    },
+    {
+      "segment": "s11",
+      "claim": "Fa mayor tocado como do, fa, la (C4-F4-A4) es la segunda inversión de fa mayor",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s12",
+      "claim": "De do mayor (C4-E4-G4) a fa mayor (C4-F4-A4), el pulgar se queda en do y dos notas suben",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "Al subir la nota más grave repetidamente, las formas vuelven al inicio; mismas notas, nueva nota en el bajo",
+      "verdict": "correct"
+    },
+    {
+      "segment": "packaging",
+      "claim": "Subir una octava la nota más grave crea cada inversión de do mayor; el acorde conserva su nombre",
+      "verdict": "correct"
+    },
+    {
+      "segment": "packaging",
+      "claim": "Hashtag #TeoriaMusical",
+      "verdict": "wrong",
+      "fix": "#TeoríaMusical (lleva tilde, como #InversiónDeAcordes)"
+    },
+    {
+      "segment": "all",
+      "claim": "Duración total: las secciones añadidas s14, s15 y s16 suman 19 s (~83 s frente a ~64 s en inglés)",
+      "verdict": "wrong",
+      "fix": "Quita s14, s15 y s16 para que el contenido y la duración coincidan con el guion de referencia."
+    }
+  ],
+  "tone": [
+    "s01: la coma une dos órdenes de forma poco natural; mejor 'Mueve la nota más grave y conserva el acorde.'",
+    "s02: 'con do abajo' es coloquial; mejor 'con do en el bajo'",
+    "s05: en pantalla dice 'Lo que queda' pero la columna se titula 'Se mantiene'; mejor 'Lo que se mantiene y lo que cambia'",
+    "s10: 'en círculo' a secas suena cortado; mejor 'en un círculo que se repite'",
+    "s13: 'las formas vuelven al inicio' suena calcado del inglés; mejor 'y el ciclo vuelve a empezar'",
+    "s16: 'con la tercera nota arriba' suena raro y es ambiguo",
+    "s03: 'hasta el siguiente do' queda más claro como 'hasta el siguiente do hacia arriba'"
+  ],
+  "removable": [
+    "s14: todo el segmento (repite s05 y no está en el guion en inglés)",
+    "s15: todo el segmento (repite la demo de s04 y no está en el guion en inglés)",
+    "s16: todo el segmento (no está en el guion en inglés)"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Inversion_(music)",
+    "https://en.wikipedia.org/wiki/Slash_chord",
+    "https://viva.pressbooks.pub/openmusictheory/chapter/inversion-and-figured-bass/",
+    "https://en.wikipedia.org/wiki/Chord_(music)"
+  ],
+  "flags_first": 3
+}

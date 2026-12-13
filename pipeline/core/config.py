@@ -98,14 +98,15 @@ def _ffmpegs_on_path() -> list[str]:
 
 @functools.lru_cache(maxsize=16)
 def _full_ffmpeg(path: str) -> bool:
-    """True when this ffmpeg has the lavfi input (test sources, silence padding). Asked once per path."""
+    """True when this ffmpeg can make a lavfi test clip and encode it with libx264: the two things a cut-down
+    build (TouchDesigner's) lacks. A real tiny encode, not a parse of -formats, whose layout changes. Once per path."""
     import subprocess
     try:
-        r = subprocess.run([path, "-hide_banner", "-formats"], capture_output=True, text=True, timeout=30,
-                           encoding="utf-8", errors="replace")
+        r = subprocess.run([path, "-hide_banner", "-v", "error", "-f", "lavfi", "-i", "color=s=64x64:d=0.04",
+                            "-c:v", "libx264", "-f", "null", "-"], capture_output=True, timeout=30)
     except (OSError, subprocess.SubprocessError):
         return False
-    return any(ln.split()[1:2] == ["lavfi"] for ln in r.stdout.splitlines() if ln.strip())
+    return r.returncode == 0
 
 
 def render_python(cfg: dict) -> str:

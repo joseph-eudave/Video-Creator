@@ -16,9 +16,9 @@
         "title",
         "composite wave f(t) drawn left to right"
       ],
-      "duration_s": 7,
-      "speech_s": 5.88,
-      "fit_s": 6.4
+      "duration_s": 8,
+      "speech_s": 7.43,
+      "fit_s": 7.95
     },
     {
       "id": "s02",
@@ -27,9 +27,9 @@
       "on_screen": [
         "three sines split out of f(t): 1, 3, 5 Hz"
       ],
-      "duration_s": 7,
-      "speech_s": 5.94,
-      "fit_s": 6.45
+      "duration_s": 9,
+      "speech_s": 7.69,
+      "fit_s": 8.2
     },
     {
       "id": "s03",
@@ -39,9 +39,9 @@
         "sines collapse into spikes on a frequency axis",
         "transform equation"
       ],
-      "duration_s": 8,
-      "speech_s": 6.73,
-      "fit_s": 7.25
+      "duration_s": 9,
+      "speech_s": 8.23,
+      "fit_s": 8.75
     },
     {
       "id": "s04",
@@ -50,9 +50,9 @@
       "on_screen": [
         "spikes highlighted with amplitudes 1.0, 0.5, 0.3"
       ],
-      "duration_s": 6,
-      "speech_s": 4.44,
-      "fit_s": 5.5
+      "duration_s": 7,
+      "speech_s": 5.18,
+      "fit_s": 6.25
     }
   ],
   "cues": [

@@ -19,6 +19,15 @@ Beat types (all fields optional unless marked *):
   keyboard   {notes*: ["C4","E4","G4"], range, labels, label, colors}   piano keys with notes lit
   diagram    {nodes*: ["Mic","EQ","Compressor"], direction: right|down, highlight: index}   boxes + arrows
   manim      {code*}                              free-form fallback, allow-listed (visuals/freeform.py)
+  icon       {name*, label, sub}                  an icon of a real thing (visuals/assets.py fetched it as a PNG)
+  icons      {names*: [2-4], labels, connect}     icons in a row, revealed one by one
+  image      {query*, label}                      a Commons photo with a slow zoom and its credit line
+  object     {shape: coin|block, icon, model, label}   a Blender turntable laid over the render (visuals/overlays.py)
+  title      {text*, preset}                      an EffectCraft kinetic title laid over the render
+Script-level "anchor" {type: keyboard|icon|image, from, to, place}: one object stays on screen for a range of
+segments while the beats use the rest of the stage; keyboard beats in the range relight the anchored keyboard.
+Icons, photos and overlay clips come from the manifest the visuals stage writes (VC_ASSETS); anything missing
+falls back to text, so a render never fails for a picture.
   live audio (need the segment's "demo"): scope, spectrum, spectrogram, waveform, envelope, chain, meter,
              or live {panels: [two of those], titles}. They move with the demo sound (visuals/live.py).
 
@@ -42,6 +51,7 @@ from manim import *  # noqa: F403
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import live  # noqa: E402
+from beats import anchor_range, repair as repair_beats, short_text, split_stage  # noqa: E402
 from sound import recipe as rcp  # noqa: E402
 
 SCRIPT = json.loads(Path(os.environ["VC_SCRIPT"]).read_text(encoding="utf-8-sig"))
@@ -55,6 +65,9 @@ CAPTIONS = os.environ.get("VC_CAPTIONS", "1") != "0"
 DEMO_DIR = Path(os.environ["VC_DEMO_DIR"]) if os.environ.get("VC_DEMO_DIR") else None
 DEMO_T = ({s["id"]: (s["demo_start_s"], s["demo_s"]) for s in TIMING["segments"] if "demo_start_s" in s}
           if TIMING else {})
+from core.captions import scene_cues  # noqa: E402 - same splitter as the .srt files
+CUES = scene_cues(TIMING, SCRIPT, int(os.environ.get("VC_CAPTION_CHARS", "26")),
+                  int(os.environ.get("VC_CAPTION_LINES", "1")))
 LIVE_TYPES = ("scope", "spectrum", "spectrogram", "waveform", "envelope", "chain", "meter")
 
 # brand (plan/brand-direction.md): navy ground, amber primary accent, mint/coral secondary
@@ -76,6 +89,40 @@ else:
     config.frame_height = 14.2 * 1080 / 1920
     STAGE_W, STAGE_H, STAGE_Y, CAP_Y, TITLE_Y, WRAP = 12.0, 5.2, 0.3, -3.2, 3.4, 60
 config.background_color = BG
+STAGE_X = 0.0
+FULL_STAGE = (STAGE_W, STAGE_H, STAGE_X, STAGE_Y)
+ASSETS = json.loads(Path(os.environ["VC_ASSETS"]).read_text(encoding="utf-8")) if os.environ.get("VC_ASSETS") else {}
+OVERLAYS_OUT = Path(os.environ["VC_OVERLAYS"]) if os.environ.get("VC_OVERLAYS") else None
+ANCHOR, ANCHOR_IDS = anchor_range(SCRIPT)
+if "opengl" in str(config.renderer).lower():                   # ImageMobject is not converted for OpenGL in 0.22
+    from manim.mobject.opengl.opengl_image_mobject import OpenGLImageMobject as Img
+else:
+    Img = ImageMobject
+
+
+def C():
+    """Centre of the stage area beats draw in (the whole stage, or the part an anchor leaves free)."""
+    return np.array([STAGE_X, STAGE_Y, 0.0])
+
+
+def is_img(m) -> bool:
+    return isinstance(m, (Img, ImageMobject))
+
+
+def fades(m, into: bool, shift=None):
+    """Fade animations that also work for photos and icons: OpenGL images cannot be transformed (FadeIn/FadeOut
+    crash on them in Manim 0.22), so image parts fade through their opacity; everything else fades as usual."""
+    if m is None:
+        return []
+    parts = list(m.submobjects) if isinstance(m, Group) and not isinstance(m, VGroup) else [m]
+    out = []
+    for q in parts:
+        if is_img(q):
+            out.append(UpdateFromAlphaFunc(q, (lambda x, a: x.set_opacity(a)) if into else (lambda x, a: x.set_opacity(1 - a))))
+        else:
+            kw = {"shift": shift} if shift is not None else {}
+            out.append(FadeIn(q, **kw) if into else FadeOut(q, **kw))
+    return out
 
 from safe_expr import SAFE_NAMES, f_of  # noqa: E402,F401 - expression strings -> functions, allow-listed
 
@@ -139,31 +186,45 @@ class Lesson(Scene):
         if self.title is not None:
             self.add(self.title)                                  # hook first: no intro animation
         self.current = None
+        self.anchor_on, self.anchor_m, self.akb, self.overlays = False, None, None, []
         for seg in SEGS:
             self.segment(seg)
+        if OVERLAYS_OUT is not None:
+            OVERLAYS_OUT.parent.mkdir(parents=True, exist_ok=True)
+            OVERLAYS_OUT.write_text(json.dumps(self.overlays, indent=1), encoding="utf-8")
 
     # ---------------------------------------------------------------- timing + captions
     def segment(self, seg):
         sid = seg["id"]
-        t0 = self.renderer.time
-        cap = self.caption(seg["narration"]) if CAPTIONS else None
+        n = next((k for k, x in enumerate(SEGS) if x is seg), 0) + 1
+        print(f"[lesson_scene] segment {n}/{len(SEGS)} {sid}", flush=True)     # the GUI's progress bar reads this
+        t0 = self.seg_t0 = self.renderer.time
+        cap = self.captions_for(seg) if CAPTIONS else None
         global FLOOR
-        FLOOR = cap.get_top()[1] + 0.25 if cap else None
+        FLOOR = cap.cap_top + 0.25 if cap else None
         if cap:
             self.add(cap)
         cite = self.citation(seg.get("cite"), cap)
         if cite is not None:
             self.add(cite)
         beat = seg.get("visual") or {"type": "statement", "text": (seg.get("on_screen") or [seg["narration"]])[0]}
-        budget = max(0.6, DUR[sid] - 0.4)
+        fixed = dict(seg, visual=dict(beat))                       # comparison -> compare, a diagram's items -> nodes
+        repair_beats([fixed])
+        beat = fixed["visual"]
         self.live_update, self.seg_now = None, seg
+        if ANCHOR and sid in ANCHOR_IDS:
+            self.enter_anchor()
+        elif self.anchor_on:
+            self.leave_anchor()
+        budget = max(0.6, DUR[sid] - 0.4 - (self.renderer.time - t0))
         if sid in DEMO_T:
             budget = max(0.5, min(budget, DEMO_T[sid][0] - 0.15))
         try:
             self.beat(beat, budget)
         except Exception as e:                                     # never lose a lesson to one bad beat
             print(f"[lesson_scene] {sid}: beat {beat.get('type')} failed ({e}); showing a statement instead")
-            self.swap(fit(T((seg.get("on_screen") or [""])[0] or title_text_fallback(seg), 40, INK, BOLD)), 0.6)
+            self.swap(fit(T((seg.get("on_screen") or [""])[0] or beat.get("text") or title_text_fallback(seg),
+                            40, INK, BOLD)), 0.6)
         self.inspect(sid)
         if self.live_update is not None and sid in DEMO_T:
             start, dur = DEMO_T[sid]
@@ -178,6 +239,7 @@ class Lesson(Scene):
         if left > 1e-3:
             self.wait(left)
         if cap:
+            cap.clear_updaters()
             self.remove(cap)
         if cite is not None:
             self.remove(cite)
@@ -224,15 +286,43 @@ class Lesson(Scene):
         bg = BackgroundRectangle(t, color=BLACK, fill_opacity=0.55, buff=0.18, corner_radius=0.1)
         return z(VGroup(bg, t).move_to(UP * CAP_Y), 10)
 
+    def captions_for(self, seg):
+        """A few words at a time, following the voice (CUES), instead of the whole line at once.
+        One holder on screen; a time-based updater swaps in the cue that is due."""
+        cues = CUES.get(seg["id"]) or [(0.0, seg["narration"])]
+        chunks = [(at, self.caption(text)) for at, text in cues]
+        holder = z(VGroup(chunks[0][1]), 10)
+        holder.cap_top = max(c.get_top()[1] for _, c in chunks)
+        holder.elapsed, holder.shown = 0.0, 0
+
+        def follow(m, dt):
+            m.elapsed += dt
+            due = max(i for i, (at, _) in enumerate(chunks) if at <= m.elapsed + 1e-6)
+            if due != m.shown:
+                m.remove(*m.submobjects)
+                m.add(chunks[due][1])
+                m.shown = due
+        holder.add_updater(follow)
+        return holder
+
     def swap(self, new: Mobject, rt=0.8):
-        new.move_to(UP * STAGE_Y) if not getattr(new, "_placed", False) else None
+        new.move_to(C()) if not getattr(new, "_placed", False) else None
         if FLOOR is not None and new.get_bottom()[1] < FLOOR and new.height > room():
             new.scale_to_fit_height(room()).move_to([new.get_center()[0], STAGE_Y, 0])
-        if self.current is not None:
-            self.play(FadeOut(self.current, shift=UP * 0.3), FadeIn(new, shift=UP * 0.3), run_time=rt * PACE)
-        else:
-            self.play(FadeIn(new, scale=0.96), run_time=rt * PACE)
+        if is_img(new) or any(is_img(q) for q in new.submobjects):
+            for q in [new, *new.submobjects]:
+                if is_img(q):
+                    q.set_opacity(0)
+            self.add(new)
+        self.play(*fades(self.current, False, UP * 0.3), *fades(new, True, UP * 0.3), run_time=rt * PACE)
         self.current = new
+
+    def clear_stage(self, rt=0.4):
+        """Fade the beat on screen out (photos included) before a beat that builds its own entrance."""
+        if self.current is not None:
+            self.play(*fades(self.current, False), run_time=rt * PACE)
+            self.remove(self.current)
+            self.current = None
 
     def rt(self, budget, share):
         return max(0.3, min(budget * share, 3.0)) * PACE
@@ -301,10 +391,9 @@ class Lesson(Scene):
             mobs.append(m)
             upds.append(u)
         g = Group(*mobs).arrange(DOWN if vertical else RIGHT, buff=0.7)
-        fit(g, STAGE_W, STAGE_H * 0.92).move_to(UP * STAGE_Y)
+        fit(g, STAGE_W, STAGE_H * 0.92).move_to(C())
         g._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         self.play(FadeIn(g), run_time=0.5 * PACE)
         self.current = g
         self.live_update = lambda t: [u(t) for u in upds]
@@ -327,10 +416,9 @@ class Lesson(Scene):
         g = VGroup(eq)
         if b.get("note"):
             g.add(T(b["note"], 28, ACC))
-        g.arrange(DOWN, buff=0.5).move_to(UP * STAGE_Y)
+        g.arrange(DOWN, buff=0.5).move_to(C())
         g._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         self.play(Write(eq), run_time=self.rt(budget, 0.5))
         if len(g) > 1:
             self.play(FadeIn(g[1], shift=UP * 0.2), run_time=0.5 * PACE)
@@ -360,10 +448,9 @@ class Lesson(Scene):
         for key, edge in (("x_label", DOWN), ("y_label", LEFT)):
             if b.get(key):
                 g.add(T(b[key], 22, MUTED).next_to(ax, edge, buff=0.1))
-        g.move_to(UP * STAGE_Y)
+        g.move_to(C())
         g._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         self.play(Create(ax), *[FadeIn(m) for m in g[1:]], run_time=0.6 * PACE)
         self.play(Create(curve), run_time=self.rt(budget, 0.55), rate_func=linear)
         g.add(curve)
@@ -385,10 +472,9 @@ class Lesson(Scene):
                 r.add(T(labels[i - 1], 22, col).next_to(ax, UP, buff=0).align_to(ax, LEFT))
             rows.add(r)
         rows.arrange(DOWN, buff=0.35)
-        fit(rows).move_to(UP * STAGE_Y)
+        fit(rows).move_to(C())
         rows._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         self.play(FadeIn(rows[0]), run_time=0.6 * PACE)
         each = self.rt(budget, 0.6) / max(1, len(terms))
         for r in rows[1:]:
@@ -412,10 +498,9 @@ class Lesson(Scene):
             g[0].move_to(RIGHT * (i - (len(bars) - 1) / 2) * w + UP * g[0].height / 2).shift(DOWN * STAGE_H * 0.25)
             g[1].next_to(g[0], UP, buff=0.1)
             g[2].next_to(g[0], DOWN, buff=0.15)
-        bars.move_to(UP * STAGE_Y)
+        bars.move_to(C())
         bars._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         self.play(*[GrowFromPoint(g[0], g[0].get_bottom()) for g in bars], *[FadeIn(g[2]) for g in bars], run_time=self.rt(budget, 0.4))
         self.play(*[FadeIn(g[1], shift=UP * 0.1) for g in bars], run_time=0.4 * PACE)
         self.current = bars
@@ -432,9 +517,8 @@ class Lesson(Scene):
             cols.arrange(RIGHT, buff=0.4)
         else:
             cols.arrange(DOWN, buff=0.5)
-        fit(cols).move_to(UP * STAGE_Y)
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        fit(cols).move_to(C())
+        self.clear_stage()
         self.play(FadeIn(cols[0], shift=RIGHT * 0.3), run_time=self.rt(budget, 0.2))
         self.play(FadeIn(cols[1], shift=LEFT * 0.3), run_time=self.rt(budget, 0.2))
         self.current = cols
@@ -446,11 +530,10 @@ class Lesson(Scene):
             dot = Circle(radius=0.28, color=PALETTE[i % len(PALETTE)], fill_opacity=1).add(
                 Text(str(i + 1), font_size=26, color=BG, weight=BOLD))
             rows.add(VGroup(dot, T(it, 32, INK, width=STAGE_W - 1.2)).arrange(RIGHT, buff=0.35))
-        rows.arrange(DOWN, buff=0.45, aligned_edge=LEFT).move_to(UP * STAGE_Y)
+        rows.arrange(DOWN, buff=0.45, aligned_edge=LEFT).move_to(C())
         fit(rows)
         rows._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         each = self.rt(budget, 0.75) / len(rows)
         for r in rows:
             self.play(FadeIn(r, shift=RIGHT * 0.3), run_time=max(0.3, each))
@@ -461,15 +544,14 @@ class Lesson(Scene):
         dec = 0 if target == int(target) else 1
         tracker = ValueTracker(0)
         num = always_redraw(lambda: DecimalNumber(tracker.get_value(), num_decimal_places=dec, font_size=120,
-                                                  color=ACC, group_with_commas=True).move_to(UP * (STAGE_Y + 0.6)))
+                                                  color=ACC, group_with_commas=True).move_to((C() + UP * 0.6)))
         extras = VGroup()
         if b.get("unit"):
             extras.add(T(b["unit"], 40, INK))
         if b.get("label"):
             extras.add(T(b["label"], 30, MUTED))
-        extras.arrange(DOWN, buff=0.25).move_to(UP * (STAGE_Y - 1.0))
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        extras.arrange(DOWN, buff=0.25).move_to((C() + DOWN * 1.0))
+        self.clear_stage()
         self.add(num)
         self.play(tracker.animate.set_value(target), FadeIn(extras), run_time=self.rt(budget, 0.5), rate_func=smooth)
         num.clear_updaters()
@@ -496,11 +578,10 @@ class Lesson(Scene):
                 at.next_to(d, UP, buff=0.2)
                 lab.next_to(d, DOWN, buff=0.2)
             marks.add(VGroup(d, at, lab))
-        g = VGroup(line, marks).move_to(UP * STAGE_Y)
+        g = VGroup(line, marks).move_to(C())
         fit(g)
         g._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         self.play(Create(line), run_time=0.5 * PACE)
         each = self.rt(budget, 0.7) / n
         for m in marks:
@@ -510,43 +591,16 @@ class Lesson(Scene):
 
     # ---------------------------------------------------------------- M3: keyboard, diagram, free-form
     def b_keyboard(self, b, budget):
-        """Piano keys with notes lit: intervals, chords, scales. notes: ["C4","E4","G4"]; range optional."""
-        notes = [rcp.note_to_midi(n) if isinstance(n, str) else int(n) for n in b.get("notes", [])]
-        lo, hi = [rcp.note_to_midi(n) for n in b["range"]] if b.get("range") else \
-                 (12 * (min(notes) // 12) if notes else 60, 12 * (max(notes) // 12) + 11 if notes else 71)
-        whites = [m for m in range(lo, hi + 1) if m % 12 in (0, 2, 4, 5, 7, 9, 11)]
-        ww = min(0.95, STAGE_W * 0.92 / max(7, len(whites)))
-        keys, lit, labels = VGroup(), VGroup(), VGroup()
-        pos = {}
-        for i, m in enumerate(whites):
-            k = Rectangle(width=ww, height=ww * 4.6, stroke_color=BG, stroke_width=2, fill_color=INK, fill_opacity=1)
-            k.move_to(RIGHT * (i * ww))
-            keys.add(k)
-            pos[m] = k
-        for m in range(lo, hi + 1):
-            if m % 12 in (1, 3, 6, 8, 10) and m - 1 in pos:
-                k = Rectangle(width=ww * 0.6, height=ww * 2.9, stroke_width=0, fill_color="#1C2638", fill_opacity=1)
-                z(k.move_to(pos[m - 1].get_top() + RIGHT * ww / 2 + DOWN * ww * 1.45), 2)
-                keys.add(k)
-                pos[m] = k
-        names = b.get("labels") or [None] * len(notes)
-        for j, m in enumerate(notes):
-            if m not in pos:
-                continue
-            k = pos[m]
-            col = color_at(b, j)
-            mark = Circle(radius=ww * 0.22, color=col, fill_opacity=1, stroke_width=0)
-            z(mark.move_to(k.get_bottom() + UP * ww * (0.55 if m % 12 in (0, 2, 4, 5, 7, 9, 11) else 0.5)), 3)
-            lit.add(mark)
-            txt = names[j] if j < len(names) and names[j] else rcp.midi_to_name(m)
-            labels.add(Text(str(txt), font_size=24, color=col, weight=BOLD).next_to(k, DOWN, buff=0.2))
-        group = VGroup(keys, lit, labels)
+        """Piano keys with notes lit: intervals, chords, scales. notes: ["C4","E4","G4"]; range optional.
+        Under a keyboard anchor the anchored keyboard is relit instead (same keys, new notes)."""
+        if self.akb is not None:
+            return self.relight(b, budget)
+        group, keys, lit, labels = keyboard_mob(b)
         if b.get("label"):
             group.add(T(b["label"], 30, MUTED).next_to(keys, UP, buff=0.45))
-        group = fit(group).move_to(UP * STAGE_Y)
+        group = fit(group).move_to(C())
         group._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         self.play(FadeIn(keys, shift=UP * 0.2), run_time=0.5 * PACE)
         each = self.rt(budget, 0.5) / max(1, len(lit))
         for mk, lb in zip(lit, labels):
@@ -554,6 +608,219 @@ class Lesson(Scene):
         if len(group) > 3:
             self.play(FadeIn(group[3]), run_time=0.3 * PACE)
         self.current = group
+
+    def relight(self, b, budget):
+        """A keyboard beat inside a keyboard anchor: the keys stay, the old notes go out, the new ones light up;
+        the beat area shows what the notes are (the beat's label, else their names)."""
+        keys0, lit0, labels0 = self.akb
+        g, keys, lit, labels = keyboard_mob(b, KB_RANGE)
+        g.scale(keys0.width / keys.width)
+        g.shift(keys0.get_center() - keys.get_center())
+        self.play(FadeOut(lit0), FadeOut(labels0), run_time=0.3 * PACE)
+        self.anchor_m.remove(lit0, labels0)
+        each = self.rt(budget, 0.4) / max(1, len(lit))
+        for mk, lb in zip(lit, labels):
+            self.play(GrowFromCenter(mk), FadeIn(lb, shift=UP * 0.1), run_time=max(0.2, each))
+        self.anchor_m.add(lit, labels)
+        self.akb = (keys0, lit, labels)
+        text = b.get("label") or " · ".join(str(x) for x in (b.get("labels") or b.get("notes") or []))
+        if text:
+            self.swap(fit(T(text, 44, ACC, BOLD)), self.rt(budget, 0.2))
+
+    # ---------------------------------------------------------------- anchor: one object kept on screen
+    def enter_anchor(self):
+        if self.anchor_on:
+            return
+        self.clear_stage(0.3)
+        abox, bbox = anchor_boxes(ANCHOR.get("place"))
+        set_stage(abox)
+        m = self.anchor_mob(ANCHOR)
+        set_stage(bbox)
+        if m is None:                                  # nothing to show (an icon or photo that never arrived)
+            self.anchor_on = True
+            return
+        for q in [m, *m.submobjects]:
+            if is_img(q):
+                q.set_opacity(0)
+        self.add(m)
+        self.play(*fades(m, True), run_time=0.5 * PACE)
+        self.anchor_m, self.anchor_on = m, True
+
+    def leave_anchor(self):
+        anims = fades(self.anchor_m, False) + fades(self.current, False)
+        if anims:
+            self.play(*anims, run_time=0.4 * PACE)
+        for m in (self.anchor_m, self.current):
+            if m is not None:
+                self.remove(m)
+        self.anchor_m, self.akb, self.current, self.anchor_on = None, None, None, False
+        set_stage(FULL_STAGE)
+
+    def anchor_mob(self, a):
+        """The anchored object, fitted to the anchor's box (the stage area is set to that box while building)."""
+        if a["type"] == "keyboard":
+            g, keys, lit, labels = keyboard_mob(a, KB_RANGE)
+            self.akb = (keys, lit, labels)
+            return fit(g).move_to(C())
+        if a["type"] == "icon":
+            m = icon_img(a.get("name"), STAGE_H * 0.8)
+            if m is None:
+                return None
+            g = Group(m)
+            if a.get("label"):
+                g.add(T(a["label"], 28, MUTED))
+            return fit(g.arrange(DOWN, buff=0.2)).move_to(C())
+        if a["type"] == "image":
+            return self.photo_group(a, STAGE_W, STAGE_H)
+        return None
+
+    # ---------------------------------------------------------------- pictures of real things
+    def pop_in(self, m, rt):
+        """An image (icon) grows in with a small overshoot; plain Transforms crash on OpenGL images."""
+        w0 = m.width
+        m.set_opacity(0)
+        self.add(m)
+        self.play(UpdateFromAlphaFunc(m, lambda x, a: x.set_opacity(min(1.0, max(0.0, a) * 1.5))
+                                      .scale_to_fit_width(w0 * max(0.05, 0.5 + 0.5 * a))),
+                  run_time=rt, rate_func=rate_functions.ease_out_back)
+
+    def b_icon(self, b, budget):
+        m = icon_img(b.get("name"), min(STAGE_H * 0.5, STAGE_W * 0.7))
+        if m is None:
+            return self.b_statement({"text": b.get("label") or short_text(self.seg_now), "sub": b.get("sub")}, budget)
+        texts = VGroup()
+        if b.get("label"):
+            texts.add(T(b["label"], 42, INK, BOLD))
+        if b.get("sub"):
+            texts.add(T(b["sub"], 28, ACC))
+        texts.arrange(DOWN, buff=0.2)
+        g = Group(m, texts).arrange(DOWN, buff=0.4) if len(texts) else Group(m)
+        fit(g).move_to(C())
+        self.clear_stage()
+        self.pop_in(m, self.rt(budget, 0.3))
+        if len(texts):
+            self.play(FadeIn(texts, shift=UP * 0.15), run_time=0.4 * PACE)
+        self.current = g
+
+    def b_icons(self, b, budget):
+        names = list(b.get("names") or [])[:4]
+        labels = list(b.get("labels") or [])
+        cols, imgs = [], []
+        size = min(STAGE_W / max(2, len(names)) * 0.62, STAGE_H * 0.32)
+        for i, n in enumerate(names):
+            lab = str(labels[i]) if i < len(labels) and labels[i] else ""
+            m = icon_img(n, size)
+            if m is None and not lab:
+                continue
+            col = Group(m if m is not None else T(lab, 34, INK, BOLD))
+            if m is not None and lab:
+                col.add(T(lab, 26, INK, width=STAGE_W / max(2, len(names)) * 0.95))
+            col.arrange(DOWN, buff=0.25)
+            cols.append(col)
+            imgs.append(m)
+        if not cols:
+            return self.b_statement({"text": short_text(self.seg_now)}, budget)
+        row = Group(*cols).arrange(RIGHT, buff=0.55, aligned_edge=UP)
+        arrows = VGroup()
+        if b.get("connect"):
+            for a_, b_ in zip(cols, cols[1:]):
+                arrows.add(Arrow(a_[0].get_right(), b_[0].get_left(), buff=0.12, color=MUTED, stroke_width=5,
+                                 max_tip_length_to_length_ratio=0.4))
+        g = Group(row, arrows) if len(arrows) else Group(row)
+        fit(g).move_to(C())
+        if len(arrows):                                # fit() moved the row: rebuild the arrows at the new positions
+            g.remove(arrows)
+            arrows = VGroup(*[Arrow(a_[0].get_right(), b_[0].get_left(), buff=0.12, color=MUTED, stroke_width=5,
+                                    max_tip_length_to_length_ratio=0.4) for a_, b_ in zip(cols, cols[1:])])
+            g.add(arrows)
+        self.clear_stage()
+        each = self.rt(budget, 0.7) / len(cols)
+        for i, (col, m) in enumerate(zip(cols, imgs)):
+            if i and len(arrows):
+                self.play(GrowArrow(arrows[i - 1]), run_time=0.25 * PACE)
+            if m is not None:
+                self.pop_in(m, max(0.3, each * 0.7))
+                rest = [q for q in col.submobjects if q is not m]
+                if rest:
+                    self.play(*[FadeIn(q, shift=UP * 0.1) for q in rest], run_time=max(0.2, each * 0.3))
+            else:
+                self.play(FadeIn(col), run_time=max(0.3, each))
+        self.current = g
+
+    def photo_group(self, b, w, h):
+        info = ASSETS.get("images", {}).get(b.get("query"))
+        if not info or not Path(info["path"]).exists():
+            return None
+        img = Img(info["path"])
+        img.scale_to_fit_width(w)
+        if img.height > h * 0.8:
+            img.scale_to_fit_height(h * 0.8)
+        g = Group(img)
+        if info.get("credit"):
+            word = "Photo" if SCRIPT.get("language", "en") == "en" else "Foto"
+            g.add(T(f"{word}: {info['credit']}", 18, MUTED, width=w))
+        return g.arrange(DOWN, buff=0.12).move_to(C())
+
+    def b_image(self, b, budget):
+        lab = T(b["label"], 36, INK, BOLD) if b.get("label") else None
+        g = self.photo_group(b, STAGE_W, min(STAGE_H, room()) - (lab.height + 0.3 if lab else 0))
+        if g is None:
+            if b.get("icon"):
+                return self.b_icon({"name": b["icon"], "label": b.get("label")}, budget)
+            return self.b_statement({"text": b.get("label") or short_text(self.seg_now)}, budget)
+        if lab is not None:
+            g = Group(lab, *g.submobjects).arrange(DOWN, buff=0.25).move_to(C())
+        img = next(q for q in g.submobjects if is_img(q))
+        self.clear_stage()
+        img.set_opacity(0)
+        self.add(g)
+        others = [q for q in g.submobjects if q is not img]
+        self.play(UpdateFromAlphaFunc(img, lambda x, a: x.set_opacity(a)), *[FadeIn(q) for q in others],
+                  run_time=0.6 * PACE)
+        self.current = g
+        hold = self.seg_t0 + DUR[self.seg_now["id"]] - self.renderer.time - 0.1
+        if hold > 0.5:                                 # slow push-in for the rest of the line
+            w0 = img.width
+            self.play(UpdateFromAlphaFunc(img, lambda x, a: x.scale_to_fit_width(w0 * (1 + 0.05 * a))),
+                      run_time=hold, rate_func=linear)
+
+    def overlay_slot(self, kind, w, h, label=None) -> bool:
+        """Leave a box empty for a clip the visuals stage lays over the render (overlays.py) and note where and
+        when. False when no clip was prepared for this segment (the beat then falls back to Manim)."""
+        sid = self.seg_now["id"]
+        if sid not in ASSETS.get("overlays", {}):
+            return False
+        self.clear_stage()
+        lab = T(label, 34, INK, BOLD) if label else None
+        aspect = w / h
+        h = min(h, room() - (lab.height + 0.3 if lab else 0))
+        w = min(w, h * aspect)                         # keep the clip's shape when the captions leave less room
+        centre = C() + (UP * (lab.height + 0.3) / 2 if lab else 0)
+        x0, y0 = centre[0] - w / 2, centre[1] + h / 2
+        px = config.pixel_width / config.frame_width
+        self.overlays.append({"sid": sid, "kind": kind, "t0": round(self.renderer.time, 3),
+                              "t1": round(self.seg_t0 + DUR[sid], 3),
+                              "x": round((x0 + config.frame_width / 2) * px), "y": round((config.frame_height / 2 - y0) * px),
+                              "w": round(w * px), "h": round(h * px)})
+        if lab is not None:
+            lab.move_to(centre + DOWN * (h / 2 + 0.15 + lab.height / 2))
+            self.play(FadeIn(lab, shift=UP * 0.1), run_time=0.4 * PACE)
+            self.current = lab
+        return True
+
+    def b_object(self, b, budget):
+        side = min(STAGE_W * 0.9, STAGE_H * 0.78)
+        if self.overlay_slot("object", side, side, b.get("label")):
+            return
+        if b.get("icon"):
+            return self.b_icon({"name": b["icon"], "label": b.get("label")}, budget)
+        self.b_statement({"text": b.get("label") or short_text(self.seg_now)}, budget)
+
+    def b_title(self, b, budget):
+        w = STAGE_W * 0.98
+        if self.overlay_slot("title", w, w * 0.64):
+            return
+        self.b_statement({"text": b["text"]}, budget)
 
     def b_diagram(self, b, budget):
         """Boxes joined by arrows, revealed in order: signal chains, processes. nodes: ["Mic","EQ","Compressor"]."""
@@ -575,10 +842,9 @@ class Lesson(Scene):
                                 boxes[i + 1].get_top() if flow == "down" else boxes[i + 1].get_left(),
                                 buff=0.08, color=MUTED, stroke_width=5, max_tip_length_to_length_ratio=0.35)
                           for i in range(len(boxes) - 1)])
-        group = fit(VGroup(boxes, arrows)).move_to(UP * STAGE_Y)
+        group = fit(VGroup(boxes, arrows)).move_to(C())
         group._placed = True
-        if self.current is not None:
-            self.play(FadeOut(self.current), run_time=0.4 * PACE)
+        self.clear_stage()
         each = self.rt(budget, 0.7) / max(1, len(boxes))
         for i, bx in enumerate(boxes):
             anims = [FadeIn(bx, scale=0.95)]
@@ -590,7 +856,7 @@ class Lesson(Scene):
     def b_manim(self, b, budget):
         import freeform
         m = fit(freeform.build(b["code"], globals()))
-        self.swap(m.move_to(UP * STAGE_Y), self.rt(budget, 0.3))
+        self.swap(m.move_to(C()), self.rt(budget, 0.3))
 
 NAMED = {"blue": "#6AA9FF", "red": "#FF6B6B", "green": "#4FD1A5", "yellow": "#FFD23F", "amber": "#FF9F1C",
          "orange": "#FF9F1C", "purple": "#B497FF", "white": INK, "grey": MUTED, "gray": MUTED}
@@ -605,5 +871,80 @@ def color_at(b, i):
     return PALETTE[i % len(PALETTE)]
 
 
+def notes_of(b) -> list[int]:
+    return [rcp.note_to_midi(n) if isinstance(n, str) else int(n) for n in b.get("notes", [])]
+
+
+def kb_range(beats_) -> tuple[int, int]:
+    """Whole octaves covering every note of these keyboard beats (the anchor and the beats it relights)."""
+    ns = [n for b in beats_ for n in notes_of(b)]
+    return (12 * (min(ns) // 12), 12 * (max(ns) // 12) + 11) if ns else (60, 71)
+
+
+KB_RANGE = kb_range(([ANCHOR] if ANCHOR and ANCHOR.get("type") == "keyboard" else []) +
+                    [s["visual"] for s in SEGS if s.get("id") in ANCHOR_IDS and (s.get("visual") or {}).get("type") == "keyboard"])
+
+
+def keyboard_mob(b, rng=None):
+    """(group, keys, lit, labels): piano keys with the beat's notes lit and named underneath. rng fixes the keys
+    (lowest, highest MIDI note) so an anchored keyboard keeps the same keys while its notes change."""
+    notes = notes_of(b)
+    if rng:
+        lo, hi = rng
+    elif b.get("range"):
+        lo, hi = [rcp.note_to_midi(n) for n in b["range"]]
+    else:
+        lo, hi = kb_range([b])
+    whites = [m for m in range(lo, hi + 1) if m % 12 in (0, 2, 4, 5, 7, 9, 11)]
+    ww = min(0.95, STAGE_W * 0.92 / max(7, len(whites)))
+    keys, lit, labels = VGroup(), VGroup(), VGroup()
+    pos = {}
+    for i, m in enumerate(whites):
+        k = Rectangle(width=ww, height=ww * 4.6, stroke_color=BG, stroke_width=2, fill_color=INK, fill_opacity=1)
+        k.move_to(RIGHT * (i * ww))
+        keys.add(k)
+        pos[m] = k
+    for m in range(lo, hi + 1):
+        if m % 12 in (1, 3, 6, 8, 10) and m - 1 in pos:
+            k = Rectangle(width=ww * 0.6, height=ww * 2.9, stroke_width=0, fill_color="#1C2638", fill_opacity=1)
+            z(k.move_to(pos[m - 1].get_top() + RIGHT * ww / 2 + DOWN * ww * 1.45), 2)
+            keys.add(k)
+            pos[m] = k
+    names = b.get("labels") or [None] * len(notes)
+    for j, m in enumerate(notes):
+        if m not in pos:
+            continue
+        k = pos[m]
+        col = color_at(b, j)
+        mark = Circle(radius=ww * 0.22, color=col, fill_opacity=1, stroke_width=0)
+        z(mark.move_to(k.get_bottom() + UP * ww * (0.55 if m % 12 in (0, 2, 4, 5, 7, 9, 11) else 0.5)), 3)
+        lit.add(mark)
+        txt = names[j] if j < len(names) and names[j] else rcp.midi_to_name(m)
+        labels.add(Text(str(txt), font_size=24, color=col, weight=BOLD).next_to(k, DOWN, buff=0.2))
+    return VGroup(keys, lit, labels), keys, lit, labels
+
+
+def set_stage(box):
+    """Beats lay out inside this box (width, height, centre x, centre y) until it is set again."""
+    global STAGE_W, STAGE_H, STAGE_X, STAGE_Y
+    STAGE_W, STAGE_H, STAGE_X, STAGE_Y = box
+
+
+def anchor_boxes(place=None):
+    """(anchor box, beat box): see beats.split_stage."""
+    return split_stage(place, FULL_STAGE, ORIENT == "vertical")
+
+
+def icon_img(name, height):
+    """The icon as an image (visuals/raster_icons.py made the PNG), or None when it was not fetched."""
+    info = ASSETS.get("icons", {}).get(name or "")
+    if not info or not info.get("png") or not Path(info["png"]).exists():
+        return None
+    m = Img(info["png"])
+    m.scale_to_fit_height(max(0.3, height))
+    return m
+
+
 def title_text_fallback(seg):
-    return seg.get("narration", "")[:60]
+    """A few words of the line, never the lesson title: what a broken beat shows instead."""
+    return short_text(seg) or seg.get("narration", "")[:60]

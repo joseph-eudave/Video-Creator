@@ -8,6 +8,12 @@ keys are allowed, so prompts can grow without breaking old replies.
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from visuals.beats import anchor_schema, beat_schema  # noqa: E402
+
 STR = {"type": "string"}
 STRS = {"type": "array", "items": STR}
 
@@ -19,7 +25,7 @@ SEGMENT = {
         "kind": STR,
         "narration": {"type": "string", "minLength": 1},
         "on_screen": STRS,
-        "visual": {"type": "object", "required": ["type"], "properties": {"type": STR}},
+        "visual": beat_schema(),                 # one known beat type with the fields it needs (visuals/beats.py)
         "duration_s": {"type": "number"},
         "math": {"type": "array", "items": {"type": "object", "required": ["expr"],
                                              "properties": {"expr": STR, "claim": STR, "unit": STR}}},
@@ -35,6 +41,7 @@ SCRIPT = {
         "language": STR,
         "objectives": STRS,
         "segments": {"type": "array", "minItems": 1, "items": SEGMENT},
+        "anchor": anchor_schema(),               # optional object kept on screen across segments (visuals/beats.py)
         "ui": {"type": "object"},
         "packaging": {"type": "object", "properties": {"title": STR, "description": STR, "hashtags": STRS,
                                                        "thumbnail_text": STR, "thumbnail_prompt": STR}},
@@ -86,6 +93,9 @@ INBOX_REPLY = {
 
 GUI_CHAT = {"type": "object", "required": ["reply"], "properties": {"reply": STR}}
 
+TOPIC_GUIDE = {"type": "object", "required": ["markdown"],
+               "properties": {"id": STR, "markdown": {"type": "string", "minLength": 20}}}
+
 _TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "integer": int, "number": (int, float)}
 
 
@@ -96,7 +106,31 @@ def problems(value, schema: dict, path: str = "$", limit: int = 12) -> list[str]
     return out[:limit]
 
 
+def _any_of(v, branches: list[dict], path: str, out: list[str]) -> None:
+    """anyOf: fine when one branch fits. For beats (branches told apart by "type") name the real problem:
+    an unknown type, or what the chosen type is missing."""
+    found = []
+    for b in branches:
+        bad: list[str] = []
+        _walk(v, b, path, bad)
+        if not bad:
+            return
+        found.append((b, bad))
+    kinds = [k for b, _ in found for k in b.get("properties", {}).get("type", {}).get("enum", [])]
+    if isinstance(v, dict) and kinds:
+        same = [bad for b, bad in found if v.get("type") in b.get("properties", {}).get("type", {}).get("enum", [])]
+        if same:
+            out.extend(same[0])
+        else:
+            out.append(f"{path}.type: {v.get('type')!r} is not one of {kinds}")
+        return
+    out.append(f"{path}: fits none of the allowed shapes ({found[0][1][0]})")
+
+
 def _walk(v, s: dict, path: str, out: list[str]) -> None:
+    if "anyOf" in s:
+        _any_of(v, s["anyOf"], path, out)
+        return
     t = s.get("type")
     if t:
         py = _TYPES[t]

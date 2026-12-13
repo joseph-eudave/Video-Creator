@@ -1,0 +1,345 @@
+{
+  "title": "The Inversion Circle on Piano",
+  "language": "en",
+  "objectives": [
+    "Explain that inverting a chord moves its bottom note up an octave, forming one repeating cycle."
+  ],
+  "anchor": {
+    "type": "keyboard",
+    "notes": [
+      "C4",
+      "E4",
+      "G4"
+    ],
+    "from": "s01",
+    "to": "s13",
+    "place": "top"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Move the bottom note and keep the chord.",
+      "on_screen": [
+        "C major flips to E, G, C"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E4",
+          "G4",
+          "C5"
+        ],
+        "label": "Still C major"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Start with C major: C, E and G, with C at the bottom.",
+      "on_screen": [
+        "C, E, G lit"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C4",
+          "E4",
+          "G4"
+        ],
+        "label": "Root position",
+        "labels": [
+          "C",
+          "E",
+          "G"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Lift that low C one octave, to the next C up.",
+      "on_screen": [
+        "Low C jumps to high C"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Low C",
+          "Up one octave",
+          "High C"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5,
+      "cite": "Wikipedia, Inversion (music)"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "E is now lowest. That is first inversion.",
+      "on_screen": [
+        "E, G, C lit"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E4",
+          "G4",
+          "C5"
+        ],
+        "label": "First inversion",
+        "labels": [
+          "E",
+          "G",
+          "C"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "E4",
+            "G4",
+            "C5"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "It is still C major, but it sounds different.",
+      "on_screen": [
+        "What stays and what changes"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Stays",
+          "text": "Notes C, E, G"
+        },
+        "right": {
+          "title": "Changes",
+          "text": "Bottom note and sound"
+        }
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Repeat the move: lift E, and G takes the bottom spot.",
+      "on_screen": [
+        "E moves up an octave"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Take the lowest note",
+          "Lift it one octave"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "That shape, G, C, E, is second inversion.",
+      "on_screen": [
+        "G, C, E lit"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "G4",
+          "C5",
+          "E5"
+        ],
+        "label": "Second inversion",
+        "labels": [
+          "G",
+          "C",
+          "E"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "G4",
+            "C5",
+            "E5"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Lift G, and C returns to the bottom.",
+      "on_screen": [
+        "G moves up an octave"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C5",
+          "E5",
+          "G5"
+        ],
+        "label": "C is lowest again"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "You are in root position again, one octave higher.",
+      "on_screen": [
+        "C, E, G one octave up"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "C5",
+            "E5",
+            "G5"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "This three note chord has three shapes, in one repeating circle.",
+      "on_screen": [
+        "The inversion circle"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Root",
+          "First",
+          "Second",
+          "Root again"
+        ],
+        "highlight": 3
+      },
+      "sfx": "pop",
+      "duration_s": 5
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "One use: after C major, play F major as C, F, A.",
+      "on_screen": [
+        "F major, second inversion"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C4",
+          "F4",
+          "A4"
+        ],
+        "label": "F major"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "C4",
+            "F4",
+            "A4"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "That inversion keeps your thumb on C, so your hand barely moves.",
+      "on_screen": [
+        "C holds, two notes step up"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "Lift the bottom note, and the shapes cycle back to the start.",
+      "on_screen": [
+        "The line to remember"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Same notes, new bass note"
+      },
+      "duration_s": 4
+    }
+  ],
+  "ui": {
+    "title": "The Inversion Circle"
+  },
+  "packaging": {
+    "title": "What Is a Chord Inversion on Piano?",
+    "description": "Learn how moving the bottom note up an octave creates each inversion of a C major chord. Hear how the sound changes while the chord keeps its name.",
+    "hashtags": [
+      "#PianoLessons",
+      "#MusicTheory",
+      "#ChordInversions"
+    ],
+    "thumbnail_text": "Flip Any Triad",
+    "thumbnail_prompt": "Close-up of a hand playing a three-note chord on piano keys, warm amber light, dark background"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Inversion_(music)",
+    "https://en.wikipedia.org/wiki/Chord_(music)",
+    "https://viva.pressbooks.pub/openmusictheory/chapter/inversion-and-figured-bass/"
+  ],
+  "hooks": [
+    "Move the bottom note and keep the chord.",
+    "Can you flip this chord without renaming it?",
+    "Play one chord three ways, starting now."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "tiktok: ~55s estimated, under the 60s minimum"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

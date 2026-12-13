@@ -75,5 +75,6 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
 ## Working style
 
 - Small branches and pull requests, one roadmap item each. Don't merge to main yourself.
-- Skills in `.claude/skills/` cover the common jobs (add a visual beat, add a stage, run a topic end to end,
-  licence check, debug a render, update the handoff).
+- Skills in `.claude/skills/` cover the common jobs (make an animated video end to end, add a visual beat, add a
+  stage, run a topic end to end, licence check, debug a render, update the handoff). `AGENTS.md` points other
+  agents to them.

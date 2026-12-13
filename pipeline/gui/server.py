@@ -32,10 +32,13 @@ sys.path.insert(0, str(PIPE))
 
 from core import config, jobs, proc  # noqa: E402
 
-JOBS_DIR = ROOT / ".zwork" / "jobs"
+JOBS_DIR = Path(os.environ.get("VC_GUI_JOBS") or ROOT / ".zwork" / "jobs")   # VC_GUI_JOBS: a test GUI
 _STORE: "jobs.Store | None" = None
 RUNNING: dict[str, "proc.Tree"] = {}               # job id -> its process tree, while it runs
 WAKE = threading.Event()
+CLAIM = threading.Lock()                           # held while the worker picks a job, so a reload can't race it
+STOP = threading.Event()                           # set by a reload: the worker picks no new job
+BUSY = {"job": None}                               # the job the worker is running, if any
 
 
 def store() -> "jobs.Store":
@@ -56,7 +59,11 @@ def enqueue(title: str, args: list[str]) -> str:
 def worker():
     """One job at a time, from the job table. An error in one job is logged on that job; the worker keeps going."""
     while True:
-        job = store().claim_next()
+        with CLAIM:
+            if STOP.is_set():
+                return
+            job = store().claim_next()
+            BUSY["job"] = job and job["id"]
         if not job:
             WAKE.wait(2)
             WAKE.clear()
@@ -70,6 +77,8 @@ def worker():
                     fh.write(f"\nGUI worker error: {e}\n")
             except OSError:
                 pass
+        finally:
+            BUSY["job"] = None
 
 
 def _run_job(job: dict) -> None:
@@ -138,7 +147,8 @@ def topics_state() -> list[dict]:
                     "ok": rep.get("ok"), "warnings": rep.get("warnings", []),
                     "stages": live_stages(tdir, l["id"], lang, {k: v.get("status") for k, v in rep.get("stages", {}).items()}),
                     "errors": [v.get("error", "")[:300] for v in rep.get("stages", {}).values() if v.get("status") == "failed"],
-                    "package": pkg, "checks": script.get("checks"),
+                    "package": pkg, "checks": script.get("checks"), "waiting": rep.get("waiting"),
+                    "script_approved": bool(script.get("approved")),
                     "title": (script.get("packaging") or {}).get("title") or script.get("title"),
                     "narration": [s.get("narration") for s in script.get("segments", [])],
                 }
@@ -146,6 +156,7 @@ def topics_state() -> list[dict]:
                             "variation": l.get("variation"), "langs": langs})
         spot = (tdir / "out" / "publish" / "SPOT-CHECK.md")
         out.append({"slug": tdir.name, "topic": topic.get("topic", tdir.name), "languages": topic.get("languages"),
+                    "script_review": bool(topic.get("script_review")),
                     "profiles": topic.get("profiles"), "note": topic.get("creator_note"), "lessons": lessons,
                     "report": {"ok": report.get("ok"), "finished": report.get("finished"), "minutes": report.get("minutes")},
                     "spotcheck": spot.read_text(encoding="utf-8") if spot.exists() else None})
@@ -263,7 +274,333 @@ def check_new_topic(cfg: dict, b: dict) -> list[str]:
         args += ["--series", str(b["series"])]
     if b.get("search_question"):
         args += ["--search-question", str(b["search_question"])[:200]]
+    if b.get("review_script"):
+        args += ["--review-script"]
+    if b.get("guide"):
+        from brain import topic_guides
+        gid = str(b["guide"])
+        if not topic_guides.ID_RE.match(gid) or not topic_guides.path(gid).exists():
+            raise ValueError(f"unknown topic guide '{gid}'")
+        args += ["--guide", gid]
     return args
+
+
+# ----------------------------------------------------------------------------- topic guides
+def guides_state() -> dict:
+    from brain import topic_guides
+    return {"guides": topic_guides.list_guides(), "template": topic_guides.template(), "default": topic_guides.DEFAULT}
+
+
+def guide_text(gid: str) -> dict:
+    from brain import topic_guides
+    f = topic_guides.path(gid)                                  # ValueError on a bad id
+    if not f.exists():
+        raise ValueError(f"no guide '{gid}'")
+    return {"id": gid, "markdown": f.read_text(encoding="utf-8-sig")}
+
+
+def save_guide(b: dict) -> dict:
+    """Save a guide the owner wrote or edited (the earlier version is kept in .zwork/topic-guides-kept/)."""
+    from brain import topic_guides
+    gid = str(b.get("id", "")).strip().lower()
+    p = topic_guides.save(gid, str(b.get("markdown", "")))
+    return {"ok": True, "id": gid, "path": str(p.relative_to(ROOT))}
+
+
+def draft_guide(b: dict) -> dict:
+    """The brain drafts a guide for a subject; nothing is saved until the owner presses Save."""
+    from brain import topic_guides
+    try:
+        return topic_guides.draft(config.load(), str(b.get("subject", ""))[:200], log=lambda *_: None)
+    except ValueError:
+        raise
+    except Exception as e:                                       # noqa: BLE001 - no model reachable
+        return {"error": f"no model reachable: {str(e).splitlines()[0][:200]}"}
+
+
+BRAIN_ORDERS = {
+    "claude": ["claude-cli", "claude-sdk", "cloud", "lmstudio", "ollama"],   # Claude first, local models if it fails
+    "cloud": ["claude-sdk", "cloud", "claude-cli", "lmstudio", "ollama"],    # the cloud API key first
+    "local": ["lmstudio", "claude-cli", "claude-sdk", "cloud", "ollama"],    # LM Studio first, Claude if it is off
+    "local-only": ["lmstudio", "ollama"],                                    # never leaves this PC
+}
+_OLD_ORDERS = {"claude": ["claude-cli", "claude-sdk", "lmstudio", "ollama"],     # chains saved before the cloud API
+               "local": ["lmstudio", "claude-cli", "claude-sdk", "ollama"]}
+
+
+def _brain_order(chain: list) -> str:
+    for k, v in (*BRAIN_ORDERS.items(), *_OLD_ORDERS.items()):
+        if list(chain) == v:
+            return k
+    return "claude" if chain and str(chain[0]).startswith("claude") else ("local" if chain else "claude")
+
+
+_LMS_HOST = re.compile(r"https?://(127\.0\.0\.1|localhost|\[::1\]|[\w-]+|[\w.-]+\.(local|lan|home)|192\.168\.\d+\.\d+"
+                       r"|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d{2,5})?", re.I)
+
+
+def _lmstudio_host(value) -> str:
+    """'' or the LM Studio server root on this PC or the home network ('/v1' and a missing http:// are fine)."""
+    from brain import llm
+    h = llm.normalize_lmstudio_host(value)
+    if h and not _LMS_HOST.fullmatch(h):
+        raise ValueError("LM Studio address must look like http://127.0.0.1:1234 (this PC or your home network)")
+    return h
+
+
+def _lmstudio_model(value) -> str:
+    m = str(value or "").strip()
+    if m and not re.fullmatch(r"[\w.:@/+-]{1,200}", m):
+        raise ValueError("LM Studio model id: letters, digits and . : @ / + - _ only")
+    return m
+
+
+def _cloud_fields(body: dict) -> dict:
+    """Provider, model and address of the cloud AI API as typed in Settings > Brain, checked."""
+    from core import apikeys
+    out = {}
+    if "cloud_provider" in body:
+        prov = str(body["cloud_provider"] or "").strip()
+        if prov and prov not in apikeys.PROVIDERS:
+            raise ValueError("unknown cloud provider")
+        out["provider"] = prov or None
+    if "cloud_model" in body:
+        m = str(body["cloud_model"] or "").strip()
+        if m and not re.fullmatch(r"[\w.:@/+-]{1,200}", m):
+            raise ValueError("cloud model id: letters, digits and . : @ / + - _ only")
+        out["model"] = m or None
+    if "cloud_base_url" in body:
+        u = str(body["cloud_base_url"] or "").strip().rstrip("/")
+        if u and not (re.fullmatch(r"https://[\w.-]+(:\d{2,5})?(/[\w./-]*)?", u) or _LMS_HOST.fullmatch(u.split("/v1")[0])):
+            raise ValueError("cloud API address must start with https:// (or be on this PC / your home network)")
+        out["base_url"] = u or None
+    if "cloud_api_key" in body and str(body["cloud_api_key"] or "").strip():
+        k = str(body["cloud_api_key"]).strip()
+        if not apikeys._KEY.fullmatch(k):
+            raise ValueError("that does not look like an API key (no spaces; 8 to 400 characters)")
+        out["key"] = k
+    return out
+
+
+def test_brain(backend: str, host=None, model=None, cloud: dict | None = None) -> dict:
+    """One tiny call to one backend, so the owner sees before a job whether it answers. For LM Studio and the
+    cloud API, what is typed in Settings is used even before it is saved (a typed key is used once, not stored)."""
+    from brain import llm
+    if backend not in llm.BACKENDS:
+        raise ValueError("unknown backend")
+    cfg = config.load()
+    b = llm.Brain(cfg, "planner", log=lambda *_: None)
+    if backend == "cloud":
+        c = _cloud_fields(cloud or {})
+        saved = cfg.get("brain", {}).get("cloud") or {}
+        prov = c.get("provider", saved.get("provider")) if "provider" in c else saved.get("provider")
+        if not prov:
+            return {"ok": False, "backend": "cloud", "error": "choose a cloud provider first"}
+        if prov == "anthropic":
+            backend = "claude-sdk"
+        llm.CLOUD.update(provider=prov, base_url=c.get("base_url", saved.get("base_url")),
+                         key=c.get("key"), key_for=prov if c.get("key") else None)
+        if c.get("model"):
+            b.models[backend] = c["model"]
+    if backend == "lmstudio":
+        if host is not None and _lmstudio_host(host):
+            llm.LMSTUDIO["host"] = _lmstudio_host(host)
+        if model is not None and _lmstudio_model(model):
+            b.models["lmstudio"] = _lmstudio_model(model)
+    t0 = time.time()
+    try:
+        if backend == "lmstudio":
+            models = llm.lmstudio_models()
+            if not models:
+                return {"ok": False, "backend": backend, "error": "LM Studio is running but no model is loaded"}
+        text = llm.BACKENDS[backend]('Reply with this JSON only: {"ok": true}', "You reply with JSON only.",
+                                     b.models.get(backend), 120, None)
+        ok = bool(llm.extract_json(text))
+        return {"ok": ok, "backend": backend, "seconds": round(time.time() - t0, 1),
+                "model": b.models.get(backend) or (models[0] if backend == "lmstudio" else None)}
+    except Exception as e:                                       # noqa: BLE001 - report, never crash the GUI
+        return {"ok": False, "backend": backend, "error": str(e).splitlines()[0][:300]}
+    finally:
+        llm.CLOUD.update(key=None, key_for=None)                 # a typed, unsaved key is used for this test only
+
+
+def _script_path(slug: str, lesson: str, lang: str) -> Path:
+    slug, lesson, lang = _ids(slug, lesson, lang)
+    f = ROOT / "topics" / slug / "lessons" / lesson / f"script.{lang}.json"
+    if not f.exists():
+        raise ValueError("no script for this lesson and language yet")
+    return f
+
+
+def _script_checks(slug: str, lesson: str, lang: str) -> dict:
+    from brain import writer
+    try:
+        rows = writer.check_topic(config.load(), ROOT / "topics" / slug)
+    except Exception as e:                                       # noqa: BLE001 - checks are advice, not a gate here
+        return {"ok": None, "errors": [], "warnings": [f"checks could not run: {e}"]}
+    r = next((r for r in rows if r["lesson"] == lesson and r["lang"] == lang), None) or {}
+    return {"ok": r.get("ok"), "errors": r.get("errors", []), "warnings": r.get("warnings", []), "stats": r.get("stats")}
+
+
+def script_state(slug: str, lesson: str, lang: str) -> dict:
+    from core import build
+    f = _script_path(slug, lesson, lang)
+    sc = json.loads(f.read_text(encoding="utf-8-sig"))
+    topic = _read(ROOT / "topics" / slug / "topic.json", {})
+    ap = sc.get("approved") or {}
+    hist = sorted((f.parent / "history").glob(f"script.{lang}.*.json"), reverse=True)[:10] if (f.parent / "history").exists() else []
+    return {"title": sc.get("title"), "review_required": bool(topic.get("script_review")),
+            "approved": bool(ap) and ap.get("hash") == build.script_hash(sc), "approved_at": ap.get("at"),
+            "lines": [{"id": s["id"], "narration": s.get("narration", ""), "on_screen": s.get("on_screen"),
+                       "visual": (s.get("visual") or {}).get("type")} for s in sc.get("segments", [])],
+            "checks": _script_checks(slug, lesson, lang), "history": [h.name for h in hist]}
+
+
+CLOCKS: dict = {}                                     # job id -> progress.LineClock (when each log line appeared)
+HIST = {"at": 0.0, "data": None}
+
+
+def job_progress(jid: str = "") -> dict:
+    """The "Now running" card: the running job (or the one asked for), its steps and one bar per model."""
+    from core import progress
+    jobs = store().recent(20)
+    job = next((j for j in jobs if j["id"] == jid), None) if jid else \
+        next((j for j in jobs if j["status"] in ("running", "cancelling")), None)
+    if not job:
+        return {"idle": True, "queued": sum(1 for j in jobs if j["status"] == "queued")}
+    f = Path(job["log"])
+    text = f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
+    now = time.time()
+    clock = CLOCKS.setdefault(job["id"], progress.LineClock())
+    times = clock.stamp(len(text.splitlines()), f.stat().st_mtime if f.exists() else now, now)
+    if now - HIST["at"] > 30 or HIST["data"] is None:
+        HIST.update(at=now, data=progress.history())
+    topic = progress._topic_dir([str(a) for a in job["args"]], text)
+    out = progress.summarize(job, text, times, now, HIST["data"],
+                             probe=lambda kind, **w: progress.probe(kind, topic=topic, **w))
+    out["queued"] = sum(1 for j in jobs if j["status"] == "queued")
+    for k in [k for k in CLOCKS if k not in {j["id"] for j in jobs}]:
+        CLOCKS.pop(k, None)
+    return out
+
+
+def save_script(b: dict) -> dict:
+    """The owner's edits to the spoken lines and title. The old file is kept in history/ first; approving
+    records a hash of exactly this text, so a later rewrite needs a new approval. The visuals are untouched."""
+    from core import build
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    f = _script_path(slug, lesson, lang)
+    raw = f.read_text(encoding="utf-8-sig")
+    sc = json.loads(raw)
+    lines = b.get("lines") or {}
+    if not isinstance(lines, dict):
+        raise ValueError("lines must map segment id to text")
+    ids = {s["id"] for s in sc.get("segments", [])}
+    if set(lines) - ids:
+        raise ValueError(f"unknown line(s): {', '.join(sorted(set(lines) - ids))}")
+    if b.get("approve") and not b.get("anyway"):        # a picture the renderer can't draw: ask before approving
+        from visuals import beats
+        bad = beats.check(sc.get("segments", []))
+        if bad:
+            return {"error": "not approved: some pictures can't be drawn and would show plain text instead",
+                    "visual_problems": bad, "needs_confirm": True}
+    changed = False
+    for s in sc.get("segments", []):
+        if s["id"] in lines:
+            text = re.sub(r"\s+", " ", str(lines[s["id"]])).strip()
+            if not text or len(text) > 1000:
+                raise ValueError(f"line {s['id']}: 1 to 1000 characters")
+            changed |= text != s.get("narration", "").strip()
+            s["narration"] = text
+    if b.get("title") is not None:
+        t = str(b["title"]).strip()[:200]
+        changed |= t != (sc.get("title") or "")
+        sc["title"] = t or sc.get("title")
+    if b.get("approve"):
+        sc["approved"] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "hash": build.script_hash(sc), "by": "owner (GUI)"}
+    elif changed:
+        sc.pop("approved", None)
+    if changed or b.get("approve"):
+        hist = f.parent / "history"
+        hist.mkdir(exist_ok=True)
+        (hist / f"script.{lang}.{time.strftime('%Y%m%d-%H%M%S')}.json").write_text(raw, encoding="utf-8")
+        f.write_text(json.dumps(sc, indent=2, ensure_ascii=False), encoding="utf-8")
+    out = script_state(slug, lesson, lang)
+    if b.get("approve") and b.get("build", True):
+        out["job"] = enqueue(f"Build {lesson} {lang} (script approved)",
+                             ["build", f"topics/{slug}", "--lesson", lesson, "--lang", lang])
+    return out
+
+
+def retake(b: dict) -> dict:
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    ids = [str(x) for x in (b.get("lines") or []) if re.fullmatch(r"[A-Za-z0-9_-]{1,20}", str(x))]
+    if not ids:
+        raise ValueError("pick a line to voice again")
+    return {"job": enqueue(f"Redo voice {lesson} {lang}: {', '.join(ids)}",
+                           ["retake", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--line", *ids])}
+
+
+def project_presets(cfg: dict) -> list[dict]:
+    f = cfg.get("formats", {})
+    return [dict(p, mine=False) for p in f.get("project_presets", [])] + \
+           [dict(p, mine=True) for p in f.get("project_presets_local", [])]
+
+
+def save_preset(b: dict) -> dict:
+    """Save (or delete) one of the owner's own project presets on this PC (pipeline.local.json)."""
+    cfg = config.load()
+    p = ROOT / "config" / "pipeline.local.json"
+    local = json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
+    mine = list(local.get("formats", {}).get("project_presets_local", []))
+    if b.get("delete"):
+        mine = [x for x in mine if x.get("id") != b["delete"]]
+    else:
+        label = str(b.get("label", "")).strip()[:80]
+        if not label:
+            raise ValueError("give the preset a name")
+        known = {k for k in cfg["formats"]["platform_profiles"] if not k.startswith("_") and k != "selected"}
+        lengths = {x.get("id") for x in cfg["formats"].get("gui_duration_presets", [])}
+        ready = {v["code"] for v in _voice_languages(cfg) if v["ready"]}
+        pr = {"id": "my-" + re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")[:40], "label": label,
+              "profiles": [x for x in b.get("profiles", []) if x in known],
+              "languages": [x for x in b.get("languages", []) if x in ready],
+              "length": b.get("length") if b.get("length") in lengths else "short"}
+        if not pr["profiles"] or not pr["languages"]:
+            raise ValueError("pick at least one platform and one language")
+        mine = [x for x in mine if x.get("id") != pr["id"]] + [pr]
+    local.setdefault("formats", {})["project_presets_local"] = mine
+    p.write_text(json.dumps(local, indent=2, ensure_ascii=False), encoding="utf-8")
+    return {"presets": project_presets(config.load())}
+
+
+def publish_preview() -> dict:
+    """What a Postiz run would send now: only approved packages (the publish gate is in postiz.plan)."""
+    from publish import postiz
+    items = postiz.plan(config.load())
+    return {"items": [{"package": Path(it["package"]).parent.name, "title": (it.get("pkg") or {}).get("title"),
+                       "lang": it.get("lang"), "platform": it.get("key") or it.get("platform"),
+                       "privacy": it.get("privacy"), "approved_at": (it.get("pkg") or {}).get("reviewed_at")}
+                      for it in items][:100], "count": len(items)}
+
+
+def open_folder(slug: str, lesson: str | None = None, lang: str | None = None, what: str = "out") -> dict:
+    """Open a topic's outputs (out/) or a lesson's build folder in Explorer. Only folders under topics/."""
+    if lesson:
+        slug, lesson, lang = _ids(slug, lesson, lang or "en")
+    elif not _ID.fullmatch(str(slug)):
+        raise ValueError("bad topic")
+    tdir = ROOT / "topics" / slug
+    target = {"out": tdir / "out", "topic": tdir,
+              "build": tdir / "lessons" / str(lesson) / "build" / str(lang) if lesson else None,
+              "edit": tdir / "lessons" / str(lesson) / "build" / str(lang) / "edit" if lesson else None}.get(what)
+    if target is None or not target.resolve().is_relative_to((ROOT / "topics").resolve()):
+        raise ValueError("unknown folder")
+    if not target.is_dir():
+        raise ValueError(f"{target.relative_to(ROOT)} does not exist yet")
+    if os.name == "nt":
+        os.startfile(str(target))                                # noqa: S606 - a folder under topics/, checked above
+    return {"ok": True, "opened": str(target)}
 
 
 def settings_state(cfg: dict) -> dict:
@@ -275,14 +612,37 @@ def settings_state(cfg: dict) -> dict:
         "profiles": {k: v for k, v in pp.items() if not k.startswith("_") and k != "selected"},
         "profiles_selected": pp.get("selected", []),
         "presets": f.get("gui_duration_presets", []),
+        "project_presets": project_presets(cfg),
         "music": cfg.get("engines", {}).get("music", {}).get("default"),
         "renderer": cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo"),
         "music_rel_db": cfg.get("audio", {}).get("music_rel_db", -20),
         "sfx": cfg.get("audio", {}).get("sfx", {}).get("transitions", "whoosh"),
         "pace_target": cfg.get("audio", {}).get("pace", {}).get("target_wps", {}),
         "brain_chain": cfg.get("brain", {}).get("chain", []),
+        "brain_order": _brain_order(cfg.get("brain", {}).get("chain", [])),
+        "lmstudio_model": (cfg.get("brain", {}).get("models") or {}).get("lmstudio") or "",
+        "lmstudio_host": cfg.get("brain", {}).get("lmstudio_host") or "http://127.0.0.1:1234",
+        **_cloud_state(cfg),
+        "asr_engine": cfg.get("qa", {}).get("asr_engine") or "faster-whisper",
+        "asr_model": cfg.get("audio", {}).get("voice_check", {}).get("model") or "small",
         "spot_check": cfg.get("publishing", {}).get("spot_check", {}),
     }
+
+
+ASR_ENGINES = {"faster-whisper": "faster-whisper (MIT)"}
+ASR_LOCKED = {"crisperwhisper": "CrisperWhisper: its model licence (nyra health, non-commercial) forbids use in a "
+                                "monetised channel's production, even offline; usable once a commercial licence is bought"}
+ASR_SIZES = ("tiny", "base", "small", "medium", "large-v3")
+
+
+def _cloud_state(cfg: dict) -> dict:
+    from core import apikeys
+    c = cfg.get("brain", {}).get("cloud") or {}
+    prov = c.get("provider") or ""
+    models = cfg.get("brain", {}).get("models") or {}
+    return {"cloud_provider": prov, "cloud_base_url": c.get("base_url") or "",
+            "cloud_model": (models.get("claude-sdk") if prov == "anthropic" else models.get("cloud")) or "",
+            "cloud_keys": {p: {"masked": apikeys.masked(p), "from": apikeys.source(p)} for p in apikeys.PROVIDERS}}
 
 
 def save_settings(body: dict) -> dict:
@@ -310,9 +670,39 @@ def save_settings(body: dict) -> dict:
         cfg.setdefault("engines", {}).setdefault("visuals", {}).setdefault("manim", {})["renderer"] = body["renderer"]
     if "sfx" in body and body["sfx"] in ("whoosh", "rise", "click", "pop", "impact", "none"):
         cfg.setdefault("audio", {}).setdefault("sfx", {})["transitions"] = body["sfx"]
+    if body.get("brain_order") in BRAIN_ORDERS:
+        cfg.setdefault("brain", {})["chain"] = list(BRAIN_ORDERS[body["brain_order"]])
+    if "lmstudio_model" in body:
+        m = _lmstudio_model(body["lmstudio_model"])
+        cfg.setdefault("brain", {}).setdefault("models", {})["lmstudio"] = m or None
+    if "lmstudio_host" in body:
+        h = _lmstudio_host(body["lmstudio_host"])
+        cfg.setdefault("brain", {})["lmstudio_host"] = h or None
+    cloud = _cloud_fields(body)
+    brain = cfg.setdefault("brain", {})
+    prov = cloud.get("provider", (brain.get("cloud") or {}).get("provider"))
+    if ("provider" in cloud or "base_url" in cloud) and (prov or brain.get("cloud") or cloud.get("base_url")):
+        brain["cloud"] = {"provider": prov, "base_url": cloud.get("base_url", (brain.get("cloud") or {}).get("base_url"))}
+    if "model" in cloud and prov:
+        brain.setdefault("models", {})["claude-sdk" if prov == "anthropic" else "cloud"] = cloud["model"]
+    if "key" in cloud and not prov:
+        raise ValueError("choose the cloud provider this key belongs to")
+    if "asr_engine" in body:
+        e = str(body["asr_engine"])
+        if e in ASR_LOCKED:
+            raise ValueError(ASR_LOCKED[e])
+        if e not in ASR_ENGINES:
+            raise ValueError("unknown speech recognition engine")
+        cfg.setdefault("qa", {})["asr_engine"] = e
+    if "asr_model" in body:
+        if body["asr_model"] not in ASR_SIZES:
+            raise ValueError("speech model size: " + ", ".join(ASR_SIZES))
+        cfg.setdefault("audio", {}).setdefault("voice_check", {})["model"] = body["asr_model"]
     for path in (("languages",), ("formats", "platform_profiles", "selected"), ("engines", "music", "default"),
                  ("audio", "music_rel_db"), ("audio", "sfx", "transitions"),
-                 ("engines", "visuals", "manim", "renderer")):
+                 ("engines", "visuals", "manim", "renderer"), ("brain", "chain"), ("brain", "models", "lmstudio"),
+                 ("brain", "lmstudio_host"), ("brain", "cloud"), ("brain", "models", "cloud"),
+                 ("brain", "models", "claude-sdk"), ("qa", "asr_engine"), ("audio", "voice_check", "model")):
         new, old = cfg, before
         for k in path:
             new, old = (new or {}).get(k), (old or {}).get(k)
@@ -322,6 +712,12 @@ def save_settings(body: dict) -> dict:
                 node = node.setdefault(k, {})
             node[path[-1]] = new
     p.write_text(json.dumps(local, indent=2, ensure_ascii=False), encoding="utf-8")
+    if "key" in cloud:                                        # last, once everything else passed its checks
+        from core import apikeys
+        apikeys.put(prov, cloud["key"])
+    if body.get("cloud_forget_key") and prov:
+        from core import apikeys
+        apikeys.put(prov, None)
     return settings_state(config.load())
 
 
@@ -366,7 +762,7 @@ def set_primary_thumb(slug: str, lesson: str, lang: str, name: str) -> dict:
 # requests (cross-site request forgery), and a hostile domain can point its name at 127.0.0.1 (DNS
 # rebinding). Three checks stop both: the Host header must name this machine, a POST must come from
 # this page (Origin), and it must carry the token this server put into the page when it started.
-TOKEN = secrets.token_urlsafe(32)
+TOKEN = os.environ.pop("VC_GUI_TOKEN", "") or secrets.token_urlsafe(32)   # a reload keeps the open page's token
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 
 
@@ -502,6 +898,30 @@ class Handler(BaseHTTPRequestHandler):
                                "chat": _read(CHAT_LOG, [])[-30:]})
         if u.path == "/api/backlog":
             return self._json(_read(ROOT / "data" / "backlog.json", {"candidates": []}))
+        if u.path == "/api/guides":
+            return self._json(guides_state())
+        if u.path == "/api/guide":
+            try:
+                return self._json(guide_text(parse_qs(u.query).get("id", [""])[0]))
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+        if u.path == "/api/guide_pick":
+            from brain import topic_guides
+            return self._json({"id": topic_guides.pick(parse_qs(u.query).get("topic", [""])[0][:200])})
+        if u.path == "/api/health":
+            from core import health, installers
+            return self._json({**health.run(), "installers": installers.listing()})
+        if u.path == "/api/script":
+            q = parse_qs(u.query)
+            try:
+                return self._json(script_state(q["slug"][0], q["lesson"][0], q["lang"][0]))
+            except (KeyError, ValueError) as e:
+                return self._json({"error": str(e)}, 400)
+        if u.path == "/api/publish_preview":
+            try:
+                return self._json(publish_preview())
+            except Exception as e:                               # noqa: BLE001
+                return self._json({"error": str(e)[:300], "items": [], "count": 0})
         if u.path == "/api/inbox":
             from publish import inbox
             return self._json(inbox.load())
@@ -526,6 +946,8 @@ class Handler(BaseHTTPRequestHandler):
             f = ROOT / "topics" / re.sub(r"[^a-z0-9-]", "", q.get("slug", [""])[0]) / "lessons" / \
                 re.sub(r"[^a-z0-9-]", "", q.get("lesson", [""])[0]) / "build" / re.sub(r"[^a-z]", "", q.get("lang", [""])[0]) / "logs" / f"{name}.log"
             return self._json({"text": f.read_text(encoding="utf-8", errors="replace")[-20000:] if f.exists() else ""})
+        if u.path == "/api/progress":
+            return self._json(job_progress(parse_qs(u.query).get("id", [""])[0]))
         if u.path == "/api/log":
             jid = parse_qs(u.query).get("id", [""])[0]
             job = store().get(jid)
@@ -589,6 +1011,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(open_filmcraft(str(b["slug"]), str(b["lesson"]), str(b["lang"])))
             if u.path == "/api/rebuild":
                 slug = re.sub(r"[^a-z0-9-]", "", str(b.get("slug", "")))
+                if b.get("lesson") and not _ID.fullmatch(str(b["lesson"])):
+                    raise ValueError("bad lesson")
+                from core.build import STAGES
+                if b.get("stages") and not all(s in STAGES for s in b["stages"]):
+                    raise ValueError("unknown stage")
                 args = ["build", f"topics/{slug}"] + (["--lesson", b["lesson"]] if b.get("lesson") else []) + \
                        (["--lang", b["lang"]] if re.fullmatch(r"[a-z]{2}", str(b.get("lang", ""))) else []) + \
                        (["--stage", *b["stages"]] if b.get("stages") else []) + (["--force"] if b.get("force") else [])
@@ -610,8 +1037,33 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(set_package_status(b["slug"], b["lesson"], b["lang"], b["status"], b.get("note", "")))
             if u.path == "/api/settings":
                 return self._json(save_settings(b))
+            if u.path == "/api/script":
+                return self._json(save_script(b))
+            if u.path == "/api/retake":
+                return self._json(retake(b))
+            if u.path == "/api/preset":
+                return self._json(save_preset(b))
+            if u.path == "/api/install":
+                from core import installers
+                ids = [str(i) for i in (b.get("ids") or [])][:20]
+                if not ids or any(i not in installers.INSTALLERS for i in ids):
+                    raise ValueError("unknown install")
+                ids = list(dict.fromkeys(ids))
+                return self._json({"job": enqueue("Install: " + ", ".join(ids), ["install", *ids])})
+            if u.path == "/api/reload":
+                return self._json(begin_reload(self.server))
+            if u.path == "/api/brain_test":
+                return self._json(test_brain(str(b.get("backend", "")), b.get("lmstudio_host"), b.get("lmstudio_model"),
+                                             {k: b[k] for k in ("cloud_provider", "cloud_model", "cloud_base_url",
+                                                                "cloud_api_key") if k in b}))
+            if u.path == "/api/open_folder":
+                return self._json(open_folder(str(b.get("slug", "")), b.get("lesson"), b.get("lang"), str(b.get("what", "out"))))
             if u.path == "/api/chat":
                 return self._json(chat(str(b.get("message", ""))[:4000]))
+            if u.path == "/api/guide":
+                return self._json(save_guide(b))
+            if u.path == "/api/guide_draft":
+                return self._json(draft_guide(b))
         except (ValueError, KeyError) as e:
             return self._json({"error": str(e)}, 400)
         return self._json({"error": "not found"}, 404)
@@ -632,6 +1084,36 @@ def single_instance() -> bool:
     return True
 
 
+RELOAD = threading.Event()
+
+
+def begin_reload(srv) -> dict:
+    """Restart this GUI with the newest code, settings and PATH, without closing its window: the worker stops
+    picking jobs, the server lets go of its port and lock, and main() starts a fresh copy in the same console.
+    Refused while a job runs, so nothing is cut off; queued jobs wait and the new copy runs them."""
+    with CLAIM:
+        if BUSY["job"] or RUNNING:
+            raise ValueError("a job is running; reload when it has finished, or cancel it first")
+        STOP.set()
+    RELOAD.set()
+    threading.Thread(target=lambda: (time.sleep(0.3), srv.shutdown()), daemon=True).start()
+    return {"ok": True, "reloading": True}
+
+
+def _restart(port: int) -> int:
+    """Run a fresh copy of this server in the same console and wait for it; the window keeps one GUI."""
+    if _INSTANCE:
+        _INSTANCE.release()
+    env = dict(os.environ, VC_GUI_TOKEN=TOKEN, VC_GUI_OPEN="0", VC_GUI_PORT=str(port))
+    print("reloading the GUI with the newest code, settings and tools...", flush=True)
+    child = subprocess.Popen([sys.executable, str(Path(__file__).resolve())], env=env)
+    while True:
+        try:
+            return child.wait()
+        except KeyboardInterrupt:                 # Ctrl+C reaches the child too; wait for it to stop
+            continue
+
+
 def main():
     port = int(os.environ.get("VC_GUI_PORT", "8765"))
     if not single_instance():
@@ -640,6 +1122,7 @@ def main():
             import webbrowser
             webbrowser.open(f"http://127.0.0.1:{port}")
         return
+    config.refresh_windows_path()             # jobs and the health check see installs made after Explorer started
     lost = store().recover(alive=proc.pid_alive)
     if lost:
         print(f"{len(lost)} job(s) were running when the GUI last stopped; marked interrupted")
@@ -654,6 +1137,9 @@ def main():
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
+    srv.server_close()
+    if RELOAD.is_set():
+        sys.exit(_restart(port))
 
 
 if __name__ == "__main__":

@@ -135,6 +135,34 @@ def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: f
     return out
 
 
+def scene_cues(timing: dict | None, script: dict, max_chars: int = 26, max_lines: int = 1) -> dict[str, list]:
+    """Burned-in captions for the lesson scene: per segment id, [(seconds after the segment starts, text)].
+    Same splitter as the caption files, with shorter cues (a few words) because they sit on the picture.
+    Timed by the share of characters over the take (the scene renders before any word timing exists)."""
+    by_id = {s["id"]: s for s in script.get("segments", [])}
+    if timing:
+        lead = timing.get("lead_in_s", 0.15)
+        slots = [(t["id"], t["start_s"], t["fit_s"], t["speech_s"]) for t in timing["segments"]]
+    else:                                           # rendered by hand: the script's own durations
+        lead, at, slots = 0.0, 0.0, []
+        for sg in script.get("segments", []):
+            d = float(sg.get("fit_s", sg.get("duration_s", 3)))
+            slots.append((sg["id"], at, d, d))
+            at += d
+    segs = [{"start": st + lead, "end": st + lead + speech + 0.1, "text": str(by_id[sid].get("narration", "")).strip()}
+            for sid, st, _, speech in slots if sid in by_id]
+    out: dict[str, list] = {sid: [] for sid, *_ in slots}
+    for c in cues(segs, max_chars, max_lines):
+        for sid, st, fit, _ in slots:
+            if st <= c["start"] < st + fit:
+                out[sid].append((max(0.0, c["start"] - st), c["text"]))
+                break
+    for sid in out:                                 # the first cue shows from the segment's first frame
+        if out[sid]:
+            out[sid][0] = (0.0, out[sid][0][1])
+    return out
+
+
 def _ts(t: float, sep: str) -> str:
     ms = int(round(t * 1000))
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d}{sep}{ms % 1000:03d}"

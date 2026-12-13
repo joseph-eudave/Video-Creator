@@ -43,3 +43,18 @@ def test_no_ffmpeg_anywhere_is_a_clear_error(tmp_path, monkeypatch):
 def test_a_missing_or_broken_binary_is_not_full():
     config._full_ffmpeg.cache_clear()
     assert config._full_ffmpeg("no-such-ffmpeg-here.exe") is False
+
+
+def test_full_means_a_real_test_encode_succeeds(monkeypatch):
+    import subprocess
+    seen = []
+
+    def run(cmd, **k):
+        seen.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0 if "good" in cmd[0] else 1)
+    monkeypatch.setattr(subprocess, "run", run)
+    config._full_ffmpeg.cache_clear()
+    assert config._full_ffmpeg("good-ffmpeg.exe") is True
+    assert config._full_ffmpeg("cut-ffmpeg.exe") is False
+    assert "lavfi" in seen[0] and "libx264" in seen[0]
+    config._full_ffmpeg.cache_clear()

@@ -46,6 +46,8 @@ def check(script: dict, lang: str, rules: dict, profiles: dict | None = None, st
                         f"{rules.get('max_lesson_objectives', 1)}")
 
     max_w = rules.get("max_sentence_words", 20)
+    seg_w = rules.get("max_segment_words")
+    seg_w = int(seg_w.get(lang, seg_w.get("en", 0)) if isinstance(seg_w, dict) else seg_w or 0)
     banned = [b.lower() for b in rules.get("banned_phrases", {}).get(lang, [])]
     wps = float(rules.get("narration_rate_wps", {}).get(lang, 2.6))
     full = " ".join(str(s.get("narration", "")) for s in segs)
@@ -56,6 +58,10 @@ def check(script: dict, lang: str, rules: dict, profiles: dict | None = None, st
             n = len(words(sent))
             if n > max_w:
                 errors.append(f"{sid}: sentence of {n} words (max {max_w}): {sent[:60]}…")
+        n_seg = len(words(text))
+        if seg_w and n_seg > seg_w and not s.get("demo"):
+            errors.append(f"{sid}: {n_seg} words in one segment (max {seg_w}); split it into two segments, "
+                          f"each with its own visual, so the picture changes")
         low = text.lower()
         for b in banned:
             if b in low:

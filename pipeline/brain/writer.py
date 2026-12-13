@@ -9,7 +9,7 @@ import unicodedata
 from pathlib import Path
 
 from core import config
-from . import facts, glossary, guidelines, prompts, schemas, validate, variation
+from . import facts, glossary, guidelines, prompts, schemas, topic_guides, validate, variation
 from visuals import beats, preflight
 from .llm import Brain
 from . import llm as brain_llm
@@ -101,7 +101,8 @@ def _rules():
 def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | None = None,
                audience: str | None = None, profiles: list[str] | None = None, note: str | None = None,
                languages: list[str] | None = None, target_s: int | None = None, series: str | None = None,
-               search_question: str | None = None, preset: str | None = None, log=print) -> Path:
+               search_question: str | None = None, preset: str | None = None, guide: str | None = None,
+               log=print) -> Path:
     slug = slug or slugify(text)
     tdir = config.ROOT / "topics" / slug
     if (tdir / "plan.json").exists():
@@ -109,7 +110,12 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     from . import backlog, research
     ser = backlog.load_series()
     pil = next((p for p in ser.get("pillars", []) if p["id"] == series), None)
-    topic = {"topic": text, "audience": audience or ser.get("audience") or "curious adults and teens, no prior knowledge",
+    gid = guide or topic_guides.pick(text)
+    guide_md = topic_guides.load(gid)
+    # audience: what the owner typed, else the series' (music pillars), else the topic guide's, never a music default
+    aud = audience or (pil and ser.get("audience")) or topic_guides.audience(guide_md) or \
+        "curious adults and teens, no prior knowledge"
+    topic = {"topic": text, "guide": gid, "audience": aud,
              "series": series, "series_name": pil and pil["name"], "series_angle": pil and pil.get("angle"),
              "search_question": search_question, "channel": ser.get("channel"),
              "languages": languages or ser.get("languages") or cfg.get("languages", ["en"]),
@@ -139,7 +145,8 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     if searches:
         log(f"  search demand: {len(searches)} related questions")
     topic["searches"] = searches
-    res = brain.ask_json(prompts.plan(topic, md, n_min, n_max, target, searches), prompts.SYSTEM, schemas.PLAN)
+    log(f"  topic guide: {gid}")
+    res = brain.ask_json(prompts.plan(topic, md, n_min, n_max, target, searches, guide_md), prompts.SYSTEM, schemas.PLAN)
     items = res.get("lessons", [])
     if not items:
         raise ValueError("planner returned no lessons")
@@ -162,12 +169,24 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     return tdir
 
 
+def guide_id(topic: dict) -> str:
+    """The topic's guide: the one it was planned with, else the best match for its words (older topics)."""
+    return topic.get("guide") or topic_guides.pick(topic.get("topic", ""))
+
+
+def with_guide(md: str, topic: dict) -> str:
+    """Scripting guidelines plus the topic guide: every write, revise and native prompt carries both."""
+    block = topic_guides.prompt_block(topic_guides.load(guide_id(topic)))
+    return md + ("\n\n" + block if block else "")
+
+
 PRE = {"fn": None}            # set per lesson by write_lesson: layout pre-check (visuals/preflight.py)
 
 
 def _checked(script, lang, rules, profs):
     r = validate.check(script, lang, rules, profs, strict_length=True)
-    beat_errors = beats.check(script.get("segments", []))
+    beat_errors = beats.check(script.get("segments", [])) + beats.check_anchor(script)
+    r["warnings"] = list(r.get("warnings", [])) + beats.repaired(script.get("segments", []))
     math_errors, _ = facts.check(script)
     r["errors"] += beat_errors + math_errors
     r["ok"] = r["ok"] and not beat_errors and not math_errors
@@ -179,13 +198,28 @@ def _checked(script, lang, rules, profs):
     return r
 
 
+def _repair(script: dict, lang: str, log, lossy: bool = False) -> None:
+    for note in beats.repair(script.get("segments", []), lossy=lossy):
+        log(f"  {lang}: {note}")
+
+
 def _fix_loop(brain: Brain, script: dict, lang: str, rules: dict, md: str, profs: dict, log) -> tuple[dict, dict]:
+    """Rule checks and up to MAX_REVISIONS rewrites. Beats are fixed here first where that loses nothing
+    (comparison -> compare); a beat the writer still can't get right ends as a statement, never as no picture."""
+    _repair(script, lang, log)
     result = _checked(script, lang, rules, profs)
     for n in range(MAX_REVISIONS):
         if result["ok"]:
             break
         log(f"  {lang}: {len(result['errors'])} problems, revision {n + 1}")
         script = brain.ask_json(prompts.revise(script, result["errors"], md), prompts.SYSTEM, schemas.REVISE).get("script", script)
+        _repair(script, lang, log)
+        result = _checked(script, lang, rules, profs)
+    if not result["ok"] and (beats.check(script.get("segments", [])) or beats.check_anchor(script)):
+        _repair(script, lang, log, lossy=True)
+        if beats.check_anchor(script):
+            log(f"  {lang}: anchor dropped ({'; '.join(beats.check_anchor(script))})")
+            script.pop("anchor", None)
         result = _checked(script, lang, rules, profs)
     return script, result
 
@@ -238,6 +272,7 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
     ldir = tdir / "lessons" / lesson["id"]
     ldir.mkdir(parents=True, exist_ok=True)
     rules, md = _rules()
+    md = with_guide(md, topic)
     profs = config.profiles(cfg, topic.get("profiles"))
     lo, target, hi = length_window(cfg, topic.get("profiles"))
     target = lesson.get("target_s", target)

@@ -5,7 +5,7 @@ import pytest
 
 from brain import llm, schemas, writer
 
-GOOD_SCRIPT = {"title": "Sine", "segments": [{"id": "s01", "narration": "A pure tone.", "visual": {"type": "statement"}}]}
+GOOD_SCRIPT = {"title": "Sine", "segments": [{"id": "s01", "narration": "A pure tone.", "visual": {"type": "statement", "text": "Pure tone"}}]}
 
 
 def test_schema_problems_name_the_exact_place():

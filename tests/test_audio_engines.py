@@ -411,10 +411,24 @@ def test_the_library_index_does_not_give_generated_sounds_the_owner_licence(tmp_
     (lib / "sfx" / "generated" / "pop-1.wav").write_bytes(b"RIFF")
     (lib / "sfx" / "pop-own.wav").write_bytes(b"RIFF")
     monkeypatch.setattr(sfxlib, "LIB", lib)
+    monkeypatch.setattr(sfxlib, "INDEX", tmp_path / ".zwork" / "library-index.json")   # never this PC's real index
+    monkeypatch.setattr(sfxlib, "LEGACY_INDEX", lib / "index.json")
     monkeypatch.setattr(sfxlib, "_seconds", lambda f: 1.0)
     files = {r["path"]: r for r in sfxlib.build(log=lambda *_: None)["files"]}
     assert files["sfx/generated/pop-1.wav"]["commercial_ok"] is False
     assert files["sfx/pop-own.wav"]["commercial_ok"] is True
+
+
+def test_a_stale_index_entry_whose_file_is_gone_is_never_picked(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    from sound import sfxlib
+    lib = tmp_path / "library"
+    (lib / "sfx").mkdir(parents=True)
+    (lib / "sfx" / "pop-here.wav").write_bytes(b"RIFF")
+    monkeypatch.setattr(sfxlib, "LIB", lib)
+    rec = {"kind": "sfx", "commercial_ok": True, "seconds": 0.5, "tags": ["pop"]}
+    idx = {"files": [dict(rec, path="sfx/pop-gone.wav"), dict(rec, path="sfx/pop-here.wav")]}
+    assert [r["path"] for r in sfxlib.find("pop", idx=idx)] == ["sfx/pop-here.wav"]
 
 
 # ----------------------------------------------------------------------------- lines that hear earlier lines
