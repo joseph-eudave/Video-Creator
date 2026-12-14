@@ -13,6 +13,8 @@ included. If ComfyUI is not running, the cover frame is used and our overlay dra
 
 Config (config/pipeline.json -> engines.thumbnails):
   engine        "ming-image-0.2" (MIT, default) | "minimax-h3-image" (licence gate: opt-in only)
+                | "comfy-core-t2i": config/comfy/core_t2i_api.json, core ComfyUI nodes only, any checkpoint;
+                  set its file, steps, cfg, licence and source_url in workflow_values (licence gate applies)
   comfyui_url   "http://127.0.0.1:8188"
   workflows     {"ming-image-0.2": "config/comfy/ming_image_api.json", ...}  exported from ComfyUI (Export API)
   variants      3
@@ -36,7 +38,9 @@ from engines import comfyui                                   # noqa: E402
 from visuals import thumbnail                                 # noqa: E402
 
 LICENCES = {"ming-image-0.2": {"licence": "MIT", "source_url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"},
-            "minimax-h3-image": {"licence": "minimax-h3-image-community", "source_url": "https://huggingface.co/MiniMaxAI"}}
+            "minimax-h3-image": {"licence": "minimax-h3-image-community", "source_url": "https://huggingface.co/MiniMaxAI"},
+            # core ComfyUI nodes + any checkpoint: its licence comes from engines.thumbnails.workflow_values
+            "comfy-core-t2i": {"licence": "unknown", "source_url": None}}
 DEFAULT_STYLE = ("bold clean educational illustration, one clear subject, high contrast, deep navy background, "
                  "amber and teal accents, cinematic light")
 TEXT_STYLE = ("YouTube thumbnail. Headline text, spelled exactly, with all accents: \"{text}\". Huge heavy sans-serif "
@@ -54,9 +58,18 @@ def _cfg() -> dict:
     return t
 
 
-def _licence_ok(engine: str) -> tuple[bool, str]:
+def _licence_info(engine: str, t: dict | None = None) -> dict:
+    """Fixed licence for a known model; for the generic workflow, the checkpoint's own (from config)."""
+    info = dict(LICENCES.get(engine, {"licence": "unknown", "source_url": None}))
+    vals = ((t or {}).get("workflow_values") or {}).get(engine) or {}
+    if engine == "comfy-core-t2i":
+        info.update({k: vals[k] for k in ("licence", "source_url") if vals.get(k)})
+    return info
+
+
+def _licence_ok(engine: str, t: dict | None = None) -> tuple[bool, str]:
     import licence as gate
-    lic = LICENCES.get(engine, {}).get("licence", "unknown")
+    lic = _licence_info(engine, t).get("licence") or "unknown"
     denied = gate.denied(lic) if hasattr(gate, "denied") else any(
         __import__("fnmatch").fnmatch(lic.lower(), p.lower()) for p in gate.DENY_PATTERNS)
     return (not denied), lic
@@ -74,13 +87,29 @@ def _title(pkg: dict) -> str:
     return pkg.get("thumbnail_text") or " ".join(pkg.get("title", "").split()[:5])
 
 
+def with_script_packaging(pkg_file: Path, pkg: dict) -> dict:
+    """Packages built before the thumbnail fields were copied: take thumbnail_prompt / thumbnail_text from the
+    lesson's script (packaging), which the writer always fills."""
+    if pkg.get("thumbnail_prompt") and pkg.get("thumbnail_text"):
+        return pkg
+    script = pkg_file.parents[3] / "lessons" / str(pkg.get("lesson")) / f"script.{pkg.get('language', 'en')}.json"
+    try:
+        pk = json.loads(script.read_text(encoding="utf-8")).get("packaging") or {}
+    except (OSError, ValueError):
+        return pkg
+    return {**pkg, **{k: pk[k] for k in ("thumbnail_prompt", "thumbnail_text") if pk.get(k) and not pkg.get(k)}}
+
+
 def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
     d = pkg_file.parent
     pkg = json.loads(pkg_file.read_text(encoding="utf-8"))
     if pkg.get("thumbnails") and not force:
         return pkg["thumbnails"]
+    pkg = with_script_packaging(pkg_file, pkg)
+    if not pkg.get("thumbnail_prompt"):
+        log(f"thumbnails: {d.name}: the script has no thumbnail_prompt; using the title as the subject")
     engine = t["engine"]
-    ok, lic = _licence_ok(engine)
+    ok, lic = _licence_ok(engine, t)
     if not ok:
         log(f"thumbnails: engine {engine} ({lic}) is blocked by the licence gate; using ming-image-0.2")
         engine = "ming-image-0.2"
@@ -96,7 +125,9 @@ def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
             side = "left" if i % 2 == 0 else "right"
             neg = "misspelled text, extra text, watermark, logo, blurry" if t["model_text"] else "text, letters, watermark, logo, blurry"
             vals = {"prompt": _prompt(pkg, t, t["model_text"], side), "negative": neg,
-                    "width": gw, "height": gh, "seed": random.randint(1, 2**31 - 1)}
+                    "width": gw, "height": gh, "seed": random.randint(1, 2**31 - 1),
+                    **{k: v for k, v in ((t.get("workflow_values") or {}).get(engine) or {}).items()
+                       if k not in ("licence", "source_url") and not k.startswith("_")}}
             bases += comfyui.run(t["comfyui_url"], comfyui.fill(wf, vals), raw_dir, f"{engine}_{i + 1}_")[:1]
             log(f"thumbnails: {d.name} variant {i + 1} from {engine}")
     else:
@@ -120,7 +151,7 @@ def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
     if source != "cover-frame":
         pkg.setdefault("licences", [])
         pkg["licences"] = [r for r in pkg["licences"] if r.get("engine") != engine] + [
-            {"path": "thumb_*.png", "engine": engine, "commercial_ok": True, **LICENCES[engine]}]
+            {"path": "thumb_*.png", "engine": engine, "commercial_ok": True, **_licence_info(engine, t)}]
     pkg_file.write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 

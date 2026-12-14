@@ -69,7 +69,7 @@ def pull(c, posts: list[dict], log=print) -> int:
     titles = uploads(yt)
     mine = {}
     for p in posts:
-        if p["platform"] != "youtube":
+        if not str(p["platform"]).startswith("youtube"):          # youtube (Short) and youtube_h (regular)
             continue
         vid = p.get("video_id") or titles.get((p.get("title") or "").strip().lower())
         if vid:

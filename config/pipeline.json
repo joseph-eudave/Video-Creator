@@ -399,7 +399,18 @@
       "comfyui_url": "http://127.0.0.1:8188",
       "workflows": {
         "ming-image-0.2": "config/comfy/ming_image_api.json",
-        "minimax-h3-image": "config/comfy/minimax_h3_image_api.json"
+        "minimax-h3-image": "config/comfy/minimax_h3_image_api.json",
+        "comfy-core-t2i": "config/comfy/core_t2i_api.json"
+      },
+      "workflow_values": {
+        "comfy-core-t2i": {
+          "_doc": "Template made of core ComfyUI nodes only (checkpoint, two prompts, KSampler, VAE decode, save). Put the checkpoint file name as ComfyUI lists it, and its licence and source page; the licence gate blocks 'unknown'.",
+          "checkpoint": "your-checkpoint.safetensors",
+          "steps": 30,
+          "cfg": 6.0,
+          "licence": "unknown",
+          "source_url": null
+        }
       },
       "variants": 3,
       "model_text": true,
@@ -653,7 +664,19 @@
           "20:00"
         ]
       },
-      "public_url": "https://postiz.sinwav.es"
+      "public_url": "https://postiz.sinwav.es",
+      "rate_per_hour": 28,
+      "_rate_doc": "Postiz docs say 30 requests/hour (API description) and 90/hour for creating posts on self-hosted (API_LIMIT env). 28 is safe for both; raise it if your instance allows more."
+    },
+    "privacy": {
+      "_doc": "Sent explicitly with every post so a platform default never decides. Private until the owner switches: youtube private|unlisted|public, tiktok SELF_ONLY|FOLLOWER_OF_CREATOR|MUTUAL_FOLLOW_FRIENDS|PUBLIC_TO_EVERYONE. A package.json 'privacy' object overrides per video.",
+      "youtube": "private",
+      "tiktok": "SELF_ONLY"
+    },
+    "tiktok": {
+      "duet": true,
+      "stitch": true,
+      "comment": true
     }
   },
   "analytics": {

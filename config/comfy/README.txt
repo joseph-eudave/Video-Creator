@@ -20,3 +20,11 @@ Without ComfyUI running, vc thumbs still makes thumbnails from the video's cover
 MiniMax H3 Image is blocked by the licence gate ("minimax-h3*" in pipeline\licence.py). Read its licence
 (MiniMax H3 Image Community License; local commercial use may need a licence through Comfy). If you accept it,
 delete that line and set engines.thumbnails.engine to "minimax-h3-image" in config\pipeline.json.
+
+Generic template (no export needed): config\comfy\core_t2i_api.json uses only core ComfyUI nodes
+(Load Checkpoint, two CLIP Text Encode, Empty Latent Image, KSampler, VAE Decode, Save Image) and works with
+any single-file checkpoint. To use it, set in config\pipeline.local.json -> engines.thumbnails:
+  "engine": "comfy-core-t2i",
+  "workflow_values": {"comfy-core-t2i": {"checkpoint": "<file name as ComfyUI lists it>", "steps": 30,
+                       "cfg": 6.0, "licence": "<the checkpoint's licence>", "source_url": "<its page>"}}
+The licence gate blocks it while the licence is "unknown".

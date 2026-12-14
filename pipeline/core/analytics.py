@@ -25,7 +25,7 @@ import re
 import sqlite3
 import time
 from collections import defaultdict
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import config
@@ -48,8 +48,24 @@ def db() -> sqlite3.Connection:
       CREATE TABLE IF NOT EXISTS posts (post_id TEXT PRIMARY KEY, platform TEXT, topic TEXT, lesson TEXT, lang TEXT,
         pillar TEXT, variation TEXT, title TEXT, scheduled_at TEXT, video_id TEXT);
       CREATE TABLE IF NOT EXISTS metrics (post_id TEXT, metric TEXT, day TEXT, value REAL, source TEXT,
-        fetched_at TEXT, PRIMARY KEY (post_id, metric, day, source));""")
+        fetched_at TEXT, PRIMARY KEY (post_id, metric, day, source));
+      CREATE TABLE IF NOT EXISTS aggregation (post_id TEXT, metric TEXT, agg TEXT, PRIMARY KEY (post_id, metric));""")
     return c
+
+
+def published(scheduled_at: str | None, now: datetime | None = None) -> bool:
+    """True once the post's scheduled time has passed. Compares real instants, so the channel's UTC offset in
+    scheduled_at and this PC's own time zone can differ."""
+    if not scheduled_at:
+        return True
+    try:
+        when = datetime.fromisoformat(scheduled_at.replace("Z", "+00:00"))
+    except ValueError:
+        return True
+    now = now or datetime.now(timezone.utc)
+    if when.tzinfo is None:
+        when = when.astimezone()                                # naive: this PC's local time
+    return when <= now
 
 
 def _norm(label: str) -> str:
@@ -89,7 +105,7 @@ def pull(days: int = 30, log=print) -> dict:
     from publish import postiz
     pz = cfg.get("publishing", {}).get("postiz", {})
     for p in posts:
-        if p["scheduled_at"] and p["scheduled_at"][:19] > now:
+        if not published(p["scheduled_at"]):
             continue                                          # not published yet
         try:
             data = postiz._req(pz, "GET", f"/analytics/post/{p['post_id']}?date={days}", log=lambda *_: None)
@@ -98,6 +114,8 @@ def pull(days: int = 30, log=print) -> dict:
             continue
         for series in data if isinstance(data, list) else []:
             m = _norm(series.get("label", ""))
+            c.execute("INSERT OR REPLACE INTO aggregation VALUES (?,?,?)",      # how Postiz says to total the points
+                      (p["post_id"], m, str(series.get("aggregation") or "sum")))
             for pt in series.get("data", []):
                 try:
                     c.execute("INSERT OR REPLACE INTO metrics VALUES (?,?,?,?,?,?)",
@@ -117,16 +135,19 @@ def pull(days: int = 30, log=print) -> dict:
 
 
 def _latest(c, metric: str) -> dict[str, float]:
-    """Lifetime value per post."""
+    """Lifetime value per post. Postiz labels each series with how to total it ("aggregation": sum by default,
+    average or latest); guessing from the shape counted growing daily views as a running total."""
     out, series = {}, defaultdict(list)
     for pid, day, v in c.execute("SELECT post_id, day, value FROM metrics WHERE metric=? AND source='postiz' "
                                  "ORDER BY day", (metric,)):
         series[pid].append(v)
-    for pid, vals in series.items():                          # cumulative series: last value; per-day series: sum
-        out[pid] = vals[-1] if all(b >= a for a, b in zip(vals, vals[1:])) and len(vals) > 1 else sum(vals)
+    agg = dict(c.execute("SELECT post_id, agg FROM aggregation WHERE metric=?", (metric,)).fetchall())
+    for pid, vals in series.items():
+        how = agg.get(pid, "sum")
+        out[pid] = vals[-1] if how == "latest" else (sum(vals) / len(vals) if how == "average" else sum(vals))
     for pid, v in c.execute("SELECT post_id, value FROM metrics WHERE metric=? AND source='youtube' "
-                            "AND day=(SELECT MAX(day) FROM metrics m2 WHERE m2.post_id=metrics.post_id AND m2.metric=?)",
-                            (metric, metric)):
+                            "AND day=(SELECT MAX(day) FROM metrics m2 WHERE m2.post_id=metrics.post_id "
+                            "AND m2.metric=metrics.metric AND m2.source='youtube')", (metric,)):
         out[pid] = v                                          # YouTube lifetime values win
     return out
 
