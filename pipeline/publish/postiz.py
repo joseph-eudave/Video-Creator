@@ -21,6 +21,13 @@ horizontal YouTube profile (youtube_mid, youtube_long); with "shorts" too, both 
 The API key is read from the environment variable POSTIZ_API_KEY (Postiz Settings -> Public API); it is
 never written to the project.
 
+Never twice: only one `vc publish` runs at a time on this PC (data/publish.lock, an OS lock that a crashed run
+lets go of). Before each post is sent, package.json gets a "postiz_pending" entry for it. A clear answer
+replaces it with the post id, and a clear refusal (HTTP 4xx) removes it. Anything else (a timeout, a dropped
+connection, a server error, a reply that can't be read, the run being stopped) leaves it: Postiz may have
+scheduled the post, so later runs skip it instead of posting it a second time. After checking the Postiz
+calendar, `vc publish --clear-pending` lets those posts be sent again.
+
 Per the playbook: YouTube Spanish goes in as an extra audio track on the English video (multi-language
 audio), which the API cannot do, so ES packages are not posted to YouTube; TikTok gets the AI label.
 """
@@ -52,7 +59,9 @@ PRIVACY_DEFAULT = {"youtube": "private", "tiktok": "SELF_ONLY"}
 
 
 class PostizError(RuntimeError):
-    pass
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status          # the HTTP status Postiz answered with, None when there was no answer
 
 
 # ----------------------------------------------------------------------------- http
@@ -101,8 +110,8 @@ def _req(cfg, method, path, body=None, files=None, log=print):
                 log(f"Postiz says too many requests; waiting {wait / 60:.0f} min, then trying once more")
                 time.sleep(wait)
                 continue
-            raise PostizError(f"{method} {path}: HTTP {e.code} {e.read()[:400]!r}") from e
-    raise PostizError(f"{method} {path}: still rate limited")
+            raise PostizError(f"{method} {path}: HTTP {e.code} {e.read()[:400]!r}", status=e.code) from e
+    raise PostizError(f"{method} {path}: still rate limited", status=429)
 
 
 def _retry_after(value) -> float:
@@ -125,6 +134,87 @@ def integrations(cfg, log=print) -> list[dict]:
 def upload(cfg, path: Path, log=print) -> dict:
     res = _req(cfg, "POST", "/upload", files=("file", path), log=log)
     return {"id": res.get("id"), "path": res.get("path")}
+
+
+# ----------------------------------------------------------------------------- never twice
+def _lock_path() -> Path:
+    return ROOT / "data" / "publish.lock"
+
+
+def _write_pkg(f: Path, pkg: dict) -> None:
+    """Write package.json whole or not at all, so a run stopped mid-write can't leave a broken file."""
+    tmp = f.with_name(f.name + ".tmp")
+    tmp.write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
+    for n in range(5):
+        try:
+            os.replace(tmp, f)
+            return
+        except PermissionError:                         # Windows: the GUI has the file open for a moment
+            if n == 4:
+                raise
+            time.sleep(0.2 * (n + 1))
+
+
+def _update_pkg(f: Path, change) -> dict:
+    pkg = json.loads(f.read_text(encoding="utf-8"))     # re-read: the GUI may have changed it
+    change(pkg)
+    _write_pkg(f, pkg)
+    return pkg
+
+
+def _drop_pending(pkg: dict, key: str) -> None:
+    (pkg.get("postiz_pending") or {}).pop(key, None)
+    if not pkg.get("postiz_pending"):
+        pkg.pop("postiz_pending", None)
+
+
+def _unclear(e: BaseException) -> bool:
+    """True when Postiz may have created the post anyway: no answer, a server error or an unreadable reply.
+    A 4xx answer (429 after its retry included) is a clear refusal."""
+    status = getattr(e, "status", None)
+    return not (isinstance(e, PostizError) and status is not None and 400 <= status < 500)
+
+
+def pending(root: Path | None = None) -> list[tuple[Path, str, dict]]:
+    """(package.json, post key, entry) for every post whose outcome is unknown."""
+    out = []
+    for f in sorted((root or ROOT).glob("topics/*/out/publish/*/package.json")):
+        try:
+            pkg = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        for key, entry in (pkg.get("postiz_pending") or {}).items():
+            out.append((f, key, entry))
+    return out
+
+
+def clear_pending(log=print) -> int:
+    """Forget the unknown-outcome markers, after the owner checked the Postiz calendar."""
+    items = pending()
+    if not items:
+        log("no posts with an unknown outcome")
+        return 0
+    lock = _acquire_lock(log)
+    if not lock:
+        return 3
+    try:
+        for f, key, entry in items:
+            _update_pkg(f, lambda pkg, key=key: _drop_pending(pkg, key))
+            log(f"cleared {key:9} {f.parent.name} (tried {entry.get('attempted_at', '?')}); the next run sends it")
+    finally:
+        lock.release()
+    return 0
+
+
+def _acquire_lock(log):
+    from core.proc import FileLock
+    lock = FileLock(_lock_path())
+    if not lock.acquire():
+        log("another `vc publish` is running on this PC (GUI, PUBLISH.bat or a terminal); "
+            "wait for it to finish, then try again")
+        return None
+    lock.write(json.dumps({"pid": os.getpid(), "since": time.strftime("%Y-%m-%dT%H:%M:%S")}))
+    return lock
 
 
 # ----------------------------------------------------------------------------- scheduling
@@ -239,8 +329,9 @@ def plan(cfg_all: dict) -> list[dict]:
             variants = youtube_variants(cfg_all, pkg) if platform == "youtube" else [(platform, "video")]
             if platform == "youtube" and _scheduled_before_variants(done):
                 continue                                   # already on YouTube from before the horizontal upload
+            unknown = pkg.get("postiz_pending") or {}
             for key, field in variants:
-                if key in done:
+                if key in done or key in unknown:          # unknown: Postiz may already have it
                     continue
                 out.append({"package": f, "pkg": pkg, "platform": platform, "key": key, "video_field": field,
                             "lang": lang, "integration": integ, "privacy": privacy(cfg_all, platform, pkg)})
@@ -254,13 +345,29 @@ def run(cfg_all: dict, dry_run: bool = False, log=print) -> int:
         return 2
     flags = cfg_all.get("publishing", {}).get("flags", {})
     tiktok = cfg_all.get("publishing", {}).get("tiktok", {})
+    lock = None
     if not dry_run:
-        try:                                            # packages approved before thumbnails existed
-            from publish import thumbs
-            thumbs.run(log=log)
-        except Exception as e:                          # never block scheduling on thumbnails
-            log(f"thumbnails skipped: {e}")
+        lock = _acquire_lock(log)                       # one run at a time: two would post the same videos
+        if not lock:
+            return 3
+    try:
+        if not dry_run:
+            try:                                        # packages approved before thumbnails existed
+                from publish import thumbs
+                thumbs.run(log=log)
+            except Exception as e:                      # never block scheduling on thumbnails
+                log(f"thumbnails skipped: {e}")
+        return _run(cfg_all, pz, flags, tiktok, dry_run, log)
+    finally:
+        if lock:
+            lock.release()
+
+
+def _run(cfg_all, pz, flags, tiktok, dry_run, log) -> int:
     st = _load_state()
+    for f, key, entry in pending():
+        log(f"skipped {key:9} {f.parent.name}: an earlier run got no clear answer from Postiz "
+            f"({entry.get('attempted_at', '?')}). Check the Postiz calendar, then `vc publish --clear-pending`.")
     todo = plan(cfg_all)
     if not todo:
         log("nothing to schedule (no approved packages without a Postiz post)")
@@ -297,16 +404,43 @@ def run(cfg_all: dict, dry_run: bool = False, log=print) -> int:
                                                      flags, item["privacy"], tiktok)}]}
 
         _throttle(log, int(pz.get("rate_per_hour") or RATE), reserve=False)   # wait for room before picking
-        res = _req(pz, "POST", "/posts", body=body, log=log)
-        when = picked["when"]
+        marker = {"attempted_at": time.strftime("%Y-%m-%dT%H:%M:%S"), "platform": platform,
+                  "integration": item["integration"]}
+        _update_pkg(f, lambda p: p.setdefault("postiz_pending", {}).__setitem__(key, marker))
+        try:
+            res = _req(pz, "POST", "/posts", body=body, log=log)
+            when = picked["when"]
+            post_id = (res[0].get("postId") if isinstance(res, list) and res else res.get("id") or res.get("postId")) \
+                if res else None
+        except BaseException as e:                     # a timeout, Ctrl+C, a closed GUI ... decide what is safe
+            if _unclear(e):
+                if picked.get("when"):                  # keep its slot taken, in case Postiz did schedule it
+                    marker["slot"] = picked["when"].isoformat()
+                    st["taken"].setdefault(f"{key}:{lang}", []).append(picked["when"].isoformat())
+                    _save_state(st)
+
+                marker["error"] = str(e).splitlines()[0][:300] if str(e) else type(e).__name__
+
+                def keep(p):
+                    p.setdefault("postiz_pending", {})[key] = marker
+                    p["needs_attention"] = True
+                _update_pkg(f, keep)
+                if isinstance(e, Exception):
+                    raise PostizError(
+                        f"POST /posts for '{pkg['title']}' ({key}, {lang}) got no clear answer: {e}. Postiz may have "
+                        "scheduled it, so it is skipped until you check the Postiz calendar and run "
+                        "`vc publish --clear-pending`.") from e
+                raise
+            _update_pkg(f, lambda p: _drop_pending(p, key))   # a clear refusal: nothing was created
+            raise
         log(f"{key:9} {lang}  {when:%Y-%m-%d %H:%M}  {item['privacy'] or '-':10} {pkg['title']}")
-        post_id = (res[0].get("postId") if isinstance(res, list) and res else res.get("id") or res.get("postId")) \
-            if res else None
-        pkg = json.loads(f.read_text(encoding="utf-8"))          # re-read: GUI may have changed it
-        pkg.setdefault("postiz", {})[key] = {"post": post_id, "scheduled_at": when.isoformat(), "privacy": item["privacy"],
-                                             "platform": platform}
-        pkg["status"] = "scheduled"
-        f.write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
+
+        def done(p):
+            p.setdefault("postiz", {})[key] = {"post": post_id, "scheduled_at": when.isoformat(),
+                                               "privacy": item["privacy"], "platform": platform}
+            _drop_pending(p, key)
+            p["status"] = "scheduled"
+        pkg = _update_pkg(f, done)
         st["taken"].setdefault(f"{key}:{lang}", []).append(when.isoformat())
         _save_state(st)
     if dry_run:
@@ -319,10 +453,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vc publish")
     ap.add_argument("--integrations", action="store_true", help="list connected Postiz channels")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--clear-pending", action="store_true",
+                    help="after checking the Postiz calendar: let posts with an unknown outcome be sent again")
     a = ap.parse_args(argv)
     cfg = config.load()            # pipeline.json + this PC's pipeline.local.json
     pz = cfg.get("publishing", {}).get("postiz", {})
     try:
+        if a.clear_pending:
+            return clear_pending()
         if a.integrations:
             for i in integrations(pz):
                 print(f"{i.get('identifier', i.get('providerIdentifier', '?')):12} {i.get('id')}  {i.get('name')}")
