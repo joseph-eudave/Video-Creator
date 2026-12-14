@@ -10,7 +10,7 @@ param(
   [switch]$NoPause
 )
 $ErrorActionPreference = 'Stop'
-$root    = Split-Path $PSScriptRoot -Parent                       # F:\projects\video creator
+$root    = Split-Path $PSScriptRoot -Parent                       # the project folder
 $proj    = Join-Path $root "projects\$Project"
 $out     = Join-Path $proj 'out'
 $venv    = Join-Path $PSScriptRoot '.venv'
@@ -58,8 +58,9 @@ try {
     $have = (& $py -c "import importlib.metadata as m; print(m.version('manim'))" 2>&1 | Select-Object -Last 1) -as [string]
     $ErrorActionPreference = 'Stop'
     if ($have -ne '0.22.1') { Native 'uv' @('pip', 'install', '--python', $py, 'manim==0.22.1') }
-    $exe = 'F:\projects\audio.cpp\build\windows-cuda-release\bin\audiocpp_cli.exe'
-    $model = 'F:\projects\models\Drama-3-GGUF\drama-3-backbone-8bit-experts-Q3_K_S.gguf'
+    $projects = if ($env:VC_PROJECTS) { $env:VC_PROJECTS } else { Split-Path $root -Parent }
+    $exe = Join-Path $projects 'audio.cpp\build\windows-cuda-release\bin\audiocpp_cli.exe'
+    $model = Join-Path $projects 'models\Drama-3-GGUF\drama-3-backbone-8bit-experts-Q3_K_S.gguf'
     if (-not (Test-Path $exe)) { Native 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $drama 'setup.ps1'), '-SkipDownload', '-NoPause') }
     if (-not (Test-Path $model)) { Native 'powershell' @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $drama 'download.ps1'), '-NoPause') }
     foreach ($p in @($exe, $model)) { if (-not (Test-Path $p)) { throw "still missing after setup: $p" } }

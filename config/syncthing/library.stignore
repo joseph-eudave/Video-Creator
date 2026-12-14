@@ -1,0 +1,12 @@
+// Copy to <project>\library\.stignore on both PCs before sharing the library folder in Syncthing.
+// Git owns these files; Syncthing must not touch them or SYNC FROM GITHUB stops on "local edits".
+/README.md
+/LICENCE.json
+/index.json
+/voices/*/anchor.wav
+// Rebuilt on each PC.
+/tex-cache
+// Editor and OS clutter.
+(?d)Thumbs.db
+(?d)desktop.ini
+(?d).DS_Store

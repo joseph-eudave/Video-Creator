@@ -7,9 +7,9 @@ sound for a tag and fx.generate.moss-soundeffect-v2.enabled is true:
 
 One-time setup on the Windows PC (Python 3.12; code and weights Apache-2.0, checked 2026-12-10):
 
-    git clone https://github.com/OpenMOSS/MOSS-TTS F:/projects/MOSS-TTS
-    py -3.12 -m venv F:/projects/MOSS-TTS/moss_soundeffect_v2/.venv
-    cd F:/projects/MOSS-TTS/moss_soundeffect_v2
+    git clone https://github.com/OpenMOSS/MOSS-TTS <projects>/MOSS-TTS
+    py -3.12 -m venv <projects>/MOSS-TTS/moss_soundeffect_v2/.venv
+    cd <projects>/MOSS-TTS/moss_soundeffect_v2
     .venv/Scripts/python -m pip install --extra-index-url https://download.pytorch.org/whl/cu128 -e ".[torch-cu128]"
 
 then set fx.generate.moss-soundeffect-v2.python to that python.exe and enabled to true. The first call can take

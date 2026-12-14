@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+# Only on the PC that runs Postiz (SETUP POSTIZ.bat). Asks for admin rights once.
+#   winget configure -f config\winget\postiz.dsc.yaml
+properties:
+  configurationVersion: 0.2.0
+  resources:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: docker
+      directives:
+        description: Docker Desktop (runs Postiz)
+        securityContext: elevated
+      settings:
+        id: Docker.DockerDesktop
+        source: winget
