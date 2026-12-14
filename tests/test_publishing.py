@@ -261,3 +261,93 @@ def test_the_slot_is_picked_after_the_uploads_and_the_rate_wait(cfg, tmp_path, m
     pkg = json.loads((d / "package.json").read_text())
     assert pkg["postiz"]["youtube"]["scheduled_at"].startswith("2026-12-11T18:30")
     assert pkg["postiz"]["youtube"]["platform"] == "youtube"
+
+
+# ----------------------------------------------------------------------------- never post twice
+def _one_youtube(cfg, tmp_path, monkeypatch, fake_req):
+    d = _approved_pkg(tmp_path, platforms=["shorts"])
+    monkeypatch.setattr(postiz, "ROOT", tmp_path)
+    monkeypatch.setattr(postiz, "STATE", tmp_path / "state.json")
+    monkeypatch.setattr(postiz, "_req", fake_req)
+    monkeypatch.setattr(postiz, "_throttle", lambda *a, **k: None)
+    monkeypatch.setattr(thumbs, "run", lambda **k: None)
+    c = json.loads(json.dumps(cfg))
+    c["publishing"]["postiz"]["accounts"] = {"youtube": {"en": "yt1"}}
+    return d, c
+
+
+def _poster(fail_with=None):
+    sent = []
+
+    def fake_req(pz, method, path, body=None, files=None, log=print):
+        if path == "/upload":
+            return {"id": "m", "path": "/m"}
+        sent.append(body() if callable(body) else body)
+        if fail_with:
+            raise fail_with
+        return [{"postId": "p1"}]
+    return sent, fake_req
+
+
+@pytest.mark.parametrize("err", [TimeoutError("timed out"), urllib.error.URLError("connection reset"),
+                                 postiz.PostizError("POST /posts: HTTP 502 b''", status=502),
+                                 ValueError("reply was not JSON")])
+def test_a_post_with_no_clear_answer_is_never_sent_again(cfg, tmp_path, monkeypatch, err):
+    sent, fake = _poster(err)
+    d, c = _one_youtube(cfg, tmp_path, monkeypatch, fake)
+    with pytest.raises(postiz.PostizError, match="clear-pending"):
+        postiz.run(c, log=lambda *_: None)
+    pkg = json.loads((d / "package.json").read_text())
+    assert "youtube" in pkg["postiz_pending"] and pkg["needs_attention"] and "postiz" not in pkg
+    lines = []
+    assert postiz.run(c, log=lines.append) == 0                  # second run: skipped, nothing sent
+    assert len(sent) == 1 and any("clear-pending" in x for x in lines)
+    assert postiz.plan(c) == []
+
+
+def test_clear_pending_lets_it_go_out_once_checked(cfg, tmp_path, monkeypatch):
+    sent, fake = _poster(TimeoutError("timed out"))
+    d, c = _one_youtube(cfg, tmp_path, monkeypatch, fake)
+    with pytest.raises(postiz.PostizError):
+        postiz.run(c, log=lambda *_: None)
+    assert postiz.clear_pending(log=lambda *_: None) == 0
+    assert "postiz_pending" not in json.loads((d / "package.json").read_text())
+    sent2, ok = _poster()
+    monkeypatch.setattr(postiz, "_req", ok)
+    assert postiz.run(c, log=lambda *_: None) == 0
+    pkg = json.loads((d / "package.json").read_text())
+    assert pkg["postiz"]["youtube"]["post"] == "p1" and "postiz_pending" not in pkg and len(sent2) == 1
+
+
+def test_a_clear_refusal_leaves_no_marker(cfg, tmp_path, monkeypatch):
+    sent, fake = _poster(postiz.PostizError("POST /posts: HTTP 400 b'bad'", status=400))
+    d, c = _one_youtube(cfg, tmp_path, monkeypatch, fake)
+    with pytest.raises(postiz.PostizError, match="HTTP 400"):
+        postiz.run(c, log=lambda *_: None)
+    pkg = json.loads((d / "package.json").read_text())
+    assert "postiz_pending" not in pkg and [i["key"] for i in postiz.plan(c)] == ["youtube"]
+
+
+def test_a_stopped_run_keeps_the_marker(cfg, tmp_path, monkeypatch):
+    sent, fake = _poster(KeyboardInterrupt())
+    d, c = _one_youtube(cfg, tmp_path, monkeypatch, fake)
+    with pytest.raises(KeyboardInterrupt):
+        postiz.run(c, log=lambda *_: None)
+    assert "youtube" in json.loads((d / "package.json").read_text())["postiz_pending"]
+    assert not (d / "package.json.tmp").exists()
+
+
+def test_only_one_publish_run_at_a_time(cfg, tmp_path, monkeypatch):
+    from core.proc import FileLock
+    sent, fake = _poster()
+    d, c = _one_youtube(cfg, tmp_path, monkeypatch, fake)
+    other = FileLock(tmp_path / "data" / "publish.lock")
+    assert other.acquire()                                      # another vc publish holds it
+    try:
+        lines = []
+        assert postiz.run(c, log=lines.append) == 3
+        assert sent == [] and any("another `vc publish`" in x for x in lines)
+        assert postiz.run(c, dry_run=True, log=lambda *_: None) == 0   # a preview never waits for the lock
+    finally:
+        other.release()
+    assert postiz.run(c, log=lambda *_: None) == 0 and len(sent) == 1
