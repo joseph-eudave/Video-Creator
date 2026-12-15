@@ -13,6 +13,7 @@
     python pipeline/vc.py build topics/fourier --dry-run           show what would run
     python pipeline/vc.py narrator --lang es --candidates 5        native narrator takes to pick from
     python pipeline/vc.py narrator --lang es --pick 3              make take 3 the channel narrator
+    python pipeline/vc.py sfx whoosh --takes 4                    try the sound-effect generator on one tag
 
 Exit codes: 0 ok · 1 a lesson failed · 2 usage.
 """
@@ -455,6 +456,28 @@ def cmd_library(a) -> int:
     return 0
 
 
+def cmd_sfx(a) -> int:
+    """Make a few takes of one tag with the enabled generator (Stable Audio 3, else the fallback) and print
+    where they are: for the quality check on a new PC and for trying new prompts. Same files the build uses."""
+    cfg = config.load()
+    if a.prompt:
+        g = cfg.setdefault("engines", {}).setdefault("fx", {}).setdefault("generate", {})
+        for name in [g.get("default"), g.get("fallback")]:
+            if isinstance(g.get(name), dict):
+                g[name] = {**g[name], "prompts": {**(g[name].get("prompts") or {}), a.tag: [a.prompt]}}
+    c = build.Ctx(cfg, Path("."), {}, [])
+    if not build.Sfx._generators(c):
+        print("no sound-effect generator is enabled (engines.fx.generate); see pipeline/sound/SFX_GUIDE.md")
+        return 1
+    got = build.Sfx().generate_takes(c, {a.tag: a.takes}, print, salt=a.salt)
+    paths = got.get(a.tag, [])
+    for p in paths:
+        side = json.loads(Path(p + ".licence.json").read_text(encoding="utf-8"))
+        print(f"{p}  seed {side.get('seed')}  {side.get('engine')}  \"{side.get('prompt')}\"")
+    print(json.dumps({"ok": bool(paths), "tag": a.tag, "takes": paths}))
+    return 0 if paths else 1
+
+
 def cmd_batch(a) -> int:
     from core import batch
     if a.action == "add":
@@ -631,6 +654,11 @@ def main(argv=None) -> int:
     lb.add_argument("action", choices=["index", "find"])
     lb.add_argument("tag", nargs="?")
     lb.add_argument("--kind", default="sfx")
+    sx = sub.add_parser("sfx", help="try the sound-effect generator: a few takes of one tag (pipeline/sound/SFX_GUIDE.md)")
+    sx.add_argument("tag", help="whoosh, rise, click, pop, impact, chime or any tag with a prompt")
+    sx.add_argument("--takes", type=int, default=4)
+    sx.add_argument("--prompt", help="try this prompt instead of the one in config/pipeline.json")
+    sx.add_argument("--salt", default="sfx-try", help="another word gives other seeds (each lesson uses its id)")
     ib = sub.add_parser("inbox", help="YouTube comments with drafted replies; posts only what you approved (M8)")
     ib.add_argument("action", choices=["fetch", "list", "send"])
     an = sub.add_parser("analytics", help="stats from Postiz/YouTube, weekly report, planner weights (M9)")
@@ -680,7 +708,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install}[a.cmd](a)
 
 

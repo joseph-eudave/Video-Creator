@@ -11,8 +11,8 @@
 - PR #4 `feat/phase3-formats`: word-timed .srt/.vtt captions, optional 16:9 copy (`landscape` stage),
   `vc compile` for long-form with chapters.
 - Phase 4 PR `feat/phase4-audio`: voice cache key holds the sampling (first build after merge re-voices every
-  lesson once), Qwen3-TTS fallback voice and MOSS-SoundEffect generated SFX (both Apache-2.0, both off until
-  their venvs exist: setup lines at the top of `pipeline/engines/qwen3_tts.py` and `moss_sfx.py`).
+  lesson once), Qwen3-TTS fallback voice (Apache-2.0, off until its venv exists: setup lines at the top of
+  `pipeline/engines/qwen3_tts.py`). Its MOSS-SoundEffect SFX engine was replaced by Stable Audio 3 (2026-12-16).
   Each Drama 3 line now hears the two lines before it (`engines.voice.drama3.context`, audio.cpp
   `previous_takes_file` in one `--request-sequence` session) so the tone carries over; the first build after
   merge re-voices every lesson once. To check on the Windows PC: one lesson by ear, and
@@ -153,8 +153,9 @@
 
 ## Next
 1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
-2. Owner, optional: set up the Qwen3-TTS venv, then `engines.voice.fallback = "qwen3-tts"`; set up MOSS and
-   `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
+2. Owner, optional: set up the Qwen3-TTS venv, then `engines.voice.fallback = "qwen3-tts"`.
+   Sound effects (2026-12-15): Stable Audio 3 Small-SFX is the generator (MOSS removed);
+   setup, licence and credit in `pipeline/sound/SFX_GUIDE.md` (accept the terms on Hugging Face and log in once).
 3. Owner: open one lesson's `build/<lang>/edit/lesson.otio` in Kdenlive (File > Import > OpenTimelineIO).
 4. Owner: in the GUI, start a build and press Cancel; Task Manager should show no ffmpeg/Manim/PowerShell left.
    Then start `vc gui` a second time: it should only open the browser on the first GUI.

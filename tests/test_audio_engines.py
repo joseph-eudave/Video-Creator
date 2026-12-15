@@ -1,4 +1,4 @@
-"""Phase 4: voice engines (cache key, fallback, Qwen3-TTS adapter), ACE-Step adapter, generated SFX."""
+"""Phase 4: voice engines (cache key, fallback, Qwen3-TTS adapter), ACE-Step adapter, generated SFX (Stable Audio 3)."""
 import importlib.util
 import json
 import sys
@@ -296,40 +296,102 @@ def test_acestep_bed_script_drives_the_inference_api(tmp_path, monkeypatch, caps
 
 
 # ----------------------------------------------------------------------------- generated SFX
-def sfx_ctx(tmp_path, enabled=True, python=True):
-    py = tmp_path / "moss-python.exe"
+def _wav(path, seconds=0.3, freq=440.0, sr=48000):
+    import wave
+
+    import numpy as np
+    t = np.arange(int(sr * seconds)) / sr
+    x = (0.5 * np.sin(2 * np.pi * freq * t) * np.exp(-t * 4) * 32767).astype("<i2")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(x.tobytes())
+
+
+def sfx_ctx(tmp_path, enabled=True, python=True, second=False, takes=4):
+    """Stable Audio 3 as the generator; `second` adds a made-up second engine to test the fallback path."""
+    py = tmp_path / "sa3-python.exe"
     if python:
         py.write_text("")
-    return ctx({"engines": {"fx": {"generate": {"default": "moss-soundeffect-v2", "moss-soundeffect-v2": {
-        "enabled": enabled, "python": str(py), "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
-        "licence": "apache-2.0", "source_url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0",
-        "seconds": {"default": 1.5, "rise": 2.5}, "prompts": {"rise": "a rising swell"}}}}}})
+    spy = tmp_path / "other-python.exe"
+    spy.write_text("")
+    g = {"default": "stable-audio-3-small-sfx",
+         "stable-audio-3-small-sfx": {
+             "enabled": enabled, "python": str(py), "model": "small-sfx", "steps": 8, "cfg_scale": 1.0, "takes": takes,
+             "licence": "stable-audio-community", "source_url": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+             "credit_line": "Powered by Stability AI", "credit_in_description": False,
+             "seconds": {"default": 1.5, "rise": 2.5},
+             "prompts": {"rise": ["a rising swell", "a tense riser"], "whoosh": "a soft airy whoosh"}}}
+    if second:
+        g["fallback"] = "other-sfx"
+        g["other-sfx"] = {"enabled": True, "python": str(spy), "script": "other_sfx.py", "licence": "cc0",
+                          "source_url": "https://example.org/other", "prompts": {"rise": "a rising swell"}}
+    return ctx({"engines": {"fx": {"generate": g}}})
 
 
-def test_generated_sfx_is_made_once_with_a_licence_sidecar(tmp_path, monkeypatch):
-    monkeypatch.setattr(config, "ROOT", tmp_path)
-    calls = []
-
+def fake_engine(calls, fail=None):
+    """Stands in for _stream: reads the jobs file and writes a small WAV per job (no GPU, no model)."""
     def stream(cmd, log, cwd=None, env=None):
         calls.append(cmd)
-        Path(cmd[cmd.index("--out") + 1]).write_bytes(b"RIFF")
-    monkeypatch.setattr(build, "_stream", stream)
+        if fail and Path(cmd[1]).name == fail:
+            raise RuntimeError("CUDA error: out of memory")
+        for j in json.loads(Path(cmd[cmd.index("--jobs") + 1]).read_text(encoding="utf-8")):
+            _wav(Path(j["out"]), freq=200 + j["seed"] % 900)
+    return stream
+
+
+def test_generated_sfx_takes_come_in_one_batch_with_a_licence_sidecar(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    calls = []
+    monkeypatch.setattr(build, "_stream", fake_engine(calls))
     c = sfx_ctx(tmp_path)
-    p1 = build.Sfx()._generate(c, "rise", print)
-    p2 = build.Sfx()._generate(c, "rise", print)
-    assert p1 == p2 and len(calls) == 1
+    got = build.Sfx().generate_takes(c, {"rise": 3, "whoosh": 9}, print, salt="01-x")
+    assert len(calls) == 1 and calls[0][1].endswith("sa3_sfx.py")          # one batch, model loads once
     cmd = calls[0]
-    assert cmd[1].endswith("moss_sfx.py") and cmd[cmd.index("--seconds") + 1] == "2.5"
-    side = json.loads(Path(p1 + ".licence.json").read_text(encoding="utf-8"))
-    assert side["licence"] == "apache-2.0" and side["commercial_ok"] and "rise" in side["tags"]
-    assert "library/sfx/generated/rise-" in Path(p1).as_posix()
+    assert cmd[cmd.index("--model") + 1] == "small-sfx" and cmd[cmd.index("--steps") + 1] == "8"
+    jobs = json.loads(Path(cmd[cmd.index("--jobs") + 1]).read_text(encoding="utf-8"))
+    assert len(got["rise"]) == 3 and len(got["whoosh"]) == 4                # takes cap: 4
+    assert {j["prompt"] for j in jobs if j["tag"] == "rise"} == {"a rising swell", "a tense riser"}
+    assert len({j["seed"] for j in jobs}) == len(jobs)                       # every take its own seed
+    assert all("library/sfx/generated/" in Path(p).as_posix() for p in got["rise"] + got["whoosh"])
+    side = json.loads(Path(got["rise"][0] + ".licence.json").read_text(encoding="utf-8"))
+    assert side["licence"] == "stable-audio-community" and side["commercial_ok"] and "rise" in side["tags"]
+    assert side["credit_line"] == "Powered by Stability AI" and side["attribution_required"] is False
+    assert isinstance(side["seed"], int) and side["engine"] == "stable-audio-3-small-sfx"
+    again = build.Sfx().generate_takes(c, {"rise": 3, "whoosh": 9}, print, salt="01-x")
+    assert again == got and len(calls) == 1                                  # same lesson: reused, not remade
+
+
+def test_each_lesson_gets_fresh_takes(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(build, "_stream", fake_engine([]))
+    c = sfx_ctx(tmp_path)
+    a = build.Sfx().generate_takes(c, {"whoosh": 2}, print, salt="01-a")["whoosh"]
+    b = build.Sfx().generate_takes(c, {"whoosh": 2}, print, salt="02-b")["whoosh"]
+    assert len(set(a)) == 2 and not set(a) & set(b)
+
+
+def test_a_second_engine_takes_over_only_when_one_is_set(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    calls = []
+    monkeypatch.setattr(build, "_stream", fake_engine(calls, fail="sa3_sfx.py"))
+    logs = []
+    got = build.Sfx().generate_takes(sfx_ctx(tmp_path, second=True), {"rise": 1}, logs.append, salt="y")
+    assert [Path(c[1]).name for c in calls] == ["sa3_sfx.py", "other_sfx.py"] and got["rise"]
+    assert any("stable-audio-3-small-sfx failed" in m for m in logs)
+    calls.clear()
+    assert build.Sfx().generate_takes(sfx_ctx(tmp_path), {"whoosh": 1}, print, salt="z") == {}
+    assert [Path(c[1]).name for c in calls] == ["sa3_sfx.py"]              # no fallback set: nothing else runs
+    assert [n for n, _ in build.Sfx._generators(sfx_ctx(tmp_path))] == ["stable-audio-3-small-sfx"]
 
 
 def test_sfx_generation_steps_aside_when_off_or_unset(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ROOT", tmp_path)
     monkeypatch.setattr(build, "_stream", lambda *a, **k: (_ for _ in ()).throw(AssertionError("ran")))
     assert build.Sfx()._generate(sfx_ctx(tmp_path, enabled=False), "rise", print) is None
-    assert build.Sfx()._generate(sfx_ctx(tmp_path), "whoosh", print) is None          # no prompt for the tag
+    assert build.Sfx()._generate(sfx_ctx(tmp_path), "click", print) is None           # no prompt for the tag
     assert build.Sfx()._generate(sfx_ctx(tmp_path, python=False), "rise", print) is None
     assert build.Sfx._generator(sfx_ctx(tmp_path, enabled=False)) is None
 
@@ -345,13 +407,98 @@ def test_failed_generation_falls_back_to_the_built_in_sound(tmp_path, monkeypatc
     assert any("using the built-in sound" in m for m in logs)
 
 
-def test_moss_and_qwen_are_apache_in_the_shipped_config():
+def test_stable_audio_is_the_default_sfx_generator_in_the_shipped_config():
     cfg = json.loads((ROOT / "config" / "pipeline.json").read_text(encoding="utf-8"))
     assert cfg["engines"]["voice"]["qwen3-tts"]["licence"] == "apache-2.0"
     m = cfg["engines"]["fx"]["generate"]
-    assert m["default"] == "moss-soundeffect-v2" and m["moss-soundeffect-v2"]["licence"] == "apache-2.0"
-    assert m["moss-soundeffect-v2"]["enabled"] is False          # off until the owner sets it up
+    assert m["default"] == "stable-audio-3-small-sfx" and not m.get("fallback")
+    assert not any("moss" in k.lower() for k in m)                # MOSS removed on 2026-12-16
+    sa3 = m["stable-audio-3-small-sfx"]
+    assert sa3["enabled"] is True and sa3["licence"] == "stable-audio-community"
+    assert sa3["python"].startswith("{projects}/") and sa3["model"] == "small-sfx"
+    assert sa3["credit_line"] == "Powered by Stability AI" and sa3["credit_in_description"] is False
+    assert all(t in sa3["prompts"] for t in ("whoosh", "rise", "click", "pop", "impact", "chime"))
+    assert not (ROOT / "pipeline" / "engines" / "moss_sfx.py").exists()
     assert cfg["engines"]["voice"]["fallback"] is None
+    from licence import _denied_by_class
+    assert not _denied_by_class(sa3["licence"])                   # opted in by the owner on 2026-12-06
+
+
+def _sfx_lesson(tmp_path, monkeypatch, n=9, cues=None):
+    sys.path.insert(0, str(ROOT / "pipeline"))
+    from sound import sfxlib
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(sfxlib, "LIB", tmp_path / "library")
+    monkeypatch.setattr(sfxlib, "INDEX", tmp_path / ".zwork" / "library-index.json")
+    L = lesson(tmp_path, n)
+    if cues:
+        for lang in ("en", "es"):
+            f = L.dir / f"script.{lang}.json"
+            s = json.loads(f.read_text(encoding="utf-8"))
+            for sid, cue in cues.items():
+                next(x for x in s["segments"] if x["id"] == sid)["sfx"] = cue
+            f.write_text(json.dumps(s), encoding="utf-8")
+    b = L.build_dir("en")
+    b.mkdir(parents=True, exist_ok=True)
+    (b / "timing.json").write_text(json.dumps({"segments": [
+        {"id": f"s{i:02d}", "start_s": 4.0 * (i - 1), "fit_s": 3.5} for i in range(1, n + 1)]}), encoding="utf-8")
+    return L
+
+
+def test_no_sound_file_plays_twice_in_one_video(tmp_path, monkeypatch):
+    L = _sfx_lesson(tmp_path, monkeypatch, n=9, cues={"s03": "rise", "s06": ["pop", "rise"]})
+    monkeypatch.setattr(build, "_stream", fake_engine([]))
+    c = sfx_ctx(tmp_path, takes=3)
+    c.cfg["audio"] = {"sfx": {"transitions": "whoosh", "rel_db": -14}}
+    out = build.Sfx().run(c, L, "en", print)
+    items = json.loads((L.build_dir("en") / "sfx.json").read_text(encoding="utf-8"))
+    paths = [i["path"] for i in items]
+    assert out["count"] == len(items) and len(set(paths)) == len(paths)       # every occurrence its own file
+    whooshes = [i for i in items if i["tag"] == "whoosh"]
+    assert len(whooshes) >= 5                                                 # more than the 1 generated take
+    variations = [p for p in paths if "-v" in Path(p).name]
+    assert variations and all(Path(p + ".licence.json").exists() for p in variations)
+    side = json.loads(Path(variations[0] + ".licence.json").read_text(encoding="utf-8"))
+    assert side["licence"] == "stable-audio-community" and side["variation_of"]
+    assert {i["tag"] for i in items} == {"whoosh", "rise", "pop"}             # pop: built-in sound
+
+
+def test_variety_off_keeps_one_sound_per_tag(tmp_path, monkeypatch):
+    L = _sfx_lesson(tmp_path, monkeypatch, n=6)
+    monkeypatch.setattr(build, "_stream", fake_engine([]))
+    c = sfx_ctx(tmp_path)
+    c.cfg["audio"] = {"sfx": {"transitions": "whoosh", "variety": False}}
+    build.Sfx().run(c, L, "en", print)
+    items = json.loads((L.build_dir("en") / "sfx.json").read_text(encoding="utf-8"))
+    assert len(items) == 5 and len({i["path"] for i in items}) == 1
+
+
+def test_without_any_generator_the_built_in_whoosh_still_varies(tmp_path, monkeypatch):
+    L = _sfx_lesson(tmp_path, monkeypatch, n=8)
+    monkeypatch.setattr(build, "_stream", lambda *a, **k: (_ for _ in ()).throw(AssertionError("ran")))
+    c = sfx_ctx(tmp_path, enabled=False)
+    build.Sfx().run(c, L, "en", print)
+    items = json.loads((L.build_dir("en") / "sfx.json").read_text(encoding="utf-8"))
+    assert len(items) == 7 and len({i["path"] for i in items}) == 7
+    assert all("/library/" not in Path(i["path"]).as_posix() for i in items)
+
+
+def test_library_sounds_join_the_pool_and_their_variations_keep_the_library_licence(tmp_path, monkeypatch):
+    L = _sfx_lesson(tmp_path, monkeypatch, n=7)
+    lib = tmp_path / "library"
+    _wav(lib / "sfx" / "whooshes" / "air-01.wav", freq=300)
+    (lib / "LICENCE.json").write_text(json.dumps({"licence": "cc0", "commercial_ok": True,
+                                                  "source_url": "https://example.org/pack"}), encoding="utf-8")
+    monkeypatch.setattr(build, "_stream", lambda *a, **k: (_ for _ in ()).throw(AssertionError("ran")))
+    c = sfx_ctx(tmp_path, enabled=False)
+    c.cfg["audio"] = {"sfx": {"transitions": "whoosh"}}
+    build.Sfx().run(c, L, "en", print)
+    items = json.loads((L.build_dir("en") / "sfx.json").read_text(encoding="utf-8"))
+    paths = [i["path"] for i in items]
+    assert len(set(paths)) == len(paths) == 6
+    assert any(p.endswith("air-01.wav") for p in paths)
+    var = [p for p in paths if "-v" in Path(p).name and Path(p + ".licence.json").exists()]
+    assert var and json.loads(Path(var[0] + ".licence.json").read_text(encoding="utf-8"))["licence"] == "cc0"
 
 
 def _licence_records(tmp_path, monkeypatch, sfx_paths):
@@ -382,7 +529,7 @@ def test_a_generated_sound_without_its_licence_file_fails_the_gate(tmp_path, mon
     from licence import _denied_by_class
     assert _denied_by_class(r["licence"])
     gen.with_name(gen.name + ".licence.json").write_text(json.dumps(
-        {"licence": "apache-2.0", "commercial_ok": True, "source_url": "https://example.org/moss"}), encoding="utf-8")
+        {"licence": "apache-2.0", "commercial_ok": True, "source_url": "https://example.org/generator"}), encoding="utf-8")
     r = _licence_records(tmp_path, monkeypatch, [str(gen)])[str(gen)]
     assert r["commercial_ok"] is True and r["licence"] == "apache-2.0"
 
@@ -390,15 +537,11 @@ def test_a_generated_sound_without_its_licence_file_fails_the_gate(tmp_path, mon
 def test_a_generated_sound_whose_licence_file_is_lost_is_made_again(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ROOT", tmp_path)
     calls = []
-
-    def stream(cmd, log, cwd=None, env=None):
-        calls.append(cmd)
-        Path(cmd[cmd.index("--out") + 1]).write_bytes(b"RIFF")
-    monkeypatch.setattr(build, "_stream", stream)
+    monkeypatch.setattr(build, "_stream", fake_engine(calls))
     c = sfx_ctx(tmp_path)
-    p = Path(build.Sfx()._generate(c, "rise", print))
+    p = Path(build.Sfx()._generate(c, "rise", print, salt="01-x"))
     Path(str(p) + ".licence.json").unlink()
-    assert Path(build.Sfx()._generate(c, "rise", print)) == p and len(calls) == 2
+    assert Path(build.Sfx()._generate(c, "rise", print, salt="01-x")) == p and len(calls) == 2
     assert Path(str(p) + ".licence.json").exists()
 
 

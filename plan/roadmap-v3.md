@@ -42,7 +42,7 @@ tool before building one; check its licence (monetised channel); nothing publish
 ## Phase 4: audio
 - [x] TTS fallback adapter (Qwen3-TTS or VoxCPM2) behind the Drama 3 interface: Qwen3-TTS (Apache-2.0), off until set up
 - [x] Voice cache key includes sampling settings
-- [x] ACE-Step adapter test; SFX engine (MOSS-SoundEffect) with licence check: Apache-2.0, off until set up
+- [x] ACE-Step adapter test; SFX engine with licence check (MOSS-SoundEffect, replaced by Stable Audio 3 Small-SFX on 2026-12-16)
 
 ## Phase 5: editing
 - [x] OpenTimelineIO export so Kdenlive (26.04) can open the edit: edit/lesson.otio every build

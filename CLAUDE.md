@@ -34,10 +34,11 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
   for the content-hash cache in `.stamps`) and `run()`. GPU stages take `.zwork/gpu.lock`.
 - Audio engines: voice uses `engines.voice.default` (Drama 3); if it fails and `engines.voice.fallback` is set
   (Qwen3-TTS), that engine re-voices the whole lesson, so a video never mixes two voices, and retakes stay on it.
-  Heavy models (Qwen3-TTS, ACE-Step, MOSS-SoundEffect) run in their own venvs through a script in
-  `pipeline/engines/`; the stage only builds the command. SFX: library first, then a generated sound (when
-  `engines.fx.generate` is enabled; cached in `library/sfx/generated` with a `.licence.json` sidecar), then the
-  procedural one-shots in `sound/sfx.py`.
+  Heavy models (Qwen3-TTS, ACE-Step, Stable Audio 3) run in their own venvs through a script in
+  `pipeline/engines/`; the stage only builds the command. SFX (`pipeline/sound/SFX_GUIDE.md`): a pool per tag of
+  library files and generated takes (`engines.fx.generate`: Stable Audio 3 Small-SFX; fresh seeds
+  per lesson, cached in `library/sfx/generated` with a `.licence.json` sidecar), else the procedural one-shots in
+  `sound/sfx.py`; every occurrence its own file (`sound/variety.py` adds small variations when the pool runs out).
 - Edit stage: `timeline.json` -> `edit/lesson.otio` (`core/otio_export.py`, plain OTIO JSON, opens in Kdenlive
   25.04+) and FilmCraft `.fcproj` (`engines/filmcraft.py`; command ids in `config/filmcraft-commands.json`).
 - Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
