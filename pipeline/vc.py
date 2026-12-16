@@ -553,6 +553,72 @@ def cmd_thumbs(a) -> int:
     return thumbs.run(a.topic, a.force, a.engine)
 
 
+def cmd_review(a) -> int:
+    """Scored review loop (pipeline/review/REVIEW_GUIDE.md)."""
+    from review import loop, rubric
+    rv = config.load().get("review", {})
+    if a.action == "prepare":
+        cfg = config.load()
+        res = loop.prepare(config.ffmpeg(cfg), Path(a.path), Path(a.out) if a.out else None,
+                           Path(a.visuals_log) if a.visuals_log else None, rv)
+    else:
+        if not a.scores:
+            print("vc review score <review dir> <scores.json>")
+            return 2
+        rubric.PASS_SCORE = int(rv.get("pass_score", rubric.PASS_SCORE))
+        res = loop.score(Path(a.path), json.loads(Path(a.scores).read_text(encoding="utf-8-sig")), a.reviewer,
+                         int(rv.get("max_rounds", rubric.MAX_ROUNDS)))
+    print(json.dumps(res, indent=1, ensure_ascii=False))
+    return 0 if a.action == "prepare" or res.get("passed") else 1
+
+
+def cmd_facts(a) -> int:
+    """Fact list gate for one lesson (pipeline/brain/FACTLIST_GUIDE.md)."""
+    from brain import factlist
+    d = Path(a.lesson)
+    if a.draft:
+        script = json.loads((d / f"script.{a.lang}.json").read_text(encoding="utf-8-sig"))
+        out = d / "factlist.json"
+        if out.exists():
+            print(f"{out} already exists; not overwritten. Draft printed below.")
+            print(json.dumps(factlist.draft(script, a.lang), indent=1, ensure_ascii=False))
+            return 0
+        out.write_text(json.dumps(factlist.draft(script, a.lang), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {out}: fill source, quote and read_on for each fact, then run vc facts {d} --lang {a.lang}")
+        return 0
+    res = factlist.gate(d, a.lang)
+    for e in res["errors"]:
+        print(f"error: {e}")
+    print(f"{'OK' if res['ok'] else 'FAIL'}: {len(res['used'])} facts used" +
+          (f"; sources in {d / f'sources.{a.lang}.md'}" if res["has_factlist"] else "; no factlist.json (vc facts --draft)"))
+    return 0 if res["ok"] else 1
+
+
+def cmd_words(a) -> int:
+    """Word timeline of a built lesson and the time of every on_word cue (core/wordline.py)."""
+    from core import wordline
+    d = Path(a.lesson)
+    b = d / "build" / a.lang
+    script = json.loads((d / f"script.{a.lang}.json").read_text(encoding="utf-8-sig"))
+    errs = wordline.check_script(script)
+    timing_f = b / "timing.json"
+    if not timing_f.exists():
+        for e in errs:
+            print(f"error: {e}")
+        print("no timing.json yet: build the voice, pace and timing stages first")
+        return 1 if errs else 0
+    timing = json.loads(timing_f.read_text(encoding="utf-8"))
+    wavs = {s["id"]: b / "voice" / f"{s['id']}.wav" for s in script["segments"]}     # the paced takes
+    tl = wordline.ensure(b, script, timing, wavs, a.lang, use_asr=not a.no_asr)
+    e2, placed = wordline.check_built(script, tl)
+    for c in placed:
+        print(f"{c['segment']} {c['kind']:6s} '{c['word']}' at {c['at_s']:.2f} s ({'/'.join(c['sources'])})")
+    for e in errs + e2:
+        print(f"error: {e}")
+    print(f"words.json: {len(tl['words'])} words ({tl['engine']}) in {b / 'words.json'}")
+    return 0 if not (errs or e2) else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vc", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--local", action="store_true",
@@ -704,12 +770,28 @@ def main(argv=None) -> int:
     ev.add_argument("--lesson", nargs="+", help="golden lesson ids, e.g. g01-octave")
     c = sub.add_parser("check", help="run the script rules on every lesson")
     c.add_argument("topic")
+    rv = sub.add_parser("review", help="scored review loop: sheets + checks, then record scores (review/REVIEW_GUIDE.md)")
+    rv.add_argument("action", choices=["prepare", "score"])
+    rv.add_argument("path", help="prepare: the video (master.mp4); score: its review folder")
+    rv.add_argument("scores", nargs="?", help="score: the reviewer's JSON score card")
+    rv.add_argument("--out")
+    rv.add_argument("--visuals-log")
+    rv.add_argument("--reviewer", default="")
+    fc = sub.add_parser("facts", help="fact list gate for one lesson (brain/FACTLIST_GUIDE.md)")
+    fc.add_argument("lesson", help="the lesson folder (topics/<topic>/lessons/<id>)")
+    fc.add_argument("--lang", default="en")
+    fc.add_argument("--draft", action="store_true", help="write factlist.json with every number to source")
+    wd = sub.add_parser("words", help="word timeline and on_word cue times of a built lesson")
+    wd.add_argument("lesson")
+    wd.add_argument("--lang", default="en")
+    wd.add_argument("--no-asr", action="store_true", help="place words by line length only")
     a = ap.parse_args(argv)
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
             "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
-            "retake": cmd_retake, "health": cmd_health, "install": cmd_install}[a.cmd](a)
+            "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
+            "review": cmd_review, "facts": cmd_facts, "words": cmd_words}[a.cmd](a)
 
 
 if __name__ == "__main__":

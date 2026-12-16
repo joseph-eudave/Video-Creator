@@ -8,6 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from visuals.beats import DSL_DOC, REQUIRED  # noqa: E402
+from visuals.house_rules import RULES_DOC  # noqa: E402
+from core.wordline import CUE_DOC  # noqa: E402
 
 BEAT_TYPES = ", ".join(REQUIRED)
 
@@ -87,6 +89,8 @@ Then write the script: segment s01 starts with the chosen hook; each segment is 
 
 VISUALS. {VISUAL_RULE}
 {DSL_DOC}
+{RULES_DOC}
+{CUE_DOC}
 Narration is spoken by a voice model: spell symbols and numbers as words, no parentheses, no abbreviations, no exclamation marks.
 MATHS: every number you derive from a formula (decibels, frequencies, ratios, octaves, wavelengths) also goes in that segment's "math" list with a plain formula, e.g. {{"claim": "doubling the amplitude adds about six decibels", "expr": "20*log10(2)", "value": 6, "unit": "dB"}}. Allowed in expr: numbers, + - * / ** , sqrt log log10 log2 exp sin cos tan pi, c_sound (343 m/s). The checker recomputes every expr.
 

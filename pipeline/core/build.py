@@ -702,7 +702,7 @@ class Sfx(Stage):
         idx = sfxlib.INDEX
         gens = [[n, {k: v for k, v in e.items() if not k.startswith("_")}] for n, e in self._generators(ctx)]
         return {"sfx": self._sfx_cfg(ctx), "cues": cues, "library": idx.stat().st_mtime if idx.exists() else 0,
-                "generate": gens or None}, [b / "timing.json"], [b / "sfx.json"]
+                "generate": gens or None}, [b / "timing.json", *_sfx_timing_inputs(L, lang, cues)], [b / "sfx.json"]
 
     @staticmethod
     def generated_path(engine: str, tag: str, prompt: str, seconds: float, seed: int | None = None) -> Path:
@@ -872,8 +872,11 @@ class Sfx(Stage):
                 t = timing[sid]
                 at = t["start_s"] + 0.05 if c.get("at", "start") == "start" else \
                     (t["start_s"] + t.get("fit_s", 0) * 0.5 if c.get("at") == "middle" else t["start_s"] + t.get("fit_s", 0) - 0.4)
+                if c.get("on_word"):                             # on the spoken word (core/wordline.py)
+                    w = _word_time(ctx, L, lang, sid, c, log)
+                    at = at if w is None else w - 0.03
                 occ.append({"tag": tag, "at_s": round(max(0.0, at), 3), "rel_db": float(c.get("rel_db", rel + 3)),
-                            "why": f"cue {sid}"})
+                            "why": f"cue {sid}", "on_word": c.get("on_word")})
         counts: dict[str, int] = {}
         for o in occ:
             counts[o["tag"]] = counts.get(o["tag"], 0) + 1
@@ -882,6 +885,7 @@ class Sfx(Stage):
         cue_t = [o["at_s"] for o in occ if o["why"] != "transition"]
         occ = [o for o in occ if o["why"] != "transition" or all(abs(o["at_s"] - t) > 0.5 for t in cue_t)]
         occ.sort(key=lambda x: x["at_s"])
+        occ = _beat_snap(sc, L, lang, occ, timing, log)                 # onto the music's beats (sound/beatgrid.py)
         vary_on = bool(sc.get("variety", True))
         by_tag: dict[str, list] = {}
         for o in occ:
@@ -916,6 +920,49 @@ class Sfx(Stage):
         uniq = len({i["path"] for i in items})
         log(f"sfx: {len(items)} ({', '.join(sorted({i['tag'] for i in items})) or 'none'}), {uniq} different files")
         return {"count": len(items), "different": uniq}
+
+
+def _sfx_timing_inputs(L: Lesson, lang: str, cues: list) -> list[Path]:
+    """Extra cache inputs of the sfx stage: the music bed (beat grid) and, when a cue names a word, the takes."""
+    b = L.build_dir(lang)
+    ins = [b / "music.wav"] if (b / "music.wav").exists() else []
+    if any(isinstance(c, dict) and c.get("on_word") for _, cue in cues for c in (cue if isinstance(cue, list) else [cue])):
+        ins += [w for w in _paced_wavs(L, lang) if w.exists()]
+    return ins
+
+
+def _word_time(ctx, L: Lesson, lang: str, sid: str, cue: dict, log) -> float | None:
+    """Video time at which the cue's word starts, from words.json (made here when missing or out of date)."""
+    from . import wordline
+    b = L.build_dir(lang)
+    script = L.script(lang)
+    timing = json.loads((b / "timing.json").read_text(encoding="utf-8"))
+    wavs = {s["id"]: w for s, w in zip(script["segments"], _paced_wavs(L, lang))}
+    tl = wordline.ensure(b, script, timing, wavs, lang, use_asr=ctx.cfg.get("qa", {}).get("asr", True))
+    hit = wordline.find(tl, sid, str(cue["on_word"]), int(cue.get("nth", 1)))
+    if not hit:
+        log(f"sfx: {sid} on_word '{cue['on_word']}' is not in the line; using 'at' instead")
+        return None
+    if tl["engine"] == "estimate":
+        log(f"sfx: {sid} '{cue['on_word']}' placed by line length (install faster-whisper for word timing)")
+    return float(hit["start_s"])
+
+
+def _beat_snap(sc: dict, L: Lesson, lang: str, occ: list[dict], timing: dict, log) -> list[dict]:
+    """audio.sfx.beat_snap: effects within window_s of a music beat move onto it; on_word cues stay on the word."""
+    bs = sc.get("beat_snap") or {}
+    music = L.build_dir(lang) / "music.wav"
+    if not bs.get("enabled") or not music.exists():
+        return occ
+    from sound import beatgrid
+    g = beatgrid.grid(music)
+    if not g:
+        log("sfx: no beat grid (install Beat This! or librosa); effects stay where they are")
+        return occ
+    floors = {f"cue {sid}": t["start_s"] for sid, t in timing.items()}
+    occ, moved = beatgrid.snap(occ, g, float(bs.get("window_s", 0.12)), str(bs.get("transitions", "downbeat")), floors)
+    log(f"sfx: {moved} of {len(occ)} moved onto the music's beats ({g['engine']}, {len(g['beats'])} beats)")
+    return sorted(occ, key=lambda x: x["at_s"])
 
 
 def _bed_and_sfx(ctx, L: Lesson, lang: str) -> dict:
@@ -1448,6 +1495,7 @@ class Qa(Stage):
         res = qa.run(ctx.ffmpeg(), ins[0], params["lufs"], params["tp"],
                      voice_wavs=_paced_wavs(L, lang) if params["asr"] else None, lines=lines, lang=lang,
                      visuals_log=b / "logs" / "visuals.log", asr_min=params["asr_min"])
+        _qa_extras(ctx, L, lang, res, log)                 # fact list, word cues, review sheets (never blocks)
         outs[0].write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
         for e in res["errors"]:
             log(f"QA: {e}")
@@ -1456,6 +1504,49 @@ class Qa(Stage):
         if not res["asr_checked"] and params["asr"]:
             log(f"QA: narration not checked against the script ({qa.asr_missing()})")
         return {"ok": res["ok"], "errors": len(res["errors"])}
+
+
+def _qa_extras(ctx, L: Lesson, lang: str, res: dict, log) -> None:
+    """Adds to the QA result: the fact list gate (brain/factlist.py), the word cue check (core/wordline.py) and
+    the review round's sheets and automatic checks (review/). Each part failing to run is a note, never a crash."""
+    rv = ctx.cfg.get("review", {})
+    b = L.build_dir(lang)
+    script = L.script(lang)
+    mode = rv.get("facts_gate", "warn")
+    if mode != "off":
+        try:
+            from brain import factlist
+            fg = factlist.gate(L.dir, lang)
+            res["facts"] = fg
+            if not fg["has_factlist"]:
+                res["warnings"].append("no factlist.json: numbers and names on screen are not tied to sources")
+            (res["errors"] if mode == "block" else res["warnings"]).extend(f"facts: {e}" for e in fg["errors"])
+        except Exception as ex:                                             # noqa: BLE001
+            res["warnings"].append(f"fact list check did not run ({str(ex)[:160]})")
+    from . import wordline
+    if wordline.cues(script) and (b / "timing.json").exists():
+        try:
+            timing = json.loads((b / "timing.json").read_text(encoding="utf-8"))
+            wavs = {s["id"]: w for s, w in zip(script["segments"], _paced_wavs(L, lang))}
+            tl = wordline.ensure(b, script, timing, wavs, lang, use_asr=ctx.cfg.get("qa", {}).get("asr", True))
+            errs, placed = wordline.check_built(script, tl)
+            res["cues"] = {"engine": tl["engine"], "placed": placed, "errors": errs}
+            res["errors"].extend(f"cue: {e}" for e in errs)
+        except Exception as ex:                                             # noqa: BLE001
+            res["warnings"].append(f"word cue check did not run ({str(ex)[:160]})")
+    if rv.get("prepare_after_qa", True):
+        try:
+            from review import loop
+            r = loop.prepare(ctx.ffmpeg(), b / "master.mp4", b / "review", b / "logs" / "visuals.log", rv)
+            res["review"] = r
+            auto = json.loads((Path(r["round_dir"]) / "auto.json").read_text(encoding="utf-8"))
+            res["warnings"].extend(f"review: {i['check']} at {i['at_s']} s: {i['what']}" for i in auto["issues"]
+                                   if i["check"] in ("flicker", "hook", "still"))
+            log(f"review: sheets and TASK.md in {r['round_dir']} ({r['issues']} automatic issue(s)); "
+                f"score with: vc review score {b / 'review'} scores.json")
+        except Exception as ex:                                             # noqa: BLE001
+            res["warnings"].append(f"review sheets not made ({str(ex)[:160]})")
+    res["ok"] = not res["errors"]
 
 
 class Licence(Stage):

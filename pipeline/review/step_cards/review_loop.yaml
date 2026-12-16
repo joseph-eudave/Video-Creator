@@ -1,0 +1,41 @@
+# Machine-readable step card for the Video-Creator step engine (same content as REVIEW_STEP_CARD.md).
+id: review_loop
+version: 1
+title: Scored review of a finished video
+inputs:
+  video: build/<lang>/master.mp4
+outputs:
+  - build/<lang>/review/round-NN/contact.png
+  - build/<lang>/review/round-NN/phone.png
+  - build/<lang>/review/round-NN/strip-NN.png
+  - build/<lang>/review/round-NN/auto.json
+  - build/<lang>/review/round-NN/TASK.md
+  - build/<lang>/review/review.json
+mcp_server: "python pipeline/review/mcp_server.py"
+cli: ["vc review prepare <video>", "vc review score <review dir> <scores.json>"]
+pass: every criterion >= 8 and no automatic error
+max_rounds: 3
+steps:
+  - id: prepare
+    tool: review_prepare
+    when: the build did not already make a round
+  - id: task
+    tool: review_task
+  - id: look
+    do: open every picture listed in TASK.md; tile times are in the .json next to each picture
+  - id: score
+    do: one whole number 1-10 per criterion; under 8 needs a reason naming the tile or second
+    criteria: [hook, readability, motion, variety, sound_sync, accuracy, house_style]
+  - id: record
+    tool: review_score
+    gate: next == done
+  - id: fix
+    when: next starts with "fix"
+    do: fix fix_list (lowest first) and auto_errors in the script or scene; rebuild touched stages; go to prepare
+  - id: stop
+    when: next starts with "stop"
+    do: tell the owner what is still wrong; do not start another round
+rules:
+  - never raise a score to pass; never edit review.json by hand
+  - automatic errors block a pass
+  - never publish or delete anything

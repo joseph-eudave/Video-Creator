@@ -10,7 +10,8 @@ from pathlib import Path
 
 from core import config
 from . import facts, glossary, guidelines, prompts, schemas, topic_guides, validate, variation
-from visuals import beats, preflight
+from visuals import beats, house_rules, preflight
+from core import wordline
 from .llm import Brain
 from . import llm as brain_llm
 
@@ -204,11 +205,13 @@ TOPIC_DEFAULTS = {"scene_style": None}   # set per lesson by write_lesson from t
 
 def _checked(script, lang, rules, profs):
     r = validate.check(script, lang, rules, profs, strict_length=True)
-    beat_errors = beats.check(script.get("segments", [])) + beats.check_anchor(script)
+    beat_errors = beats.check(script.get("segments", [])) + beats.check_anchor(script) + wordline.check_script(script)
     r["warnings"] = list(r.get("warnings", [])) + beats.repaired(script.get("segments", []))
     math_errors, _ = facts.check(script)
-    r["errors"] += beat_errors + math_errors
-    r["ok"] = r["ok"] and not beat_errors and not math_errors
+    look_errors, look_notes = house_rules.check(script)                  # visuals/house_rules.py
+    r["errors"] += beat_errors + math_errors + look_errors
+    r["warnings"] = r.get("warnings", []) + look_notes
+    r["ok"] = r["ok"] and not beat_errors and not math_errors and not look_errors
     if r["ok"] and PRE["fn"]:    # only scripts that pass everything else pay for the Manim build
         lay = PRE["fn"](script)
         if lay:
@@ -500,9 +503,22 @@ def check_topic(cfg: dict, tdir: Path) -> list[dict]:
         lang = f.name.split(".")[1]
         sc = json.loads(f.read_text(encoding="utf-8-sig"))
         r = validate.check(sc, lang, rules, profs)
-        m_err, _ = facts.check(sc)
-        r["errors"] += m_err
-        r["ok"] = r["ok"] and not m_err
+        m_err, mf = facts.check(sc)
+        look_err, look_notes = house_rules.check(sc)
+        cue_err = wordline.check_script(sc)
+        r["errors"] += m_err + look_err + cue_err
+        r["warnings"] = r.get("warnings", []) + look_notes
+        r["ok"] = r["ok"] and not m_err and not look_err and not cue_err
+        gate = (cfg.get("review") or {}).get("facts_gate", "warn")         # brain/factlist.py
+        if gate != "off":
+            from . import factlist
+            fl = factlist.load(f.parent)
+            f_err, _ = factlist.check(sc, fl, mf, lang)
+            if gate == "block":
+                r["errors"] += [f"facts: {e}" for e in f_err]
+                r["ok"] = r["ok"] and not f_err
+            else:
+                r["warnings"] += [f"facts: {e}" for e in f_err]
         en_f = f.parent / "script.en.json"
         if lang != "en" and en_f.exists():
             r["warnings"] = r.get("warnings", []) + glossary.check(sc, json.loads(en_f.read_text(encoding="utf-8-sig")), lang, topic)

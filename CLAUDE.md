@@ -17,7 +17,15 @@ vc new "topic" --lessons 3             # plan + write + build
 vc compile topics\fourier --lang en   # long-form video with YouTube chapters from the horizontal copies
 vc eval --lang en                      # golden-set eval of the brain (uses Claude); compare before/after a prompt change
 python pipeline\gui\server.py          # local GUI on http://127.0.0.1:8765
+vc facts topics\fourier\lessons\01 --draft   # fact list to source (brain/FACTLIST_STEP_CARD.md)
+vc words topics\fourier\lessons\01   # word times and on_word cue times of a built lesson
+vc review prepare <master.mp4>         # contact sheet, phone sheet, action strips, automatic checks
+vc review score <review dir> scores.json   # record a round; pass = every criterion >= 8 (review/REVIEW_STEP_CARD.md)
 ```
+
+Step cards and guides for the review loop, fact list, word timeline, beat grid and house rules are served to any
+agent by the MCP server `pipeline/review/mcp_server.py`
+(`claude mcp add vc-review -- tools\.venv\Scripts\python.exe pipeline\review\mcp_server.py`).
 
 `vc` is `vc.bat`: it runs `pipeline\vc.py` with the render environment `tools\.venv` (Python 3.12, Manim 0.22.1,
 made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint and brain-free code paths run.

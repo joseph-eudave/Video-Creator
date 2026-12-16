@@ -610,7 +610,13 @@
       "rel_db": -14,
       "variety": true,
       "sources": "both",
-      "_doc": "transitions: whoosh | rise | click | pop | impact | none. variety: every occurrence its own file (takes, then small variations). sources: both (library + generated mixed, default) | library (library first) | generated (generator first). Guide: pipeline/sound/SFX_GUIDE.md"
+      "beat_snap": {
+        "enabled": true,
+        "window_s": 0.12,
+        "transitions": "downbeat",
+        "_doc": "an effect within window_s of a music beat moves onto it (Beat This!, else librosa; none installed: nothing moves). transitions: downbeat | beat | off. Cues with on_word stay on their word. Guide: pipeline/sound/BEAT_GRID_GUIDE.md"
+      },
+      "_doc": "transitions: whoosh | rise | click | pop | impact | none. variety: every occurrence its own file (takes, then small variations). sources: both (library + generated mixed, default) | library (library first) | generated (generator first). A cue can name a word: {\"tag\": \"pop\", \"on_word\": \"helium\"} (core/wordline.py). Guide: pipeline/sound/SFX_GUIDE.md"
     },
     "voice_check": {
       "enabled": true,
@@ -798,6 +804,18 @@
     "asr_min": 0.8,
     "asr_engine": "faster-whisper",
     "_doc": "ASR runs only if faster-whisper is installed; its model size is audio.voice_check.model. CrisperWhisper is not an option: its weights licence is non-commercial"
+  },
+  "review": {
+    "prepare_after_qa": true,
+    "contact_frames": 24,
+    "strips": 3,
+    "max_still_s": 6.0,
+    "hook_s": 3.0,
+    "flicker_jump": 10,
+    "pass_score": 8,
+    "max_rounds": 3,
+    "facts_gate": "warn",
+    "_doc": "scored review loop (pipeline/review/REVIEW_GUIDE.md): after qa, the build makes contact/phone sheets, action strips, automatic checks and TASK.md in build/<lang>/review/round-NN; a reviewer scores it with vc review score. facts_gate: warn (qa notes) | block (vc check fails and qa errors) | off; fact list guide: pipeline/brain/FACTLIST_GUIDE.md"
   },
   "channel": {
     "name": "Sinwave",
