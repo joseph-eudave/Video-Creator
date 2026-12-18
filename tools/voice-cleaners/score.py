@@ -134,7 +134,8 @@ class Scorers:
     def score(self, x, sr, ref=None):
         t = self.torch
         x16 = rs(x, sr, 16000)
-        d = self.dnsmos.run(x16, sr=16000)
+        # DNSMOS refuses samples past +-1; a cleaner that overshoots gets clipped here, as a 16-bit export would.
+        d = self.dnsmos.run(np.clip(x16, -1.0, 1.0), sr=16000)
         with t.no_grad():
             dm = float(self.dmos(t.from_numpy(x16)[None]).item())
             ut = float(self.utmos(t.from_numpy(x16)[None], 16000).item()) if self.utmos else None

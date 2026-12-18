@@ -13,7 +13,19 @@
   HF was already logged in; the sfx stage generated takes in a real build. No MOSS-SoundEffect files were on
   Firebat (only ComfyUI MOSS image nodes, unrelated).
 - Voice cleaner comparison: kit copied to `D:/voice-cleaners`, set up with `setup_shared.ps1` (Python 3.12, one
-  shared torch from the Stable Audio venv; see tools/voice-cleaners/README.md).
+  shared torch from the Stable Audio venv; see tools/voice-cleaners/README.md). Ran on 8 takes from `topics`
+  (raw + 30 dB hiss): report `D:/voice-cleaners/out/report.md`, blind page `out/blind/listen.html`. Fixes it
+  needed: Stream.FM venv lacked `torch-pesq` (+ `torchtyping`, `typeguard<3`); Resemble imports deepspeed (training
+  only, no Windows build) so `run_cleaner.py` registers an empty stand-in, and maps PosixPath to WindowsPath for its
+  Linux-saved checkpoint; `score.py` clips what it feeds DNSMOS (Stream.FM overshoots +-1).
+  Hiss 30 dB, means: ClearVoice SE48 best on every MOS (DNSMOS 3.45, DistillMOS 4.61, floor -64 dB, spk 0.99),
+  fast (RTF 0.08, ~4.3 GB). UniPASE keeps the voice best (spk 0.99, WER 0.01) but barely cleans. Resemble changes
+  words (WER ~0.04). Stream.FM outputs 16 kHz only (bandwidth 8 kHz), so it is out. Listen before choosing.
+- Disk: D: on Firebat hit 0 bytes free during a render (visuals stage OSError 28). Freed 2 GB by deleting the
+  unused MossFormer2_SR_48K weights (only `clearvoice_gan16_sr48` needs them; setup re-downloads). Still tight.
+- The test video (`topics/test-local3d-resonance-3`, qwen3.5-9b via LM Studio): 11/11 segments animated, 0 text.
+  Its 45 s is under TikTok's 60 s minimum: the default length preset is shorter than the platforms' minimums.
+  `vc write` does not unload LM Studio afterwards (`vc new`/`resume` do).
 
 ## Animation styles and the text-slide guard (2026-12-18)
 - New topics pick an animation style: 3D (default), 2D or Manim (GUI select next to Length, `--style` on `vc new`
