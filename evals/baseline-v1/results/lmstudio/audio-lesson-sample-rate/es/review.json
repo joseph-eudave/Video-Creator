@@ -1,0 +1,48 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "El límite de almacenamiento del disco láser es exactamente cuarenta y cuatro mil cien muestras por segundo.",
+      "verdict": "wrong",
+      "fix": "Cuarenta y cuatro mil cien muestras por segundo encajaban perfectamente."
+    },
+    {
+      "segment": "s02",
+      "claim": "En mil novecientos setenta y ocho, los ingenieros necesitaban guardar música en un disco láser.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "El disco podía contener noventa y siete mil quinientos fotogramas por segundo de video.",
+      "verdict": "wrong",
+      "fix": "El disco tenía una tasa de cuadros de 97.500, dejando espacio para el audio."
+    },
+    {
+      "segment": "s04",
+      "claim": "Necesitaban una frecuencia de muestreo que encajara exactamente en el espacio restante.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s05",
+      "claim": "Cuarenta y cuatro punto uno mil encaja perfectamente.",
+      "verdict": "uncertain",
+      "fix": "Cuarenta y cuatro mil cien."
+    },
+    {
+      "segment": "s06",
+      "claim": "Las tasas estándar como cuarenta y ocho mil no cabían en el espacio.",
+      "verdict": "correct",
+      "fix": ""
+    }
+  ],
+  "tone": [
+    "s01: literal translation ('El límite de almacenamiento... es exactamente') creates a stiff, unnatural phrasing compared to the English 'Forty-four thousand one hundred isn't random math.' The fix in claim s01 addresses this.",
+    "s05: Uncertain technical precision. Saying '44 point 1 thousand' (Cuarenta y cuatro punto uno mil) is less natural for native speakers than stating the number directly or using the scientific notation context implied by 'kHz'.",
+    "s07: The illustration prompt ('Una red conectando micrófonos...') lacks the specific visual detail of the English version ('A glowing golden CD base transforming into a network...'), reducing the narrative impact."
+  ],
+  "removable": [],
+  "sources": [],
+  "flags_first": 3
+}

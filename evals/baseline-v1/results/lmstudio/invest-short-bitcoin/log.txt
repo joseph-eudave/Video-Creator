@@ -1,0 +1,62 @@
+planning 'What bitcoin actually is' (1-1 lessons, ~60s each)
+  search demand: 8 related questions
+  topic guide: investing
+  brain: planner -> lmstudio (qwen3.5-9b), 8643 chars
+  brain: planner answered in 100s
+7 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-invest-short-bitcoin\plan.json (by lmstudio)
+01-the-digital-gold-standard en: writing (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22540 chars
+  brain: writer answered in 41s
+  en: 4 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20236 chars
+  brain: writer answered in 40s
+  en: 4 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20236 chars
+  brain: writer answered in 39s
+  en: 3 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20176 chars
+  brain: writer answered in 39s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2544 chars
+  brain: reviewer answered in 19s
+  en: reviewer flagged 6 items
+  brain: writer -> lmstudio (qwen3.5-9b), 20683 chars
+  brain: writer answered in 40s
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20178 chars
+  brain: writer answered in 39s
+  en: 3 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20178 chars
+  brain: writer answered in 36s
+  en: 3 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20178 chars
+  brain: writer answered in 35s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2541 chars
+  brain: reviewer answered in 30s
+  en: 1 claims still flagged after revision; marked for your spot-check
+01-the-digital-gold-standard es: writing natively (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 21621 chars
+  brain: writer answered in 48s
+  es: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20503 chars
+  brain: writer answered in 47s
+  es: 3 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20503 chars
+  brain: writer answered in 43s
+  es: 3 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20503 chars
+  brain: writer answered in 43s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 5148 chars
+  brain: reviewer answered in 13s
+  es: reviewer flagged 5 items
+  brain: writer -> lmstudio (qwen3.5-9b), 20777 chars
+  brain: writer answered in 47s
+  es: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20484 chars
+  brain: writer answered in 47s
+  es: 3 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20487 chars
+  brain: writer answered in 46s
+  es: 3 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20474 chars
+  brain: writer answered in 36s
+  es: s01: visual 'object' could not be used; replaced by a statement (check it)

@@ -1,0 +1,36 @@
+planning 'What a compressor does to a vocal' (1-1 lessons, ~60s each)
+  search demand: 3 related questions
+  topic guide: audio-engineering
+  brain: planner -> lmstudio (qwen3.5-9b), 8278 chars
+  brain: planner answered in 26s
+2 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-audio-short-compressor\plan.json (by lmstudio)
+01-the-volume-balancer en: writing (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22058 chars
+  brain: writer answered in 50s
+  en: 8 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20800 chars
+  brain: writer answered in 55s
+  en: 10 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21336 chars
+  brain: writer answered in 55s
+  en: 9 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 21228 chars
+  brain: writer answered in 20s
+  en: s01: visual 'waveform' could not be used; replaced by a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2250 chars
+  brain: reviewer answered in 25s
+  en: reviewer flagged 6 items
+  brain: writer -> lmstudio (qwen3.5-9b), 20309 chars
+  brain: writer answered in 27s
+  en: 5 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 19598 chars
+  brain: writer answered in 33s
+  en: 7 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20107 chars
+  brain: writer answered in 31s
+  en: 6 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 19839 chars
+  brain: writer answered in 32s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2167 chars
+  brain: reviewer answered in 25s
+  en: 2 claims still flagged after revision; marked for your spot-check

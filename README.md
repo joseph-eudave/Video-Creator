@@ -27,7 +27,7 @@ All commands: `vc --help` (`vc.bat` runs `pipeline/vc.py` in `tools/.venv`).
 
 | Folder | Contents |
 |---|---|
-| `pipeline/` | the code: `brain/` (planning, writing, fact checks), `core/` (build stages, QA, mix, batch, analytics), `visuals/` (Manim beats), `sound/`, `engines/` (Drama 3, ACE-Step, FilmCraft, ComfyUI), `publish/` (packages, Postiz, comment inbox), `gui/` |
+| `pipeline/` | the code: `brain/` (planning, writing, fact checks), `core/` (build stages, QA, mix, batch, analytics), `visuals/` (Manim beats), `sound/`, `engines/` (Drama 3, Qwen3-TTS fallback, ACE-Step, MOSS-SoundEffect, FilmCraft, ComfyUI), `publish/` (packages, Postiz, comment inbox), `gui/` |
 | `config/` | `pipeline.json` (engines, paths, formats), series, glossary, scripting guidelines |
 | `topics/<slug>/` | per topic: `topic.json`, `plan.json`, and per lesson `script.<lang>.json`, `facts.json`; builds go to `build/` and `out/` (not committed) |
 | `library/` | narrator voices, sound effects index, licences |
@@ -35,13 +35,21 @@ All commands: `vc --help` (`vc.bat` runs `pipeline/vc.py` in `tools/.venv`).
 | `research/` | background research notes |
 | `tools/` | setup scripts (Drama 3, Postiz), `.venv` (not committed) |
 
-Status and decisions: [`plan/roadmap.md`](plan/roadmap.md) and [`HANDOFF.md`](HANDOFF.md).
+Plan: [`plan/roadmap-v3.md`](plan/roadmap-v3.md). Where things stand: [`HANDOFF.md`](HANDOFF.md).
 
 ## Setup notes
 
 - Python environment in `tools/.venv`; extra packages via `FINISH INSTALL.bat`.
 - External tools, paths in `config/pipeline.json`: audio.cpp + Drama 3 GGUF, ACE-Step 1.5, FFmpeg, MiKTeX, FilmCraft, ComfyUI, Claude CLI.
 - Secrets stay out of the repo: `POSTIZ_API_KEY` is an environment variable; Google OAuth files go in `config/google/` and `data/secrets/` (both ignored).
+
+## Working on the code
+
+- Tests: `python -m pytest -m "not gpu"` (no GPU or Manim needed). Lint: `ruff check .`.
+- Optional git hooks: `pip install pre-commit` then `pre-commit install`.
+- GitHub Actions runs both on every pull request (Windows, Python 3.12).
+- Settings changed in the GUI are saved for this PC only, in `config/pipeline.local.json`.
+- Claude Code reads `CLAUDE.md` and `.claude/` (hooks, permissions, skills, review agents).
 
 ## Licences of models and assets
 

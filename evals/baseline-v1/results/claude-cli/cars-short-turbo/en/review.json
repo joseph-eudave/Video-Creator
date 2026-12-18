@@ -1,0 +1,108 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Small engines can match big ones by reusing their exhaust.",
+      "verdict": "uncertain",
+      "fix": "Small turbo engines can match bigger ones. They reuse their exhaust. (As written, it sounds like any small engine can match a big one. That is only true with a turbo.)",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s02",
+      "claim": "A piston draws air into the cylinder as it moves down (the intake stroke).",
+      "verdict": "correct",
+      "cite": "Wikipedia, Four-stroke engine"
+    },
+    {
+      "segment": "s03",
+      "claim": "Without forced induction, an engine only gets the air that outside (atmospheric) pressure pushes in.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Naturally aspirated engine"
+    },
+    {
+      "segment": "s04",
+      "claim": "Hot exhaust leaving the engine still carries energy that usually goes to waste.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s05",
+      "claim": "A turbo puts a turbine wheel in the exhaust stream, and the exhaust spins it.",
+      "verdict": "correct",
+      "fix": "The narration is correct. The visual is not: the icon mdi:turbine is a wind turbine. Use a radial wheel or impeller icon instead.",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s06",
+      "claim": "A shared shaft connects the turbine to a compressor wheel on the intake side.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s07",
+      "claim": "The compressor raises intake air pressure, packing more air into the same cylinder.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s08",
+      "claim": "Compressing air heats it. Many turbo engines use an intercooler to cool it, which makes it denser.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Intercooler"
+    },
+    {
+      "segment": "s09",
+      "claim": "More air lets the injectors add more fuel and still burn it completely.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s10",
+      "claim": "A bigger burn raises cylinder pressure, pushing the piston harder and producing more power.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s11",
+      "claim": "The turbine restricts exhaust flow, which creates backpressure as a trade-off.",
+      "verdict": "correct",
+      "fix": "The fact is right, but the line never says what the restriction costs. Suggested: \"There is a trade-off: the turbine partly blocks the exhaust, so the engine works a little harder to push it out.\"",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s12",
+      "claim": "A small turbocharged engine can match the power of a larger engine without a turbo.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "segment": "s13",
+      "claim": "Recap: exhaust spins the turbo, more air is packed in, and power goes up.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Turbocharger"
+    }
+  ],
+  "tone": [
+    "s01: 'Small engines can match big ones' overclaims and reads like a hook. Add 'turbo' so it is accurate.",
+    "s01: 'They reuse their exhaust' is vague. 'They put their exhaust to work' is clearer.",
+    "s11: the trade-off is named but its effect is never explained, so the line feels unfinished and drifts from the objective.",
+    "s08: the intercooler is a side detail. Keep it to one short clause or cut it so the main chain stays the focus.",
+    "s13: 'Remember the chain:' is filler before the takeaway."
+  ],
+  "removable": [
+    "s13: 'Remember the chain:'",
+    "s03: 'Without help,' can become 'On its own,' or be cut",
+    "s02: 'Power starts with breathing.' is a metaphor that could be cut, though it is short"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Turbocharger",
+    "https://en.wikipedia.org/wiki/Intercooler",
+    "https://en.wikipedia.org/wiki/Four-stroke_engine",
+    "https://en.wikipedia.org/wiki/Naturally_aspirated_engine",
+    "https://en.wikipedia.org/wiki/Engine_downsizing",
+    "https://www.britannica.com/technology/supercharger"
+  ],
+  "flags_first": 3
+}

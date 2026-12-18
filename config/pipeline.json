@@ -58,6 +58,15 @@
       }
     },
     "fps": 30,
+    "project_presets": [
+      {"id": "shorts-en-es", "label": "Shorts + Reels + TikTok · EN + ES", "profiles": ["shorts", "reels", "tiktok"], "languages": ["en", "es"], "length": "short"},
+      {"id": "shorts-en", "label": "Shorts + Reels · English", "profiles": ["shorts", "reels"], "languages": ["en"], "length": "short"},
+      {"id": "tiktok-es", "label": "TikTok · Spanish", "profiles": ["tiktok"], "languages": ["es"], "length": "short"},
+      {"id": "youtube-mid", "label": "YouTube micro-lesson (16:9) · EN + ES", "profiles": ["youtube_mid"], "languages": ["en", "es"], "length": "micro"},
+      {"id": "youtube-long", "label": "YouTube long-form (16:9) · English", "profiles": ["youtube_long"], "languages": ["en"], "length": "long"},
+      {"id": "hook-teaser", "label": "Hook teaser 20–40 s · EN + ES", "profiles": ["shorts", "reels"], "languages": ["en", "es"], "length": "hook"}
+    ],
+    "_project_presets_doc": "GUI New topic > Preset fills platforms, languages and length in one pick; the GUI can save more on this PC (pipeline.local.json formats.project_presets_local)",
     "gui_duration_presets": [
       {
         "id": "short",
@@ -146,6 +155,15 @@
         "max_s": 900,
         "burn_captions": false,
         "chapters": true
+      },
+      "youtube_mid": {
+        "_doc": "A regular horizontal YouTube upload for the 3-6 min micro-lesson preset (Guo et al. 2014). Not selected by default; the GUI preset picks it when no selected profile takes that length.",
+        "orientation": "horizontal",
+        "target_s": 240,
+        "min_s": 180,
+        "max_s": 480,
+        "burn_captions": false,
+        "chapters": false
       }
     },
     "fps_audio": 60
@@ -173,13 +191,22 @@
     },
     "chain": [
       "claude-cli",
-      "claude-sdk",
+      "lmstudio",
       "ollama"
     ],
-    "_chain_doc": "claude-cli = Claude Code on this PC (its own login); claude-sdk only if ANTHROPIC_API_KEY is set; ollama = local fallback",
+    "_chain_doc": "Default: Claude through the Claude Code CLI on the owner's Claude plan, then local models; the paid API (claude-sdk, cloud) is only used when chosen in Settings > Brain. claude-cli = Claude Code on this PC (its own login; API-key variables are removed from its environment so it never bills an API key); claude-sdk = the Claude API with ANTHROPIC_API_KEY or the key saved in Settings > Brain (data/secrets/api-keys.json, not in git); cloud = another OpenAI-compatible cloud API chosen there (brain.cloud), skipped when none is set; lmstudio = LM Studio's local server (also what Bionic runs on); ollama = local fallback. The GUI (Settings > Brain) can put lmstudio first on this PC.",
+    "lmstudio_host": "http://127.0.0.1:1234",
+    "lmstudio_thinking": false,
+    "lmstudio_max_tokens": 4000,
+    "_lmstudio_max_tokens_doc": "cap on one LM Studio reply (real ones are under ~1,300 tokens). A reply cut at the cap is asked once more at a lower temperature; without it a model stuck in a loop ran until timeout_s (10 min).",
+    "_lmstudio_thinking_doc": "false sends reasoning_effort none: a thinking model (Qwen 3.5) answers in about a minute instead of 6-8; true lets it think first",
+    "structured_output": true,
+    "_structured_output_doc": "pass each reply's JSON Schema to claude -p (--json-schema) and Ollama; replies are checked against it either way, with one retry",
     "models": {
       "claude-cli": "sonnet",
       "claude-sdk": "claude-sonnet-5-5",
+      "cloud": null,
+      "lmstudio": null,
       "ollama": "qwen3:8b"
     },
     "roles": {
@@ -195,6 +222,15 @@
     },
     "timeout_s": 600
   },
+  "shorts": {
+    "_doc": "vc shorts: a long video cut into vertical Shorts (core/shorts.py). mode fit = the whole frame over a blurred fill (diagrams, text); crop = the centre. brand: which brand kit parts each Short gets (watermark, intro, outro).",
+    "count": 3,
+    "min_s": 20,
+    "max_s": 59,
+    "mode": "fit",
+    "captions": "auto",
+    "brand": ["watermark"]
+  },
   "review_gates": [],
   "_review_gates_options": [
     "after_plan",
@@ -204,10 +240,23 @@
   "engines": {
     "voice": {
       "default": "drama3",
+      "fallback": null,
+      "_fallback_doc": "engine that voices the whole lesson when the default one fails, e.g. \"qwen3-tts\" once it is set up (pipeline/engines/qwen3_tts.py); null = no fallback",
       "drama3": {
-        "model": "F:/projects/models/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
-        "runtime": "F:/projects/audio.cpp/build/windows-cuda-release/bin/audiocpp_cli.exe",
-        "cpu_expert_layers": 40,
+        "model": "{projects}/models/Drama-3-GGUF/drama-3-backbone-8bit-experts-Q3_K_S.gguf",
+        "runtime": "{projects}/audio.cpp/build/windows-cuda-release/bin/audiocpp_cli.exe",
+        "context": {
+          "_doc": "tone across lines (Joseph chose this 2026-12-11): each line is generated hearing the lines just before it, passed to Drama 3 as previous takes (audio.cpp previous_takes_file). lines = how many earlier lines (0 = off), max_chars = their combined length (about 15 characters a second), which keeps anchor + earlier lines + the new take inside context_length 2048. Each line is still its own WAV, so a bad line is redone alone and captions keep working.",
+          "lines": 2,
+          "max_chars": 300
+        },
+        "cpu_expert_layers": 0,
+        "expert_cache": {
+          "_doc": "GPU expert cache (audio.cpp disk_experts): with cpu_expert_layers 0 all expert maths runs on the GPU and only `slots` experts per layer (8-256) stay in VRAM; pin keeps the full expert banks in pinned host RAM (about the model's size; needs the 32 GB PC). Benchmarked 2026-12-11 on the RTX 3070 8 GB, 3 lines: 8 slots + pin 56 s, 16 slots 61 s, all 40 layers on CPU 71 s; 30/20 CPU layers or 32/64 slots overflowed 8 GB and took 98-251 s. enabled false = the old setting (set cpu_expert_layers back to 40).",
+          "enabled": true,
+          "slots": 8,
+          "pin": true
+        },
         "licence": "fish-audio-community-1.0",
         "anchors": {
           "_doc": "channel narrator per language (anchor.wav + anchor.txt transcript); never clone across languages",
@@ -230,9 +279,29 @@
         },
         "reference_guidance": "Fish Audio voice-cloning guidance: at least 10 s of one speaker, best 2-3 clips of 15-20 s forming one paragraph, quiet room, steady tone, ~0.5 s pauses between sentences; 30-60 s if the result sounds robotic. Current anchors are 6.2 s (en) and 7.7 s (es): below that guidance."
       },
+      "qwen3-tts": {
+        "_doc": "Qwen3-TTS 1.7B Base, fallback voice (checked 2026-12-10: code and weights Apache-2.0, github.com/QwenLM/Qwen3-TTS). Clones the same anchors as Drama 3. Runs in its own venv: see the setup lines at the top of pipeline/engines/qwen3_tts.py, then set python to that venv's python.exe and engines.voice.fallback to qwen3-tts.",
+        "python": "{projects}/qwen3-tts/.venv/Scripts/python.exe",
+        "model": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+        "licence": "apache-2.0",
+        "attn": "sdpa",
+        "languages": {
+          "en": "English",
+          "es": "Spanish",
+          "pt": "Portuguese",
+          "fr": "French",
+          "de": "German",
+          "it": "Italian"
+        },
+        "seed": 123,
+        "sampling": {
+          "_doc": "left empty = the model's own generation defaults; set temperature / top_p / top_k to override"
+        },
+        "sampling_by_lang": {}
+      },
       "s2pro": {
         "_doc": "Fish Audio S2 Pro, TEST ONLY: Fish Audio Research License = non-commercial, never for published videos. Used by tools/voice_compare.ps1.",
-        "model": "F:/projects/models/Fish-S2-Pro-GGUF/Fish-Audio-S2-Pro-GGUF/fish-audio-s2-pro-q8_0.gguf",
+        "model": "{projects}/models/Fish-S2-Pro-GGUF/Fish-Audio-S2-Pro-GGUF/fish-audio-s2-pro-q8_0.gguf",
         "family": "fish_audio",
         "licence": "fish-audio-research (non-commercial)",
         "sampling": {
@@ -245,11 +314,25 @@
     },
     "music": {
       "default": "ace-step-1.5",
+      "ace-music-flash": {
+        "_doc": "ACE Music V1 Flash (huggingface.co/ACE-Music/ACE-Music-V1-Flash, weights 2026-12-12), replaces ACE-Step 1.5. Licence checked 2026-12-14: ACE Music v1 Flash Community License: commercial use allowed while yearly revenue (with affiliates) stays under US$500k, then tell support@acemusic.ai within 30 days and get a written licence; Outputs need no credit; never train other models on its Outputs; a product we give others that runs it must show 'ACE Music' linked to acemusic.ai. Code Apache-2.0. Setup: git clone the code repo to {projects}/ACE-Music-V1-Flash, uv sync --extra vllm (Python 3.13), hf download config.json lm-int4 dit decoder into its models folder. 8 GB RTX 30: INT4 language model + ACEMUSIC_LOW_VRAM + ACEMUSIC_SPLIT_VOCAB (set in build.acemusic_command; env here overrides).",
+        "licence": "ace-music-v1-flash-community",
+        "root": "{projects}/ACE-Music-V1-Flash",
+        "models": "{projects}/ACE-Music-V1-Flash/models",
+        "lm": "lm-int4",
+        "env": {},
+        "captions": {
+          "curious": "light curious instrumental, soft plucked synths and warm pads, 84 bpm, unobtrusive background music, no vocals",
+          "uplifting": "uplifting instrumental, gentle piano and soft strings, 96 bpm, positive background music, no vocals",
+          "focused": "minimal focused ambient instrumental, soft pulses, 76 bpm, background music, no vocals",
+          "calm": "calm ambient instrumental, warm pads, 68 bpm, background music, no vocals"
+        }
+      },
       "ace-step-1.5": {
         "licence": "MIT",
         "mode": "instrumental",
         "duck_under_voice_db": -18,
-        "root": "F:/projects/ACE-Step-1.5",
+        "root": "{projects}/ACE-Step-1.5",
         "captions": {
           "curious": "light curious instrumental, soft plucked synths and warm pads, 84 bpm, unobtrusive, no vocals",
           "uplifting": "uplifting instrumental, gentle piano and soft strings, 96 bpm, positive, no vocals",
@@ -279,10 +362,17 @@
       "default": "manim",
       "manim": {
         "version": "0.22.1",
-        "venv": "tools/.venv"
+        "venv": "tools/.venv",
+        "renderer": "cairo",
+        "_renderer_doc": "cairo (CPU) or opengl (GPU); per PC from the GUI (Settings). Tested 2026-12-11 on the RTX 3070 with every static beat: OpenGL rendered 68 s vs Cairo 53 s for a 60 s lesson and needed scene fixes (no z-index, no move_to aligned_edge on rectangles); live audio beats untested under OpenGL. Changing it re-renders every lesson once."
       },
       "blender": {
-        "enabled": false
+        "enabled": true,
+        "_doc": "object beats: a Blender turntable (engines/blender_shot.py), EEVEE 720x720, cached in library/renders/blender. Found on PATH or in C:/Program Files/Blender Foundation; set exe in pipeline.local.json if it lives elsewhere. A PC without Blender shows the object's icon instead."
+      },
+      "effectcraft": {
+        "enabled": true,
+        "_doc": "title beats: an EffectCraft kinetic title laid over the render (engines/effectcraft_title.py). Found on PATH or in C:/Program Files/EffectCraft; set cli in pipeline.local.json otherwise. Without it the title is drawn as a Manim statement."
       },
       "motion-canvas": {
         "enabled": false
@@ -296,7 +386,31 @@
       ],
       "_doc": "library first (all royalty-free), then one-shot generation, then web with licence provenance",
       "generate": {
-        "default": "stable-audio-3-small-sfx",
+        "default": "moss-soundeffect-v2",
+        "_doc": "used by the sfx stage when the library has no sound for a tag and the default engine is enabled; the result is kept in library/sfx/generated with a licence sidecar and reused",
+        "moss-soundeffect-v2": {
+          "_doc": "MOSS-SoundEffect v2.0 (checked 2026-12-10: weights Apache-2.0 on huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0, code Apache-2.0 in github.com/OpenMOSS/MOSS-TTS). 48 kHz, up to 30 s. Runs in its own venv: see pipeline/engines/moss_sfx.py, then set python and enabled true.",
+          "enabled": false,
+          "python": "{projects}/MOSS-TTS/moss_soundeffect_v2/.venv/Scripts/python.exe",
+          "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+          "licence": "apache-2.0",
+          "source_url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0",
+          "steps": 100,
+          "cfg_scale": 4.0,
+          "seconds": {
+            "default": 1.5,
+            "rise": 2.5,
+            "impact": 2.0
+          },
+          "prompts": {
+            "whoosh": "a short soft airy whoosh passing by, clean, no music",
+            "rise": "a smooth rising synth swell building tension, clean, no music",
+            "click": "a single crisp soft user interface click",
+            "pop": "a single soft bubbly pop",
+            "impact": "a single deep cinematic impact hit with a short tail",
+            "chime": "a single bright gentle chime"
+          }
+        },
         "stable-audio-3-small-sfx": {
           "enabled": true,
           "use": "one-shot SFX (whooshes, clicks, risers, impacts)",
@@ -324,6 +438,11 @@
       },
       "ffmpeg": {
         "role": "fallback assembler and mixer"
+      },
+      "otio": {
+        "_doc": "every build also writes edit/lesson.otio (OpenTimelineIO) for Kdenlive 25.04+ (File > Import > OpenTimelineIO) or Resolve. mode stems = picture + 4 audio stems at master levels; clips = every line, demo, effect and the music as separate clips (levels not carried).",
+        "enabled": true,
+        "mode": "stems"
       }
     },
     "thumbnails": {
@@ -332,7 +451,18 @@
       "comfyui_url": "http://127.0.0.1:8188",
       "workflows": {
         "ming-image-0.2": "config/comfy/ming_image_api.json",
-        "minimax-h3-image": "config/comfy/minimax_h3_image_api.json"
+        "minimax-h3-image": "config/comfy/minimax_h3_image_api.json",
+        "comfy-core-t2i": "config/comfy/core_t2i_api.json"
+      },
+      "workflow_values": {
+        "comfy-core-t2i": {
+          "_doc": "Template made of core ComfyUI nodes only (checkpoint, two prompts, KSampler, VAE decode, save). Put the checkpoint file name as ComfyUI lists it, and its licence and source page; the licence gate blocks 'unknown'.",
+          "checkpoint": "your-checkpoint.safetensors",
+          "steps": 30,
+          "cfg": 6.0,
+          "licence": "unknown",
+          "source_url": null
+        }
       },
       "variants": 3,
       "model_text": true,
@@ -341,6 +471,17 @@
         720
       ],
       "accent": "#FF9F1C"
+    },
+    "images": {
+      "_doc": "illustration beats and vc image: pictures of ideas drawn through the same local ComfyUI as thumbnails (url, workflows, workflow_values from engines.thumbnails; same licence gate). engine null = the thumbnails' engine. Cached in library/images/generated with a licence sidecar. Without ComfyUI the beat shows its icon or label.",
+      "enabled": true,
+      "engine": "ideogram-4.6",
+      "_engine_doc": "ideogram-4.6: Comfy.org partner node, paid per picture in Comfy credits (about US$0.043 at quality low, 0.086 medium, 0.143 high, 1K). Needs the env var named in api_key_env. null = the thumbnails' local engine.",
+      "workflows": {"ideogram-4.6": "config/comfy/ideogram46_api.json"},
+      "quality": "low",
+      "api_key_env": "COMFY_ORG_API_KEY",
+      "max_paid_per_run": 3,
+      "size": [1024, 1024]
     }
   },
   "tools": {
@@ -395,14 +536,20 @@
         }
       ]
     },
-    "ffmpeg": "F:/projects/video creator/.zwork/fxbin/ffmpeg-master-latest-win64-gpl/bin/ffmpeg.exe"
+    "ffmpeg": null,
+    "_ffmpeg_doc": "null = the first full ffmpeg on PATH (winget install Gyan.FFmpeg; a cut-down copy such as TouchDesigner's is skipped). Set a path in pipeline.local.json only to override it on one PC."
   },
   "library": {
-    "root": "F:/projects/video creator/library",
-    "index": "library/index.json",
+    "root": "library",
+    "index": ".zwork/library-index.json",
+    "_index_doc": "built per PC by vc library index (file sizes and times differ between PCs), not in git",
     "licence_policy": "royalty-free",
     "declared_by": "owner 2026-12-06",
     "_doc": "All library content is royalty-free (owner). Provenance is recorded per folder in LICENCE.json; per-file sidecars are optional (for credits)."
+  },
+  "encode": {
+    "_doc": "video encoder for master.mp4 and vc compile: h264_nvenc = the NVIDIA GPU's hardware encoder at high-quality settings (pipeline/core/encode.py); libx264 = CPU. A PC where NVENC doesn't work falls back to libx264 on its own. Changing this re-mixes every lesson once.",
+    "video": "h264_nvenc"
   },
   "audio": {
     "loudness_lufs": {
@@ -410,6 +557,13 @@
       "youtube": -14
     },
     "true_peak_dbfs": -1.5,
+    "voice_clean": {
+      "_doc": "clean stage, after voice: Resemble Enhance's denoiser takes the high TTS hiss off each take (tested 2026-12-14; MIT code and weights). enabled on/off and strength 0-1 (blend with the original) are set in GUI Settings; device cpu (default, never waits for the GPU) or cuda. python = the cleaner's own venv, set per PC in pipeline.local.json (see pipeline/engines/voice_clean.py)",
+      "enabled": false,
+      "engine": "resemble-denoise",
+      "strength": 1.0,
+      "device": "cpu"
+    },
     "pace": {
       "_doc": "each language gets only the time it needs: shorten long pauses inside lines; speed up a slow narrator to the target rate (pitch kept); never slow down",
       "enabled": true,
@@ -586,7 +740,19 @@
           "20:00"
         ]
       },
-      "public_url": "https://postiz.sinwav.es"
+      "public_url": "https://postiz.sinwav.es",
+      "rate_per_hour": 28,
+      "_rate_doc": "Postiz docs say 30 requests/hour (API description) and 90/hour for creating posts on self-hosted (API_LIMIT env). 28 is safe for both; raise it if your instance allows more."
+    },
+    "privacy": {
+      "_doc": "Sent explicitly with every post so a platform default never decides. Private until the owner switches: youtube private|unlisted|public, tiktok SELF_ONLY|FOLLOWER_OF_CREATOR|MUTUAL_FOLLOW_FRIENDS|PUBLIC_TO_EVERYONE. A package.json 'privacy' object overrides per video.",
+      "youtube": "private",
+      "tiktok": "SELF_ONLY"
+    },
+    "tiktok": {
+      "duet": true,
+      "stitch": true,
+      "comment": true
     }
   },
   "analytics": {
@@ -598,12 +764,21 @@
   "qa": {
     "asr": true,
     "asr_min": 0.8,
-    "_doc": "ASR runs only if faster-whisper is installed"
+    "asr_engine": "faster-whisper",
+    "_doc": "ASR runs only if faster-whisper is installed; its model size is audio.voice_check.model. CrisperWhisper is not an option: its weights licence is non-commercial"
   },
   "channel": {
     "name": "Sinwave",
     "domain": "sinwav.es",
     "_doc": "audio & music education channel (owner 2026-12-07)",
     "domain_expires": "2027-12-01"
+  },
+  "captions": {
+    "_doc": "caption files in each publish package (.srt and .vtt): short cues, timed by the narrator's words when faster-whisper is installed (word_timing asr), else by text length",
+    "max_chars": 42,
+    "max_lines": 2,
+    "word_timing": "asr",
+    "burned": {"max_chars": 26, "max_lines": 1, "style": "words"},
+    "_burned_doc": "captions drawn into the picture (vertical copies): a few words at a time, changing with the voice; style \"words\" lights up the word being said (timed by the narrator's takes with word_timing asr), \"phrase\" shows the cue plain; the .srt/.vtt files keep max_chars/max_lines above"
   }
 }

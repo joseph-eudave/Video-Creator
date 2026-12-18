@@ -1,0 +1,90 @@
+{
+  "title": "El sonido como ondas de presión",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Sin partículas, el sonido no puede viajar.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Un vacío negro estático con una onda de choque que se desvanece al tocarlo."
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "Una membrana vibra y empuja a las moléculas de aire adyacentes.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Un tambor vibrante comprime puntos azules que representan moléculas de aire."
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "Esas moléculas empujan a las siguientes, pasando energía sin moverse mucho.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "La molécula A empuja la B",
+          "La energía se transfiere hacia adelante"
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "narration": "Esto crea una onda de compresión que avanza mientras el aire solo oscila.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Una ráfaga de puntos azules comprimidos viaja a la derecha, dejando las moléculas originales en su lugar."
+      }
+    },
+    {
+      "id": "s05",
+      "narration": "Si quitas todas las partículas, no hay nada que empujar y el sonido desaparece.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Los puntos azules se desvanecen en un vacío oscuro y la ráfaga se detiene instantáneamente."
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "El sonido es una perturbación mecánica que requiere un medio material para existir.",
+      "visual": {
+        "type": "statement",
+        "text": "El sonido necesita materia."
+      }
+    },
+    {
+      "id": "s07",
+      "narration": "En aire a veinte grados, viaja trescientos cuarenta y tres metros por segundo.",
+      "visual": {
+        "type": "number",
+        "value": 343
+      }
+    },
+    {
+      "id": "s08",
+      "narration": "Las partículas de aire oscilan adelante y atrás en la misma dirección que avanza la onda.",
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x) + 0.2*cos(3*x)"
+      }
+    }
+  ],
+  "sources": [
+    "https://hyperphysics.phy-astr.gsu.edu/hbase/Sound/spe.html",
+    "https://www.nasa.gov/mission_pages/station/research/news/NASA_Sound_Waves"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "tiktok: ~40s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "reels: ~40s estimated, under the 45s minimum"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 2
+  }
+}

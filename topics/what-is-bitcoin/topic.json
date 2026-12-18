@@ -1,0 +1,53 @@
+{
+  "topic": "what is bitcoin",
+  "guide": "investing",
+  "audience": "young adults starting to save and invest; no finance background",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "es"
+  ],
+  "profiles": [
+    "tiktok"
+  ],
+  "creator_note": null,
+  "glossary": {},
+  "length_preset": "short",
+  "searches": [
+    "what is bitcoin",
+    "what is bitcoin explained",
+    "what is bitcoin mining",
+    "what is bitcoin farming",
+    "what is bitcoin explained in tamil",
+    "what is bitcoin explained in hindi",
+    "what is bitcoin explained in 3 minutes",
+    "what is bitcoin and how does it work",
+    "what is cryptocurrency explained in 5 minutes",
+    "what is bitcoin mining and how does it work",
+    "what is bitcoin meaning",
+    "what is cryptocurrency explain",
+    "what is bitcoin mining machine",
+    "what is cryptocurrency explain different types of cryptocurrencies",
+    "what is bitcoin in tamil"
+  ],
+  "glossary_proposed": {
+    "es": {
+      "blockchain": "cadena de bloques",
+      "ledger": "registro",
+      "miner": "minero",
+      "block": "bloque",
+      "proof of work": "prueba de trabajo",
+      "miner reward": "recompensa minera",
+      "computing power": "poder de cómputo",
+      "network": "red",
+      "supply cap": "límite de oferta",
+      "maximum supply": "oferta máxima"
+    }
+  },
+  "hidden_videos": [
+    "01-what-is-bitcoin|es"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "El Estándar Digital",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Bitcoin es un token digital, no efectivo físico.",
+      "visual": {
+        "type": "statement",
+        "text": "Bitcoin es un token digital, no efectivo físico",
+        "repaired_from": "object"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "Existen solo como datos en un libro mayor distribuido.",
+      "visual": {
+        "type": "statement",
+        "text": "Datos en Libro Mayor"
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "No hay monedas de metal para gastar en tu bolsillo.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Una moneda metálica real disolviéndose en píxeles digitales flotantes sobre una hucha."
+      }
+    },
+    {
+      "id": "s04",
+      "narration": "El símbolo flota sobre una hucha abierta.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "El símbolo digital de Bitcoin flotando sobre un frasco de vidrio vacío."
+      }
+    },
+    {
+      "id": "s05",
+      "narration": "Es un activo descentralizado; su función como dinero depende de leyes locales.",
+      "visual": {
+        "type": "statement",
+        "text": "Activo Digital Descentralizado"
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "Funciona como el oro histórico pero sin control de un banco central.",
+      "visual": {
+        "type": "compare",
+        "left": {},
+        "right": {}
+      },
+      "math": []
+    }
+  ],
+  "sources": [
+    "https://bitcoin.org/en/whitepaper",
+    "https://en.wikipedia.org/wiki/Bitcoin",
+    "https://www.coindesk.com/business/2018/04/05/bitcoin-physical-cash/",
+    "https://www.imf.org/en/Publications/FM/Issues/2018/10/17/The-IMF-s-Position-on-Cryptocurrency",
+    "https://www.gold.org/goldhub/education/bitcoin-vs-gold"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "shorts: ~24s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~24s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~24s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s01: visual was 'object', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

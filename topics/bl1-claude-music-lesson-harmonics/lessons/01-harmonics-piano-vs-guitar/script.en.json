@@ -1,0 +1,1345 @@
+{
+  "version": "1.0",
+  "project": "01-harmonics-piano-vs-guitar",
+  "title": "Same note, different sound",
+  "language": "en",
+  "audience": "Curious beginners in music and music production",
+  "objectives": [
+    "Explain that a piano or guitar note is a stack of harmonics, whose strengths and changes over time shape each instrument's sound."
+  ],
+  "anchor": {
+    "type": "keyboard",
+    "notes": [
+      "A2",
+      "A3",
+      "E4",
+      "A4",
+      "C#5",
+      "E5"
+    ],
+    "from": "s08",
+    "to": "s21",
+    "place": "bottom"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Same note, two instruments, two very different shapes.",
+      "on_screen": [
+        "two waveforms, same repeat rate"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "a = curve(\"sin(x)+0.6*sin(2*x)+0.35*sin(3*x)\", [0,12.566])\nb = curve(\"0.6*sin(x)+sin(2*x)+0.7*sin(3*x)\", [0,12.566])\na.set_color(ACC)\nb.set_color(INK)\nta = Text(\"piano-like\", font_size=28, color=ACC)\ntb = Text(\"guitar-like\", font_size=28, color=INK)\nresult = VGroup(ta, a, tb, b).arrange(DOWN, buff=0.3)\nresult.scale_to_fit_height(STAGE_H*0.9)"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "First, a simple synthetic piano plays the A at one hundred ten hertz.",
+      "on_screen": [
+        "synthetic piano, A2"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.35
+            ],
+            [
+              4,
+              0.2
+            ],
+            [
+              5,
+              0.12
+            ],
+            [
+              6,
+              0.08
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.005,
+          "d": 1.8,
+          "s": 0.08,
+          "r": 0.4
+        }
+      },
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "id": "s03",
+      "kind": "intro",
+      "narration": "Now a synthetic guitar plays the same note as its open A string.",
+      "on_screen": [
+        "synthetic guitar, open A"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              0.6
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              0.7
+            ],
+            [
+              4,
+              0.25
+            ],
+            [
+              5,
+              0.45
+            ],
+            [
+              6,
+              0.3
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.002,
+          "d": 1.2,
+          "s": 0.05,
+          "r": 0.4
+        }
+      },
+      "cite": "Wikipedia, Guitar tunings"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Both waves repeat one hundred ten times a second, so their pitch matches.",
+      "on_screen": [
+        "110 repeats per second"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 110,
+        "unit": "hertz",
+        "label": "both notes"
+      },
+      "cite": "Wikipedia, Pitch (music)"
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "But inside each repeat, the shapes differ. What builds those shapes?",
+      "on_screen": [
+        "same rate, different shape"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Same",
+          "text": "Repeat rate"
+        },
+        "right": {
+          "title": "Different",
+          "text": "Wave shape"
+        }
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Split each sound apart, and you find columns at matching positions.",
+      "on_screen": [
+        "two spectra side by side"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "p = [1,0.6,0.35,0.2,0.12,0.08]\nq = [0.6,1,0.7,0.25,0.45,0.3]\ng = VGroup()\nfor i in range(6):\n    r = Rectangle(width=0.35, height=3*p[i], color=ACC, fill_opacity=0.9)\n    r.move_to([(i-2.5)*1.2-0.2, 1.5*p[i], 0])\n    s = Rectangle(width=0.35, height=3*q[i], color=INK, fill_opacity=0.9)\n    s.move_to([(i-2.5)*1.2+0.2, 1.5*q[i], 0])\n    t = Text(str(i+1), font_size=26, color=MUTED)\n    t.move_to([(i-2.5)*1.2, -0.4, 0])\n    g.add(r, s, t)\nresult = g\nresult.scale_to_fit_width(STAGE_W*0.8)"
+      },
+      "sfx": "pop"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Their heights differ. To see where the columns come from, watch one string.",
+      "on_screen": [
+        "one string"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:guitar",
+        "label": "one string"
+      }
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "A string can swing as one whole loop, from end to end.",
+      "on_screen": [
+        "one loop"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,3.1416,1], y_range=[-1.2,1.2,1], x_length=STAGE_W*0.8, y_length=STAGE_H*0.5)\na = graph(ax, \"sin(x)\")\nb = graph(ax, \"-sin(x)\")\na.set_color(ACC)\nb.set_color(MUTED)\nresult = VGroup(a, b, Dot(ax.c2p(0,0)), Dot(ax.c2p(3.1416,0)))"
+      },
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "This slowest motion is the fundamental: A two, at one hundred ten hertz.",
+      "on_screen": [
+        "fundamental, 110 Hz"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A2"
+        ],
+        "label": "fundamental",
+        "labels": [
+          "110 Hz"
+        ]
+      },
+      "cite": "Wikipedia, Fundamental frequency"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Alone, as a pure sine wave, it sounds plain.",
+      "on_screen": [
+        "pure sine"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 110,
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.9,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "The string can also swing in two loops, twice as fast.",
+      "on_screen": [
+        "two loops"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,3.1416,1], y_range=[-1.2,1.2,1], x_length=STAGE_W*0.8, y_length=STAGE_H*0.5)\na = graph(ax, \"sin(2*x)\")\nb = graph(ax, \"-sin(2*x)\")\na.set_color(ACC)\nb.set_color(MUTED)\nresult = VGroup(a, b, Dot(ax.c2p(0,0)), Dot(ax.c2p(3.1416,0)))"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "That motion adds two hundred twenty hertz, which lands on A three.",
+      "on_screen": [
+        "220 Hz"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A3"
+        ],
+        "label": "two loops",
+        "labels": [
+          "220 Hz"
+        ]
+      },
+      "math": [
+        {
+          "claim": "the second harmonic of 110 hertz is 220 hertz",
+          "expr": "2*110",
+          "value": 220,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "Three loops give three hundred thirty hertz, very close to the E four key.",
+      "on_screen": [
+        "330 Hz, closest key E4"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E4"
+        ],
+        "label": "three loops",
+        "labels": [
+          "≈330 Hz"
+        ]
+      },
+      "math": [
+        {
+          "claim": "the third harmonic is 330 hertz",
+          "expr": "3*110",
+          "value": 330,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "Four loops give four hundred forty hertz, which is A four.",
+      "on_screen": [
+        "440 Hz"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A4"
+        ],
+        "label": "four loops",
+        "labels": [
+          "440 Hz"
+        ]
+      },
+      "math": [
+        {
+          "claim": "the fourth harmonic is 440 hertz",
+          "expr": "4*110",
+          "value": 440,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "Five give five hundred fifty, slightly below the closest key, C sharp five.",
+      "on_screen": [
+        "550 Hz, below C#5"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C#5"
+        ],
+        "label": "five loops",
+        "labels": [
+          "≈550 Hz"
+        ]
+      },
+      "math": [
+        {
+          "claim": "the fifth harmonic is 550 hertz",
+          "expr": "5*110",
+          "value": 550,
+          "unit": "Hz"
+        },
+        {
+          "claim": "equal tempered C sharp five is about 554 hertz",
+          "expr": "440*2**(4/12)",
+          "value": 554.37,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Six give six hundred sixty hertz, very close to E five.",
+      "on_screen": [
+        "660 Hz, closest key E5"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E5"
+        ],
+        "label": "six loops",
+        "labels": [
+          "≈660 Hz"
+        ]
+      },
+      "math": [
+        {
+          "claim": "the sixth harmonic is 660 hertz",
+          "expr": "6*110",
+          "value": 660,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "A plucked string does many of these at once, making one complex motion.",
+      "on_screen": [
+        "loops combined"
+      ],
+      "visual": {
+        "type": "sum_of",
+        "terms": [
+          "sin(x)",
+          "0.6*sin(2*x)",
+          "0.4*sin(3*x)"
+        ],
+        "labels": [
+          "one loop",
+          "two loops",
+          "three loops"
+        ],
+        "x": [
+          0,
+          3.1416
+        ]
+      }
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Now stack the sounds. First, add the second sine to the first.",
+      "on_screen": [
+        "1 + 2"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ]
+          ],
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.9,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "Add the third, and listen to the tone colour change.",
+      "on_screen": [
+        "1 + 2 + 3"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.5
+            ]
+          ],
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.9,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "With all six, the sound is richer, yet you still hear A.",
+      "on_screen": [
+        "six together"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.5
+            ],
+            [
+              4,
+              0.4
+            ],
+            [
+              5,
+              0.3
+            ],
+            [
+              6,
+              0.25
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.9,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "These parts are called harmonics, and the fundamental counts as the first.",
+      "on_screen": [
+        "harmonics 1 to 6"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "values": [
+          100,
+          60,
+          50,
+          40,
+          30,
+          25
+        ],
+        "unit": "%"
+      },
+      "cite": "Wikipedia, Harmonic series"
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "On real strings, they sit close to whole multiples, not exactly on them.",
+      "on_screen": [
+        "close to multiples"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Ideal string",
+          "text": "Exact multiples"
+        },
+        "right": {
+          "title": "Real string",
+          "text": "Close to multiples"
+        }
+      },
+      "cite": "Wikipedia, Inharmonicity"
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Stiffness pushes the upper ones slightly sharp, especially on a piano.",
+      "on_screen": [
+        "inharmonicity"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:musical-keyboard",
+        "label": "stiff strings"
+      },
+      "cite": "Wikipedia, Inharmonicity"
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "Your ear usually takes the pitch from their spacing, even when heights differ.",
+      "on_screen": [
+        "spacing sets pitch"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "exp(-200*(x-110*floor(x/110+0.5))**2/3000)",
+        "x": [
+          55,
+          685
+        ],
+        "label": "evenly spaced, about 110 Hz apart"
+      }
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Keep that spacing, give the columns these heights, and listen.",
+      "on_screen": [
+        "recipe one"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.35
+            ],
+            [
+              3,
+              0.15
+            ],
+            [
+              4,
+              0.08
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.9,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "Now change only the heights, and hear the same pitch turn brighter.",
+      "on_screen": [
+        "recipe two"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              0.6
+            ],
+            [
+              2,
+              0.7
+            ],
+            [
+              3,
+              0.8
+            ],
+            [
+              4,
+              0.7
+            ],
+            [
+              5,
+              0.6
+            ],
+            [
+              6,
+              0.5
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.9,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "That tone colour is called timbre, and harmonic strength helps shape it.",
+      "on_screen": [
+        "timbre"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Timbre: tone colour"
+      },
+      "sfx": "rise",
+      "cite": "Wikipedia, Timbre"
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "So what sets those heights? One factor is how you start the string.",
+      "on_screen": [
+        "start of the note"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Pluck or strike",
+          "Where you hit it",
+          "Body or soundboard"
+        ]
+      }
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "A finger or pick pulls a guitar string aside, then lets go.",
+      "on_screen": [
+        "pluck"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "close view of a hand with a guitar pick pulling one string of an acoustic guitar sideways",
+        "label": "pluck"
+      }
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "A piano, instead, strikes its string with a felt covered hammer.",
+      "on_screen": [
+        "strike"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "cutaway close view inside a piano, a felt covered wooden hammer hitting a stretched steel string",
+        "label": "strike"
+      },
+      "cite": "Wikipedia, Piano"
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Position matters too. Pluck near the bridge, and the tone sounds bright.",
+      "on_screen": [
+        "near the bridge"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              0.6
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.55
+            ],
+            [
+              4,
+              0.5
+            ],
+            [
+              5,
+              0.45
+            ],
+            [
+              6,
+              0.4
+            ],
+            [
+              7,
+              0.33
+            ],
+            [
+              8,
+              0.28
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.002,
+          "d": 1.4,
+          "s": 0.08,
+          "r": 0.4
+        }
+      },
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Pluck the exact middle, and even harmonics weaken strongly. The tone turns mellow.",
+      "on_screen": [
+        "at the middle"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              0.11
+            ],
+            [
+              5,
+              0.04
+            ],
+            [
+              7,
+              0.02
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.002,
+          "d": 1.4,
+          "s": 0.08,
+          "r": 0.4
+        }
+      },
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "The instrument's build matters as well, because a bare string moves little air.",
+      "on_screen": [
+        "string alone: quiet"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:sine-wave",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:guitar"
+        ],
+        "labels": [
+          "String",
+          "",
+          "Body"
+        ]
+      }
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "The guitar body and piano soundboard take up the vibration and radiate it.",
+      "on_screen": [
+        "body and soundboard"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:guitar",
+          "fluent-emoji-flat:musical-keyboard"
+        ],
+        "labels": [
+          "Body",
+          "Soundboard"
+        ]
+      },
+      "cite": "UNSW Music Acoustics"
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Each boosts some frequencies more than others, reshaping the columns again.",
+      "on_screen": [
+        "uneven boost"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "0.3+exp(-((x-200)/60)**2)+0.7*exp(-((x-450)/90)**2)",
+        "x": [
+          50,
+          700
+        ],
+        "label": "illustrative body response"
+      }
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "The columns also change over time, after the note has started.",
+      "on_screen": [
+        "strength over time"
+      ],
+      "visual": {
+        "type": "sum_of",
+        "terms": [
+          "exp(-0.3*x)",
+          "0.7*exp(-0.9*x)",
+          "0.5*exp(-2*x)"
+        ],
+        "labels": [
+          "low",
+          "middle",
+          "high"
+        ],
+        "x": [
+          0,
+          5
+        ]
+      }
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "On plucked and struck strings, higher harmonics generally fade faster. Listen.",
+      "on_screen": [
+        "highs fade first"
+      ],
+      "visual": {
+        "type": "spectrogram"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "saw",
+          "freq": 110,
+          "dur": 3.5
+        },
+        "envelope": {
+          "a": 0.003,
+          "d": 2.5,
+          "s": 0.05,
+          "r": 0.5
+        },
+        "chain": [
+          {
+            "fx": "lowpass",
+            "cutoff": [
+              4000,
+              200
+            ]
+          }
+        ]
+      },
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "So the tone mellows as it fades.",
+      "on_screen": [
+        "bright to mellow"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Early",
+          "text": "More high harmonics"
+        },
+        "right": {
+          "title": "Later",
+          "text": "Mostly low harmonics"
+        }
+      }
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "The very first instant, called the attack, is another strong clue.",
+      "on_screen": [
+        "attack"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "(1-exp(-60*x))*exp(-1.2*x)",
+        "x": [
+          0,
+          3
+        ],
+        "label": "attack, then decay"
+      },
+      "cite": "Wikipedia, Timbre"
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "Here is a synthetic note with its sharp start smoothed away.",
+      "on_screen": [
+        "soft start"
+      ],
+      "visual": {
+        "type": "envelope"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.35
+            ],
+            [
+              4,
+              0.2
+            ],
+            [
+              5,
+              0.12
+            ],
+            [
+              6,
+              0.08
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.5,
+          "d": 1.5,
+          "s": 0.1,
+          "r": 0.4
+        }
+      }
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "Now hear the same harmonics with a sharp start.",
+      "on_screen": [
+        "sharp start"
+      ],
+      "visual": {
+        "type": "envelope"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.35
+            ],
+            [
+              4,
+              0.2
+            ],
+            [
+              5,
+              0.12
+            ],
+            [
+              6,
+              0.08
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.003,
+          "d": 1.5,
+          "s": 0.1,
+          "r": 0.4
+        }
+      }
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "With real recordings, cutting off the attack makes instruments harder to identify.",
+      "on_screen": [
+        "attack removed"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Full note",
+          "text": "Easier to identify"
+        },
+        "right": {
+          "title": "No attack",
+          "text": "Harder to identify"
+        }
+      },
+      "cite": "Wikipedia, Timbre"
+    },
+    {
+      "id": "s43",
+      "kind": "recap",
+      "narration": "One fundamental, but different harmonic recipes and fades.",
+      "on_screen": [
+        "two recipes"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Piano",
+          "text": "Struck, its own recipe"
+        },
+        "right": {
+          "title": "Guitar",
+          "text": "Plucked, its own recipe"
+        }
+      }
+    },
+    {
+      "id": "s44",
+      "kind": "recap",
+      "narration": "Listen once more to the synthetic piano on A.",
+      "on_screen": [
+        "piano-like"
+      ],
+      "visual": {
+        "type": "live",
+        "panels": [
+          "scope",
+          "spectrum"
+        ],
+        "titles": [
+          "waveform",
+          "spectrum"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.35
+            ],
+            [
+              4,
+              0.2
+            ],
+            [
+              5,
+              0.12
+            ],
+            [
+              6,
+              0.08
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.005,
+          "d": 1.8,
+          "s": 0.08,
+          "r": 0.4
+        }
+      }
+    },
+    {
+      "id": "s45",
+      "kind": "recap",
+      "narration": "Then the synthetic guitar, on the very same A.",
+      "on_screen": [
+        "guitar-like"
+      ],
+      "visual": {
+        "type": "live",
+        "panels": [
+          "scope",
+          "spectrum"
+        ],
+        "titles": [
+          "waveform",
+          "spectrum"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 110,
+          "partials": [
+            [
+              1,
+              0.6
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              3,
+              0.7
+            ],
+            [
+              4,
+              0.25
+            ],
+            [
+              5,
+              0.45
+            ],
+            [
+              6,
+              0.3
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.002,
+          "d": 1.2,
+          "s": 0.05,
+          "r": 0.4
+        }
+      }
+    },
+    {
+      "id": "s46",
+      "kind": "recap",
+      "narration": "The note sets the pitch, while its changing harmonics help shape the sound.",
+      "on_screen": [
+        "takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Same pitch, different harmonic story"
+      }
+    }
+  ],
+  "ui": {
+    "title": "Same note, different sound"
+  },
+  "packaging": {
+    "title": "Why do piano and guitar sound different on one note?",
+    "description": "See and hear how one note is built from a stack of harmonics. Learn how their strengths, fades and attack shape each instrument's sound.",
+    "hashtags": [
+      "#harmonics",
+      "#timbre",
+      "#musictheory"
+    ],
+    "thumbnail_text": "Same note, different sound",
+    "thumbnail_prompt": "an acoustic guitar and a grand piano facing each other on a dark stage, glowing amber sound waves of different shapes rising from each"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Timbre",
+    "https://en.wikipedia.org/wiki/Inharmonicity",
+    "https://newt.phys.unsw.edu.au/jw/strings.html",
+    "https://en.wikipedia.org/wiki/Piano_key_frequencies",
+    "https://en.wikipedia.org/wiki/Guitar_tunings"
+  ],
+  "hooks": [
+    "Same note, two instruments, two very different shapes.",
+    "One guitar note is secretly many pitches.",
+    "Why doesn't a guitar sound like a piano?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

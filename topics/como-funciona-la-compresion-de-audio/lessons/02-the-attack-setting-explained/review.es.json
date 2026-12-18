@@ -1,0 +1,23 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "Un ataque rápido corta el pop inicial en un milisegundo.",
+      "verdict": "wrong",
+      "fix": "Un ataque rápido corta el pop inicial casi instantáneamente."
+    },
+    {
+      "segment": "s07",
+      "claim": "Los tiempos estándar de ataque van desde cero punto uno hasta quinientos milisegundos.",
+      "verdict": "wrong",
+      "fix": "Los tiempos estándar de ataque van desde 10 hasta 500 milisegundos."
+    }
+  ],
+  "tone": [
+    "s02: literal translation (\"pop\" -> \"pop\", should be \"golpe inicial\" or \"transitorio\" for Spanish audio engineering context)",
+    "s07: literal translation of 'zero point one' which sounds unnatural in this technical range; standard ranges usually start at 10ms, not 0.1ms"
+  ],
+  "removable": [],
+  "sources": [],
+  "flags_first": 1
+}

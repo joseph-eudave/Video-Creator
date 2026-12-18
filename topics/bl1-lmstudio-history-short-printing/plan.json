@@ -1,0 +1,151 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T19:23:38",
+  "lessons": [
+    {
+      "title": "The Problem with Hand-Copied Books",
+      "objective": "Explain why handwritten manuscripts made literacy a privilege of the elite.",
+      "search_question": "how did handwriting limit reading access?",
+      "hook_idea": "Before 1440, owning a book was as rare and expensive as a modern luxury car.",
+      "key_visual": "A stack of heavy medieval manuscripts next to a single hand-pressing a quill.",
+      "visual_beats": [
+        "Close-up of a scribe struggling with ink and parchment.",
+        "Diagram showing the time cost: one book takes months to make.",
+        "Image splitting into 'Rich Elite' (owns books) vs 'Common People' (cannot read)."
+      ],
+      "facts_to_verify": [
+        "Average production time for a single medieval manuscript before 1450.",
+        "Cost comparison of a Gutenberg Bible versus a typical peasant's income."
+      ],
+      "id": "01-the-problem-with-hand-copied-books",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The Mechanical Revolution",
+      "objective": "Describe how the printing press shifted bookmaking from an artisan craft to industrial manufacturing.",
+      "search_question": "how did the printing press change book production?",
+      "hook_idea": "The printing press turned a two-month labor of love into a matter of hours.",
+      "key_visual": "A single wooden block being carved, then rapidly stamped onto paper.",
+      "visual_beats": [
+        "Animation of a single scribe writing one letter at a time.",
+        "Transition to the movable type press: inked blocks dropping letters in sequence.",
+        "Counter showing output rising from 1 per day to hundreds per day."
+      ],
+      "facts_to_verify": [
+        "The specific output rate of Gutenberg's press compared to hand-copying.",
+        "Year and location of the first major printing press adoption (Mainz, 1450s)."
+      ],
+      "id": "02-the-mechanical-revolution",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Books Become Commodity",
+      "objective": "Explain how cheap books created a mass market for readers who previously could not afford them.",
+      "search_question": "how did printing make books cheaper?",
+      "hook_idea": "Once printed, each copy cost almost nothing to produce, breaking the monopoly of scribes.",
+      "key_visual": "A single expensive manuscript turning into a pile of identical, cheap pamphlets.",
+      "visual_beats": [
+        "Price tag on a book dropping from 'Years of wages' to 'Few days wages'.",
+        "Map showing books traveling down trade routes to towns previously without them.",
+        "Illustration of a shopkeeper selling small, affordable broadsheets."
+      ],
+      "facts_to_verify": [
+        "The price reduction percentage of books after the adoption of the printing press.",
+        "Examples of early inexpensive printed materials like broadsheets or primers."
+      ],
+      "id": "03-books-become-commodity",
+      "variation": {
+        "hook_style": "question",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "From Local to Global",
+      "objective": "Demonstrate how standardized print allowed ideas to spread across borders and languages quickly.",
+      "search_question": "how did the printing press spread ideas globally?",
+      "hook_idea": "Standardized text meant a book written in Germany could be read and understood in France instantly.",
+      "key_visual": "A single printed sheet being stamped with different language headers (Latin, German, English).",
+      "visual_beats": [
+        "Diagram of an idea originating in one city and appearing identically in others worldwide.",
+        "Timeline showing the rapid spread of religious or scientific texts across Europe.",
+        "Split screen: a handwritten letter arriving late vs. a printed pamphlet arriving days later."
+      ],
+      "facts_to_verify": [
+        "Specific examples of texts that spread rapidly due to printing (e.g., Luther's 95 Theses).",
+        "The role of movable type in standardizing spelling and grammar across regions."
+      ],
+      "id": "04-from-local-to-global",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "center_stage",
+        "accent": "mint",
+        "pacing": "calm",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Rise of a Reading Public",
+      "objective": "Connect the availability of cheap books to the rise of public literacy and education.",
+      "search_question": "how did printing press increase literacy rates?",
+      "hook_idea": "When reading became affordable, it stopped being an elite hobby and started becoming a skill for everyone.",
+      "key_visual": "A classroom scene evolving from one teacher with one book to rows of students each holding a text.",
+      "visual_beats": [
+        "Illustration of a scribe working alone versus a printer running multiple presses.",
+        "Graph showing literacy rates climbing in correlation with book production numbers.",
+        "Final shot: A diverse group of people reading various subjects (trade, science, religion)."
+      ],
+      "facts_to_verify": [
+        "Correlation data between printing press adoption and rising literacy statistics in early modern Europe.",
+        "Evidence that cheap books were used for educational primers rather than just luxury literature."
+      ],
+      "id": "05-rise-of-a-reading-public",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "full_bleed",
+        "accent": "coral",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

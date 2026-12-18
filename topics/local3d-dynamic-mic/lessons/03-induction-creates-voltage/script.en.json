@@ -1,0 +1,185 @@
+{
+  "title": "Motion Inside a Magnet Generates Current",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Move this wire through the magnetic field to create an electrical signal.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "voice coil"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "#C0C0C0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -1,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          },
+          {
+            "kind": "arrow",
+            "from": 2,
+            "to": 0
+          }
+        ],
+        "camera": "push_in"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "The coil cuts across field lines as it moves.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Coil",
+          "Magnet North",
+          "Magnet South",
+          "Field Lines"
+        ]
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "This mechanical movement turns directly into an electrical signal.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "voice coil"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "#FFBF00"
+          }
+        ],
+        "camera": "static"
+      }
+    },
+    {
+      "id": "s04",
+      "narration": "Faraday's law states that changing magnetic flux induces voltage.",
+      "visual": {
+        "type": "statement",
+        "text": "Changing Magnetic Flux Induces Voltage"
+      }
+    },
+    {
+      "id": "s05",
+      "narration": "The faster the coil moves, the greater the generated voltage.",
+      "visual": {
+        "type": "statement",
+        "text": "Speed increases voltage output."
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "The oscilloscope shows the waveform matching your voice exactly.",
+      "duration_s": 5.0,
+      "math": [
+        {
+          "expr": "sin(2 * pi * 135 * t)",
+          "unit": "V"
+        },
+        {
+          "expr": "0.5 * sin(2 * pi * 440 * t)",
+          "unit": "V"
+        }
+      ],
+      "cite": "https://en.wikipedia.org/wiki/Faraday%27s_law_of_induction",
+      "visual": {
+        "type": "statement",
+        "text": "The oscilloscope shows the waveform matching your voice…",
+        "repaired_from": "none"
+      }
+    },
+    {
+      "id": "s07",
+      "narration": "This process creates a low-impedance signal perfect for recording.",
+      "visual": {
+        "type": "statement",
+        "text": "Low-Impedance Signal Created"
+      }
+    },
+    {
+      "id": "s08",
+      "narration": "Induction creates voltage by moving a wire through a magnet.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "#C0C0C0"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -1,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        ],
+        "camera": "static"
+      }
+    }
+  ],
+  "ui": {
+    "title": "How Motion Creates Voltage"
+  },
+  "packaging": {
+    "title": "Motion Inside a Magnet Generates Electricity",
+    "description": "Learn how moving a wire through a magnetic field generates the electrical signal you hear in microphones.",
+    "hashtags": [
+      "#Physics",
+      "#Microphone",
+      "#Electromagnetism"
+    ],
+    "thumbnail_text": "Wire Cuts Magnetic Field Lines",
+    "thumbnail_prompt": "A 3D voice coil spinning rapidly inside strong glowing magnetic field lines with a blurred background"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Faraday%27s_law_of_induction",
+    "https://www.aes.org/events/150/papers/150-13.pdf"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~4.4s (12 words); max 3s",
+      "shorts: ~33s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~33s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~33s estimated, under the 60s minimum; add substance, not filler",
+      "s06: math expr for '' does not compute (not allowed in expr: Name(id='t', ctx=Load())); give a plain formula",
+      "s06: math expr for '' does not compute (not allowed in expr: Name(id='t', ctx=Load())); give a plain formula"
+    ],
+    "warnings": [
+      "s06: visual was 'none', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

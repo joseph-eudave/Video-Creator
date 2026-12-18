@@ -1,0 +1,823 @@
+{
+  "version": "1.0",
+  "project": "01-sample-rate-why-44-1-khz",
+  "title": "Sample Rate: Why 44.1 kHz?",
+  "language": "en",
+  "audience": "Home producers and beginner engineers",
+  "objectives": [
+    "Explain what sample rate measures and why hearing and early digital recording gear led to 44.1 kHz for CD."
+  ],
+  "ui": {
+    "title": "Why 44.1 kHz?"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Why is CD audio's sample rate so odd?",
+      "on_screen": [
+        "44,100 per second"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,12.6,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.5, tips=False, axis_config={\"color\": MUTED})\nwave = graph(ax, \"sin(x)\")\ndots = VGroup()\nfor i in range(29):\n    x = i*12.6/28\n    dots.add(Dot(ax.c2p(x, np.sin(x)), color=ACC, radius=0.07))\nlabel = Text(\"44,100 per second\", color=ACC).next_to(ax, UP)\nresult = VGroup(ax, wave, dots, label)"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "It measures your sound forty-four thousand one hundred times every second.",
+      "on_screen": [
+        "44,100"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "text",
+            "text": "44,100",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.4,
+            "color": "amber",
+            "enter": "grow"
+          }
+        ]
+      },
+      "cite": "IEC 60908, Compact Disc standard"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "A microphone turns moving air into a smooth, continuous electrical signal.",
+      "on_screen": [
+        "smooth signal"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:studio-microphone",
+          "mdi:arrow-right",
+          "mdi:sine-wave"
+        ],
+        "labels": [
+          "Microphone",
+          "",
+          "Signal"
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "A converter then measures that signal at evenly spaced moments.",
+      "on_screen": [
+        "samples"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,6.3,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.6, tips=False, axis_config={\"color\": MUTED})\nwave = graph(ax, \"sin(x)\")\nmarks = VGroup()\nfor i in range(15):\n    x = i*6.3/14\n    marks.add(Line(ax.c2p(x, 0), ax.c2p(x, np.sin(x)), color=MUTED))\n    marks.add(Dot(ax.c2p(x, np.sin(x)), color=ACC, radius=0.09))\nresult = VGroup(ax, wave, marks)"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Each measurement is called a sample, a single number for one instant.",
+      "on_screen": [
+        "one sample, one number"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "values": [
+          2,
+          6,
+          9,
+          8,
+          5,
+          3
+        ],
+        "unit": ""
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Sample rate is how many samples you take each second, per channel.",
+      "on_screen": [
+        "sample rate"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Sample rate: samples per second"
+      },
+      "cite": "AES5"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "So forty-four point one kilohertz means forty-four thousand one hundred samples each second.",
+      "on_screen": [
+        "44.1 kHz = 44,100 Hz"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "44.1\\,\\mathrm{kHz} = 44100\\,\\mathrm{Hz}",
+        "note": "per channel"
+      },
+      "math": [
+        {
+          "claim": "forty-four point one kilohertz is forty-four thousand one hundred hertz",
+          "expr": "44.1*1000",
+          "value": 44100,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "So how fast is fast enough? Start with your ears.",
+      "on_screen": [
+        "your hearing"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:ear",
+        "label": "Hearing"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Human hearing spans roughly twenty hertz to twenty thousand hertz.",
+      "on_screen": [
+        "20 Hz to 20 kHz"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "20 Hz",
+            "label": "lowest"
+          },
+          {
+            "at": "1 kHz",
+            "label": "middle"
+          },
+          {
+            "at": "20 kHz",
+            "label": "highest"
+          }
+        ]
+      },
+      "cite": "Standard audiometric range"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "That upper limit usually falls with age, so many adults hear less.",
+      "on_screen": [
+        "limit falls with age"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Young ears",
+          "text": "up to about 20 kHz"
+        },
+        "right": {
+          "title": "Older ears",
+          "text": "usually less"
+        }
+      },
+      "cite": "Age-related hearing loss research"
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Now picture one cycle of a wave, one rise and one fall.",
+      "on_screen": [
+        "one cycle"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)",
+        "x": [
+          0,
+          6.283
+        ],
+        "label": "one cycle"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "To capture it, you need more than two samples in every cycle.",
+      "on_screen": [
+        "more than 2 per cycle"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,6.3,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.8, y_length=STAGE_H*0.6, tips=False, axis_config={\"color\": MUTED})\nwave = graph(ax, \"sin(x)\")\ndots = VGroup()\nfor i in range(5):\n    x = 0.4 + i*1.35\n    dots.add(Dot(ax.c2p(x, np.sin(x)), color=ACC, radius=0.11))\nresult = VGroup(ax, wave, dots)"
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "In other words, the sample rate must exceed twice the highest frequency.",
+      "on_screen": [
+        "rate > 2 × highest"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "f_s > 2 f_{\\max}",
+        "note": "sampling theorem"
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "Meet that condition, and the original signal can be rebuilt exactly, in theory.",
+      "on_screen": [
+        "exact rebuild, in theory"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Limit the frequencies",
+          "Sample fast enough",
+          "Rebuild the wave"
+        ]
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "For twenty thousand hertz, you need more than forty thousand samples per second.",
+      "on_screen": [
+        "above 40,000"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 40000,
+        "unit": "samples per second",
+        "label": "must exceed"
+      },
+      "math": [
+        {
+          "claim": "twice twenty thousand hertz is forty thousand",
+          "expr": "2*20000",
+          "value": 40000,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Divide forty-four thousand one hundred by two, and you get twenty-two thousand fifty.",
+      "on_screen": [
+        "half the rate"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "\\frac{44100}{2} = 22050\\,\\mathrm{Hz}",
+        "note": "half the sample rate"
+      },
+      "math": [
+        {
+          "claim": "half of 44100 is 22050",
+          "expr": "44100/2",
+          "value": 22050,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "But what happens to sound above that halfway point?",
+      "on_screen": [
+        "above 22.05 kHz?"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Below 22.05 kHz",
+          "text": "captured correctly"
+        },
+        "right": {
+          "title": "Above 22.05 kHz",
+          "text": "?"
+        }
+      }
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "It does not vanish. It shows up as a false, lower frequency.",
+      "on_screen": [
+        "aliasing"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,8,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.6, tips=False, axis_config={\"color\": MUTED})\nfast = graph(ax, \"sin(5.4978*x)\")\nfast.set_color(MUTED)\nfalse = graph(ax, \"-sin(0.7854*x)\")\nfalse.set_color(ACC)\ndots = VGroup()\nfor i in range(9):\n    dots.add(Dot(ax.c2p(i, -np.sin(0.7854*i)), color=INK, radius=0.11))\nresult = VGroup(ax, fast, false, dots)"
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "This is aliasing. Listen to an illustration with a much lower limit.",
+      "on_screen": [
+        "no filter: illustration"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "sine lead",
+          "notes": [
+            "A4",
+            "E5",
+            "A5",
+            "C#6",
+            "E6",
+            "C#6",
+            "A5",
+            "E5",
+            "A4"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4
+          ],
+          "dur": 3.6
+        },
+        "envelope": {
+          "a": 0.01,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.05
+        }
+      }
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "The input kept rising, but past the limit, the recorded pitch fell.",
+      "on_screen": [
+        "input rises, alias falls"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "10-abs(x-10)",
+        "x": [
+          0,
+          20
+        ],
+        "label": "input vs recorded pitch"
+      }
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "So a filter removes those high frequencies before the sampler sees them.",
+      "on_screen": [
+        "anti-aliasing filter"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Mic",
+          "Low-pass filter",
+          "Converter"
+        ],
+        "highlight": 1
+      }
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "Same illustration, filtered first. The tone climbs, then the false fall disappears.",
+      "on_screen": [
+        "filtered: illustration"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "sine lead",
+          "notes": [
+            "A4",
+            "E5",
+            "A5",
+            "C#6",
+            "E6"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4
+          ],
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.01,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Real filters cannot cut like a knife. They need room to slope down.",
+      "on_screen": [
+        "gradual slope"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1/(1+exp(1.5*(x-6)))",
+        "x": [
+          0,
+          12
+        ],
+        "label": "filter response"
+      }
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "They pass what you can hear, then block before the halfway point.",
+      "on_screen": [
+        "pass 20 kHz",
+        "block 22.05 kHz"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1/(1+exp(6*(x-21)))",
+        "x": [
+          18,
+          24
+        ],
+        "label": "pass to block, kHz"
+      },
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "At this rate, that leaves about two thousand hertz of margin.",
+      "on_screen": [
+        "about 2 kHz"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 2050,
+        "unit": "Hz",
+        "label": "transition band"
+      },
+      "math": [
+        {
+          "claim": "the gap from 20000 to 22050 hertz is about two thousand hertz",
+          "expr": "22050-20000",
+          "value": 2050,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "Modern converters usually sample much faster inside, then filter digitally.",
+      "on_screen": [
+        "oversampling"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Gentle filter",
+          "Fast sampling",
+          "Digital filter",
+          "44.1 kHz"
+        ],
+        "highlight": 1
+      },
+      "cite": "Converter manufacturer application notes"
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "That explains a rate above forty thousand. But why this exact number?",
+      "on_screen": [
+        "why exactly 44,100?"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Hearing",
+          "text": "needs over 40,000"
+        },
+        "right": {
+          "title": "CD",
+          "text": "uses 44,100"
+        }
+      }
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Early digital audio needed lots of storage, and video recorders could provide it.",
+      "on_screen": [
+        "video tape recorder"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:videocassette",
+        "label": "Video tape"
+      },
+      "cite": "PCM adaptor history"
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "A device called a PCM adaptor disguised audio data as a television picture.",
+      "on_screen": [
+        "PCM adaptor"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Audio",
+          "PCM adaptor",
+          "Video recorder"
+        ],
+        "highlight": 1
+      },
+      "cite": "PCM adaptor history"
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Each usable picture line held three samples for each channel.",
+      "on_screen": [
+        "3 samples per line"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "one picture line",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "pill",
+            "at": [
+              -0.5,
+              0
+            ],
+            "size": 0.22,
+            "color": "amber",
+            "label": "sample",
+            "enter": "pop"
+          },
+          {
+            "kind": "shape",
+            "shape": "pill",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.22,
+            "color": "amber",
+            "label": "sample",
+            "enter": "pop",
+            "start": 0.3
+          },
+          {
+            "kind": "shape",
+            "shape": "pill",
+            "at": [
+              0.5,
+              0
+            ],
+            "size": 0.22,
+            "color": "amber",
+            "label": "sample",
+            "enter": "pop",
+            "start": 0.6
+          }
+        ]
+      },
+      "cite": "PCM adaptor format, per channel"
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "One video standard offered two hundred forty-five usable lines, sixty times per second.",
+      "on_screen": [
+        "245 lines",
+        "60 fields"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Lines per field",
+          "text": "245"
+        },
+        "right": {
+          "title": "Fields per second",
+          "text": "60"
+        }
+      },
+      "cite": "PCM adaptor format, monochrome timing"
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Three times two hundred forty-five times sixty gives forty-four thousand one hundred.",
+      "on_screen": [
+        "3 × 245 × 60"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "3 \\times 245 \\times 60 = 44100",
+        "note": "monochrome timing"
+      },
+      "math": [
+        {
+          "claim": "three samples, 245 lines, 60 fields give 44100",
+          "expr": "3*245*60",
+          "value": 44100,
+          "unit": "Hz"
+        }
+      ],
+      "sfx": "impact"
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "Another standard used two hundred ninety-four lines, fifty times per second.",
+      "on_screen": [
+        "294 lines",
+        "50 fields"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Lines per field",
+          "text": "294"
+        },
+        "right": {
+          "title": "Fields per second",
+          "text": "50"
+        }
+      },
+      "cite": "PCM adaptor format"
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "Multiply by three again, and you land on exactly the same number.",
+      "on_screen": [
+        "same result"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "3 \\times 294 \\times 50 = 44100",
+        "note": "same rate"
+      },
+      "math": [
+        {
+          "claim": "three samples, 294 lines, 50 fields give 44100",
+          "expr": "3*294*50",
+          "value": 44100,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Colour television in America ran slightly slower, giving about forty-four thousand fifty-six.",
+      "on_screen": [
+        "colour NTSC: 44,056"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 44056,
+        "unit": "Hz",
+        "label": "colour video timing"
+      },
+      "math": [
+        {
+          "claim": "colour timing at 59.94 fields gives about 44056",
+          "expr": "3*245*59.94",
+          "value": 44056,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "NTSC colour timing"
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "So forty-four point one covered human hearing, left filter room, and fit both video systems.",
+      "on_screen": [
+        "three fits"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Covers hearing",
+          "Room for filter",
+          "Fits video gear"
+        ]
+      },
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "Sony and Philips adopted it for the Compact Disc standard, published in nineteen eighty.",
+      "on_screen": [
+        "CD: 44.1 kHz",
+        "1980"
+      ],
+      "visual": {
+        "type": "object",
+        "shape": "coin",
+        "icon": "fluent-emoji-flat:optical-disk",
+        "label": "44.1 kHz"
+      },
+      "cite": "Red Book, Sony and Philips, 1980"
+    },
+    {
+      "id": "s46",
+      "kind": "recap",
+      "narration": "Hearing needs over forty thousand samples per second. Video recorders helped set the exact number.",
+      "on_screen": [
+        "hearing × 2+",
+        "video timing"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Hearing set the floor, video the number"
+      },
+      "cite": "Wikipedia, Nyquist–Shannon sampling theorem"
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/44,100_Hz",
+    "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
+    "https://en.wikipedia.org/wiki/Aliasing",
+    "https://en.wikipedia.org/wiki/Anti-aliasing_filter",
+    "https://en.wikipedia.org/wiki/PCM_adaptor"
+  ],
+  "hooks": [
+    "Why is CD audio's sample rate so odd?",
+    "Why does CD audio use this strange number?",
+    "What does video tape have to do with CDs?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 3,
+    "review_flags_first": 3
+  }
+}

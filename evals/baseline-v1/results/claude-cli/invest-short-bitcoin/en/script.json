@@ -1,0 +1,535 @@
+{
+  "version": "1.0",
+  "project": "01-what-bitcoin-actually-is",
+  "title": "What bitcoin actually is",
+  "language": "en",
+  "audience": "Young adults starting to save and invest, with no finance background",
+  "objectives": [
+    "The viewer understands that bitcoin is digital money recorded on a shared ledger that a network of computers maintains without any bank."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "No bank keeps the record of your bitcoin. A whole network does.",
+      "on_screen": [
+        "Bitcoin coin",
+        "Ledger",
+        "Network"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "cryptocurrency-color:btc",
+          "mdi:format-list-bulleted",
+          "mdi:lan"
+        ],
+        "labels": [
+          "Bitcoin",
+          "Record",
+          "Network"
+        ]
+      },
+      "duration_s": 4.5,
+      "math": [],
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Bitcoin is digital money. There is no physical coin to hold.",
+      "on_screen": [
+        "Digital only"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:mobile-phone",
+        "label": "Digital only"
+      },
+      "duration_s": 4.1,
+      "math": [],
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "A ledger records amounts moving from one address to another.",
+      "on_screen": [
+        "One ledger entry"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Address A",
+          "Amount sent",
+          "Address B"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 3.7,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Many computers around the world keep their own copy of that ledger.",
+      "on_screen": [
+        "Same ledger, many copies"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "Same ledger, many copies",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "mdi:format-list-bulleted",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.24,
+            "color": "amber",
+            "enter": "pop"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:laptop",
+            "at": [
+              -0.6,
+              0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.2
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:laptop",
+            "at": [
+              0.6,
+              0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.35
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:desktop-computer",
+            "at": [
+              -0.6,
+              -0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.5
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:desktop-computer",
+            "at": [
+              0.6,
+              -0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.65
+          }
+        ]
+      },
+      "duration_s": 4.8,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "They check it against shared rules, with no central bank in charge.",
+      "on_screen": [
+        "Bank money: one bank keeps the record",
+        "Computers check each other"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Bank money",
+          "text": "Bank keeps the record"
+        },
+        "right": {
+          "title": "Bitcoin",
+          "text": "Network checks the record"
+        }
+      },
+      "duration_s": 4.4,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "To spend bitcoin, you sign the transfer with a secret private key.",
+      "on_screen": [
+        "Private key",
+        "Signature",
+        "Transfer"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:key",
+          "fluent-emoji-flat:memo",
+          "cryptocurrency-color:btc"
+        ],
+        "labels": [
+          "Private key",
+          "Signature",
+          "Transfer"
+        ]
+      },
+      "duration_s": 4.4,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide",
+      "sfx": "click"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Lose that key without a backup, and you may lose access forever.",
+      "on_screen": [
+        "No backup, no access"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:key",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:locked"
+        ],
+        "labels": [
+          "Lost key",
+          "",
+          "Locked out"
+        ]
+      },
+      "duration_s": 4.4,
+      "math": [],
+      "cite": "U.S. SEC, Investor.gov"
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "New transactions get bundled together into groups called blocks.",
+      "on_screen": [
+        "Transactions",
+        "Block"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "flat",
+        "label": "One block",
+        "parts": [
+          {
+            "id": "tx1",
+            "shape": "plate",
+            "size": [
+              1.2,
+              0.8,
+              0.15
+            ],
+            "at": [
+              0,
+              0,
+              -0.3
+            ],
+            "color": "amber"
+          },
+          {
+            "id": "tx2",
+            "shape": "plate",
+            "size": [
+              1.2,
+              0.8,
+              0.15
+            ],
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "color": "mint"
+          },
+          {
+            "id": "tx3",
+            "shape": "plate",
+            "size": [
+              1.2,
+              0.8,
+              0.15
+            ],
+            "at": [
+              0,
+              0,
+              0.3
+            ],
+            "color": "blue"
+          }
+        ],
+        "moves": [
+          {
+            "part": "tx1",
+            "do": "drop",
+            "at": 0.05
+          },
+          {
+            "part": "tx2",
+            "do": "drop",
+            "at": 0.3
+          },
+          {
+            "part": "tx3",
+            "do": "drop",
+            "at": 0.55
+          }
+        ],
+        "captions": [
+          {
+            "text": "BLOCK",
+            "at": "blocks"
+          }
+        ]
+      },
+      "duration_s": 3.6,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Computers called miners use computing power to add each new block.",
+      "on_screen": [
+        "Miners add blocks",
+        "Others check them"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "New block",
+          "Miners add it",
+          "Nodes check it"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.1,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Each block carries a digital fingerprint of the previous one, forming the blockchain.",
+      "on_screen": [
+        "Blockchain"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2.5d",
+        "camera": "pan_right",
+        "label": "Blockchain",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              -0.65,
+              0
+            ],
+            "size": 0.28,
+            "color": "blue",
+            "label": "Earlier",
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.28,
+            "color": "blue",
+            "label": "Previous",
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0.65,
+              0
+            ],
+            "size": 0.28,
+            "color": "amber",
+            "label": "New",
+            "enter": "slide_right",
+            "start": 0.3
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "start": 0.55
+          }
+        ]
+      },
+      "duration_s": 4.8,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008",
+      "sfx": {
+        "tag": "pop",
+        "at": "middle"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "That chain, plus the mining work behind it, makes old entries extremely hard to rewrite.",
+      "on_screen": [
+        "Hard to rewrite"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:link-variant",
+          "fluent-emoji-flat:locked"
+        ],
+        "labels": [
+          "Linked blocks",
+          "Hard to change"
+        ]
+      },
+      "duration_s": 5.6,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "Bitcoin is digital money, recorded on a ledger a network shares, with no bank in charge.",
+      "on_screen": [
+        "Money as a shared record"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2.5d",
+        "camera": "push_in",
+        "label": "A shared record",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "cryptocurrency-color:btc",
+            "at": [
+              0,
+              0.45
+            ],
+            "size": 0.35,
+            "enter": "drop",
+            "motion": "float"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              -0.55,
+              -0.35
+            ],
+            "size": 0.24,
+            "color": "blue",
+            "depth": 1,
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0,
+              -0.35
+            ],
+            "size": 0.24,
+            "color": "blue",
+            "depth": 1,
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0.55,
+              -0.35
+            ],
+            "size": 0.24,
+            "color": "amber",
+            "depth": 1,
+            "enter": "fade"
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "kind": "arrow",
+            "from": 2,
+            "to": 3
+          }
+        ]
+      },
+      "duration_s": 5.9,
+      "math": []
+    }
+  ],
+  "ui": {
+    "title": "What bitcoin actually is"
+  },
+  "packaging": {
+    "title": "What actually is bitcoin?",
+    "description": "Learn how bitcoin works as digital money recorded on a shared ledger. See what private keys, blocks and the blockchain do, without any bank in charge.",
+    "hashtags": [
+      "#bitcoin",
+      "#blockchain",
+      "#investingbasics"
+    ],
+    "thumbnail_text": "What is bitcoin?",
+    "thumbnail_prompt": "A large golden coin floating above a ring of connected laptops on a clean whiteboard, warm amber light"
+  },
+  "sources": [
+    "https://bitcoin.org/bitcoin.pdf",
+    "https://developer.bitcoin.org/devguide/block_chain.html",
+    "https://www.investor.gov/additional-resources/spotlight/crypto-assets",
+    "https://bitcoin.org/en/how-it-works",
+    "https://developer.bitcoin.org/devguide/transactions.html"
+  ],
+  "hooks": [
+    "No bank keeps the record of your bitcoin.",
+    "Your bitcoin is an entry, not a coin.",
+    "Owning bitcoin means a shared list agrees."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "tiktok: ~60s estimated, under the 60s minimum"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

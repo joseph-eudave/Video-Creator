@@ -1,0 +1,88 @@
+{
+  "title": "Entendiendo la Configuración de Release",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Escucha cómo el volumen sube bruscamente con un ataque rápido.",
+      "on_screen": [
+        "La aguja del medidor rebota rápidamente frente a un retorno suave"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "La aguja del medidor rebota rápidamente frente a un retorno suave",
+        "repaired_from": "meter"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s02",
+      "narration": "Un release lento deja que el volumen baje despacio. Escucha los artefactos de bombeo.",
+      "on_screen": [
+        "Artefactos de bombeo visibles en el medidor de volumen"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Artefactos de bombeo visibles en el medidor de volumen",
+        "repaired_from": "meter"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s03",
+      "narration": "Configura el tiempo de recuperación antes del siguiente sonido.",
+      "on_screen": [
+        "Transición ideal y suave hacia el volumen completo"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Transición ideal y suave hacia el volumen completo",
+        "repaired_from": "envelope"
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s04",
+      "narration": "Un release largo mantiene la señal suprimida tras un momento fuerte.",
+      "on_screen": [
+        "Forma de onda mostrando supresión después de los picos"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Forma de onda mostrando supresión después de los picos",
+        "repaired_from": "waveform"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Compressor_(audio)",
+    "https://en.wikipedia.org/wiki/Dynamics_compressor",
+    "https://www.masteringthemix.com/blog/mastering-advice/audio-compression-101"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~3.7s (10 words); max 3s",
+      "tiktok: ~18s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s01: visual was 'meter', now 'statement' (auto-fixed)",
+      "s02: visual was 'meter', now 'statement' (auto-fixed)",
+      "s03: visual was 'envelope', now 'statement' (auto-fixed)",
+      "s04: visual was 'waveform', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

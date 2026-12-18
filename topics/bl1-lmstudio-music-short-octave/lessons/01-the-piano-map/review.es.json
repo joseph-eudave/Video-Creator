@@ -1,0 +1,30 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Duplicar la frecuencia sube exactamente una octava.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "C4 / C5 (Note names and octave numbering)",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "7 teclas blancas, 5 negras (Counts)",
+      "verdict": "correct",
+      "fix": ""
+    }
+  ],
+  "tone": [
+    "s02: literal translation ('Empieza en el bajo C4' is unnatural; 'bajo' usually implies pitch class or register, not the physical location. Better: 'Comienza en un Do grave'.)",
+    "s03: mixed language style ('Cuenta siete teclas blancas y cinco negras' mixes a formal imperative with specific numbers in a way that feels like a direct translation of English counting instructions rather than natural Spanish explanation. Better: 'Recorre siete teclas blancas y cinco negras...'",
+    "s06: technical term usage ('ratio de frecuencia exacto dos a uno'). While understandable, native speakers often prefer 'una relación de frecuencias de exactamente 2 a 1' or simply state the formula without the clunky 'exacto dos a uno'.",
+    "s05: phrasing ('Onda Rápida' vs 'Onda Lenta') is slightly unnatural for describing pitch. Better: 'Frecuencia Alta/Baja' or 'Sonido Agudo/Grave' to avoid confusion with speed of sound."
+  ],
+  "removable": [],
+  "flags_first": 0
+}

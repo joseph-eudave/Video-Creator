@@ -1,0 +1,128 @@
+{
+  "title": "Código interno: ondas a impulsos eléctricos",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Tu oído convierte las ondas sonoras en electricidad al instante.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Ondas de aire golpean el tímpano",
+          "El tímpano vibra y empuja huesecillos",
+          "Las vibraciones viajan hasta la cóclea"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s02",
+      "narration": "El fluido dentro de la cóclea empuja vellos diminutos.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Cross section of the cochlea showing fluid waves pushing against tiny hair cells."
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s03",
+      "narration": "Al doblarlos, se abren canales iónicos y la célula se despolariza.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Close up of hair cells bending. Small particles (ions) flow inward from fluid, changing the cell's electrical charge."
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s04",
+      "narration": "Esta despolarización dispara un impulso neural que viaja hacia arriba.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "hair_cell",
+          "auditory_nerve",
+          "brainstem"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s05",
+      "narration": "La señal recorre el nervio auditivo a ciento veinte metros por segundo.",
+      "visual": {
+        "type": "number",
+        "value": 120.0
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s06",
+      "narration": "Sale del oído y entra en tu tronco encefálico.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "auditory_nerve",
+          "brainstem"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s07",
+      "narration": "El cerebro recibe este código eléctrico inmediatamente.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "brainstem",
+          "temporal_lobe"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s08",
+      "narration": "Tu lóbulo temporal interpreta el código como un sonido.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A simplified brain highlighting the temporal lobe processing a waveform."
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": ""
+    }
+  ],
+  "sources": [
+    "https://www.nidcd.nih.gov/health/hearing/how-hearing-works",
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5873691/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK538265/",
+    "https://open.oregonstate.education/anatomy/chapter/auditory-system/"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~3.7s (10 words); max 3s",
+      "shorts: ~33s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~33s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~33s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 1
+  }
+}

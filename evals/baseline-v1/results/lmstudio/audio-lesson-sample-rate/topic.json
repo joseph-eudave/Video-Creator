@@ -1,0 +1,23 @@
+{
+  "topic": "What sample rate means and why 44.1 kHz became the standard",
+  "guide": "audio-engineering",
+  "audience": "beginner home producers",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "en",
+    "es"
+  ],
+  "profiles": [
+    "youtube_mid"
+  ],
+  "creator_note": null,
+  "glossary": {},
+  "length_preset": "micro",
+  "searches": [
+    "sample rate 44.1 vs 48"
+  ]
+}

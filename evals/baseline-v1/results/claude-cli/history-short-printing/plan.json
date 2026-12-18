@@ -1,0 +1,43 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T21:03:42",
+  "lessons": [
+    {
+      "id": "01-printing-press-who-could-read",
+      "title": "How the printing press opened up reading",
+      "objective": "Explain that the printing press made reading material cheaper and more plentiful in Europe, which helped literacy spread gradually over centuries.",
+      "search_question": "How did the printing press change the world?",
+      "hook_idea": "The printing press did not teach anyone to read, yet it changed who could.",
+      "key_visual": "A scribe slowly copies one book by hand while, beside them, a press produces a growing stack of identical pages.",
+      "visual_beats": [
+        "A scribe copies a page by hand, and a price tag marks the finished book as costly.",
+        "Gutenberg's press appears in Mainz around 1450: metal letters are inked and pressed onto paper again and again.",
+        "Identical copies pile up and the price tag shrinks.",
+        "A Latin page is joined by pages in German, English and French.",
+        "A timeline spanning several centuries shows a crowd where readers slowly multiply, with a school beside them.",
+        "A cheap printed pamphlet passes from hand to hand as the takeaway appears: more to read, more reason to learn."
+      ],
+      "facts_to_verify": [
+        "Before printing, books in Europe were mainly copied by hand and were expensive, although woodblock printing was also in limited use.",
+        "Johannes Gutenberg developed printing with movable metal type in Mainz around 1450.",
+        "Movable type was used earlier in China and Korea, so the lesson must not say Gutenberg invented printing or movable type.",
+        "Printing greatly increased the number of books produced in Europe and lowered their price.",
+        "Printing in everyday languages grew during the fifteenth and sixteenth centuries, while Latin remained important.",
+        "Literacy in Europe rose gradually over several centuries and unevenly by region, sex and social class.",
+        "Schooling, religious reform and economic change also contributed to rising literacy, so printing was not the sole cause."
+      ],
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

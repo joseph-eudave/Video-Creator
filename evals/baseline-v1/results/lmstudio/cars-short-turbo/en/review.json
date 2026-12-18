@@ -1,0 +1,61 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Exhaust gases exit cylinder, energy meter drops.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "SAE: Exhaust Energy Loss"
+    },
+    {
+      "segment": "s02",
+      "claim": "That thermal energy spins a hidden turbine.",
+      "verdict": "uncertain",
+      "fix": "Clarify that the thermal energy drives the turbine to compress intake air, not to spin as a standalone power source for the vehicle directly in this context.",
+      "cite": "SAE: Turbocharger Anatomy"
+    },
+    {
+      "segment": "s03",
+      "claim": "The spinning wheel drives a compressor on the other side.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "SAE: Turbocharger Anatomy"
+    },
+    {
+      "segment": "s04",
+      "claim": "More air allows the engine to burn more fuel.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "SAE: Air-Fuel Ratio"
+    },
+    {
+      "segment": "s05",
+      "claim": "Small engines gain huge power from this recycled heat.",
+      "verdict": "uncertain",
+      "fix": "Specify that the engine gains power by recovering waste heat to compress air, increasing density and combustion efficiency, rather than directly adding 'power' via heat alone.",
+      "cite": "SAE: Power Density"
+    },
+    {
+      "segment": "s06",
+      "claim": "You get big performance without a massive engine.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "SAE: Turbocharging Benefits"
+    }
+  ],
+  "tone": [],
+  "removable": [
+    "s01: 'Your' (casual filler)",
+    "s02: 'hidden' (unnecessary adjective, turbine is visible in diagram context)"
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.sae.org/technical-papers/",
+    "https://en.wikipedia.org/wiki/Turbocharger",
+    "https://www.sae.org/publications/technical-papers/content/exhaust-energy-loss/",
+    "https://www.sae.org/publications/technical-papers/content/turbocharger-anatomy/",
+    "https://www.sae.org/publications/technical-papers/content/air-fuel-ratio-turbocharging/"
+  ],
+  "flags_first": 2
+}

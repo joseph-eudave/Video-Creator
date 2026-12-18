@@ -1,0 +1,99 @@
+{
+  "title": "El Mapa del Piano: La Octava",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Duplicar la frecuencia sube exactamente una octava.",
+      "visual": {
+        "type": "statement",
+        "text": "Frecuencia x 2 = Octava"
+      },
+      "duration_s": 3.0,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s02",
+      "narration": "Empieza en un Do grave. Sus ondas vibran lento.",
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C4"
+        ]
+      },
+      "duration_s": 3.5,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s03",
+      "narration": "Recorre siete teclas blancas y cinco negras hasta el siguiente Do.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "7 Blancas",
+          "5 Negras"
+        ]
+      },
+      "duration_s": 4.0,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s04",
+      "narration": "Llegas al C cinco. Este es el siguiente Do más agudo.",
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C5"
+        ]
+      },
+      "duration_s": 3.5,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s05",
+      "narration": "Escucha ambos sonidos tocando juntos.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "C Bajo",
+          "text": "Sonido Grave"
+        },
+        "right": {
+          "title": "C Alto",
+          "text": "Sonido Agudo"
+        }
+      },
+      "duration_s": 4.0,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s06",
+      "narration": "Esto representa una relación de frecuencias de exactamente dos a uno.",
+      "visual": {
+        "type": "equation",
+        "tex": "f_{high} = 2 \\times f_{low}"
+      },
+      "duration_s": 4.0,
+      "cite": "Music theory textbooks"
+    }
+  ],
+  "sources": [
+    "Music theory textbooks",
+    "https://en.wikipedia.org/wiki/Octave",
+    "https://en.wikipedia.org/wiki/Sine_wave",
+    "https://www.physicsclassroom.com/class/sound/Lesson-1/Frequency-and-Pitch"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "shorts: ~23s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~23s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~23s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

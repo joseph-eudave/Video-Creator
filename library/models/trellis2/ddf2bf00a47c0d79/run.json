@@ -1,0 +1,9 @@
+{
+ "resolution": 512,
+ "texture": "vertex",
+ "seed": 42,
+ "seconds": 65.5,
+ "peak_vram_mib": 7960,
+ "bytes": 6259316,
+ "image": "boombox_in.png"
+}

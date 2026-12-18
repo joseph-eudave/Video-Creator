@@ -1,0 +1,113 @@
+{
+  "title": "El viaje al oído: entrada y transformación",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Las ondas de sonido viajan por el aire hasta tu tímpano.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:head-side-profile-viewing-distance-slightly"
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Sound"
+    },
+    {
+      "id": "s02",
+      "narration": "El tímpano vibra para capturar la presión del aire.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Eardrum (Tympanum)",
+          "Air Pressure Wave"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Eardrum"
+    },
+    {
+      "id": "s03",
+      "narration": "Tres huesitos amplifican la vibración antes de moverla hacia adentro.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Hammer (Malleus)",
+          "Anvil (Incus)",
+          "Stirrup (Stapes)"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Ossicles"
+    },
+    {
+      "id": "s04",
+      "narration": "Esta cadena empuja contra una ventana que separa el aire del líquido.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Stapes Footplate",
+          "Oval Window"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Oval_window"
+    },
+    {
+      "id": "s05",
+      "narration": "La energía cruza esa ventana y entra al líquido de la cóclea.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Oval Window",
+          "Cochlear Fluid"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Cochlea_(ear)"
+    },
+    {
+      "id": "s06",
+      "narration": "El medio cambia de gas a líquido dentro del espiral.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Aire",
+          "text": "Medio Gaseoso"
+        },
+        "right": {
+          "title": "Cóclea",
+          "text": "Medio Líquido"
+        }
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Impedance_matching_(acoustics)"
+    }
+  ],
+  "sources": [
+    "https://www.nidcd.nih.gov/health/hearing/how-do-we-hear",
+    "https://en.wikipedia.org/wiki/Sound",
+    "https://en.wikipedia.org/wiki/Eardrum",
+    "https://en.wikipedia.org/wiki/Ossicles",
+    "https://en.wikipedia.org/wiki/Oval_window"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~4.1s (11 words); max 3s",
+      "shorts: ~27s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~27s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~27s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

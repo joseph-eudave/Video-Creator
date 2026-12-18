@@ -1,0 +1,102 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T17:26:03",
+  "lessons": [
+    {
+      "title": "Why a Piano Note Isn't Just One Tone",
+      "objective": "Understand that every musical note is actually a complex mixture of many different frequencies.",
+      "search_question": "What makes a piano sound different from a guitar?",
+      "hook_idea": "A single musical note is not just one pure tone; it is a hidden orchestra playing at once.",
+      "key_visual": "An audio waveform that looks jagged and complex, while a simple sine wave glows faintly inside it to represent the fundamental pitch.",
+      "visual_beats": [
+        "A clean, smooth sine wave plays on a piano keyboard anchor.",
+        "The sound becomes harsher, and the waveform on screen distorts into a jagged shape.",
+        "Small colorful spikes appear alongside the main tone, representing extra frequencies.",
+        "The 'ghost' of the pure tone remains visible, overlaid by the complex mixture.",
+        "A guitar is shown playing the same note, but its small spikes are fewer and fainter."
+      ],
+      "facts_to_verify": [
+        "Every musical sound consists of a fundamental frequency plus integer multiples called overtones or harmonics.",
+        "The piano hammer strikes multiple strings to create rich partials including inharmonicity.",
+        "The guitar string pluck excites fewer high-frequency partials compared to the piano strike."
+      ],
+      "id": "01-why-a-piano-note-isn-t-just-one-tone",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "How Strings Create Extra Frequencies",
+      "objective": "Learn that when a string is struck or plucked, it naturally vibrates at many speeds at once.",
+      "search_question": "Why does a guitar note sound softer than a piano note?",
+      "hook_idea": "Striking a string doesn't just make one vibration; it instantly creates a whole family of them.",
+      "key_visual": "A single guitar string vibrating, with lines splitting off to show higher-frequency vibrations starting immediately.",
+      "visual_beats": [
+        "The piano hammer strikes the strings, causing an immediate burst of energy into many frequencies.",
+        "The guitar finger plucks a string, showing fewer and weaker high-frequency vibrations appearing.",
+        "A spectrum analyzer shows the piano having tall spikes at 2x, 3x, 4x the main pitch.",
+        "The same spectrum for the guitar shows very small spikes past the second harmonic.",
+        "The piano's rich mix of frequencies creates a brighter sound than the simpler guitar."
+      ],
+      "facts_to_verify": [
+        "Striking an object (piano) excites more high-frequency vibrations than plucking it (guitar).",
+        "These extra vibrations are called harmonics, and they are integer multiples of the main pitch.",
+        "The piano's sound is brighter because it contains much stronger higher-frequency harmonics."
+      ],
+      "id": "02-how-strings-create-extra-frequencies",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "none"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "Why Piano Notes Sound Different on Other Instruments",
+      "objective": "Realize that a piano note retains its unique 'brightness' even when played on other instruments.",
+      "search_question": "Can I play a piano sound on my guitar?",
+      "hook_idea": "You cannot make a piano sound on a guitar, no matter how hard you try to mimic the notes.",
+      "key_visual": "A piano playing a chord, then a guitar trying to play the same chords with different timbre.",
+      "visual_beats": [
+        "The piano plays a low note, showing rich harmonics filling the spectrum analyzer.",
+        "The guitar plucks the same low note, showing fewer harmonics and a darker sound.",
+        "A visual comparison shows the piano's 'richness' vs. the guitar's 'simplicity'.",
+        "Even if you play the exact same notes on both instruments, they sound different.",
+        "This difference is called timbre, which comes from the mix of harmonics inside each note."
+      ],
+      "facts_to_verify": [
+        "Timbre is the quality that allows us to distinguish between two sounds playing the same pitch.",
+        "The piano has a brighter sound because its harmonics are louder and more complex.",
+        "The guitar has a softer sound because it lacks strong high-frequency harmonics."
+      ],
+      "id": "03-why-piano-notes-sound-different-on-other-instrum",
+      "variation": {
+        "hook_style": "myth",
+        "layout": "center_stage",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

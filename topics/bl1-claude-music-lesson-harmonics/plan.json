@@ -1,0 +1,67 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:01:00",
+  "lessons": [
+    {
+      "id": "01-harmonics-piano-vs-guitar",
+      "title": "Same note, different sound",
+      "objective": "Explain that a note from a piano or guitar is a stack of harmonics, and that their strengths and how they change over time shape each instrument's sound.",
+      "search_question": "Why do a piano and a guitar sound different playing the same note?",
+      "hook_idea": "One note on a guitar is secretly many pitches ringing at once.",
+      "key_visual": "A piano and a guitar play the same A, heard one after the other. Their live waveforms repeat at the same rate but have different shapes. Both then split into columns of harmonics at matching positions with different heights.",
+      "visual_beats": [
+        "AUDIO: a piano plays A2, with its live waveform on screen",
+        "AUDIO: a guitar plays its open A string, with its live waveform below the piano's",
+        "Markers show both waveforms repeating at the same rate, while their shapes differ",
+        "Each waveform opens into a live spectrum: columns line up in position but differ in height",
+        "ANCHOR: one keyboard appears and stays on screen while the harmonics are explained, with the string and spectrum beside it",
+        "A vibrating string moves as one whole loop; A2 lights on the anchor keyboard, labelled fundamental, 110 hertz",
+        "AUDIO: a pure 110 hertz sine plays alone and sounds plain",
+        "The string shows two loops; A3 lights on the keyboard and a 220 hertz column appears",
+        "The string shows three loops; E4 lights and a 330 hertz column appears",
+        "A4, then C sharp 5, then E5 light in turn at 440, 550 and 660 hertz, marked as closest keys",
+        "The separate loop shapes merge into one complex string motion, showing they happen at the same time",
+        "AUDIO: sine waves are added one at a time; the pitch stays A while the colour of the sound gets richer",
+        "The term harmonics labels the columns, numbered one to six",
+        "AUDIO: same pitch with two different column heights, so the ear hears the tone colour change",
+        "The term timbre appears beside the two different column patterns",
+        "A finger or pick pulls the guitar string aside, while a felt hammer strikes the piano string",
+        "The pluck point slides from near the bridge to the string's middle; the columns change and the sound turns from bright to mellow",
+        "The guitar body and the piano soundboard light up, each boosting some frequencies more than others",
+        "A time view shows the columns fading at different speeds, with many high ones dying first",
+        "AUDIO: a piano note with its first instant cut off, then the full note, to show how much the attack identifies it",
+        "Final split screen: same fundamental, different harmonic recipe, different fade, with both notes played once more"
+      ],
+      "facts_to_verify": [
+        "The open A string of a guitar in standard tuning is A2, 110 hertz in equal temperament with A4 at 440 hertz; the piano's A2 is the same pitch",
+        "A vibrating string moves in many modes at once, each mode being a standing wave with one, two, three or more loops",
+        "For an ideal string the mode frequencies are whole-number multiples of the fundamental: 110, 220, 330, 440, 550, 660 hertz",
+        "The fundamental counts as the first harmonic",
+        "The nearest keys to the first six harmonics of A2 are A2, A3, E4, A4, C sharp 5 and E5",
+        "The fifth harmonic (550 hertz) is noticeably lower than equal-tempered C sharp 5 (about 554 hertz), and the third and sixth differ very slightly from E4 and E5",
+        "Real strings, especially piano strings, are stiff, so their upper partials are slightly sharper than exact multiples (inharmonicity); the narration must say harmonics are close to multiples, not exact",
+        "The perceived pitch usually follows the fundamental spacing of the harmonics, even when their strengths differ",
+        "Timbre depends on the relative strengths of the partials and also on how they change over time, including the attack",
+        "Plucking or striking position changes which harmonics are strong; plucking at the exact middle strongly weakens the even harmonics",
+        "Plucking near the bridge sounds brighter than plucking near the middle of the string",
+        "A piano string is struck by a felt-covered hammer; a guitar string is plucked by a finger or pick",
+        "The guitar body and the piano soundboard radiate the string vibration and emphasise some frequencies more than others",
+        "Higher partials of plucked and struck strings generally decay faster than lower ones",
+        "Removing the attack of a recorded note makes the instrument harder to identify",
+        "A pure sine wave contains a single frequency; adding harmonics at whole-number multiples changes tone colour while the pitch stays the same"
+      ],
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

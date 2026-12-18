@@ -1,0 +1,130 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T23:12:20",
+  "lessons": [
+    {
+      "title": "The Moving Magnet Generator",
+      "objective": "Identify that a dynamic microphone uses a magnet and coil to generate electricity via motion.",
+      "search_question": "how does a dynamic microphone work",
+      "hook_idea": "Sound becomes electricity without any batteries or power cords.",
+      "key_visual": "A 3D exploded view shows the magnet, voice coil, and diaphragm suspended in an air gap.",
+      "visual_beats": [
+        "The camera orbits the microphone assembly to show the internal parts.",
+        "An arrow highlights the permanent magnet sitting at the base of the capsule.",
+        "A second arrow points to the thin wire coil wrapped around a former.",
+        "The camera zooms into the air gap between the magnet and the coil."
+      ],
+      "facts_to_verify": [
+        "Dynamic microphones generate voltage through electromagnetic induction.",
+        "No external power is required for the transduction mechanism.",
+        "The voice coil must be free to move within a magnetic field."
+      ],
+      "id": "01-the-moving-magnet-generator",
+      "variation": {
+        "hook_style": "question",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Turning Air Pressure into Motion",
+      "objective": "Explain how sound waves physically push and pull the microphone's diaphragm.",
+      "search_question": "how do dynamic microphones convert sound",
+      "hook_idea": "Sound is not just noise; it is physical pressure moving a thin membrane.",
+      "key_visual": "A 3D animation shows a sine wave of air pressure hitting the front of the diaphragm.",
+      "visual_beats": [
+        "The diaphragm vibrates visibly in response to incoming sound waves.",
+        "A ruler overlay shows the tiny amplitude of the vibration.",
+        "The voice coil attached to the back of the diaphragm moves exactly with it.",
+        "The animation freezes on a single peak of pressure for emphasis."
+      ],
+      "facts_to_verify": [
+        "Sound waves are longitudinal pressure variations in air.",
+        "The diaphragm acts as a mechanical transducer converting pressure to linear motion.",
+        "The voice coil is rigidly attached to the back of the diaphragm."
+      ],
+      "id": "02-turning-air-pressure-into-motion",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Induction Creates Voltage",
+      "objective": "Describe how moving a wire through a magnetic field creates an electrical signal.",
+      "search_question": "convert sound into electricity microphone physics",
+      "hook_idea": "Motion inside a magnet literally generates the electric current you hear.",
+      "key_visual": "A diagram overlay appears showing magnetic field lines passing through the voice coil as it moves up and down.",
+      "visual_beats": [
+        "The animation shows the coil cutting across invisible magnetic field lines.",
+        "As the coil moves, a waveform graph begins to appear on an oscilloscope screen.",
+        "A label appears: 'Electromagnetic Induction'.",
+        "The electrical output signal matches the mechanical movement of the diaphragm."
+      ],
+      "facts_to_verify": [
+        "Faraday's law of induction states that changing magnetic flux induces voltage.",
+        "The generated voltage is proportional to the speed of the coil's movement.",
+        "This process creates a low-impedance electrical signal suitable for recording."
+      ],
+      "id": "03-induction-creates-voltage",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "split",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "none"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Reassembling the Transducer",
+      "objective": "Demonstrate how the individual parts fit together to form a functional dynamic microphone capsule.",
+      "search_question": "dynamic microphone assembly parts",
+      "hook_idea": "The entire system relies on precise alignment of four specific components.",
+      "key_visual": "A 3D animation begins collapsing the exploded view back into a single unit.",
+      "visual_beats": [
+        "The magnet snaps into place at the bottom of the capsule housing.",
+        "The voice coil and diaphragm assembly slides down over the magnet pole piece.",
+        "The front grille is shown being attached to protect the delicate parts.",
+        "The final shot shows a complete, assembled microphone ready for use."
+      ],
+      "facts_to_verify": [
+        "The magnetic circuit must be closed to provide a uniform field across the gap.",
+        "The diaphragm area and mass determine the frequency response of the mic.",
+        "Proper tension on the voice coil suspension ensures linear motion."
+      ],
+      "id": "04-reassembling-the-transducer",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "whiteboard",
+        "accent": "mint",
+        "pacing": "calm",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

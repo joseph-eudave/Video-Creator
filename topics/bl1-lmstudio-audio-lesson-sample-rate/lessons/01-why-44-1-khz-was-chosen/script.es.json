@@ -1,0 +1,151 @@
+{
+  "title": "Por qué se eligió 44.1 kHz",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "El límite de almacenamiento del disco láser es exactamente cuarenta y cuatro mil cien muestras por segundo.",
+      "visual": {
+        "type": "number",
+        "value": 44100
+      },
+      "duration_s": 3.0,
+      "cite": "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+    },
+    {
+      "id": "s02",
+      "narration": "En mil novecientos setenta y ocho, los ingenieros necesitaban guardar música en un disco láser.",
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "1978",
+            "label": "Lanzamiento del Disco Láser"
+          }
+        ]
+      },
+      "duration_s": 4.0,
+      "cite": "https://en.wikipedia.org/wiki/Laserdisc"
+    },
+    {
+      "id": "s03",
+      "narration": "El disco podía contener noventa y siete mil quinientos fotogramas por segundo de video.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Video",
+          "Audio"
+        ],
+        "values": [
+          97500,
+          31250
+        ]
+      },
+      "duration_s": 4.0,
+      "cite": "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+    },
+    {
+      "id": "s04",
+      "narration": "Necesitaban una frecuencia de muestreo que encajara exactamente en el espacio restante.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Disco Láser",
+          "DatosVideo",
+          "RanurasAudio"
+        ]
+      },
+      "duration_s": 4.0,
+      "cite": "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+    },
+    {
+      "id": "s05",
+      "narration": "Cuarenta y cuatro punto uno mil encaja perfectamente.",
+      "visual": {
+        "type": "statement",
+        "text": "44.1 kHz: Ajuste perfecto"
+      },
+      "duration_s": 3.5,
+      "cite": "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+    },
+    {
+      "id": "s06",
+      "narration": "Las tasas estándar como cuarenta y ocho mil no cabían en el espacio.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "48 kHz",
+          "text": "Demasiados datos"
+        },
+        "right": {
+          "title": "44.1 kHz",
+          "text": "Ajuste perfecto"
+        }
+      },
+      "duration_s": 4.5,
+      "cite": "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+    },
+    {
+      "id": "s07",
+      "narration": "Este estándar se convirtió en la base de todo el audio digital.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Una red conectando micrófonos y altavoces"
+      },
+      "duration_s": 4.5,
+      "cite": "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+    },
+    {
+      "id": "s08",
+      "narration": "Escuchas esta misma frecuencia en tu teléfono y audífonos.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:mobile-phone",
+          "mdi:speaker"
+        ]
+      },
+      "duration_s": 4.5,
+      "cite": "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+    }
+  ],
+  "ui": {
+    "title": "¿Por qué es 44 kHz?",
+    "description": "Esta lección explica exactamente por qué los ingenieros eligieron cuarenta y cuatro mil cien muestras por segundo.",
+    "hashtags": [
+      "IngenieríaDeAudio",
+      "FormatoCD",
+      "FrecuenciaMuestreo"
+    ],
+    "thumbnail_text": "El límite de almacenamiento del CD",
+    "thumbnail_prompt": "Un contador digital brillante mostrando cero y una pila de discos compactos subiendo para llenar la pantalla"
+  },
+  "packaging": {
+    "title": "Por qué se eligió 44.1 kHz",
+    "description": "Esta lección explica exactamente por qué los ingenieros eligieron cuarenta y cuatro mil cien muestras por segundo.",
+    "hashtags": [
+      "IngenieríaDeAudio",
+      "FormatoCD",
+      "FrecuenciaMuestreo"
+    ],
+    "thumbnail_text": "El límite de almacenamiento del CD",
+    "thumbnail_prompt": "Un contador digital brillante mostrando cero y una pila de discos compactos subiendo para llenar la pantalla"
+  },
+  "sources": [
+    "https://es.wikipedia.org/wiki/Compact_Disc",
+    "https://en.wikipedia.org/wiki/Laserdisc",
+    "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~6.3s (17 words); max 3s",
+      "youtube_mid: ~41s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 3,
+    "review_flags_first": 3
+  }
+}

@@ -1,0 +1,11 @@
+[
+  {
+    "segment": "s09",
+    "claim": "at a four to one ratio, four decibels over the threshold becomes one decibel over",
+    "expr": "4/4",
+    "value": 1,
+    "computed": 1.0,
+    "unit": "dB",
+    "ok": true
+  }
+]

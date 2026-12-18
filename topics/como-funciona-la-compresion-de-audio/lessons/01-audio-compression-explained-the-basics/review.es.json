@@ -1,0 +1,25 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "reduces peaks (reduce los picos)",
+      "verdict": "correct",
+      "fix": "Correct technical term for compression action."
+    },
+    {
+      "segment": "s02",
+      "claim": "controls dynamic range (controla el rango dinámico)",
+      "verdict": "correct",
+      "fix": "Accurate definition of compression function."
+    }
+  ],
+  "tone": [
+    "s01: 'carece de control' is slightly unnatural; use 'sin control' for brevity and industry standard phrasing.",
+    "s02: 'Escucha cómo...' (Listen how...) is instructional filler; remove to focus on the concept being demonstrated visually."
+  ],
+  "removable": [
+    "s02: 'Escucha' (Listen)"
+  ],
+  "sources": [],
+  "flags_first": 1
+}

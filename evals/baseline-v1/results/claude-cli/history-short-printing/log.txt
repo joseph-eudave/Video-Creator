@@ -1,0 +1,17 @@
+planning 'How the printing press changed who could read' (1-1 lessons, ~60s each)
+  search demand: 3 related questions
+  topic guide: general
+  brain: planner -> claude-cli (sonnet), 8481 chars
+  brain: planner answered in 13s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-history-short-printing\plan.json (by claude-cli)
+01-printing-press-who-could-read en: writing (~155 words)
+  brain: writer -> claude-cli (sonnet), 23219 chars
+  brain: writer answered in 32s
+  brain: reviewer -> claude-cli (opus), 8380 chars
+  brain: reviewer answered in 29s
+  en: reviewer flagged 9 items
+  brain: writer -> claude-cli (sonnet), 27147 chars
+  brain: writer answered in 25s
+  brain: reviewer -> claude-cli (opus), 8443 chars
+  brain: reviewer answered in 26s
+  en: 1 claims still flagged after revision; marked for your spot-check

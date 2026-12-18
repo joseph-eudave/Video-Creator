@@ -1,0 +1,1183 @@
+{
+  "version": "1.0",
+  "project": "03-wavelength-and-speed-of-sound",
+  "title": "Wavelength and the Speed of Sound",
+  "language": "en",
+  "audience": "curious beginners in music and music production",
+  "objectives": [
+    "Explain why bass waves are meters long, using the speed of sound and frequency."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Why are bass waves meters long?",
+      "on_screen": [
+        "A long wave beside a person"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.95,
+                0
+              ],
+              [
+                -0.5,
+                0.5
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0.5,
+                -0.5
+              ],
+              [
+                0.95,
+                0
+              ]
+            ],
+            "color": "amber",
+            "enter": "draw"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:person-standing",
+            "at": [
+              -0.6,
+              -0.45
+            ],
+            "size": 0.22
+          },
+          {
+            "kind": "text",
+            "text": "meters long",
+            "at": [
+              0.35,
+              0.5
+            ],
+            "size": 0.3,
+            "start": 0.4
+          }
+        ]
+      },
+      "duration_s": 2.5
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "The lowest you can hear spans about seventeen meters.",
+      "on_screen": [
+        "20 Hz wave, about 17 m"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 17,
+        "unit": "meters",
+        "label": "one wave at 20 Hz"
+      },
+      "sfx": "impact",
+      "math": [
+        {
+          "claim": "a 20 Hz wave is about 17 m long",
+          "expr": "c_sound/20",
+          "value": 17.15,
+          "unit": "m"
+        }
+      ],
+      "cite": "HyperPhysics",
+      "duration_s": 4
+    },
+    {
+      "id": "s03",
+      "kind": "intro",
+      "narration": "It depends on two things: how fast sound travels, and how often it repeats.",
+      "on_screen": [
+        "Speed and repetition"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Speed",
+          "text": "How fast it travels"
+        },
+        "right": {
+          "title": "Frequency",
+          "text": "How often it repeats"
+        }
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Start with a speaker. Its cone moves forward and back.",
+      "on_screen": [
+        "Speaker cone"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:speaker-high-volume",
+        "label": "speaker"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Each push squeezes the air in front of it a little closer together.",
+      "on_screen": [
+        "Compression"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "a large loudspeaker cone pushing forward into a cloud of small dots that bunch tightly together just in front of it",
+        "label": "squeeze"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Each pull back leaves the air there a little more spread out.",
+      "on_screen": [
+        "Squeezed, then spread out"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Push",
+          "text": "Air squeezed"
+        },
+        "right": {
+          "title": "Pull",
+          "text": "Air spread out"
+        }
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "That pattern of squeezed and spread air travels outward. That is the sound wave.",
+      "on_screen": [
+        "Pattern moving outward"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Speaker",
+          "Squeezed",
+          "Spread",
+          "Squeezed",
+          "Ear"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "The distance from one squeeze to the next is called the wavelength.",
+      "on_screen": [
+        "Wavelength: squeeze to squeeze"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.9,
+                0
+              ],
+              [
+                -0.6,
+                0.45
+              ],
+              [
+                -0.3,
+                0
+              ],
+              [
+                0,
+                -0.45
+              ],
+              [
+                0.3,
+                0
+              ],
+              [
+                0.6,
+                0.45
+              ],
+              [
+                0.9,
+                0
+              ]
+            ],
+            "color": "blue",
+            "enter": "draw"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.6,
+                0.65
+              ],
+              [
+                0.6,
+                0.65
+              ]
+            ],
+            "color": "amber",
+            "start": 0.45,
+            "enter": "draw"
+          },
+          {
+            "kind": "text",
+            "text": "wavelength",
+            "at": [
+              0,
+              0.85
+            ],
+            "size": 0.25,
+            "start": 0.6
+          }
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Frequency is how many of those squeezes the speaker sends out each second.",
+      "on_screen": [
+        "Squeezes per second"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(2*pi*3*x)",
+        "x": [
+          0,
+          1
+        ],
+        "label": "3 cycles in one second"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "We count it in hertz, and you hear it as pitch.",
+      "on_screen": [
+        "Hertz = cycles per second"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Hertz",
+          "text": "Cycles per second"
+        },
+        "right": {
+          "title": "Pitch",
+          "text": "What you hear"
+        }
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Few squeezes each second make a low note. Listen to this one.",
+      "on_screen": [
+        "Low tone"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 110,
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 0.9,
+          "r": 0.3
+        }
+      },
+      "duration_s": 7,
+      "cite": "HyperPhysics, Pitch"
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Many more squeezes each second make a high note, like this.",
+      "on_screen": [
+        "High tone"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 1760,
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 0.6,
+          "r": 0.3
+        }
+      },
+      "duration_s": 6.5,
+      "cite": "HyperPhysics, Pitch"
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "So how far apart are the squeezes? First, you need their speed.",
+      "on_screen": [
+        "How fast?"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:stopwatch",
+        "label": "speed"
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "In air at twenty degrees Celsius, sound travels about three hundred forty-three meters per second.",
+      "on_screen": [
+        "343 m/s at 20 °C"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 343,
+        "unit": "m/s",
+        "label": "air at 20 °C"
+      },
+      "sfx": "pop",
+      "cite": "HyperPhysics",
+      "duration_s": 6
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "Colder air carries it more slowly: about three hundred thirty-one at zero degrees.",
+      "on_screen": [
+        "331 m/s at 0 °C"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "0 °C",
+          "20 °C"
+        ],
+        "values": [
+          331,
+          343
+        ],
+        "unit": "m/s",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 5
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "The air itself sets that speed. The pitch of the note does not change it.",
+      "on_screen": [
+        "The air sets the speed"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:wind-face",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:stopwatch"
+        ],
+        "labels": [
+          "Air",
+          "",
+          "Speed"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "A low note and a high note cross a room at the same speed.",
+      "on_screen": [
+        "Same speed for every pitch"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Low note",
+          "text": "Same speed"
+        },
+        "right": {
+          "title": "High note",
+          "text": "Same speed"
+        }
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 5
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Think of a band. The bass and the cymbals reach your seat together.",
+      "on_screen": [
+        "Bass and cymbals arrive together"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:guitar",
+          "fluent-emoji-flat:drum",
+          "fluent-emoji-flat:ear"
+        ],
+        "labels": [
+          "Bass",
+          "Cymbals",
+          "You"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "Turning up the volume makes stronger squeezes, but it does not hurry them along.",
+      "on_screen": [
+        "Louder is not faster"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Quiet",
+          "text": "Gentle squeeze, same speed"
+        },
+        "right": {
+          "title": "Loud",
+          "text": "Strong squeeze, same speed"
+        }
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 5.5
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "The speaker makes one full push and pull.",
+      "on_screen": [
+        "One cycle"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)",
+        "x": [
+          0,
+          6.28
+        ],
+        "label": "one cycle"
+      },
+      "duration_s": 3.5
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "While it does that, the first squeeze is already moving away.",
+      "on_screen": [
+        "First squeeze moves away"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:speaker-high-volume",
+            "at": [
+              -0.75,
+              0
+            ],
+            "size": 0.3
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 2
+          },
+          {
+            "kind": "shape",
+            "shape": "ring",
+            "at": [
+              0.65,
+              0
+            ],
+            "size": 0.25,
+            "color": "amber",
+            "enter": "slide_left",
+            "label": "first squeeze"
+          }
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "The distance it covers before the next squeeze leaves is one wavelength.",
+      "on_screen": [
+        "Head start = wavelength"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Next squeeze",
+          "One wavelength",
+          "First squeeze"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "A speaker cycling slowly leaves a long wait, so the first squeeze gets far ahead.",
+      "on_screen": [
+        "Long wait, long gap"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Slow cycle",
+          "Long wait",
+          "Big gap"
+        ]
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "A speaker cycling quickly sends the next one much sooner, leaving a small gap.",
+      "on_screen": [
+        "Short wait, short gap"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Fast cycle",
+          "Short wait",
+          "Small gap"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "That gives one simple rule: speed equals frequency times wavelength.",
+      "on_screen": [
+        "v = f × λ"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "v = f \\times \\lambda",
+        "note": "speed, frequency, wavelength"
+      },
+      "sfx": "impact",
+      "cite": "HyperPhysics",
+      "duration_s": 4.5
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "To find the wavelength, divide the speed of sound by the frequency.",
+      "on_screen": [
+        "λ = v / f"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "\\lambda = \\frac{v}{f}",
+        "note": "wavelength"
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "Speed stays put, so when frequency goes down, wavelength must go up.",
+      "on_screen": [
+        "Lower pitch, longer wave"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1/x",
+        "x": [
+          0.2,
+          5
+        ],
+        "label": "wavelength vs frequency"
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Halve the frequency and the wave doubles in length. That is one octave down.",
+      "on_screen": [
+        "Octave down: twice as long"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Note",
+          "Octave below"
+        ],
+        "values": [
+          1,
+          2
+        ],
+        "unit": "× length",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "halving the frequency doubles the wavelength",
+          "expr": "1/0.5",
+          "value": 2,
+          "unit": "times"
+        }
+      ],
+      "duration_s": 5
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "The bottom of human hearing: twenty hertz, in air at twenty degrees.",
+      "on_screen": [
+        "20 Hz at 20 °C"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 20,
+        "unit": "Hz",
+        "label": "low end of hearing"
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 4.5
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Divide three hundred forty-three by twenty, and you get about seventeen meters.",
+      "on_screen": [
+        "343 ÷ 20 ≈ 17 m"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "\\frac{343}{20} \\approx 17\\ \\mathrm{m}"
+      },
+      "math": [
+        {
+          "claim": "343 divided by 20 is about 17 meters",
+          "expr": "343/20",
+          "value": 17.15,
+          "unit": "m"
+        }
+      ],
+      "duration_s": 5
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "That single wave can be longer than a city bus.",
+      "on_screen": [
+        "Longer than a bus"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:bus",
+          "mdi:arrow-left-right"
+        ],
+        "labels": [
+          "City bus",
+          "17 m wave"
+        ]
+      },
+      "duration_s": 3.5,
+      "cite": "Wikipedia, Bus"
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "The speaker needs a twentieth of a second to finish one cycle.",
+      "on_screen": [
+        "One cycle: 0.05 s"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 0.05,
+        "unit": "seconds",
+        "label": "one cycle at 20 Hz"
+      },
+      "math": [
+        {
+          "claim": "one cycle at 20 Hz lasts a twentieth of a second",
+          "expr": "1/20",
+          "value": 0.05,
+          "unit": "s"
+        }
+      ],
+      "duration_s": 4.5
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "In that brief moment, sound has already covered those seventeen meters.",
+      "on_screen": [
+        "17 m in one cycle"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "math": [
+        {
+          "claim": "sound covers about 17 meters in a twentieth of a second",
+          "expr": "c_sound*0.05",
+          "value": 17.15,
+          "unit": "m"
+        }
+      ],
+      "duration_s": 4
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "Move up to four hundred forty hertz, the A that many musicians tune to.",
+      "on_screen": [
+        "A4 = 440 Hz"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A4"
+        ],
+        "label": "A, 440 Hz"
+      },
+      "duration_s": 5.5,
+      "cite": "ISO 16:1975; Wikipedia, A440 (pitch standard)"
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Here is that note. Your speaker is now cycling four hundred forty times a second.",
+      "on_screen": [
+        "440 Hz tone"
+      ],
+      "visual": {
+        "type": "live",
+        "panels": [
+          "scope",
+          "spectrum"
+        ],
+        "titles": [
+          "waveform",
+          "spectrum"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 3
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.3
+        }
+      },
+      "duration_s": 8.5
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "At twenty degrees, its wavelength is about seventy-eight centimeters.",
+      "on_screen": [
+        "440 Hz: about 78 cm"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 78,
+        "unit": "cm",
+        "label": "440 Hz at 20 °C"
+      },
+      "math": [
+        {
+          "claim": "a 440 Hz wave is about 78 cm long",
+          "expr": "c_sound/440*100",
+          "value": 77.95,
+          "unit": "cm"
+        }
+      ],
+      "cite": "HyperPhysics",
+      "duration_s": 4
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "About one outstretched arm.",
+      "on_screen": [
+        "About an arm's length"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:flexed-biceps",
+        "label": "about an arm"
+      },
+      "duration_s": 2.5
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "Jump to twenty thousand hertz, near the top of human hearing.",
+      "on_screen": [
+        "20,000 Hz"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 20000,
+        "unit": "Hz",
+        "label": "high end of hearing"
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 4.5
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "At the same temperature, that wave is only about one point seven centimeters.",
+      "on_screen": [
+        "20 kHz: about 1.7 cm"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 1.7,
+        "unit": "cm",
+        "label": "20,000 Hz at 20 °C"
+      },
+      "sfx": "pop",
+      "math": [
+        {
+          "claim": "a 20 kHz wave is about 1.7 cm long",
+          "expr": "c_sound/20000*100",
+          "value": 1.715,
+          "unit": "cm"
+        }
+      ],
+      "cite": "HyperPhysics",
+      "duration_s": 5
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "That is roughly the width of your fingertip.",
+      "on_screen": [
+        "Fingertip size"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:index-pointing-up",
+        "label": "1.7 cm"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "So across your hearing, wavelengths run from fingertip size to longer than a bus.",
+      "on_screen": [
+        "1.7 cm to 17 m"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "20,000 Hz",
+          "text": "About 1.7 cm"
+        },
+        "right": {
+          "title": "20 Hz",
+          "text": "About 17 m"
+        }
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "The highest frequency is a thousand times the lowest.",
+      "on_screen": [
+        "20 Hz × 1000"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "\\frac{20\\,000}{20} = 1000",
+        "note": "frequency range"
+      },
+      "math": [
+        {
+          "claim": "20000 Hz is a thousand times 20 Hz",
+          "expr": "20000/20",
+          "value": 1000,
+          "unit": "times"
+        }
+      ],
+      "duration_s": 3.5
+    },
+    {
+      "id": "s43",
+      "kind": "teach",
+      "narration": "So the longest wave is a thousand times the shortest.",
+      "on_screen": [
+        "Wavelength × 1000"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.9,
+                0.35
+              ],
+              [
+                0.9,
+                0.35
+              ]
+            ],
+            "color": "amber",
+            "enter": "draw",
+            "label": "20 Hz"
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              -0.89,
+              -0.35
+            ],
+            "size": 0.05,
+            "color": "blue",
+            "label": "20,000 Hz",
+            "start": 0.5
+          },
+          {
+            "kind": "text",
+            "text": "not to scale",
+            "at": [
+              0.5,
+              -0.7
+            ],
+            "size": 0.15,
+            "color": "muted"
+          }
+        ]
+      },
+      "math": [
+        {
+          "claim": "the longest wavelength is a thousand times the shortest",
+          "expr": "(c_sound/20)/(c_sound/20000)",
+          "value": 1000,
+          "unit": "times"
+        }
+      ],
+      "duration_s": 4
+    },
+    {
+      "id": "s44",
+      "kind": "teach",
+      "narration": "Temperature slightly changes these sizes, because it changes the speed.",
+      "on_screen": [
+        "Temperature changes speed"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:thermometer",
+        "label": "temperature"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s45",
+      "kind": "teach",
+      "narration": "Play the same note in freezing air, and its wave comes out slightly shorter.",
+      "on_screen": [
+        "0 °C: slightly shorter wave"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "0 °C",
+          "text": "331 m/s, shorter wave"
+        },
+        "right": {
+          "title": "20 °C",
+          "text": "343 m/s, longer wave"
+        }
+      },
+      "duration_s": 5,
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "id": "s46",
+      "kind": "teach",
+      "narration": "The speaker still cycles at the same rate. Each squeeze just travels less far.",
+      "on_screen": [
+        "Same frequency, less distance"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Same frequency",
+          "Slower sound",
+          "Shorter wave"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s47",
+      "kind": "recap",
+      "narration": "Bass is not slow sound. It moves just as fast as treble.",
+      "on_screen": [
+        "Bass is not slower"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:guitar",
+          "mdi:equal",
+          "fluent-emoji-flat:bell"
+        ],
+        "labels": [
+          "Bass",
+          "same speed",
+          "Treble"
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s48",
+      "kind": "recap",
+      "narration": "What makes it long is the wait between one squeeze and the next.",
+      "on_screen": [
+        "Long wait, long wave"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)",
+        "x": [
+          0,
+          6.28
+        ],
+        "label": "one long, slow cycle"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s49",
+      "kind": "recap",
+      "narration": "Low pitch means long waves, because sound travels farther during each longer cycle.",
+      "on_screen": [
+        "Low pitch, long wave"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Low pitch, long wave",
+        "sub": "same speed, more time"
+      },
+      "duration_s": 5
+    }
+  ],
+  "ui": {
+    "title": "Why Bass Waves Are Huge"
+  },
+  "packaging": {
+    "title": "Why Are Bass Sound Waves Meters Long?",
+    "description": "Learn how the speed of sound and frequency set the length of a sound wave. See why a low note can stretch about seventeen meters while a very high one is fingertip-sized.",
+    "hashtags": [
+      "#soundwaves",
+      "#musicproduction",
+      "#acoustics"
+    ],
+    "thumbnail_text": "Why Bass Is Huge",
+    "thumbnail_prompt": "a giant glowing sound wave stretching past a city bus on an empty street, dwarfing a small loudspeaker"
+  },
+  "sources": [
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/wavrel.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe2.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/pitch.html",
+    "https://en.wikipedia.org/wiki/Hearing_range"
+  ],
+  "hooks": [
+    "Why are bass waves meters long?",
+    "How can one bass note outgrow your room?",
+    "How long is a single bass wave?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

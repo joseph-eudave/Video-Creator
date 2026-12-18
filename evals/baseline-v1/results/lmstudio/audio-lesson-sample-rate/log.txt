@@ -1,0 +1,67 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'What sample rate means and why 44.1 kHz became the standard' (1-1 lessons, ~240s each)
+  search demand: 1 related questions
+  topic guide: audio-engineering
+  brain: planner -> lmstudio (qwen3.5-9b), 8232 chars
+  brain: planner answered in 38s
+2 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-audio-lesson-sample-rate\plan.json (by lmstudio)
+01-why-44-1-khz-was-chosen en: writing (~641 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22334 chars
+  brain: writer answered in 21s
+  en: 2 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 19185 chars
+  brain: writer answered in 68s
+  en: 2 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21315 chars
+  brain: writer answered in 72s
+  en: 2 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 21315 chars
+  brain: writer answered in 67s
+  en: s06: visual 'plot' could not be used; replaced by a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3757 chars
+  brain: reviewer answered in 33s
+  en: reviewer flagged 5 items
+  brain: writer -> lmstudio (qwen3.5-9b), 22280 chars
+  brain: writer answered in 67s
+  en: 1 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20984 chars
+  brain: writer answered in 52s
+  en: 1 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20984 chars
+  brain: writer answered in 68s
+  en: 1 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 21172 chars
+  brain: writer answered in 72s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3908 chars
+  brain: reviewer answered in 37s
+  en: 4 claims still flagged after revision; marked for your spot-check
+01-why-44-1-khz-was-chosen es: writing natively (~641 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22500 chars
+  brain: writer answered in 65s
+  es: 2 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 21531 chars
+  brain: writer answered in 79s
+  es: 2 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21450 chars
+  brain: writer answered in 92s
+  es: 2 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 22149 chars
+  brain: writer answered in 91s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 8228 chars
+  brain: reviewer answered in 23s
+  es: reviewer flagged 10 items
+  brain: writer -> lmstudio (qwen3.5-9b), 23044 chars
+  brain: writer answered in 91s
+  es: 2 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 22112 chars
+  brain: writer answered in 79s
+  es: 2 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21654 chars
+  brain: writer answered in 78s
+  es: 2 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 21686 chars
+  brain: writer answered in 79s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 7765 chars
+  brain: reviewer answered in 30s
+  es: 3 claims still flagged after revision; marked for your spot-check

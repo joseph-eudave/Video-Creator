@@ -2,7 +2,8 @@
 param([switch]$NoPause)
 $ErrorActionPreference = 'Stop'
 $logs = Join-Path $PSScriptRoot 'logs'
-$dest = 'F:\projects\models\Drama-3-GGUF'
+$projects = if ($env:VC_PROJECTS) { $env:VC_PROJECTS } else { Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent }
+$dest = Join-Path $projects 'models\Drama-3-GGUF'
 $env:Path += ";$env:LOCALAPPDATA\Microsoft\WinGet\Links"
 Start-Transcript -Path (Join-Path $logs 'download.log') -Force | Out-Null
 try {

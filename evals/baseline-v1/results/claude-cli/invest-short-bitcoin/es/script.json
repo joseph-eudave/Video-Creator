@@ -1,0 +1,533 @@
+{
+  "version": "1.0",
+  "project": "01-what-bitcoin-actually-is",
+  "title": "Qué es realmente bitcoin",
+  "language": "es",
+  "audience": "Adultos jóvenes que empiezan a ahorrar e invertir, sin formación en finanzas",
+  "objectives": [
+    "El espectador entiende que bitcoin es dinero digital anotado en un libro contable compartido que una red de computadoras mantiene sin ningún banco."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Ningún banco lleva el registro de tu bitcoin. Lo hace toda una red.",
+      "on_screen": [
+        "Moneda bitcoin",
+        "Libro contable",
+        "Red"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "cryptocurrency-color:btc",
+          "mdi:format-list-bulleted",
+          "mdi:lan"
+        ],
+        "labels": [
+          "Bitcoin",
+          "Registro",
+          "Red"
+        ]
+      },
+      "duration_s": 4.5,
+      "math": [],
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Bitcoin es dinero digital. No hay moneda física.",
+      "on_screen": [
+        "Solo digital"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:mobile-phone",
+        "label": "Solo digital"
+      },
+      "duration_s": 4.1,
+      "math": [],
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Un libro contable registra montos que pasan de una dirección a otra.",
+      "on_screen": [
+        "Una anotación del libro"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Dirección A",
+          "Monto enviado",
+          "Dirección B"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 3.7,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Muchas computadoras en todo el mundo guardan su propia copia de ese libro.",
+      "on_screen": [
+        "Un libro, muchas copias"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "Un libro, muchas copias",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "mdi:format-list-bulleted",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.24,
+            "color": "amber",
+            "enter": "pop"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:laptop",
+            "at": [
+              -0.6,
+              0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.2
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:laptop",
+            "at": [
+              0.6,
+              0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.35
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:desktop-computer",
+            "at": [
+              -0.6,
+              -0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.5
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:desktop-computer",
+            "at": [
+              0.6,
+              -0.55
+            ],
+            "size": 0.26,
+            "enter": "pop",
+            "start": 0.65
+          }
+        ]
+      },
+      "duration_s": 4.8,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Todas la verifican con las mismas reglas, sin un banco central al mando.",
+      "on_screen": [
+        "Dinero bancario: un banco lleva el registro",
+        "Las computadoras se verifican entre sí"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Dinero bancario",
+          "text": "El banco lleva el registro"
+        },
+        "right": {
+          "title": "Bitcoin",
+          "text": "La red verifica el registro"
+        }
+      },
+      "duration_s": 4.4,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Para gastar bitcoin, firmas la transferencia con una clave privada.",
+      "on_screen": [
+        "Clave privada",
+        "Firma",
+        "Transferencia"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:key",
+          "fluent-emoji-flat:memo",
+          "cryptocurrency-color:btc"
+        ],
+        "labels": [
+          "Clave privada",
+          "Firma",
+          "Transferencia"
+        ]
+      },
+      "duration_s": 4.4,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide",
+      "sfx": "click"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Si pierdes esa clave sin respaldo, podrías perder el acceso para siempre.",
+      "on_screen": [
+        "Sin respaldo, sin acceso"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:key",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:locked"
+        ],
+        "labels": [
+          "Clave perdida",
+          "",
+          "Sin acceso"
+        ]
+      },
+      "duration_s": 4.4,
+      "math": [],
+      "cite": "U.S. SEC, Investor.gov"
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Las nuevas transacciones se agrupan en paquetes llamados bloques.",
+      "on_screen": [
+        "Transacciones",
+        "Bloque"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "flat",
+        "label": "Un bloque",
+        "parts": [
+          {
+            "id": "tx1",
+            "shape": "plate",
+            "size": [
+              1.2,
+              0.8,
+              0.15
+            ],
+            "at": [
+              0,
+              0,
+              -0.3
+            ],
+            "color": "amber"
+          },
+          {
+            "id": "tx2",
+            "shape": "plate",
+            "size": [
+              1.2,
+              0.8,
+              0.15
+            ],
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "color": "mint"
+          },
+          {
+            "id": "tx3",
+            "shape": "plate",
+            "size": [
+              1.2,
+              0.8,
+              0.15
+            ],
+            "at": [
+              0,
+              0,
+              0.3
+            ],
+            "color": "blue"
+          }
+        ],
+        "moves": [
+          {
+            "part": "tx1",
+            "do": "drop",
+            "at": 0.05
+          },
+          {
+            "part": "tx2",
+            "do": "drop",
+            "at": 0.3
+          },
+          {
+            "part": "tx3",
+            "do": "drop",
+            "at": 0.55
+          }
+        ],
+        "captions": [
+          {
+            "text": "BLOQUE",
+            "at": "bloques"
+          }
+        ]
+      },
+      "duration_s": 3.6,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Unas computadoras llamadas mineros usan poder de cómputo para añadir cada bloque nuevo.",
+      "on_screen": [
+        "Los mineros añaden bloques",
+        "Otros los verifican"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Bloque nuevo",
+          "Mineros lo añaden",
+          "Nodos lo verifican"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.1,
+      "math": [],
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Cada bloque lleva una huella digital del anterior; así se forma la cadena de bloques.",
+      "on_screen": [
+        "Cadena de bloques"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2.5d",
+        "camera": "pan_right",
+        "label": "Cadena de bloques",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              -0.65,
+              0
+            ],
+            "size": 0.28,
+            "color": "blue",
+            "label": "Más antiguo",
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.28,
+            "color": "blue",
+            "label": "Anterior",
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0.65,
+              0
+            ],
+            "size": 0.28,
+            "color": "amber",
+            "label": "Nuevo",
+            "enter": "slide_right",
+            "start": 0.3
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "start": 0.55
+          }
+        ]
+      },
+      "duration_s": 4.8,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008",
+      "sfx": {
+        "tag": "pop",
+        "at": "middle"
+      }
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Esa cadena y el trabajo de minería hacen muy difícil reescribir registros antiguos.",
+      "on_screen": [
+        "Difícil de reescribir"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:link-variant",
+          "fluent-emoji-flat:locked"
+        ],
+        "labels": [
+          "Bloques enlazados",
+          "Difícil de cambiar"
+        ]
+      },
+      "duration_s": 5.6,
+      "math": [],
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "Bitcoin es dinero digital, anotado en un libro que una red comparte, sin banco al mando.",
+      "on_screen": [
+        "Dinero como registro compartido"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2.5d",
+        "camera": "push_in",
+        "label": "Un registro compartido",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "cryptocurrency-color:btc",
+            "at": [
+              0,
+              0.45
+            ],
+            "size": 0.35,
+            "enter": "drop",
+            "motion": "float"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              -0.55,
+              -0.35
+            ],
+            "size": 0.24,
+            "color": "blue",
+            "depth": 1,
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0,
+              -0.35
+            ],
+            "size": 0.24,
+            "color": "blue",
+            "depth": 1,
+            "enter": "fade"
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "at": [
+              0.55,
+              -0.35
+            ],
+            "size": 0.24,
+            "color": "amber",
+            "depth": 1,
+            "enter": "fade"
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2
+          },
+          {
+            "kind": "arrow",
+            "from": 2,
+            "to": 3
+          }
+        ]
+      },
+      "duration_s": 5.9,
+      "math": []
+    }
+  ],
+  "ui": {
+    "title": "Qué es realmente bitcoin"
+  },
+  "packaging": {
+    "title": "¿Qué es realmente bitcoin?",
+    "description": "Aprende cómo funciona bitcoin como dinero digital anotado en un libro contable compartido. Descubre para qué sirven las claves privadas, los bloques y la cadena de bloques en un sistema sin ningún banco al mando.",
+    "hashtags": [
+      "#bitcoin",
+      "#cadenadebloques",
+      "#aprendeainvertir"
+    ],
+    "thumbnail_text": "¿Qué es bitcoin?",
+    "thumbnail_prompt": "A large golden coin floating above a ring of connected laptops on a clean whiteboard, warm amber light"
+  },
+  "sources": [
+    "https://bitcoin.org/bitcoin.pdf",
+    "https://developer.bitcoin.org/devguide/block_chain.html",
+    "https://www.investor.gov/additional-resources/spotlight/crypto-assets",
+    "https://bitcoin.org/en/how-it-works",
+    "https://developer.bitcoin.org/devguide/transactions.html"
+  ],
+  "hooks": [
+    "Ningún banco lleva el registro de tu bitcoin.",
+    "Tu bitcoin es una anotación, no una moneda.",
+    "Tener bitcoin significa que una lista compartida lo confirma."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 2
+  }
+}

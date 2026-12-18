@@ -1,0 +1,272 @@
+{
+  "version": "1.0",
+  "project": "01-what-is-bitcoin",
+  "title": "What is Bitcoin?",
+  "language": "en",
+  "audience": "Young adults starting to save and invest, with no finance background",
+  "objectives": [
+    "Understand that Bitcoin is digital money whose shared record of payments is kept by a network of computers instead of a bank."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "This money works without a bank. It is called Bitcoin.",
+      "on_screen": [
+        "Bitcoin coin, crossed-out bank"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "cryptocurrency-color:btc",
+          "mdi:bank-off"
+        ],
+        "labels": [
+          "Bitcoin",
+          "No bank"
+        ]
+      },
+      "duration_s": 4.1,
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Normally, a bank keeps the official record of who paid whom.",
+      "on_screen": [
+        "Bank holding one ledger between two people"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:person",
+          "fluent-emoji-flat:bank",
+          "fluent-emoji-flat:ledger",
+          "fluent-emoji-flat:person"
+        ],
+        "labels": [
+          "Payer",
+          "Bank",
+          "Ledger",
+          "Payee"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Bitcoin copies that record, called the blockchain, across a network of computers.",
+      "on_screen": [
+        "Identical ledgers on connected computers"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "pts = [LEFT*2.2+UP*2.2, RIGHT*2.2+UP*2.2, ORIGIN, LEFT*2.2+DOWN*2.2, RIGHT*2.2+DOWN*2.2]\nlinks = VGroup()\nfor i in range(5):\n    for j in range(5):\n        if i < j:\n            links.add(Line(pts[i], pts[j], color=MUTED, stroke_width=2))\nnodes = VGroup()\nfor i in range(5):\n    screen = RoundedRectangle(width=1.5, height=1.2, corner_radius=0.15, color=ACC, fill_color=BLACK, fill_opacity=1)\n    rows = VGroup(Line(LEFT*0.45, RIGHT*0.45, color=INK), Line(LEFT*0.45, RIGHT*0.45, color=INK), Line(LEFT*0.45, RIGHT*0.45, color=INK)).arrange(DOWN, buff=0.22)\n    nodes.add(VGroup(screen, rows).move_to(pts[i]))\nlabel = Text('Blockchain', color=INK, font_size=40).next_to(nodes, DOWN, buff=0.5)\nresult = VGroup(links, nodes, label)"
+      },
+      "duration_s": 4.8,
+      "cite": "Bitcoin.org, How it works"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "It is digital money, and no single company or government runs it.",
+      "on_screen": [
+        "No single administrator"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "office = VGroup(Rectangle(width=1.4, height=1.9, color=INK))\nfor i in range(3):\n    for j in range(2):\n        office.add(Square(side_length=0.25, color=INK).move_to(LEFT*0.3+RIGHT*0.6*j+UP*0.5+DOWN*0.5*i))\ngov = VGroup(Rectangle(width=2.0, height=0.2, color=INK).move_to(DOWN*0.85))\nfor i in range(4):\n    gov.add(Line(DOWN*0.75, UP*0.05, color=INK).shift(LEFT*0.75+RIGHT*0.5*i))\ngov.add(Rectangle(width=1.9, height=0.2, color=INK).move_to(UP*0.15))\ngov.add(Arc(radius=0.6, start_angle=0, angle=np.pi, color=INK).shift(UP*0.25))\ngov.add(Line(UP*0.85, UP*1.15, color=INK))\nspots = [UP*0.8, LEFT*0.8+DOWN*0.6, RIGHT*0.8+DOWN*0.6]\nnet = VGroup()\nfor i in range(3):\n    for j in range(3):\n        if i < j:\n            net.add(Line(spots[i], spots[j], color=MUTED))\nfor i in range(3):\n    net.add(Dot(spots[i], radius=0.2, color=ACC))\noffice_slash = Line(DL*1.1, UR*1.1, color=ACC, stroke_width=10).move_to(office)\ngov_slash = Line(DL*1.1, UR*1.1, color=ACC, stroke_width=10).move_to(gov)\na = VGroup(VGroup(office, office_slash), Text('No company', color=INK, font_size=28)).arrange(DOWN, buff=0.35)\nb = VGroup(VGroup(gov, gov_slash), Text('No government', color=INK, font_size=28)).arrange(DOWN, buff=0.35)\nc = VGroup(net, Text('Shared network', color=INK, font_size=28)).arrange(DOWN, buff=0.35)\nresult = VGroup(a, b, c).arrange(RIGHT, buff=0.7)\nresult.scale_to_fit_width(STAGE_W)"
+      },
+      "duration_s": 4.8,
+      "cite": "Bitcoin.org, How it works"
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Suppose you send bitcoin to a friend. Your payment goes out to the network.",
+      "on_screen": [
+        "Phone sends a payment to the network"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:mobile-phone",
+          "mdi:arrow-right",
+          "mdi:lan"
+        ],
+        "labels": [
+          "You",
+          "",
+          "Network"
+        ]
+      },
+      "duration_s": 5.6
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Computers check that you really have the right to spend those coins.",
+      "on_screen": [
+        "Ownership and unspent coins checked"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Signed by the owner",
+          "Coins not already spent",
+          "Payment accepted"
+        ]
+      },
+      "duration_s": 4.8,
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Then miners gather checked payments into a group called a block.",
+      "on_screen": [
+        "Payments packed into a block"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Checked payments",
+          "Miners",
+          "New block"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.4,
+      "cite": "Bitcoin Developer Guide"
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Miners compete with computing power to add it, and the winner earns bitcoin.",
+      "on_screen": [
+        "Proof of work, miner reward"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:desktop-computer",
+          "fluent-emoji-flat:trophy",
+          "cryptocurrency-color:btc"
+        ],
+        "labels": [
+          "Proof of work",
+          "Winner",
+          "Reward"
+        ]
+      },
+      "duration_s": 5.2,
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Each block links to the one before, so rewriting history is extremely hard.",
+      "on_screen": [
+        "Chain of linked blocks"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Block 1",
+          "Block 2",
+          "Block 3",
+          "New block"
+        ],
+        "highlight": 3
+      },
+      "duration_s": 5.2,
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "The rules cap the total supply at twenty-one million coins.",
+      "on_screen": [
+        "Supply cap"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 21000000,
+        "unit": "bitcoin",
+        "label": "Maximum supply"
+      },
+      "duration_s": 4.4,
+      "cite": "Bitcoin.org, FAQ"
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "A limited supply does not mean a steady price. It can swing sharply.",
+      "on_screen": [
+        "Illustrative price swings"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "2*sin(1.7*x)+sin(4.3*x)+0.6*sin(9*x)+5",
+        "x": [
+          0,
+          10
+        ],
+        "label": "Price swings, illustration only"
+      },
+      "duration_s": 4.8,
+      "cite": "SEC, Investor.gov"
+    },
+    {
+      "id": "s12",
+      "kind": "recap",
+      "narration": "Bitcoin is money recorded by a network, not a bank.",
+      "on_screen": [
+        "The one line to remember"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Recorded by a network, not a bank"
+      },
+      "duration_s": 4.4
+    }
+  ],
+  "ui": {
+    "title": "What is Bitcoin?"
+  },
+  "packaging": {
+    "title": "What is Bitcoin? Money recorded without a bank",
+    "description": "Learn how a network of computers, instead of a bank, keeps Bitcoin's record of payments. See how payments are checked, grouped into blocks and chained together.",
+    "hashtags": [
+      "#Bitcoin",
+      "#Blockchain",
+      "#MoneyBasics"
+    ],
+    "thumbnail_text": "Money Without Banks?",
+    "thumbnail_prompt": "A large gold coin with the Bitcoin symbol floating above a web of connected laptops, coral accent lighting, dark background"
+  },
+  "sources": [
+    "https://bitcoin.org/bitcoin.pdf",
+    "https://developer.bitcoin.org/devguide/block_chain.html",
+    "https://www.investor.gov/additional-resources/spotlight/crypto-assets",
+    "https://bitcoin.org/en/how-it-works",
+    "https://bitcoin.org/en/faq"
+  ],
+  "hooks": [
+    "This money works without a bank.",
+    "Strangers' computers can do a bank's bookkeeping.",
+    "You can send money with no bank."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "tiktok: ~58s estimated, under the 60s minimum"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

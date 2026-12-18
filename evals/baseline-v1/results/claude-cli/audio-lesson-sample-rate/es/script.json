@@ -1,0 +1,835 @@
+{
+  "version": "1.0",
+  "project": "01-sample-rate-why-44-1-khz",
+  "title": "Frecuencia de muestreo: ¿por qué 44.1 kHz?",
+  "language": "es",
+  "audience": "Productores caseros e ingenieros principiantes",
+  "objectives": [
+    "Explicar qué mide la frecuencia de muestreo y por qué la audición y los primeros equipos digitales llevaron a los 44.1 kHz del CD."
+  ],
+  "ui": {
+    "title": "¿Por qué 44.1 kHz?"
+  },
+  "packaging": {
+    "title": "¿Por qué el CD usa 44.1 kHz?",
+    "description": "Qué mide la frecuencia de muestreo, qué es el aliasing y por qué tu oído y las grabadoras de video llevaron a los 44,100 Hz.",
+    "hashtags": [
+      "#audio",
+      "#produccionmusical",
+      "#audiodigital",
+      "#CD",
+      "#grabacion"
+    ],
+    "thumbnail_text": "¿Por qué 44.1?"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "El audio del CD usa un número raro.",
+      "on_screen": [
+        "44,100 por segundo"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,12.6,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.5, tips=False, axis_config={\"color\": MUTED})\nwave = graph(ax, \"sin(x)\")\ndots = VGroup()\nfor i in range(29):\n    x = i*12.6/28\n    dots.add(Dot(ax.c2p(x, np.sin(x)), color=ACC, radius=0.07))\nlabel = Text(\"44,100 por segundo\", color=ACC).next_to(ax, UP)\nresult = VGroup(ax, wave, dots, label)"
+      }
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "Mide tu sonido cuarenta y cuatro mil cien veces por segundo.",
+      "on_screen": [
+        "44,100"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "text",
+            "text": "44,100",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.4,
+            "color": "amber",
+            "enter": "grow"
+          }
+        ]
+      },
+      "cite": "IEC 60908, Compact Disc standard"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Un micrófono convierte el aire en movimiento en una señal eléctrica continua.",
+      "on_screen": [
+        "señal continua"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:studio-microphone",
+          "mdi:arrow-right",
+          "mdi:sine-wave"
+        ],
+        "labels": [
+          "Micrófono",
+          "",
+          "Señal"
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Luego, un convertidor mide esa señal a intervalos regulares.",
+      "on_screen": [
+        "muestras"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,6.3,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.6, tips=False, axis_config={\"color\": MUTED})\nwave = graph(ax, \"sin(x)\")\nmarks = VGroup()\nfor i in range(15):\n    x = i*6.3/14\n    marks.add(Line(ax.c2p(x, 0), ax.c2p(x, np.sin(x)), color=MUTED))\n    marks.add(Dot(ax.c2p(x, np.sin(x)), color=ACC, radius=0.09))\nresult = VGroup(ax, wave, marks)"
+      }
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Cada medición se llama muestra: un solo número para un instante.",
+      "on_screen": [
+        "una muestra, un número"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "values": [
+          2,
+          6,
+          9,
+          8,
+          5,
+          3
+        ],
+        "unit": ""
+      }
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "La frecuencia de muestreo es cuántas muestras tomas por segundo, en cada canal.",
+      "on_screen": [
+        "frecuencia de muestreo"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Frecuencia de muestreo: muestras por segundo"
+      },
+      "cite": "AES5"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Entonces, cuarenta y cuatro punto uno kilohercios son cuarenta y cuatro mil cien muestras por segundo.",
+      "on_screen": [
+        "44.1 kHz = 44,100 Hz"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "44.1\\,\\mathrm{kHz} = 44{,}100\\,\\mathrm{Hz}",
+        "note": "por canal"
+      },
+      "math": [
+        {
+          "claim": "forty-four point one kilohertz is forty-four thousand one hundred hertz",
+          "expr": "44.1*1000",
+          "value": 44100,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "¿Y qué tan rápido es suficiente? Empieza por tus oídos.",
+      "on_screen": [
+        "tu audición"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:ear",
+        "label": "Audición"
+      }
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "El oído humano capta más o menos de veinte a veinte mil hercios.",
+      "on_screen": [
+        "20 Hz a 20 kHz"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "20 Hz",
+            "label": "más grave"
+          },
+          {
+            "at": "1 kHz",
+            "label": "medio"
+          },
+          {
+            "at": "20 kHz",
+            "label": "más agudo"
+          }
+        ]
+      },
+      "cite": "Standard audiometric range"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Ese límite superior suele bajar con la edad, y muchos adultos oyen menos.",
+      "on_screen": [
+        "el límite baja con la edad"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Oídos jóvenes",
+          "text": "hasta unos 20 kHz"
+        },
+        "right": {
+          "title": "Oídos mayores",
+          "text": "normalmente menos"
+        }
+      },
+      "cite": "Age-related hearing loss research"
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Ahora imagina un ciclo de una onda: una subida y una bajada.",
+      "on_screen": [
+        "un ciclo"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)",
+        "x": [
+          0,
+          6.283
+        ],
+        "label": "un ciclo"
+      }
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Para capturarlo, necesitas más de dos muestras en cada ciclo.",
+      "on_screen": [
+        "más de 2 por ciclo"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,6.3,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.8, y_length=STAGE_H*0.6, tips=False, axis_config={\"color\": MUTED})\nwave = graph(ax, \"sin(x)\")\ndots = VGroup()\nfor i in range(5):\n    x = 0.4 + i*1.35\n    dots.add(Dot(ax.c2p(x, np.sin(x)), color=ACC, radius=0.11))\nresult = VGroup(ax, wave, dots)"
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "Es decir, la frecuencia de muestreo debe superar el doble de la frecuencia más alta.",
+      "on_screen": [
+        "muestreo > 2 × máxima"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "f_s > 2 f_{\\max}",
+        "note": "teorema de muestreo"
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "Si se cumple, en teoría puedes reconstruir exactamente la señal original.",
+      "on_screen": [
+        "reconstrucción exacta, en teoría"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Limitar las frecuencias",
+          "Muestrear bastante rápido",
+          "Reconstruir la onda"
+        ]
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "Para veinte mil hercios, necesitas más de cuarenta mil muestras por segundo.",
+      "on_screen": [
+        "más de 40,000"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 40000,
+        "unit": "muestras por segundo",
+        "label": "debe superar"
+      },
+      "math": [
+        {
+          "claim": "twice twenty thousand hertz is forty thousand",
+          "expr": "2*20000",
+          "value": 40000,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Divide cuarenta y cuatro mil cien entre dos: obtienes veintidós mil cincuenta.",
+      "on_screen": [
+        "la mitad"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "\\frac{44{,}100}{2} = 22{,}050\\,\\mathrm{Hz}",
+        "note": "mitad de la frecuencia de muestreo"
+      },
+      "math": [
+        {
+          "claim": "half of 44100 is 22050",
+          "expr": "44100/2",
+          "value": 22050,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "¿Pero qué pasa con el sonido por encima de esa mitad?",
+      "on_screen": [
+        "¿por encima de 22.05 kHz?"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Por debajo de 22.05 kHz",
+          "text": "se captura bien"
+        },
+        "right": {
+          "title": "Por encima de 22.05 kHz",
+          "text": "?"
+        }
+      }
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "No desaparece. Aparece como una frecuencia falsa, más baja.",
+      "on_screen": [
+        "aliasing"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,8,1], y_range=[-1.3,1.3,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.6, tips=False, axis_config={\"color\": MUTED})\nfast = graph(ax, \"sin(5.4978*x)\")\nfast.set_color(MUTED)\nfalse = graph(ax, \"-sin(0.7854*x)\")\nfalse.set_color(ACC)\ndots = VGroup()\nfor i in range(9):\n    dots.add(Dot(ax.c2p(i, -np.sin(0.7854*i)), color=INK, radius=0.11))\nresult = VGroup(ax, fast, false, dots)"
+      },
+      "cite": "Nyquist–Shannon sampling theorem"
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "Esto es aliasing. Escucha un ejemplo con un límite mucho más bajo.",
+      "on_screen": [
+        "sin filtro: ejemplo"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "sine lead",
+          "notes": [
+            "A4",
+            "E5",
+            "A5",
+            "C#6",
+            "E6",
+            "C#6",
+            "A5",
+            "E5",
+            "A4"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4
+          ],
+          "dur": 3.6
+        },
+        "envelope": {
+          "a": 0.01,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.05
+        }
+      }
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "La entrada siguió subiendo, pero pasado el límite, el tono grabado bajó.",
+      "on_screen": [
+        "sube la entrada, baja el alias"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "10-abs(x-10)",
+        "x": [
+          0,
+          20
+        ],
+        "label": "entrada vs. tono grabado"
+      }
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "Por eso, un filtro elimina esas frecuencias altas antes del muestreo.",
+      "on_screen": [
+        "filtro antialiasing"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Micrófono",
+          "Filtro pasa bajos",
+          "Convertidor"
+        ],
+        "highlight": 1
+      }
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "El mismo ejemplo, ya filtrado. El tono sube y la falsa caída desaparece.",
+      "on_screen": [
+        "filtrado: ejemplo"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "sine lead",
+          "notes": [
+            "A4",
+            "E5",
+            "A5",
+            "C#6",
+            "E6"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.4,
+            0.4,
+            0.4,
+            0.4,
+            0.4
+          ],
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.01,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.3
+        }
+      }
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Los filtros reales no cortan como un cuchillo. Necesitan margen para caer.",
+      "on_screen": [
+        "pendiente gradual"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1/(1+exp(1.5*(x-6)))",
+        "x": [
+          0,
+          12
+        ],
+        "label": "respuesta del filtro"
+      }
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "Dejan pasar lo que oyes y bloquean antes de la mitad.",
+      "on_screen": [
+        "pasa 20 kHz",
+        "bloquea 22.05 kHz"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1/(1+exp(6*(x-21)))",
+        "x": [
+          18,
+          24
+        ],
+        "label": "de paso a bloqueo, kHz"
+      },
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Con esta frecuencia, quedan unos dos mil hercios de margen.",
+      "on_screen": [
+        "unos 2 kHz"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 2050,
+        "unit": "Hz",
+        "label": "banda de transición"
+      },
+      "math": [
+        {
+          "claim": "the gap from 20000 to 22050 hertz is about two thousand hertz",
+          "expr": "22050-20000",
+          "value": 2050,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "Los convertidores modernos suelen muestrear mucho más rápido y luego filtrar digitalmente.",
+      "on_screen": [
+        "sobremuestreo"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Filtro suave",
+          "Muestreo rápido",
+          "Filtro digital",
+          "44.1 kHz"
+        ],
+        "highlight": 1
+      },
+      "cite": "Converter manufacturer application notes"
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "Eso explica superar los cuarenta mil. ¿Pero por qué este número exacto?",
+      "on_screen": [
+        "¿por qué justo 44,100?"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Audición",
+          "text": "pide más de 40,000"
+        },
+        "right": {
+          "title": "CD",
+          "text": "usa 44,100"
+        }
+      }
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "El primer audio digital necesitaba mucho almacenamiento, y las videograbadoras lo ofrecían.",
+      "on_screen": [
+        "grabadora de cinta de video"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:videocassette",
+        "label": "Cinta de video"
+      },
+      "cite": "PCM adaptor history"
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "Un aparato llamado adaptador PCM disfrazaba el audio de imagen de televisión.",
+      "on_screen": [
+        "adaptador PCM"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Audio",
+          "Adaptador PCM",
+          "Grabadora de video"
+        ],
+        "highlight": 1
+      },
+      "cite": "PCM adaptor history"
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Cada línea útil de imagen guardaba tres muestras por canal.",
+      "on_screen": [
+        "3 muestras por línea"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "una línea de imagen",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "pill",
+            "at": [
+              -0.5,
+              0
+            ],
+            "size": 0.22,
+            "color": "amber",
+            "label": "muestra",
+            "enter": "pop"
+          },
+          {
+            "kind": "shape",
+            "shape": "pill",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.22,
+            "color": "amber",
+            "label": "muestra",
+            "enter": "pop",
+            "start": 0.3
+          },
+          {
+            "kind": "shape",
+            "shape": "pill",
+            "at": [
+              0.5,
+              0
+            ],
+            "size": 0.22,
+            "color": "amber",
+            "label": "muestra",
+            "enter": "pop",
+            "start": 0.6
+          }
+        ]
+      },
+      "cite": "PCM adaptor format, per channel"
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Un estándar de video ofrecía doscientas cuarenta y cinco líneas útiles, sesenta veces por segundo.",
+      "on_screen": [
+        "245 líneas",
+        "60 campos"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Líneas por campo",
+          "text": "245"
+        },
+        "right": {
+          "title": "Campos por segundo",
+          "text": "60"
+        }
+      },
+      "cite": "PCM adaptor format, monochrome timing"
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Tres por doscientos cuarenta y cinco por sesenta da cuarenta y cuatro mil cien.",
+      "on_screen": [
+        "3 × 245 × 60"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "3 \\times 245 \\times 60 = 44{,}100",
+        "note": "señal en blanco y negro"
+      },
+      "math": [
+        {
+          "claim": "three samples, 245 lines, 60 fields give 44100",
+          "expr": "3*245*60",
+          "value": 44100,
+          "unit": "Hz"
+        }
+      ],
+      "sfx": "impact"
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "Otro estándar usaba doscientas noventa y cuatro líneas, cincuenta veces por segundo.",
+      "on_screen": [
+        "294 líneas",
+        "50 campos"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Líneas por campo",
+          "text": "294"
+        },
+        "right": {
+          "title": "Campos por segundo",
+          "text": "50"
+        }
+      },
+      "cite": "PCM adaptor format"
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "Multiplica otra vez por tres y llegas exactamente al mismo número.",
+      "on_screen": [
+        "mismo resultado"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "3 \\times 294 \\times 50 = 44{,}100",
+        "note": "misma frecuencia"
+      },
+      "math": [
+        {
+          "claim": "three samples, 294 lines, 50 fields give 44100",
+          "expr": "3*294*50",
+          "value": 44100,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "La televisión estadounidense en color iba algo más lenta: unos cuarenta y cuatro mil cincuenta y seis.",
+      "on_screen": [
+        "NTSC en color: 44,056"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 44056,
+        "unit": "Hz",
+        "label": "video en color"
+      },
+      "math": [
+        {
+          "claim": "colour timing at 59.94 fields gives about 44056",
+          "expr": "3*245*59.94",
+          "value": 44056,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "NTSC colour timing"
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "Así, esa cifra cubría la audición, dejaba margen al filtro y servía para ambos sistemas.",
+      "on_screen": [
+        "tres razones"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Cubre la audición",
+          "Margen para el filtro",
+          "Sirve con video"
+        ]
+      },
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "Sony y Philips la adoptaron para el estándar del disco compacto, publicado en mil novecientos ochenta.",
+      "on_screen": [
+        "CD: 44.1 kHz",
+        "1980"
+      ],
+      "visual": {
+        "type": "object",
+        "shape": "coin",
+        "icon": "fluent-emoji-flat:optical-disk",
+        "label": "44.1 kHz"
+      },
+      "cite": "Red Book, Sony and Philips, 1980"
+    },
+    {
+      "id": "s46",
+      "kind": "recap",
+      "narration": "Tu oído exige más de cuarenta mil muestras por segundo. El video ayudó a fijar la cifra exacta.",
+      "on_screen": [
+        "audición × 2+",
+        "temporización del video"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "El oído puso el mínimo; el video, la cifra"
+      },
+      "cite": "Wikipedia, Nyquist–Shannon sampling theorem"
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/44,100_Hz",
+    "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
+    "https://en.wikipedia.org/wiki/Aliasing",
+    "https://en.wikipedia.org/wiki/Anti-aliasing_filter",
+    "https://en.wikipedia.org/wiki/PCM_adaptor"
+  ],
+  "hooks": [
+    "El audio del CD usa un número raro.",
+    "¿De dónde sale esta cifra del CD?",
+    "¿Qué tiene que ver el video con los CD?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 1
+  }
+}

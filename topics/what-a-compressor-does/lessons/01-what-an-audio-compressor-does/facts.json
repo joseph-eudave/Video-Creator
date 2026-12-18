@@ -1,0 +1,20 @@
+[
+  {
+    "segment": "s15",
+    "claim": "eight decibels over at four to one comes out two over",
+    "expr": "8/4",
+    "value": 2,
+    "computed": 2.0,
+    "unit": "dB",
+    "ok": true
+  },
+  {
+    "segment": "s15",
+    "claim": "six decibels are removed",
+    "expr": "8-8/4",
+    "value": 6,
+    "computed": 6.0,
+    "unit": "dB",
+    "ok": true
+  }
+]

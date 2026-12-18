@@ -15,6 +15,7 @@ SCHEDULE OVERNIGHT.bat registers it as a Windows scheduled task (00:30 daily).
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections import defaultdict
 from datetime import datetime, timedelta
@@ -24,6 +25,61 @@ from . import config
 
 QUEUE = config.ROOT / "data" / "queue.json"
 METRICS = config.ROOT / "data" / "metrics.jsonl"
+RUN_LOCK = config.ROOT / "data" / "queue.lock"
+
+
+class AlreadyRunning(RuntimeError):
+    pass
+
+
+_RUN = None                                                      # our FileLock while a run is going
+
+
+def acquire_run_lock() -> None:
+    """One `vc batch run` at a time on this PC. The OS holds the lock, so a run that crashed or was killed
+    lets go of it by itself, and a process id reused by another program can't block the queue."""
+    global _RUN
+    from .proc import FileLock
+    if _RUN and _RUN.held:
+        return
+    lock = FileLock(RUN_LOCK)
+    if not lock.acquire():
+        try:
+            info = json.loads(RUN_LOCK.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            info = {}
+        who = f" (pid {info['pid']}, since {info.get('since')})" if info.get("pid") else ""
+        raise AlreadyRunning(f"another batch run is active{who}")
+    lock.write(json.dumps({"pid": os.getpid(), "since": time.strftime("%Y-%m-%dT%H:%M:%S")}))
+    _RUN = lock
+
+
+def run_active() -> bool:
+    """True while some `vc batch run` holds the lock (this process included)."""
+    from .proc import is_locked
+    if _RUN and _RUN.held:
+        return True
+    return RUN_LOCK.exists() and is_locked(RUN_LOCK)
+
+
+def release_run_lock() -> None:
+    global _RUN
+    if _RUN:
+        _RUN.write("")
+        _RUN.release()
+        _RUN = None
+
+
+def reset_stale(q: list[dict], log=print) -> int:
+    """Items still "running" when no run holds the lock were stopped mid-way (closed window, crash, reboot):
+    put them back in the queue. Their finished stages are cached, so the retry picks up where they stopped."""
+    n = 0
+    for i in q:
+        if i.get("status") == "running":
+            i.update(status="queued", interrupted=time.strftime("%Y-%m-%dT%H:%M:%S"))
+            log(f"batch: {i['topic']} was interrupted last time; queued again")
+            n += 1
+    return n
 
 
 def load() -> list[dict]:
@@ -58,7 +114,19 @@ def add(topic: str | None = None, lessons: int = 3, nxt: int = 0, note: str | No
 
 
 def run(max_hours: float = 8.0, stop_at: str | None = None, log=print) -> dict:
-    """Process queued topics until the queue is empty, max_hours pass, or the clock reaches stop_at (HH:MM)."""
+    """Process queued topics until the queue is empty, max_hours pass, or the clock reaches stop_at (HH:MM).
+    Raises AlreadyRunning when another run holds the lock."""
+    acquire_run_lock()
+    try:
+        q = load()
+        if reset_stale(q, log):
+            save(q)
+        return _run(max_hours, stop_at, log)
+    finally:
+        release_run_lock()
+
+
+def _run(max_hours: float, stop_at: str | None, log) -> dict:
     import argparse
     import vc                                                       # the same path as `vc new`
     t0 = time.time()

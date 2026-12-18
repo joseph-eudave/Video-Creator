@@ -1,0 +1,20 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'How compound interest turns small monthly savings into large sums' (1-1 lessons, ~240s each)
+  topic guide: investing
+  brain: planner -> claude-cli (sonnet), 8361 chars
+  brain: planner answered in 15s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-invest-lesson-compound\plan.json (by claude-cli)
+01-compound-interest-monthly-savings en: writing (~641 words)
+  brain: writer -> claude-cli (sonnet), 23543 chars
+  brain: writer answered in 72s
+  en: 15 problems, revision 1
+  brain: writer -> claude-cli (sonnet), 38221 chars
+  brain: writer answered in 48s
+  brain: reviewer -> claude-cli (opus), 18745 chars
+  brain: reviewer answered in 39s
+  en: reviewer flagged 10 items
+  brain: writer -> claude-cli (sonnet), 37077 chars
+  brain: writer answered in 44s
+  brain: reviewer -> claude-cli (opus), 18481 chars
+  brain: reviewer answered in 35s

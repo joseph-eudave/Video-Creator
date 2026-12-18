@@ -1,0 +1,415 @@
+{
+  "title": "El círculo de inversiones en el piano",
+  "language": "es",
+  "objectives": [
+    "Explicar que invertir un acorde sube su nota más grave una octava, formando un ciclo que se repite."
+  ],
+  "anchor": {
+    "type": "keyboard",
+    "notes": [
+      "C4",
+      "E4",
+      "G4"
+    ],
+    "from": "s01",
+    "to": "s13",
+    "place": "top"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Mueve la nota más grave, conserva el acorde.",
+      "on_screen": [
+        "Do mayor cambia a mi, sol, do"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E4",
+          "G4",
+          "C5"
+        ],
+        "label": "Sigue siendo do mayor"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Empieza con do mayor: do, mi y sol, con do abajo.",
+      "on_screen": [
+        "Do, mi, sol iluminadas"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C4",
+          "E4",
+          "G4"
+        ],
+        "label": "Posición fundamental",
+        "labels": [
+          "do",
+          "mi",
+          "sol"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "C4",
+            "E4",
+            "G4"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Sube ese do grave una octava, hasta el siguiente do.",
+      "on_screen": [
+        "El do grave salta al agudo"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Do grave",
+          "Sube una octava",
+          "Do agudo"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5,
+      "cite": "Wikipedia, Inversion (music)"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Ahora mi es la nota más grave: primera inversión.",
+      "on_screen": [
+        "Mi, sol, do iluminadas"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E4",
+          "G4",
+          "C5"
+        ],
+        "label": "Primera inversión",
+        "labels": [
+          "mi",
+          "sol",
+          "do"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "E4",
+            "G4",
+            "C5"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Sigue siendo do mayor, pero suena distinto.",
+      "on_screen": [
+        "Lo que queda y lo que cambia"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Se mantiene",
+          "text": "Notas do, mi, sol"
+        },
+        "right": {
+          "title": "Cambia",
+          "text": "Nota más grave y sonido"
+        }
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "El acorde toma su nombre de do, su fundamental, aunque do no esté abajo.",
+      "on_screen": [
+        "La fundamental da el nombre"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E4",
+          "G4",
+          "C5"
+        ],
+        "label": "Fundamental arriba",
+        "labels": [
+          "mi",
+          "sol",
+          "do"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "La nota más grave se llama bajo. Escucha la primera inversión, con mi en el bajo.",
+      "on_screen": [
+        "El bajo ahora es mi"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "E4",
+          "G4",
+          "C5"
+        ],
+        "label": "Mi en el bajo",
+        "labels": [
+          "bajo",
+          "",
+          ""
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "E4",
+            "G4",
+            "C5"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 8
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Repite el paso: sube mi, y sol queda abajo.",
+      "on_screen": [
+        "Mi sube una octava"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Toma la nota más grave",
+          "Súbela una octava"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Esa forma, sol, do, mi, es la segunda inversión.",
+      "on_screen": [
+        "Sol, do, mi iluminadas"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "G4",
+          "C5",
+          "E5"
+        ],
+        "label": "Segunda inversión",
+        "labels": [
+          "sol",
+          "do",
+          "mi"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "G4",
+            "C5",
+            "E5"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Sube sol, y do vuelve abajo.",
+      "on_screen": [
+        "Sol sube una octava"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C5",
+          "E5",
+          "G5"
+        ],
+        "label": "Do vuelve a ser la más grave"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Regresas a la posición fundamental, una octava más arriba.",
+      "on_screen": [
+        "Do, mi, sol una octava arriba"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "C5",
+            "E5",
+            "G5"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Este acorde de tres notas tiene tres formas, en círculo.",
+      "on_screen": [
+        "El círculo de inversiones"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Fundamental",
+          "Primera",
+          "Segunda",
+          "Otra vez fundamental"
+        ],
+        "highlight": 3
+      },
+      "sfx": "pop",
+      "duration_s": 5
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Por eso hay solo dos inversiones: con la tercera nota arriba, el ciclo empieza otra vez.",
+      "on_screen": [
+        "Tres notas, dos inversiones"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 2,
+        "unit": "inversiones",
+        "label": "en una tríada"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Un uso: tras do mayor, toca fa mayor como do, fa, la.",
+      "on_screen": [
+        "Fa mayor, segunda inversión"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C4",
+          "F4",
+          "A4"
+        ],
+        "label": "Fa mayor"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "C4",
+            "F4",
+            "A4"
+          ],
+          "dur": 2
+        }
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Así tu pulgar sigue en do y la mano casi no se mueve.",
+      "on_screen": [
+        "Do se queda, dos notas suben"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "Sube la nota más grave, y las formas vuelven al inicio.",
+      "on_screen": [
+        "La frase para recordar"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Mismas notas, nueva nota en el bajo"
+      },
+      "duration_s": 4
+    }
+  ],
+  "ui": {
+    "title": "El círculo de inversiones"
+  },
+  "packaging": {
+    "title": "¿Qué es la inversión de un acorde en piano?",
+    "description": "Aprende cómo subir una octava la nota más grave crea cada inversión del acorde de do mayor. Escucha cómo cambia el sonido mientras el acorde conserva su nombre.",
+    "hashtags": [
+      "#ClasesDePiano",
+      "#TeoriaMusical",
+      "#InversiónDeAcordes"
+    ],
+    "thumbnail_text": "Invierte cualquier tríada",
+    "thumbnail_prompt": "Close-up of a hand playing a three-note chord on piano keys, warm amber light, dark background"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Inversion_(music)",
+    "https://en.wikipedia.org/wiki/Chord_(music)",
+    "https://viva.pressbooks.pub/openmusictheory/chapter/inversion-and-figured-bass/"
+  ],
+  "hooks": [
+    "Mueve la nota más grave, conserva el acorde.",
+    "¿Puedes invertir este acorde sin cambiarle el nombre?",
+    "Toca un acorde de tres formas, ahora mismo."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 3,
+    "review_flags_first": 3
+  }
+}

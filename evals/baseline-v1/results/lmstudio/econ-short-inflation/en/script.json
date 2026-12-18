@@ -1,0 +1,152 @@
+{
+  "title": "The Cost of Bread",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "In nineteen twenty, a loaf cost six cents. Today it costs three dollars.",
+      "on_screen": [
+        "Timeline showing price jump from 6¢ to $3.00"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": 1920,
+            "label": "6 cents"
+          },
+          {
+            "at": "today",
+            "label": "$3.00"
+          }
+        ]
+      },
+      "duration_s": 8
+    },
+    {
+      "id": "s02",
+      "narration": "Prices rose to eighteen cents in nineteen fifty, then one dollar thirty in two thousand.",
+      "on_screen": [
+        "Timeline continues showing upward slope"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": 1950,
+            "label": "$0.18"
+          },
+          {
+            "at": 2000,
+            "label": "$1.30"
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s03",
+      "narration": "This general rise in prices is what economists call inflation.",
+      "on_screen": [
+        "Text 'Inflation' appears on screen"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "General price levels are rising"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s04",
+      "narration": "Inflation happens when the overall value of your money drops.",
+      "on_screen": [
+        "Icon: coin losing weight"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:coin"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s05",
+      "narration": "Your dollar buys fewer goods than it did in the past.",
+      "on_screen": [
+        "Icon: coin shrinking"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:wallet"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s06",
+      "narration": "Economists do not track bread alone; they use a basket of hundreds of goods.",
+      "on_screen": [
+        "Icon: shopping cart full of items next to a graph"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:bread",
+          "mdi:shopping-cart"
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s07",
+      "narration": "Economists track specific items like bread to measure this change.",
+      "on_screen": [
+        "Icon: loaf of bread next to a graph"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Bread Price",
+          "text": "Rising"
+        },
+        "right": {
+          "title": "Purchasing Power",
+          "text": "Falling"
+        }
+      },
+      "duration_s": 6
+    }
+  ],
+  "ui": {
+    "title": "What is Inflation?"
+  },
+  "packaging": {
+    "title": "Why Does Bread Cost More Today?",
+    "description": "This video explains what inflation really means by tracking the changing price of a simple loaf of bread over time.",
+    "hashtags": [
+      "inflation",
+      "economics",
+      "bread"
+    ],
+    "thumbnail_text": "Bread Price History",
+    "thumbnail_prompt": "A vintage 1920s bakery counter next to a modern supermarket aisle, split by a glowing amber timeline arrow"
+  },
+  "sources": [
+    "https://www.bls.gov/cpi/",
+    "https://en.wikipedia.org/wiki/Cost_of_living_index_in_the_United_States",
+    "https://www.irs.gov/publications/p59",
+    "https://www.ers.usda.gov/data-products/food-at-home-price-data.aspx"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "shorts: ~34s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~34s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~34s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 4,
+    "review_flags_first": 5
+  }
+}

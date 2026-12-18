@@ -1,0 +1,21 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'Why an electric motor delivers full torque from a standstill and a gas engine does not' (1-1 lessons, ~240s each)
+  topic guide: cars
+  brain: planner -> claude-cli (sonnet), 8199 chars
+  brain: planner answered in 14s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-cars-lesson-ev-vs-gas\plan.json (by claude-cli)
+01-electric-vs-gas-torque-from-standstill en: writing (~641 words)
+  brain: writer -> claude-cli (sonnet), 24763 chars
+  brain: writer answered in 77s
+  en: 4 problems, revision 1
+  brain: writer -> claude-cli (sonnet), 37428 chars
+  brain: writer answered in 49s
+  brain: reviewer -> claude-cli (opus), 19710 chars
+  brain: reviewer answered in 49s
+  en: reviewer flagged 9 items
+  brain: writer -> claude-cli (sonnet), 37542 chars
+  brain: writer answered in 45s
+  brain: reviewer -> claude-cli (opus), 19077 chars
+  brain: reviewer answered in 67s
+  en: 1 claims still flagged after revision; marked for your spot-check

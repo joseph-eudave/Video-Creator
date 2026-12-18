@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "invest-short-bitcoin",
+  "seconds": 327.6,
+  "error": null,
+  "quota": false,
+  "calls": 9,
+  "chars_in": 167044,
+  "chars_out": 49142,
+  "plan_lessons": 1
+}

@@ -1,0 +1,26 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "Solo existe como datos en un libro mayor distribuido.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "No hay monedas de metal para gastar en tu bolsillo.",
+      "verdict": "correct",
+      "fix": ""
+    }
+  ],
+  "tone": [
+    "s01: literal translation ('efectivo físico tangible' is wordy; 'dinero físico' is standard)",
+    "s04: unnatural phrasing ('frasco de ahorros abierto' -> 'hucha abierta')",
+    "s07: technical term error ('acción' should be 'valor bursátil' or 'actividad financiera'; 'acción' means stock/share in specific companies, not the asset class concept here)",
+    "s01: register issue ('tangible' sounds like a direct translation of 'holdable', better to say 'para sostener')"
+  ],
+  "removable": [
+    "none"
+  ],
+  "flags_first": 0
+}

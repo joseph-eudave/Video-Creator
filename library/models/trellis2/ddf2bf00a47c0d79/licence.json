@@ -1,0 +1,9 @@
+{
+  "licence": "MIT (TRELLIS.2) + DINOv3 licence (encoder) + MIT (BiRefNet)",
+  "commercial_ok": true,
+  "engine": "trellis2",
+  "source_url": "https://huggingface.co/microsoft/trellis.2-4b",
+  "note": "generated locally with ComfyUI native TRELLIS.2 nodes (no nvdiffrast); Comfy states outputs are free for commercial use (blog.comfy.org/p/trellis2-and-pixal3d-are-now-native)",
+  "path": "D:\\projects\\Video-Creator\\library\\models\\trellis2\\ddf2bf00a47c0d79",
+  "input": "boombox_in.png"
+}

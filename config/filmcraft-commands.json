@@ -1,0 +1,15 @@
+{
+  "_doc": "FilmCraft command ids used by pipeline/engines/filmcraft.py, read from filmcraft-cli 0.21.1's catalog on the studio PC (FILMCRAFT PROBE.bat, 2026-12-07). If a FilmCraft update renames a command, change its id here; the adapter falls back to these same ids when the file is missing. params lists what the adapter sends, for reference; changing params here does nothing.",
+  "filmcraft_cli": "0.21.1",
+  "commands": {
+    "new_project": {"id": "file.newProject", "params": ["name"]},
+    "new_sequence": {"id": "file.newSequence", "params": ["name", "width", "height", "fps", "sampleRate", "video", "audio"]},
+    "import": {"id": "file.import", "params": ["paths"], "_doc": "answers with the new project items; their ids are used to place them"},
+    "place": {"id": "timeline.place", "params": ["item", "track", "seconds"], "_doc": "track V1 or A1..A4"},
+    "playhead": {"id": "playhead.set", "params": ["seconds"]},
+    "marker": {"id": "markers.add", "params": ["target", "name"], "_doc": "target program = a marker at the playhead"},
+    "caption_track": {"id": "captions.newTrack", "params": ["format", "name", "language"]},
+    "caption_add": {"id": "captions.add", "params": ["track", "text", "seconds", "durationSeconds"]},
+    "caption_set_track": {"id": "captions.setTrack", "params": ["track", "enabled"], "_doc": "captions start off: they are burned into the render"}
+  }
+}

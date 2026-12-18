@@ -1,0 +1,82 @@
+{
+  "title": "Why a Horse Can't Keep Up with News",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Messages need to move faster than the messenger.",
+      "visual": {
+        "type": "statement",
+        "text": "Messages need to move faster than the messenger",
+        "repaired_from": "icon"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "Horses gallop at twenty-five miles per hour.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Horse Speed",
+          "text": "~25 mph"
+        },
+        "right": {
+          "title": "Wind Speed",
+          "text": "~40 mph"
+        }
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "Winds often match or exceed that speed.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A cross-section view showing a strong wind gust moving faster than a horse and rider. The horse looks small against the powerful, fast-moving air stream."
+      }
+    },
+    {
+      "id": "s04",
+      "narration": "Modern networks send data near light speed.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A digital map showing dots connected by bright, fast-moving lines representing instant data transmission across vast distances."
+      }
+    },
+    {
+      "id": "s05",
+      "narration": "This speed keeps you current with today's world.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A futuristic city skyline with glowing data streams flowing rapidly between buildings, symbolizing the speed of modern communication."
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "Your connection determines how quickly you see news.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A person holding a smartphone, looking at a screen that updates rapidly with fresh headlines. The background is blurred to focus on the speed of information arrival."
+      }
+    }
+  ],
+  "sources": [
+    "https://www.nationalgeographic.org/encyclopedia/horse-power/",
+    "https://www.itu.int/en/Pubs/standards/fseries/Pages/G.652.aspx",
+    "https://www.ukenews.com/horse-speed/",
+    "https://www.weather.gov/safety/wind"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~20s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s01: visual was 'icon', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 2,
+    "review_flags_first": 2
+  }
+}

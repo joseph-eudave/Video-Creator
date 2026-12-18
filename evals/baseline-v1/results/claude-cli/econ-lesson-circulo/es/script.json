@@ -1,0 +1,1121 @@
+{
+  "version": "1.0",
+  "project": "01-circulo-de-inversion-reinvertir",
+  "title": "El círculo de la inversión",
+  "language": "es",
+  "audience": "Jóvenes adultos que empiezan a ahorrar e invertir, sin conocimientos de finanzas",
+  "objectives": [
+    "Entender que reinvertir las ganancias crea un círculo en el que cada vuelta puede partir de una cantidad mayor."
+  ],
+  "anchor": {
+    "type": "icon",
+    "name": "fluent-emoji-flat:jar",
+    "from": "s07",
+    "to": "s17",
+    "place": "left"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Tus ganancias pueden generar sus propias ganancias. Este es el círculo.",
+      "on_screen": [
+        "Frasco dentro de un círculo de flechas"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:jar",
+            "at": [
+              0,
+              -0.05
+            ],
+            "size": 0.4
+          },
+          {
+            "kind": "text",
+            "text": "Invertir",
+            "at": [
+              0,
+              0.7
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Ganar",
+            "at": [
+              0.65,
+              -0.45
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Reinvertir",
+            "at": [
+              -0.65,
+              -0.45
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 2,
+            "to": 3,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 3,
+            "to": 1,
+            "color": "amber"
+          }
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "Inviertes, tu dinero genera una ganancia y esa ganancia vuelve a entrar.",
+      "on_screen": [
+        "Invertir, ganar, reinvertir"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:coin",
+          "fluent-emoji-flat:chart-increasing",
+          "fluent-emoji-flat:jar"
+        ],
+        "labels": [
+          "Invertir",
+          "Ganar",
+          "Vuelve a entrar"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s03",
+      "kind": "intro",
+      "narration": "Así, la siguiente vuelta puede empezar con una cantidad mayor. Eso es reinvertir.",
+      "on_screen": [
+        "Reinvertir: un inicio más grande"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Reinvertir: empieza la siguiente vuelta con más"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Imagina un frasco con mil dólares que has invertido.",
+      "on_screen": [
+        "Cantidad inicial: $1,000"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 1000,
+        "unit": "dólares",
+        "label": "invertidos"
+      },
+      "duration_s": 4.3
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Supón que gana un cinco por ciento cada año. Esa tasa es solo un supuesto.",
+      "on_screen": [
+        "5% al año, hipotético"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 5,
+        "unit": "% por año",
+        "label": "tasa hipotética"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Las inversiones reales rara vez avanzan de forma tan constante, pero una tasa fija revela el patrón.",
+      "on_screen": [
+        "Realidad frente a modelo simple"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Vida real",
+          "text": "Subidas y bajadas irregulares"
+        },
+        "right": {
+          "title": "Nuestro modelo",
+          "text": "5% constante"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Tras un año, el cinco por ciento de mil te da cincuenta dólares.",
+      "on_screen": [
+        "Ganancia del año 1"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1000 \\times 0.05 = 50",
+        "note": "Ganancia del año 1"
+      },
+      "duration_s": 4.4,
+      "math": [
+        {
+          "claim": "first year gain is fifty dollars",
+          "expr": "1000*0.05",
+          "value": 50,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Suma esa ganancia y tu total ahora es de mil cincuenta dólares.",
+      "on_screen": [
+        "Total: $1,050"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 1050,
+        "unit": "dólares",
+        "label": "tras el año 1"
+      },
+      "duration_s": 4.4,
+      "math": [
+        {
+          "claim": "total after one year",
+          "expr": "1000*1.05",
+          "value": 1050,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Ahora viene la decisión clave. ¿Qué pasa con esos cincuenta dólares?",
+      "on_screen": [
+        "¿Se quedan o salen?"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Reinvertir",
+          "text": "Se queda en el frasco"
+        },
+        "right": {
+          "title": "Retirar",
+          "text": "Sale del frasco"
+        }
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Si los reinviertes, se quedan en el frasco, listos para generar ganancias también.",
+      "on_screen": [
+        "+$50 vuelven al frasco"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "coin",
+            "color": "gold",
+            "at": [
+              0.65,
+              0.45
+            ],
+            "size": 0.2,
+            "label": "+$50",
+            "enter": "pop"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:jar",
+            "at": [
+              -0.3,
+              -0.15
+            ],
+            "size": 0.45
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1,
+            "color": "amber"
+          }
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "El segundo año empieza con mil cincuenta dólares en lugar de mil.",
+      "on_screen": [
+        "Una base mayor"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Inicio del año 1",
+          "Inicio del año 2"
+        ],
+        "values": [
+          1000,
+          1050
+        ],
+        "unit": "$",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Ahora aplica el cinco por ciento a ese nuevo total.",
+      "on_screen": [
+        "Misma tasa, base mayor"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1050 \\times 0.05",
+        "note": "Año 2"
+      },
+      "duration_s": 3.2
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "Esta vez, la ganancia es de cincuenta y dos dólares con cincuenta centavos.",
+      "on_screen": [
+        "Ganancia del año 2: $52.50"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 52.5,
+        "unit": "dólares",
+        "label": "ganancia del año 2"
+      },
+      "duration_s": 3.8,
+      "math": [
+        {
+          "claim": "second year gain",
+          "expr": "1050*0.05",
+          "value": 52.5,
+          "unit": "dollars"
+        }
+      ],
+      "sfx": "pop"
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "Tu total llega a mil ciento dos dólares con cincuenta centavos.",
+      "on_screen": [
+        "Total: $1,102.50"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1050 + 52.50 = 1102.50",
+        "note": "Tras el año 2"
+      },
+      "duration_s": 4.8,
+      "math": [
+        {
+          "claim": "total after two years",
+          "expr": "1000*1.05**2",
+          "value": 1102.5,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "La segunda ganancia supera a la primera en dos dólares con cincuenta centavos.",
+      "on_screen": [
+        "Diferencia: $2.50"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Ganancia, año 1",
+          "Ganancia, año 2"
+        ],
+        "values": [
+          50,
+          52.5
+        ],
+        "unit": "$",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "second gain exceeds the first",
+          "expr": "52.5-50",
+          "value": 2.5,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Ese extra es exactamente el cinco por ciento de tus primeros cincuenta dólares.",
+      "on_screen": [
+        "Ganancia sobre ganancia"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "50 \\times 0.05 = 2.50",
+        "note": "Ganancia sobre ganancia"
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "five percent of the first gain",
+          "expr": "50*0.05",
+          "value": 2.5,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "Tu ganancia anterior ha producido su propia ganancia.",
+      "on_screen": [
+        "$50 → $2.50"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:coin",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:coin"
+        ],
+        "labels": [
+          "Primera ganancia",
+          "",
+          "Su propia ganancia"
+        ]
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Esto se llama interés compuesto: rendimientos que crecen sobre rendimientos anteriores.",
+      "on_screen": [
+        "Interés compuesto"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Interés compuesto: rendimientos sobre rendimientos"
+      },
+      "duration_s": 4.8,
+      "cite": "Investor.gov, interés compuesto"
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "No agregamos ahorros nuevos. El crecimiento extra vino de dejar las ganancias dentro.",
+      "on_screen": [
+        "Sin nuevos depósitos"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Nuevos depósitos",
+          "text": "Ninguno"
+        },
+        "right": {
+          "title": "Se queda dentro",
+          "text": "Cada ganancia"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "Hay otro camino, en el que retiras las ganancias cada año.",
+      "on_screen": [
+        "Camino 2: retirar"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Frasco",
+          "Ganancia",
+          "Retirada"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "Quizá con ellas pagas tus compras del supermercado.",
+      "on_screen": [
+        "Gasto diario"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:shopping-cart",
+        "label": "Supermercado"
+      },
+      "duration_s": 2.8
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "Gastarlas puede ser una decisión perfectamente válida, pero ese dinero sale del círculo.",
+      "on_screen": [
+        "Fuera del círculo"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:money-with-wings",
+        "label": "sale del círculo"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Tu frasco vuelve a mil dólares antes de que empiece cada año.",
+      "on_screen": [
+        "La base sigue en $1,000"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Año 1",
+          "Año 2",
+          "Año 3"
+        ],
+        "values": [
+          1000,
+          1000,
+          1000
+        ],
+        "unit": "$",
+        "colors": [
+          "blue",
+          "blue",
+          "blue"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "Con la misma tasa supuesta, cada año genera cincuenta dólares.",
+      "on_screen": [
+        "$50 cada año"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "Año 1",
+            "label": "+$50"
+          },
+          {
+            "at": "Año 2",
+            "label": "+$50"
+          },
+          {
+            "at": "Año 3",
+            "label": "+$50"
+          }
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Ahora compara ambos caminos durante diez años, empezando con los mismos mil dólares.",
+      "on_screen": [
+        "10 años"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:spiral-calendar",
+        "label": "10 años"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "Si reinviertes cada ganancia, terminas con cerca de mil seiscientos veintinueve dólares.",
+      "on_screen": [
+        "Reinvirtiendo: ≈ $1,629"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1000 \\times 1.05^{10} \\approx 1629",
+        "note": "Reinvirtiendo"
+      },
+      "duration_s": 5.6,
+      "math": [
+        {
+          "claim": "ten years reinvested",
+          "expr": "1000*1.05**10",
+          "value": 1629,
+          "unit": "dollars"
+        }
+      ],
+      "cite": "Fórmula del interés compuesto, Investor.gov"
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "Si retiras cada ganancia, recibes cincuenta dólares en diez ocasiones.",
+      "on_screen": [
+        "$50 × 10 = $500"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "50 \\times 10 = 500",
+        "note": "Total retirado"
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "total withdrawn over ten years",
+          "expr": "50*10",
+          "value": 500,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Suma tus mil iniciales y ese camino suma en total mil quinientos dólares.",
+      "on_screen": [
+        "10 años"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Reinvertir",
+          "Retirar"
+        ],
+        "values": [
+          1629,
+          1500
+        ],
+        "unit": "$",
+        "colors": [
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 5,
+      "math": [
+        {
+          "claim": "starting money plus withdrawals",
+          "expr": "1000+50*10",
+          "value": 1500,
+          "unit": "dollars"
+        }
+      ],
+      "sfx": "impact"
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "Ese total incluye el efectivo retirado, suponiendo que después no generó nada.",
+      "on_screen": [
+        "El efectivo retirado gana 0"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "En el frasco",
+          "text": "$1,000"
+        },
+        "right": {
+          "title": "Retirado",
+          "text": "$500, sin crecer"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "En este ejemplo, reinvertir termina con unos ciento veintinueve dólares de ventaja.",
+      "on_screen": [
+        "Brecha: ≈ $129"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 129,
+        "unit": "dólares",
+        "label": "brecha a 10 años"
+      },
+      "duration_s": 4.4,
+      "math": [
+        {
+          "claim": "ten year gap",
+          "expr": "1000*1.05**10-1500",
+          "value": 128.9,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Ahora deja que el mismo círculo gire durante veinte años.",
+      "on_screen": [
+        "20 años"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "mdi:autorenew",
+        "label": "20 vueltas"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Reinvirtiendo, llegas a unos dos mil seiscientos cincuenta y tres dólares.",
+      "on_screen": [
+        "Reinvirtiendo: ≈ $2,653"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1000 \\times 1.05^{20} \\approx 2653",
+        "note": "Reinvirtiendo"
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "twenty years reinvested",
+          "expr": "1000*1.05**20",
+          "value": 2653,
+          "unit": "dollars"
+        }
+      ],
+      "cite": "Fórmula del interés compuesto, Investor.gov"
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "Retirando las ganancias, tu total combinado es de dos mil dólares.",
+      "on_screen": [
+        "20 años"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Reinvertir",
+          "Retirar"
+        ],
+        "values": [
+          2653,
+          2000
+        ],
+        "unit": "$",
+        "colors": [
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 4.8,
+      "math": [
+        {
+          "claim": "starting money plus twenty withdrawals",
+          "expr": "1000+50*20",
+          "value": 2000,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "La brecha entre ambos caminos ahora es de unos seiscientos cincuenta y tres dólares.",
+      "on_screen": [
+        "Brecha: ≈ $653"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 653,
+        "unit": "dólares",
+        "label": "brecha a 20 años"
+      },
+      "duration_s": 5,
+      "math": [
+        {
+          "claim": "twenty year gap",
+          "expr": "1000*1.05**20-2000",
+          "value": 653.3,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Al duplicar el tiempo, la brecha se hizo unas cinco veces mayor.",
+      "on_screen": [
+        "La brecha se amplía"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Brecha a 10 años",
+          "Brecha a 20 años"
+        ],
+        "values": [
+          129,
+          653
+        ],
+        "unit": "$",
+        "colors": [
+          "yellow",
+          "amber"
+        ]
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "the gap grows about five times",
+          "expr": "(1000*1.05**20-2000)/(1000*1.05**10-1500)",
+          "value": 5.07
+        }
+      ]
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "En una gráfica, la línea de la reinversión se curva hacia arriba al crecer su base.",
+      "on_screen": [
+        "Crecimiento al 5% supuesto"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1000*1.05**x",
+        "x": [
+          0,
+          20
+        ],
+        "label": "Reinvertido, 5% supuesto"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "Piensa en una bola de nieve. Al crecer, cada vuelta puede recoger más nieve.",
+      "on_screen": [
+        "Efecto bola de nieve"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "a large snowball made of golden coins rolling down a gentle snowy hill, leaving a widening track",
+        "label": "efecto bola de nieve"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "El tiempo importa porque cada año extra puede crecer sobre todo lo acumulado.",
+      "on_screen": [
+        "Más años, más vueltas"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Invertir",
+          "Ganar",
+          "Reinvertir",
+          "Repetir"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "Sin embargo, los rendimientos reales no están garantizados y algunos años pueden ser negativos.",
+      "on_screen": [
+        "Puede haber rendimientos negativos"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Antes",
+          "Ejemplo: -15%"
+        ],
+        "values": [
+          100,
+          85
+        ],
+        "colors": [
+          "blue",
+          "red"
+        ]
+      },
+      "duration_s": 4.6,
+      "cite": "Investor.gov, riesgo de inversión"
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "Cuando eso ocurre, tu inversión baja de valor y puedes perder dinero.",
+      "on_screen": [
+        "Puedes tener pérdidas"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:chart-decreasing",
+        "label": "el valor puede bajar"
+      },
+      "duration_s": 4.1,
+      "cite": "Investor.gov, riesgo de inversión"
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "Lo reinvertido sigue expuesto y puede perder valor junto con todo lo demás.",
+      "on_screen": [
+        "Lo reinvertido está en riesgo"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Año bueno",
+          "text": "Una base mayor gana"
+        },
+        "right": {
+          "title": "Año malo",
+          "text": "Una base mayor puede perder"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "Nuestros números tampoco incluyen tres cosas: comisiones, impuestos e inflación.",
+      "on_screen": [
+        "No incluido"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:receipt",
+          "fluent-emoji-flat:bank",
+          "fluent-emoji-flat:balloon"
+        ],
+        "labels": [
+          "Comisiones",
+          "Impuestos",
+          "Inflación"
+        ]
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s43",
+      "kind": "teach",
+      "narration": "Las comisiones y los impuestos pueden llevarse parte de tu dinero y dejar menos para reinvertir.",
+      "on_screen": [
+        "Queda menos para reinvertir"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Ganancia",
+          "Comisiones e impuestos",
+          "Reinversión"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s44",
+      "kind": "teach",
+      "narration": "La inflación es el alza de precios; tu total podría comprar menos de lo esperado.",
+      "on_screen": [
+        "Poder de compra"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:shopping-bags",
+        "label": "poder de compra"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s45",
+      "kind": "recap",
+      "narration": "Este círculo muestra cómo puede funcionar el crecimiento, no lo que obtendrás.",
+      "on_screen": [
+        "Un ejemplo, no una promesa"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Un ejemplo, no una promesa"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s46",
+      "kind": "recap",
+      "narration": "Invierte, gana, reinvierte. Con rendimientos positivos, tu siguiente vuelta empieza con más.",
+      "on_screen": [
+        "Invertir · Ganar · Reinvertir"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "text",
+            "text": "Invertir",
+            "at": [
+              0,
+              0.65
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Ganar",
+            "at": [
+              0.65,
+              -0.4
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Reinvertir",
+            "at": [
+              -0.65,
+              -0.4
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 2,
+            "to": 0,
+            "color": "amber"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:jar",
+            "at": [
+              0,
+              -0.05
+            ],
+            "size": 0.35
+          }
+        ]
+      },
+      "duration_s": 4.6
+    }
+  ],
+  "ui": {
+    "title": "El círculo de la inversión"
+  },
+  "packaging": {
+    "title": "¿Cómo funciona reinvertir tus ganancias?",
+    "description": "Descubre cómo las ganancias reinvertidas pueden generar sus propias ganancias, con un ejemplo hipotético sencillo a diez y veinte años. También verás qué dejan fuera los números y por qué los rendimientos nunca están garantizados.",
+    "hashtags": [
+      "#InterésCompuesto",
+      "#Reinversión",
+      "#AprendeAInvertir"
+    ],
+    "thumbnail_text": "Ganancias que generan ganancias",
+    "thumbnail_prompt": "a glass jar filled with gold coins on a wooden table, encircled by a glowing amber loop of arrows, dark background"
+  },
+  "sources": [
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest",
+    "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+    "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/inflation",
+    "https://www.investor.gov/additional-resources/information/updated-investor-bulletin-how-fees-expenses-affect-your-investment-portfolio"
+  ],
+  "hooks": [
+    "Tus ganancias pueden generar sus propias ganancias.",
+    "Una decisión puede hacer crecer tus ganancias.",
+    "Este dinero extra salió de ganancias anteriores."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 2,
+    "review_flags_first": 2
+  }
+}

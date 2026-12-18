@@ -4,7 +4,7 @@ Vertical Short (1080x1920, 30 fps). Manim visuals, local Fish Audio Drama 3 voic
 
 ## Make it
 
-Double-click **`F:\projects\video creator\MAKE fourier-30s.bat`**. No other input. It runs, for every language in `project.json`:
+Double-click **`MAKE fourier-30s.bat`** in the project folder. No other input. It runs, for every language in `project.json`:
 
 | Step | Tool | Output |
 |---|---|---|

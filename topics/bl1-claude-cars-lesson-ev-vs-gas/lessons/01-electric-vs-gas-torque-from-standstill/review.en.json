@@ -1,0 +1,305 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "At zero speed only the electric motor can produce torque; a stationary gas engine produces none",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s02",
+      "claim": "An electric motor can deliver its maximum torque from standstill",
+      "verdict": "correct",
+      "fix": "'The moment you ask' slightly overstates it. Current rises within milliseconds, but the motor is still limited by inverter and battery current (see s43).",
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "segment": "s03",
+      "claim": "Torque is a turning force, and it is what turns the wheels",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Torque"
+    },
+    {
+      "segment": "s04",
+      "claim": "A motor has two main parts: a fixed stator and a spinning rotor",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s05",
+      "claim": "The stator is the fixed outer part, wound with coils of wire",
+      "verdict": "correct",
+      "fix": "The claim is right but the cite is wrong: the AFDC page does not describe stator windings. Cite Britannica, Electric motor. Outer-rotor (hub) motors are an exception to 'outer'.",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s06",
+      "claim": "The rotor drives the wheels through gearing",
+      "verdict": "correct",
+      "fix": "This is true of most EVs, which use a reduction gear. Hub motors are an exception.",
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "segment": "s07",
+      "claim": "Current in the stator coils creates a magnetic field",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s08",
+      "claim": "The field pulls on the rotor across a small air gap without contact",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s09",
+      "claim": "A stationary rotor still feels the magnetic force",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s10",
+      "claim": "An inverter of fast electronic switches controls the motor current",
+      "verdict": "correct",
+      "fix": "AFDC calls this unit the 'power electronics controller'. It is fine to name it the inverter on screen.",
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "segment": "s11",
+      "claim": "The inverter converts the battery's direct current into alternating current that makes a rotating field",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s12",
+      "claim": "At standstill, the inverter can place the field ahead of the rotor",
+      "verdict": "correct",
+      "fix": "This is a simplification of field-oriented control in permanent-magnet motors, where the field is held about 90 electrical degrees ahead. AFDC does not state it, so change the cite to Britannica or a motor-control reference.",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s13",
+      "claim": "As the rotor turns, the inverter keeps the field leading it",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s14",
+      "claim": "More current generally gives a stronger pull and more torque",
+      "verdict": "correct",
+      "fix": "Torque is roughly proportional to current until the iron saturates. 'Generally' covers this.",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s15",
+      "claim": "The pedal sends a torque request through software to the inverter",
+      "verdict": "correct",
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "segment": "s16",
+      "claim": "Motor current builds almost immediately, with no need to rev up",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "A stationary engine's pistons draw in no air",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s19",
+      "claim": "An engine makes torque by burning fuel and air in its cylinders",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s20",
+      "claim": "Most car engines use the four-stroke cycle: intake, compression, power, exhaust",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s21",
+      "claim": "Moving pistons draw air in and compress it before the spark",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s22",
+      "claim": "Only the power stroke produces work; the other three strokes prepare or exhaust",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s23",
+      "claim": "In a four-stroke engine, each cylinder fires once every two crankshaft revolutions",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s23",
+      "claim": "Plot shows one pulse per 4π of crank angle (3 pulses over 0–12π)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s24",
+      "claim": "The flywheel and the other cylinders carry the crankshaft between power strokes",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s25",
+      "claim": "An engine must be turned by something else to start its cycle",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    },
+    {
+      "segment": "s26",
+      "claim": "The starter is usually an electric motor",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Self-starter"
+    },
+    {
+      "segment": "s27",
+      "claim": "Passenger car engines commonly idle at about 600–1,000 rpm",
+      "verdict": "correct",
+      "fix": "The range is typical for a warm engine; cold idle can be higher. Britannica's gasoline-engine article does not give this range, so cite a manufacturer or automotive reference, or drop the cite."
+    },
+    {
+      "segment": "s28",
+      "claim": "Pulled far below idle speed, an engine shudders and stalls",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s29",
+      "claim": "Engine torque depends mainly on how well each cylinder fills (volumetric efficiency) and burns",
+      "verdict": "correct",
+      "fix": "'SAE engine fundamentals' is not an identifiable publication. Use Heywood, Internal Combustion Engine Fundamentals, McGraw-Hill, 2018.",
+      "cite": "Heywood, Internal Combustion Engine Fundamentals, 2018"
+    },
+    {
+      "segment": "s30",
+      "claim": "In a typical engine, torque rises from idle to a peak at middle speeds",
+      "verdict": "correct",
+      "fix": "This holds for naturally aspirated engines. Many turbocharged engines have a flat torque plateau from low rpm. Change the cite as in s29.",
+      "cite": "Heywood, Internal Combustion Engine Fundamentals, 2018"
+    },
+    {
+      "segment": "s31",
+      "claim": "At high speed, breathing gets worse and friction rises, so torque falls",
+      "verdict": "correct",
+      "fix": "Change the cite as in s29.",
+      "cite": "Heywood, Internal Combustion Engine Fundamentals, 2018"
+    },
+    {
+      "segment": "s33",
+      "claim": "A clutch or torque converter lets engine and gearbox turn at different speeds",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Transmission"
+    },
+    {
+      "segment": "s34",
+      "claim": "Low gears multiply engine torque for starting off",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Transmission"
+    },
+    {
+      "segment": "s35",
+      "claim": "Motor curve formula 2.5/x is valid over the plotted range",
+      "verdict": "wrong",
+      "fix": "At x=0 the expression becomes 0·(2.5/0), which gives a divide-by-zero or NaN. Add an epsilon as s37 does: 2.5/(x+0.000001)."
+    },
+    {
+      "segment": "s36",
+      "claim": "Motor torque starts high at zero speed and stays roughly flat up to base speed",
+      "verdict": "correct",
+      "fix": "The AFDC page does not show torque curves. Cite Britannica, Electric motor, or a DOE Vehicle Technologies Office source.",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s37",
+      "claim": "The end of the constant-torque region is called base speed",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s38",
+      "claim": "A spinning motor generates a voltage that opposes the supply",
+      "verdict": "correct",
+      "fix": "Strictly, it opposes the voltage the inverter applies, not the battery directly.",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s39",
+      "claim": "This is back EMF, which grows with speed (roughly in proportion)",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Electric motor"
+    },
+    {
+      "segment": "s40",
+      "claim": "At high speed, the voltage left over is too small to drive the same current",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s41",
+      "claim": "Above base speed, torque falls while power stays roughly constant",
+      "verdict": "correct",
+      "fix": "This relies on field weakening, and power also falls at the very top of the speed range. 'Roughly' covers it.",
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "segment": "s42",
+      "claim": "A wide speed range lets many EVs use a single fixed gear",
+      "verdict": "correct",
+      "fix": "Some EVs, such as the Porsche Taycan, use two speeds; 'many' covers this. AFDC does not state the single-speed point explicitly."
+    },
+    {
+      "segment": "s43",
+      "claim": "The constant-torque region is capped by inverter current and battery output",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s44",
+      "claim": "Control software reduces torque to protect overheating parts",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s48",
+      "claim": "The motor needs controlled current, which the battery and inverter supply",
+      "verdict": "correct",
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "segment": "s49",
+      "claim": "An engine must be spinning before it can breathe and burn fuel",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Gasoline engine"
+    }
+  ],
+  "tone": [
+    "s02: 'the moment you ask' is mild hype; say 'from a standstill'",
+    "s02: the visual's arrow from motor to engine suggests a link that does not exist",
+    "s01: the bars use the unit '%' without saying a percentage of what",
+    "s16: 'almost immediately' is vague; 'within a fraction of a second' is clearer",
+    "s47: segment ids jump from s44 to s47; s45 and s46 are missing"
+  ],
+  "removable": [
+    "s01: 'Watch the two torque bars.'",
+    "s17: 'Now look at'",
+    "s47: 'at all'",
+    "s23–s24: the torque-pulse and flywheel detail is not needed for the objective",
+    "s37–s42: base speed, back EMF, field limits and the single-gear point are a second topic (why torque falls at high speed)",
+    "s43–s44: electrical and thermal limits are off the objective"
+  ],
+  "one_idea": false,
+  "takeaway_ok": true,
+  "sources": [
+    "https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work",
+    "https://www.britannica.com/technology/electric-motor",
+    "https://www.britannica.com/technology/gasoline-engine",
+    "https://www.britannica.com/science/torque",
+    "https://en.wikipedia.org/wiki/Counter-electromotive_force",
+    "https://en.wikipedia.org/wiki/Four-stroke_engine",
+    "https://www.britannica.com/technology/transmission-mechanics"
+  ],
+  "flags_first": 1
+}

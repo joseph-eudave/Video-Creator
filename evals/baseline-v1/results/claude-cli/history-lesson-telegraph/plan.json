@@ -1,0 +1,41 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T21:06:41",
+  "lessons": [
+    {
+      "id": "01-how-telegraph-outran-horse",
+      "title": "How the telegraph beat the horse",
+      "objective": "Explain how the telegraph sent news faster than a horse by moving an electrical signal along a wire instead of carrying a message.",
+      "search_question": "How did the telegraph work?",
+      "hook_idea": "News once moved only as fast as its carrier.",
+      "key_visual": "A galloping horse with a letter races a pulse along a wire, and the pulse reaches the far town while the horse is just setting off.",
+      "visual_beats": [
+        "A rider on a horse carries a sealed letter along a long road while a clock runs.",
+        "The horse tires and slows, and the rider swaps to a fresh one at a relay station.",
+        "A telegraph wire on poles appears beside the road, linking two towns.",
+        "A simple circuit diagram shows a battery, a key, a long wire and a receiver.",
+        "A finger presses the key, the circuit closes and current flows.",
+        "At the far end, an electromagnet pulls a small metal arm, which clicks.",
+        "The key lifts, the current stops and a spring pulls the arm back.",
+        "Short and long presses appear as dots and dashes on a paper strip.",
+        "Dots and dashes turn into letters, then into a short news message.",
+        "A relay uses a weak incoming signal to switch a fresh circuit and send it farther.",
+        "A map of the United States shows the Pony Express route, about ten days by horse.",
+        "The transcontinental wire joins across the same country, and the message arrives the same day.",
+        "The horse and letter stay on the road while the pulse travels the wire: the message moves, but no object has to make the trip."
+      ],
+      "variation": {
+        "hook_style": "question",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

@@ -21,6 +21,35 @@ import uuid
 from pathlib import Path
 
 
+LICENCES = {"ming-image-0.2": {"licence": "MIT", "source_url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"},
+            # read 2026-12-13: Ideogram ToS 2.1 (rev. 2024-08-14): outputs are the user's, commercial use allowed;
+            # Comfy ToS (2026-05-13) passes partner-node use through to the provider. Comfy lists Ideogram's
+            # commercial licence as confirmed for Comfy Cloud, "pending" for local ComfyUI (owner's call).
+            "ideogram-4.6": {"licence": "ideogram-tos-output-owned", "source_url": "https://ideogram.ai/legal/tos",
+                             "paid": True},
+            "minimax-h3-image": {"licence": "minimax-h3-image-community", "source_url": "https://huggingface.co/MiniMaxAI"},
+            # core ComfyUI nodes + any checkpoint: its licence comes from engines.thumbnails.workflow_values
+            "comfy-core-t2i": {"licence": "unknown", "source_url": None}}
+
+
+def licence_info(engine: str, t: dict | None = None) -> dict:
+    """Fixed licence for a known model; for the generic workflow, the checkpoint's own (from config).
+    t: engines.thumbnails (workflow_values)."""
+    info = dict(LICENCES.get(engine, {"licence": "unknown", "source_url": None}))
+    vals = ((t or {}).get("workflow_values") or {}).get(engine) or {}
+    if engine == "comfy-core-t2i":
+        info.update({k: vals[k] for k in ("licence", "source_url") if vals.get(k)})
+    return info
+
+
+def licence_ok(engine: str, t: dict | None = None) -> tuple[bool, str]:
+    import licence as gate
+    lic = licence_info(engine, t).get("licence") or "unknown"
+    denied = gate.denied(lic) if hasattr(gate, "denied") else any(
+        __import__("fnmatch").fnmatch(lic.lower(), p.lower()) for p in gate.DENY_PATTERNS)
+    return (not denied), lic
+
+
 class ComfyError(RuntimeError):
     pass
 
@@ -65,10 +94,15 @@ def fill(workflow: dict, values: dict) -> dict:
     return wf
 
 
-def run(base: str, workflow: dict, out_dir: Path, prefix: str, timeout_s: int = 900) -> list[Path]:
-    """Queue the workflow, wait for it, download every output image into out_dir."""
+def run(base: str, workflow: dict, out_dir: Path, prefix: str, timeout_s: int = 900,
+        extra_data: dict | None = None) -> list[Path]:
+    """Queue the workflow, wait for it, download every output image into out_dir.
+    extra_data: e.g. {"api_key_comfy_org": ...} for partner (paid API) nodes; it is sent, never logged."""
     cid = uuid.uuid4().hex
-    res = _http(base, "/prompt", {"prompt": workflow, "client_id": cid})
+    body = {"prompt": workflow, "client_id": cid}
+    if extra_data:
+        body["extra_data"] = extra_data
+    res = _http(base, "/prompt", body)
     if "error" in res:
         raise ComfyError(f"ComfyUI rejected the workflow: {json.dumps(res)[:600]}")
     pid = res["prompt_id"]

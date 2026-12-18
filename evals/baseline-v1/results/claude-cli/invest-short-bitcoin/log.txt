@@ -1,0 +1,27 @@
+planning 'What bitcoin actually is' (1-1 lessons, ~60s each)
+  search demand: 8 related questions
+  topic guide: investing
+  brain: planner -> claude-cli (sonnet), 8643 chars
+  brain: planner answered in 6s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-invest-short-bitcoin\plan.json (by claude-cli)
+01-what-bitcoin-actually-is en: writing (~155 words)
+  brain: writer -> claude-cli (sonnet), 23192 chars
+  brain: writer answered in 35s
+  brain: reviewer -> claude-cli (opus), 8793 chars
+  brain: reviewer answered in 24s
+  en: reviewer flagged 8 items
+  brain: writer -> claude-cli (sonnet), 27269 chars
+  brain: writer answered in 22s
+  brain: reviewer -> claude-cli (opus), 8488 chars
+  brain: reviewer answered in 29s
+01-what-bitcoin-actually-is es: writing natively (~155 words)
+  brain: writer -> claude-cli (sonnet), 27218 chars
+  brain: writer answered in 28s
+  brain: reviewer -> claude-cli (opus), 16875 chars
+  brain: reviewer answered in 22s
+  es: reviewer flagged 9 items
+  brain: writer -> claude-cli (sonnet), 27899 chars
+  brain: writer answered in 28s
+  brain: reviewer -> claude-cli (opus), 16903 chars
+  brain: reviewer answered in 24s
+  es: 1 claims still flagged after revision; marked for your spot-check

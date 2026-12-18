@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "audio-short-compressor",
+  "seconds": 379.7,
+  "error": null,
+  "quota": false,
+  "calls": 11,
+  "chars_in": 180126,
+  "chars_out": 17223,
+  "plan_lessons": 2
+}

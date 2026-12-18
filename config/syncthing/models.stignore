@@ -1,0 +1,8 @@
+// Copy to <projects>\models\.stignore on both PCs before sharing the models folder in Syncthing.
+// Half-finished downloads stay on the PC that is downloading them.
+*.part
+*.tmp
+*.incomplete
+.cache
+(?d)Thumbs.db
+(?d)desktop.ini

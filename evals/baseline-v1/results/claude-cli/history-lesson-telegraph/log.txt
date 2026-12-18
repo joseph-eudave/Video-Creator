@@ -1,0 +1,19 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'How the telegraph made news travel faster than a horse' (1-1 lessons, ~240s each)
+  search demand: 2 related questions
+  topic guide: general
+  brain: planner -> claude-cli (sonnet), 8416 chars
+  brain: planner answered in 9s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-history-lesson-telegraph\plan.json (by claude-cli)
+01-how-telegraph-outran-horse en: writing (~641 words)
+  brain: writer -> claude-cli (sonnet), 22864 chars
+  brain: writer answered in 73s
+  en: 3 problems, revision 1
+  brain: writer -> claude-cli (sonnet), 38496 chars
+  brain: writer answered in 61s
+  brain: reviewer -> claude-cli (opus), 21139 chars
+  brain: reviewer answered in 47s
+  en: reviewer flagged 9 items
+  brain: writer -> claude-cli (sonnet), 39181 chars
+  brain: writer answered in 48s

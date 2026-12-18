@@ -1,0 +1,92 @@
+{
+  "title": "Sound as Pressure Waves",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Sound needs particles to push against; it cannot travel through empty space.",
+      "visual": {
+        "type": "statement",
+        "text": "Sound pushes matter, not vacuum."
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "A vibrating membrane compresses the nearby group of air molecules forward.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A drum skin vibrates and compresses a cluster of blue dots representing air molecules."
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "Those molecules push the next ones, passing energy without moving far themselves.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Molecule A pushes Molecule B",
+          "Energy transfers forward"
+        ]
+      }
+    },
+    {
+      "id": "s04",
+      "narration": "This creates a wave of compression that moves while the air stays put.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A ripple of compressed blue dots travels right, leaving the original molecules in place."
+      }
+    },
+    {
+      "id": "s05",
+      "narration": "If you remove all particles, there is nothing to push and sound disappears.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "The blue dots vanish into a dark void, and the ripple stops instantly."
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "Sound is a mechanical disturbance that requires a material medium to exist.",
+      "visual": {
+        "type": "statement",
+        "text": "Sound needs matter to travel."
+      }
+    },
+    {
+      "id": "s07",
+      "narration": "In air at twenty degrees Celsius, this wave travels about three hundred forty-three meters per second.",
+      "visual": {
+        "type": "number",
+        "value": 343
+      }
+    },
+    {
+      "id": "s08",
+      "narration": "The air particles oscillate back and forth in the same direction the wave moves.",
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x) + 0.2*cos(3*x)"
+      }
+    }
+  ],
+  "sources": [
+    "https://hyperphysics.phy-astr.gsu.edu/hbase/Sound/spe.html",
+    "https://www.nasa.gov/mission_pages/station/research/news/NASA_Sound_Waves"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~4.4s (12 words); max 3s",
+      "tiktok: ~42s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "reels: ~42s estimated, under the 45s minimum"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

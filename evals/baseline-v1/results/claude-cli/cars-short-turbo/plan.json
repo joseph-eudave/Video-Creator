@@ -1,0 +1,44 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:52:41",
+  "lessons": [
+    {
+      "id": "01-turbo-small-engine-more-air",
+      "title": "How a turbo boosts a small engine",
+      "objective": "Explain that a turbo uses exhaust energy to pack more air into the cylinders, so more fuel can burn and make more power.",
+      "search_question": "how does a turbo work on a small engine",
+      "hook_idea": "A small engine can hit like a bigger one by using the exhaust it throws away.",
+      "key_visual": "A small engine with a turbocharger: exhaust arrows spin a turbine wheel, a shared shaft spins a compressor wheel, and dense air rushes into a cylinder.",
+      "visual_beats": [
+        "A small engine sits beside its turbocharger while the exhaust glows",
+        "A piston draws in air; a few air dots fill the cylinder",
+        "Exhaust gas flows out and spins the turbine wheel",
+        "A shared shaft turns the compressor wheel on the intake side",
+        "The compressor squeezes air, and many more dots crowd into the same cylinder",
+        "An intercooler cools the compressed air and the dots pack closer",
+        "The injector adds more fuel and the piston gets a stronger push",
+        "The small engine shows a power bar matching a larger engine"
+      ],
+      "facts_to_verify": [
+        "A turbocharger has a turbine driven by exhaust gas and a compressor, joined by a common shaft",
+        "The compressor raises the pressure and density of intake air above what a naturally aspirated engine draws in",
+        "More air mass in the cylinder allows more fuel to be burned per cycle, which produces more power",
+        "Compressing air heats it, and an intercooler cools it, raising its density",
+        "The turbine recovers some energy from exhaust gas that would otherwise be lost, though it also adds some exhaust backpressure",
+        "A turbocharged small engine can produce power comparable to a larger naturally aspirated engine"
+      ],
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

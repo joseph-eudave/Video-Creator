@@ -1,0 +1,181 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "Se mide el sonido 44 100 veces por segundo (CD)",
+      "verdict": "correct",
+      "fix": "El sujeto de «Mide» no está claro después de s01 (parece que «el audio del CD» mide). Propuesta: «Esa cifra significa medir tu sonido cuarenta y cuatro mil cien veces por segundo.»"
+    },
+    {
+      "segment": "s06",
+      "claim": "La frecuencia de muestreo es el número de muestras por segundo, en cada canal",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s07",
+      "claim": "44.1 kHz = 44 100 muestras por segundo",
+      "verdict": "correct",
+      "fix": "«kilohercios» es correcto según la RAE, pero en el audio latinoamericano se dice casi siempre «kilohertz». Propuesta: «cuarenta y cuatro punto uno kilohertz son cuarenta y cuatro mil cien muestras por segundo.»"
+    },
+    {
+      "segment": "s07/s16/s17/s24/s32/s34",
+      "claim": "Formato numérico: decimal con punto (44.1, 22.05) y miles con coma (44,100)",
+      "verdict": "uncertain",
+      "fix": "Vale para México y gran parte de Latinoamérica. Si el público incluye España, «44,100» puede leerse como 44,1. Para todo el ámbito hispano es más seguro el espacio para los miles (44 100) que recomienda la RAE. Usar un solo criterio en todo el guion."
+    },
+    {
+      "segment": "s09",
+      "claim": "La audición humana va más o menos de 20 Hz a 20 kHz",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s10",
+      "claim": "El límite superior suele bajar con la edad",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s12",
+      "claim": "Hacen falta más de dos muestras por ciclo",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "fs > 2·fmax (teorema de muestreo)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s14",
+      "claim": "Si se cumple la condición, en teoría la señal se reconstruye exactamente",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s15",
+      "claim": "Para 20 000 Hz hacen falta más de 40 000 muestras por segundo",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s16",
+      "claim": "44 100 / 2 = 22 050",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "Lo que está por encima de la mitad aparece como una frecuencia falsa más baja",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s19",
+      "claim": "Término «aliasing»",
+      "verdict": "correct",
+      "fix": "Es el término habitual en español; también existe «solapamiento espectral»."
+    },
+    {
+      "segment": "s21",
+      "claim": "Filtro antialiasing / filtro pasa bajos",
+      "verdict": "correct",
+      "fix": "«Filtro pasa bajos» es lo usual en Latinoamérica («filtro paso bajo» en España). Se acepta."
+    },
+    {
+      "segment": "s24",
+      "claim": "Los filtros dejan pasar hasta 20 kHz y bloquean antes de 22.05 kHz",
+      "verdict": "correct",
+      "fix": "«antes de la mitad» queda ambiguo. Propuesta: «Dejan pasar lo que oyes y bloquean antes de los veintidós mil cincuenta hertz.»"
+    },
+    {
+      "segment": "s25",
+      "claim": "Margen de unos 2000 Hz (22 050 − 20 000 = 2050)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s25",
+      "claim": "Término «banda de transición»",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s26",
+      "claim": "Los convertidores modernos sobremuestrean y filtran digitalmente",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s28",
+      "claim": "El primer audio digital usaba videograbadoras por su capacidad de almacenamiento",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s29",
+      "claim": "El adaptador PCM disfrazaba el audio de imagen de televisión",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s30",
+      "claim": "Tres muestras por canal en cada línea útil",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s31",
+      "claim": "245 líneas útiles por campo, 60 campos por segundo",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s32",
+      "claim": "3 × 245 × 60 = 44 100 (temporización en blanco y negro)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s33",
+      "claim": "294 líneas por campo, 50 campos por segundo",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s34",
+      "claim": "3 × 294 × 50 = 44 100",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s35",
+      "claim": "El NTSC en color (59.94 campos) da unos 44 056",
+      "verdict": "correct",
+      "fix": "3 × 245 × 59.94 = 44 055.9 ≈ 44 056. Para mayor precisión: «La televisión en color NTSC, como la de Estados Unidos, iba algo más lenta…»"
+    },
+    {
+      "segment": "s36",
+      "claim": "44.1 kHz cubría la audición, dejaba margen al filtro y servía para ambos sistemas de video",
+      "verdict": "correct",
+      "fix": "«ambos sistemas» queda lejos de su referente. Propuesta: «…y servía para los dos sistemas de video.»"
+    },
+    {
+      "segment": "s37",
+      "claim": "Sony y Philips la adoptaron para el estándar del CD (Red Book), publicado en 1980",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s46",
+      "claim": "El oído exige más de 40 000 muestras por segundo; el video fijó la cifra exacta",
+      "verdict": "correct"
+    }
+  ],
+  "tone": [
+    "global: se mezcla «hercios/kilohercios» (habitual en España) con vocabulario latinoamericano («video», «qué tan rápido», «pasa bajos»). Elegir una variante; para Latinoamérica, «hertz/kilohertz».",
+    "s01: es una afirmación y pierde la tensión de la pregunta original. Propuesta: «¿Por qué el CD usa un número tan raro?»",
+    "s02: «Mide tu sonido» no tiene un sujeto claro. Es un calco de «It measures».",
+    "s24: «antes de la mitad» suena incompleto. Hay que decir la mitad de qué, o dar la cifra.",
+    "s27: «Eso explica superar los cuarenta mil» es poco natural. Propuesta: «Eso explica por qué pasa de cuarenta mil.»",
+    "s28: en pantalla, «grabadora de cinta de video» es largo. Propuesta: «videograbadora».",
+    "s29: «disfrazaba el audio de imagen» se entiende, pero se lee mejor «disfrazaba el audio como imagen de televisión»."
+  ],
+  "removable": [
+    "s08: «Y» en «¿Y qué tan rápido…?» (opcional)",
+    "s22: «ya» en «ya filtrado»",
+    "s07: «Entonces,»"
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/44,100_Hz",
+    "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
+    "https://en.wikipedia.org/wiki/PCM_adaptor",
+    "https://en.wikipedia.org/wiki/Anti-aliasing_filter",
+    "https://en.wikipedia.org/wiki/Aliasing"
+  ],
+  "takeaway_ok": true,
+  "one_idea": true,
+  "flags_first": 1
+}

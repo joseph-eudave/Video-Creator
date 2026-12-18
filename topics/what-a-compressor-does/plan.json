@@ -1,0 +1,56 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-13T23:25:15",
+  "lessons": [
+    {
+      "id": "01-what-an-audio-compressor-does",
+      "title": "What a Compressor Really Does",
+      "objective": "The viewer can explain that a compressor automatically turns down the loud parts of a signal, and that makeup gain can then raise the whole result.",
+      "search_question": "what is an audio compressor",
+      "hook_idea": "A compressor makes sound feel louder by first turning it down.",
+      "key_visual": "An uneven voice waveform. A dashed threshold line drops across it, the peaks above it shrink, then the whole waveform rises, with a before and after audio demo.",
+      "visual_beats": [
+        "An uneven voice-over waveform: some words tower, others nearly vanish. The raw audio plays.",
+        "A hand on a mixer fader rides the level, pulling down on each loud word.",
+        "The hand becomes a compressor box in a signal chain: microphone, compressor, speaker.",
+        "A threshold line appears. Signal below it stays unchanged, and signal above it lights up.",
+        "A level meter crosses the threshold while a gain reduction meter moves downward.",
+        "Ratio four to one: eight decibels over the threshold goes in, two decibels over comes out.",
+        "An input and output graph shows the line bending at the threshold, flattening further as the ratio rises.",
+        "Attack: the sharp front of a drum hit slips through with a slow setting and is caught with a fast one.",
+        "Release: the gain reduction meter recovers slowly, then quickly, with an audible pumping demo.",
+        "Makeup gain lifts the whole waveform, so quiet words come up while peaks stay controlled.",
+        "The background room noise rises along with the quiet words, shown on a live spectrum.",
+        "Heavy settings squash the waveform into a dense block, and the punch audibly fades.",
+        "Level-matched before and after playback, with the two waveforms side by side.",
+        "Takeaway card: the loud parts turn down, then you choose how far to turn everything up."
+      ],
+      "facts_to_verify": [
+        "A downward compressor reduces gain when the signal level exceeds the threshold.",
+        "A compressor reduces dynamic range, the difference between the loud and quiet parts.",
+        "Signal below the threshold is not reduced by a hard-knee downward compressor, apart from any gain reduction still releasing.",
+        "With a four to one ratio and a hard knee, a steady signal eight decibels over the threshold comes out two decibels over it.",
+        "Attack sets how quickly gain reduction increases after the level rises above the threshold. It is not simply a delay before compression starts.",
+        "Release sets how quickly gain reduction recovers after the level falls.",
+        "A slow attack lets more of a sharp transient pass before the gain is fully reduced.",
+        "Some release settings can cause audible level swelling, known as pumping.",
+        "Makeup gain raises the whole compressed signal, including background noise.",
+        "Heavy compression with a fast attack can reduce the punch of transients.",
+        "Louder playback tends to be judged as better, so before and after comparisons should be level matched.",
+        "Audio dynamic range compression is different from data compression such as MP3 encoding."
+      ],
+      "variation": {
+        "hook_style": "myth",
+        "layout": "split",
+        "accent": "mint",
+        "pacing": "calm",
+        "music_mood": "none"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

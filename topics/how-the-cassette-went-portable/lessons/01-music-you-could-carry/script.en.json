@@ -1,0 +1,90 @@
+{
+ "title": "Music You Could Carry",
+ "language": "en",
+ "written_by": "hand",
+ "sources": [
+  "https://en.wikipedia.org/wiki/Cassette_tape",
+  "https://en.wikipedia.org/wiki/Walkman",
+  "https://en.wikipedia.org/wiki/Boombox"
+ ],
+ "segments": [
+  {
+   "id": "s01",
+   "narration": "In 1979, music stopped staying at home.",
+   "visual": {
+    "type": "title",
+    "text": "Music you could carry"
+   },
+   "on_screen": [],
+   "math": [],
+   "cite": ""
+  },
+  {
+   "id": "s02",
+   "narration": "It started with the compact cassette from Philips in 1963: two small reels of tape inside a plastic shell.",
+   "visual": {
+    "type": "image",
+    "query": "compact cassette",
+    "label": "Compact Cassette, 1963"
+   },
+   "on_screen": [],
+   "math": [],
+   "cite": ""
+  },
+  {
+   "id": "s03",
+   "narration": "By the late seventies, boomboxes carried a cassette deck and big speakers out onto the street.",
+   "visual": {
+    "type": "object",
+    "model": "boombox",
+    "label": "Boombox"
+   },
+   "on_screen": [],
+   "math": [],
+   "cite": ""
+  },
+  {
+   "id": "s04",
+   "narration": "Then Sony's Walkman shrank the player to fit a pocket, with light headphones instead of speakers.",
+   "visual": {
+    "type": "object",
+    "model": "portable cassette player",
+    "label": "Pocket player"
+   },
+   "on_screen": [],
+   "math": [],
+   "cite": ""
+  },
+  {
+   "id": "s05",
+   "narration": "Tape, headphones and your own soundtrack, anywhere you walked.",
+   "visual": {
+    "type": "icons",
+    "names": [
+     "mdi:cassette",
+     "mdi:headphones",
+     "mdi:walk"
+    ],
+    "labels": [
+     "Tape",
+     "Headphones",
+     "Anywhere"
+    ]
+   },
+   "on_screen": [],
+   "math": [],
+   "cite": ""
+  },
+  {
+   "id": "s06",
+   "narration": "Every playlist on your phone still follows that idea.",
+   "visual": {
+    "type": "statement",
+    "text": "Your playlist started here"
+   },
+   "on_screen": [],
+   "math": [],
+   "cite": ""
+  }
+ ]
+}

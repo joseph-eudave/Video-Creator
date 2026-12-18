@@ -1,0 +1,95 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Bitcoin works without a bank.",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s02",
+      "claim": "Normally, a bank keeps the official record of who paid whom.",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s03",
+      "claim": "Bitcoin's record is called the blockchain and is copied across a network of computers.",
+      "verdict": "correct",
+      "cite": "Bitcoin.org, How it works"
+    },
+    {
+      "segment": "s04",
+      "claim": "Bitcoin is digital money that no single company or government runs.",
+      "verdict": "correct",
+      "cite": "Bitcoin.org, How it works"
+    },
+    {
+      "segment": "s05",
+      "claim": "A bitcoin payment is sent out to the network.",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s06",
+      "claim": "Computers check that the sender has the right to spend the coins, meaning the payment is signed by the owner and the coins are not already spent.",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s07",
+      "claim": "Miners gather checked payments into a group called a block.",
+      "verdict": "correct",
+      "cite": "Bitcoin Developer Guide"
+    },
+    {
+      "segment": "s08",
+      "claim": "Miners compete with computing power (proof of work) to add a block, and the winner earns bitcoin.",
+      "verdict": "correct",
+      "fix": "Optional: the winner earns newly created bitcoin plus transaction fees.",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s09",
+      "claim": "Each block links to the one before, so rewriting history is extremely hard.",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s10",
+      "claim": "The rules cap the total supply at 21 million bitcoin.",
+      "verdict": "correct",
+      "fix": "Optional: the exact cap is just under 21 million, but '21 million' is the standard figure.",
+      "cite": "Bitcoin.org, FAQ"
+    },
+    {
+      "segment": "s11",
+      "claim": "A limited supply does not mean a steady price; Bitcoin's price can swing sharply.",
+      "verdict": "correct",
+      "cite": "SEC, Investor.gov"
+    },
+    {
+      "segment": "s12",
+      "claim": "Bitcoin is money recorded by a network, not a bank.",
+      "verdict": "correct",
+      "cite": "Bitcoin.org, How it works"
+    }
+  ],
+  "tone": [
+    "s10–s11: The supply cap and price swings go beyond the lesson objective (who keeps the record). s11 is a useful caution for new investors, but these two segments weaken the focus on one idea."
+  ],
+  "removable": [
+    "s06: 'really'",
+    "s10: whole segment could be cut, since it is not needed for the objective"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://bitcoin.org/bitcoin.pdf",
+    "https://bitcoin.org/en/how-it-works",
+    "https://bitcoin.org/en/faq",
+    "https://developer.bitcoin.org/devguide/block_chain.html",
+    "https://www.investor.gov/additional-resources/spotlight/crypto-assets"
+  ],
+  "flags_first": 1
+}

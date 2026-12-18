@@ -1,5 +1,179 @@
 # HANDOFF — video creator pipeline
 
+## Now (2026-12-10)
+- Roadmap v3 is the plan of record: `plan/roadmap-v3.md` (checklist). Older sections below are history.
+- PR #1 `fix/phase0-data-loss-and-safety`: rebuilds keep review/publish state, hand-edited FilmCraft
+  projects kept, brain gets no tools, GUI guard, safe expressions. 31 tests (`python -m pytest`).
+- PR #2 `chore/phase1-foundation` (stacked on PR #1): one config loader, GUI settings per PC, pyproject,
+  ruff, pre-commit, CI on Windows, CLAUDE.md and `.claude/` setup. `pipeline/patches/` removed.
+- PR #3 `feat/phase2-brain-structured`: every LLM call has a JSON schema (`brain/schemas.py`), fact-check
+  re-review after a revision, `vc eval` with `evals/golden.json`.
+- PR #4 `feat/phase3-formats`: word-timed .srt/.vtt captions, optional 16:9 copy (`landscape` stage),
+  `vc compile` for long-form with chapters.
+- Phase 4 PR `feat/phase4-audio`: voice cache key holds the sampling (first build after merge re-voices every
+  lesson once), Qwen3-TTS fallback voice and MOSS-SoundEffect generated SFX (both Apache-2.0, both off until
+  their venvs exist: setup lines at the top of `pipeline/engines/qwen3_tts.py` and `moss_sfx.py`).
+  Each Drama 3 line now hears the two lines before it (`engines.voice.drama3.context`, audio.cpp
+  `previous_takes_file` in one `--request-sequence` session) so the tone carries over; the first build after
+  merge re-voices every lesson once. To check on the Windows PC: one lesson by ear, and
+  `build/<lang>/logs/drama3-cli.log` for "max_tokens reduced" or "generation budget reached".
+- Phase 5 PR `feat/phase5-editing`: every build writes `edit/lesson.otio` for Kdenlive (stems or clips
+  layout); FilmCraft command ids moved to `config/filmcraft-commands.json`.
+- Phase 6 PR `feat/phase6-gui-jobs`: GUI jobs in `.zwork/jobs/jobs.db`, cancel kills the whole process tree
+  (Windows Job Object), one batch run at a time, length presets set the length (`vc new --preset micro`),
+  language chips only for languages with a narrator voice.
+  Only one GUI per PC (`.zwork/jobs/gui.lock`); a second start opens the first one. Publish jobs keep
+  running if the GUI closes. Batch and GUI locks are OS file locks, so a crash never leaves them stuck.
+- Phase 7 PR `feat/phase7-publishing`: every post states its privacy (private / SELF_ONLY by default),
+  Postiz rate from config, horizontal YouTube upload, thumbnail prompts from the script, analytics totals fixed.
+- Phase 8 PR `feat/phase8-two-pcs`: no drive letters in config or scripts (`{projects}` token), per-PC library
+  index in `.zwork/`, WinGet configuration in `config/winget/`, Syncthing for library audio and models
+  (`plan/two-pcs.md`). Roadmap v3 checklist complete.
+
+## 2026-12-13 — branch fix/local-brain-visuals (uncommitted): report picks + four approved features
+- Poly Haven HDRI lighting for Blender 3D scenes (`light` word in the scene beat; auto "studio" for metal, glass,
+  soft and model items). CC0, cached in `library/hdri/polyhaven/` with licence sidecar.
+- Synth demos: `{"type":"synth","patch":"warm pad",...}` plays Surge XT (GPL-3) through pedalboard in one worker
+  per lesson (`sound/plugins.py`, `sound/vst_render.py`); saw-wave fallback when Surge is missing.
+- `score` beat: MusicXML -> MuseScore 4 (GPL-3) PNG laid over the render (`engines/notation.py`).
+- `vc trellis image.png`: TRELLIS.2 image -> GLB through ComfyUI native nodes. 512: 66 s, peak 7.96 GB on the
+  3070. 1024 is not usable on 8 GB (14 min for the first upsample step while LM Studio also held VRAM).
+- Word-by-word burned captions (`captions.burned.style "words"`, the default now): the word being said lights in
+  the accent colour, timed by the narrator's takes (faster-whisper) -> `build/<lang>/words.json`. pycaps was
+  checked and not used (it re-transcribes, renders in Playwright and re-encodes the video). Also fixed: a cue
+  swapped mid-wait was drawn under the next one (both styles).
+- `illustration` beat + `vc image "prompt"`: pictures of ideas from the thumbnails' ComfyUI image workflow
+  (`engines/comfy_images.py`, `engines.images`), same licence gate, cached in `library/images/generated/`.
+  Not tried for real: no image model is installed in ComfyUI on this PC (export the Ming workflow first).
+- Scene board in the GUI lesson drawer: edit one scene's line, on-screen words and beat JSON; "Preview this
+  scene" renders that segment alone (`vc scene topics\x --lesson L --lang en --segment s03`, ~10 s); "Remake the
+  video" approves and rebuilds the lesson (only changed lines are re-voiced). Lessons with their own scene.py
+  can't be previewed.
+- Article/URL/PDF -> video: `vc new --from <url|pdf|txt>` (also `vc plan --from`, `vc source <ref>` to look, and
+  the GUI New topic field). trafilatura (Apache-2.0) + pypdf (BSD-3); text kept in `topics/<t>/source.txt`,
+  fenced as data in the plan, write and fact-check prompts; the source is credited first in each script.
+
+- GUI Delete button per video (list only, or delete its files from disk: build, voice, out and publish folders
+  of that lesson x language only; tick-to-confirm). Tested on fake projects only.
+- Failed compression build (2026-12-13): (1) qwen3.5-9b named demo segments `s01_demo`; `schemas.mend` now
+  renumbers bad/duplicate segment ids instead of failing; (2) LM Studio calls ran to the 10-min timeout (once
+  while a TRELLIS test held the GPU, once a runaway reply): replies are capped (`brain.lmstudio_max_tokens`
+  4000, one cooler retry) and a timeout is no longer reported as "unreachable"; `vc trellis` / `vc image` take
+  `gpu.lock`. Rebuilt with `vc resume`: all three ES videos OK, but the local model's scripts are thin (10-35 s,
+  nearly all `statement` beats; their checks fail but don't stop the build). Rewrite them with Claude.
+- `vc resume topic` + GUI "Resume" on failed jobs and "Resume from failed step" per video: writes only the
+  missing scripts, then builds without --force (the stamps skip everything already made).
+- Ideogram 4.6 in ComfyUI (`engines.images.engine "ideogram-4.6"`, partner node, paid): needs
+  `COMFY_ORG_API_KEY` in the environment and caps at `max_paid_per_run` (3); no paid image made yet. Licence:
+  Ideogram ToS gives the output to the user; Comfy lists the commercial licence for local ComfyUI as "Pending".
+- Brain = Claude CLI on the owner's plan: Settings > Brain "Claude (CLI, your Claude plan)" order
+  (`claude-cli`, `lmstudio`, `ollama`) is the default; the paid API orders must be picked. `claude -p` runs with
+  the API-key variables removed (`llm.cli_env`). Each GUI job shows which brain answered. This PC's
+  `pipeline.local.json` was switched to it (old copy: `.zwork/pipeline.local.json.before-cli-2026-12-13`).
+- `assembly` beat (3D toon assembly, `engines/assembly_spec.py` + `engines/blender_assembly.py`): parts drop,
+  snap, slide, explode, swap material; orbit/macro/push_in/pull_out; glow/spark/current; caption words timed to
+  narration words; stills check (out of frame -> camera pulls back) before the full render. ~1.4 s a frame at
+  720x960 with Freestyle outlines. Topic guide line `3D style: toon|flat` sets the default look (no guide has it
+  yet). Samples: `topics/how-a-dynamic-mic-works` (assembly), `topics/how-the-cassette-went-portable` (photo,
+  Poly Haven models, EffectCraft title, icons), both hand-written scripts.
+- Speech enhancement test (not in the pipeline): `D:/projects/speech-enhance-test/compare/RESULTS.md`.
+  Resemble Enhance restores the highs (6.8 GB VRAM); DeepFilterNet/ClearerVoice only denoise.
+- Brand kit (`core/brand.py`, GUI Settings > Brand kit, `tests/test_brand.py`): `config/brand/brand.json` +
+  files in `library/brand/` (uploads; a replaced file goes to `.zwork/brand-kept/`). Colours and fonts reach
+  `lesson_scene.py` through `VC_BRAND` (Visuals/Landscape params, so a change re-renders); watermark (logo, corner,
+  opacity, size, inside the vertical safe area), intro and outro are added by Deliver (`brand.apply`, hashes in
+  its params). The default kit is the current look and changes nothing. No open-source kit tool exists to reuse.
+- Long video to Shorts (`core/shorts.py`, `vc shorts <video|topic> [--lesson] [--count] [--mode fit|crop]`, GUI
+  "Make Shorts" per video and per compiled long video, `tests/test_shorts.py`, config `shorts`): faster-whisper
+  words -> sentences -> brain picks sentence ranges (schema `SHORTS`; fallback by position) -> ffmpeg cut, 9:16
+  (fit = whole frame over a blurred fill; crop) -> ASS word captions (only for a horizontal source by default) ->
+  brand watermark. Checked AI-Youtube-Shorts-Generator (MIT; paid MuAPI / OpenAI keys, face crop) and FunClip
+  (MIT; FunASR stack, paid/g4f LLM, no reframe): not used as deps; the highlight prompt shape and score dedupe
+  are borrowed with credit in the module docstring. Output: next to the video in `shorts/<name>/`, or
+  `topics/<slug>/out/shorts/<lesson|long>/<lang>/`; the GUI Delete takes a video's Shorts too.
+- Progress popup (GUI "Details & log" on Now running, or double-click a job; `/api/job_detail`,
+  `tests/test_progress_popup.py`): each stage with its time (`progress.stage_timeline`), the running stage's own
+  log (voice model, Manim, Blender, ffmpeg output), the whole job log, the queue (running, waiting #n, finished,
+  with Cancel) and who holds the GPU. `gpulock` now also writes `.zwork/gpu.who` (the lock's bytes are unreadable
+  while held). The GUI queue was already real (SQLite, one job at a time); builds started from a terminal or by
+  Claude are outside it and only share the GPU lock: the popup names them.
+- Queue (`core/jobs.py`, `tests/test_job_queue.py`): a `pos` column (added to an old table on open) orders
+  waiting jobs; `move` (up/down/top/bottom) and `edit_queued` work only while a job waits. On start-up
+  `recover(carry_on=server.carry_on)` queues a job cut off by closing the GUI first in line: build/new/write/
+  resume -> `vc resume` on its topic with its lessons and languages (finished stages kept); Shorts and a `vc new`
+  without a plan run again as they were; installs and publishing are never re-run. GUI: popup queue has up,
+  down, run next, Edit (new-topic fields re-checked by `check_new_topic`; build jobs: lessons, languages and,
+  before the script exists, the lesson's brief in plan.json, old plan kept in `.zwork/plan-kept/`).
+- Sinwave Topic 1 (`topics/sound-is-a-wave`, EN, youtube_mid, series waves, guide music): plan hand-written from
+  the owner's brief (promise, facts with numbers verbatim, avoid list, sources per lesson; lengths 210/180/270/
+  240/180 s); queued as five GUI jobs `vc resume ... --lesson <id> --lang en` (2026-12-14).
+
+## 2026-12-14 — same branch (uncommitted)
+
+- **Voice cleanup** (`clean` stage after `voice`): Resemble Enhance denoiser only (MIT code + weights), picked from
+  the TTS-hiss test (`D:/projects/speech-enhance-test/compare/RESULTS.md`). `audio.voice_clean` (enabled, strength
+  0-1 blend, device cpu|cuda, python per PC). Off by default; GUI Settings has On/Off + strength. Raw takes kept;
+  pace reads `build/<lang>/voice-clean`. Engine: `pipeline/engines/voice_clean.py`. Tests: `tests/test_voice_clean.py`.
+- **ACE Music V1 Flash** wired as music engine `ace-music-flash` (`build.acemusic_command`, `fit_bed_command`,
+  `music_licence`). Licence: community licence, commercial OK under US$500k/yr revenue, no training on outputs.
+  Not the default until the install on Firebat renders a test track; then ACE-Step 1.5 (models + env) is deleted
+  (owner's request). Tests: `tests/test_acemusic.py`.
+- **Queue pauses on the Claude plan limit** (`core/quota.py`, `server.after_quota`): the stopped job is queued again
+  first and the worker waits until the printed reset time; popup shows "Queue paused" + Start now. The overnight
+  message ("You've hit your 5-hour limit · resets 2:50am") didn't match `llm.QUOTA_RE`; fixed. Tests: `tests/test_quota_pause.py`.
+- **3D assembly framing**: shots fit a box (width and height apart) instead of a ball round the diagonal, so exploded
+  parts fill the frame; a close shot also frames every part that moves or changes during it; macro/pull-out end at
+  the fit, never inside it; the stills check wants a close shot's parts 95 % inside. Needs a GPU re-render of
+  `topics/how-a-dynamic-mic-works` to confirm.
+- Topic 1 (`topics/sound-is-a-wave`): all 5 lessons built, checked against their fact sheets and sent to the owner
+  as 720p review copies (`.zwork/review/topic1-0*`). Lesson 4 s43 now states helium ~927 m/s (bars air 331 vs
+  helium 927; old script kept as `script.en.before-helium-fix.json`). Lesson 2 still never says A4 = 440 Hz is a convention.
+- **Live panels (waveform/scope/spectrum)**: `live._vm` makes an `OpenGLVMobject` under `--renderer=opengl` (plain
+  `VMobject` was refused by OpenGL's VGroup, so every scope beat failed to a statement). Every update now draws at
+  the panel's current scale (`live._k`), so a panel shrunk by a two-panel layout no longer spills past its frame.
+  Tests: `tests/test_live_opengl.py`.
+- **Demo levels**: a recipe with a `gain` step keeps its absolute level (`recipe.keeps_level`, meta `level: absolute`);
+  `audio.mix` moves all such demos by one shared gain, and `lesson_scene._clip` scales the drawn wave by
+  `recipe.display_gain`, so "+6 dB" sounds and looks twice as tall. Tests: `tests/test_demo_levels.py`.
+- **Local-only mode**: `vc --local ...` (or `VC_LOCAL_ONLY=1`) keeps every brain role on LM Studio/Ollama and turns
+  off paid image engines (`config.local_only`); a re-queued job keeps `--local`. After writing, `vc new`/`resume`
+  unload the LM Studio models this run loaded (`llm.release_lmstudio`) so voice/Blender get the VRAM.
+  Small-model guards: the planner keeps at most the lessons asked for; a revision that drops whole segments
+  without being asked gets them back (`writer.keep_unasked_cuts`; shorter sentences are kept); assembly parts
+  with no id get one (`beats.repair`); `vc new --scene-style 2d|2.5d|3d` sets the topic default for scene beats
+  that name no style (`writer.scene_style_default`). The owner's `--note` now reaches the writer too.
+  Tests: `tests/test_local_only.py`.
+- **Baseline eval** (`evals/baseline-v1/run.py`, results in `evals/baseline-v1/results/summary.md`): Bionic
+  (LM Studio qwen3.5-9b) vs Claude on 12 briefs. Claude passes far more gates; Bionic needs ~5x the revision
+  rounds and leans on statement beats. Level 4 (renders) still to fill in.
+- **GUI tunnel guard**: `gui.remote_hosts` (in `pipeline.local.json`) lists hostnames that may reach the GUI only
+  with Cloudflare Access's `Cf-Access-Jwt-Assertion` header (`server.request_allowed`). Tunnel at
+  studio.sinwav.es not set up yet: needs `cloudflared` (install waiting on a Windows prompt) and the owner's
+  Cloudflare sign-in; the Access policy must be live before the hostname routes to the GUI.
+
+## Next
+1. Owner: on the Windows PC, run `python -m pytest` and one short build of a new lesson to confirm `claude -p --tools ""` works with the subscription login.
+2. Owner, optional: set up the Qwen3-TTS venv, then `engines.voice.fallback = "qwen3-tts"`; set up MOSS and
+   `engines.fx.generate.moss-soundeffect-v2.enabled = true` (in `pipeline.local.json`).
+3. Owner: open one lesson's `build/<lang>/edit/lesson.otio` in Kdenlive (File > Import > OpenTimelineIO).
+4. Owner: in the GUI, start a build and press Cancel; Task Manager should show no ffmpeg/Manim/PowerShell left.
+   Then start `vc gui` a second time: it should only open the browser on the first GUI.
+5. Owner: when you want videos to go live, set `publishing.privacy` to public / PUBLIC_TO_EVERYONE in
+   `config/pipeline.local.json` (or per video in package.json "privacy"). Check with `vc publish --dry-run`.
+6. Owner, second PC: follow `plan/two-pcs.md` (winget configure, Syncthing for `library` and `models`).
+
+## Gotchas
+- `tools/sync.ps1` stops on uncommitted edits: keep per-PC settings in `config/pipeline.local.json`.
+- `--bare` on `claude -p` needs an API key; use `--tools ""` instead.
+- Voice fallback re-voices the whole lesson (never two voices in one video); retakes stay on the engine used.
+  Both engines key their lines in `voice/<lang>/voice-manifest.json`, so each re-voices any line the other
+  made; nothing is deleted before the fallback is known to start.
+- A `--request-sequence` call to audio.cpp takes no request options from the command line (it rejects
+  them): sampling goes in each request of the JSON.
+- Never `os.kill(pid, 0)` on Windows to test a pid: it ends the process. Use `core.proc.pid_alive`.
+
+---
+
 **Written 2026-12-06 · resume from this file alone.**
 Read time: 8 minutes. Everything below is verified against the workspace as it stands, not against intention.
 
@@ -14,7 +188,7 @@ Read time: 8 minutes. Everything below is verified against the workspace as it s
 ## 0. Resume in 60 seconds
 
 ```bash
-cd "F:/projects/video creator"
+cd "<project folder>"   # e.g. F:/projects/video creator on the studio PC
 python pipeline/orchestrate.py capabilities                     # what this machine has
 python pipeline/orchestrate.py --dry-run --project pipeline/examples/demo
 python pipeline/orchestrate.py validate --project pipeline/examples/demo

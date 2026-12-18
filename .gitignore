@@ -68,3 +68,17 @@ tools/voice_compare.ps1
 # ---- Per-computer settings and tool logs ----
 config/pipeline.local.json
 tools/drama3/logs/
+
+# ---- Per-PC library index (vc library index writes .zwork/library-index.json); old shared copy ----
+library/index.json
+
+# ---- Syncthing markers in the shared library folder (plan/two-pcs.md) ----
+library/.stignore
+library/.stfolder/
+library/.stversions/
+*.sync-conflict-*
+
+# ---- Picture caches (visuals stage: Iconify icons, Commons photos, Blender/EffectCraft renders; rebuilt on demand) ----
+library/icons/
+library/images/
+library/renders/

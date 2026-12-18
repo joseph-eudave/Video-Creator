@@ -1,0 +1,497 @@
+{
+  "version": "1.0",
+  "project": "01-why-octaves-sound-like-the-same-note",
+  "title": "Por qué una octava parece la misma nota",
+  "language": "es",
+  "audience": "Principiantes curiosos en música y producción musical",
+  "objectives": [
+    "Explicar que una nota una octava arriba vibra el doble de rápido, así que sus armónicos coinciden con armónicos que ya están en la nota grave."
+  ],
+  "anchor": {
+    "type": "keyboard",
+    "notes": [
+      "A3",
+      "A4"
+    ],
+    "from": "s01",
+    "to": "s13",
+    "place": "top"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Vibra el doble, y sigue llamándose la. Escucha las dos.",
+      "on_screen": [
+        "El la grave y el agudo se iluminan por turnos",
+        "Una onda sobre dos ondas"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "a = Axes(x_range=[0,6.2832,1], y_range=[-1.2,1.2,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.3, tips=False).set_opacity(0.3)\nb = a.copy()\nlow = VGroup(a, graph(a,\"sin(x)\").set_color(ACC))\nhigh = VGroup(b, graph(b,\"sin(2*x)\").set_color(\"#4aa8ff\"))\nresult = VGroup(low, high).arrange(DOWN, buff=0.4)"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "A3",
+            "A4"
+          ],
+          "play": "sequence",
+          "durations": [
+            1.2,
+            1.2
+          ]
+        }
+      },
+      "duration_s": 6,
+      "math": []
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Este la, justo debajo del do central, vibra doscientas veinte veces por segundo.",
+      "on_screen": [
+        "Se ilumina La (220 Hz)",
+        "220 por segundo"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A3"
+        ],
+        "label": "220 por segundo",
+        "labels": [
+          "La (220 Hz)"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 220,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.2
+        }
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": "Wikipedia, Scientific pitch notation"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Una octava arriba, vibra cuatrocientas cuarenta veces. Exactamente el doble.",
+      "on_screen": [
+        "Se ilumina La (440 Hz)",
+        "440 por segundo, por dos"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A4"
+        ],
+        "label": "440 por segundo, ×2",
+        "labels": [
+          "La (440 Hz)"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.2
+        }
+      },
+      "duration_s": 7,
+      "math": [
+        {
+          "claim": "one octave up doubles 220 to 440 vibrations per second",
+          "expr": "220*2",
+          "value": 440,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Dos de sus ondas caben en una del la grave.",
+      "on_screen": [
+        "La (220 Hz): un ciclo",
+        "La (440 Hz): dos ciclos"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "a = Axes(x_range=[0,6.2832,1], y_range=[-1.2,1.2,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.28, tips=False).set_opacity(0.3)\nb = a.copy()\nlow = VGroup(a, graph(a,\"sin(x)\").set_color(ACC))\nhigh = VGroup(b, graph(b,\"sin(2*x)\").set_color(\"#4aa8ff\"))\nt1 = Text(\"La (220 Hz)\", font_size=28, color=ACC)\nt2 = Text(\"La (440 Hz)  ×2\", font_size=28, color=\"#4aa8ff\")\nresult = VGroup(t1, low, t2, high).arrange(DOWN, buff=0.25)"
+      },
+      "duration_s": 5,
+      "math": [
+        {
+          "claim": "two cycles of the high A per cycle of the low A",
+          "expr": "440/220",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Pero una cuerda o una voz reales añaden tonos más agudos: los armónicos.",
+      "on_screen": [
+        "Aparecen armónicos sobre el la grave"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 220,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.45
+            ],
+            [
+              4,
+              0.35
+            ],
+            [
+              5,
+              0.28
+            ],
+            [
+              6,
+              0.22
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        }
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Su serie de armónicos va de doscientos veinte a mil trescientos veinte.",
+      "on_screen": [
+        "Picos del la grave: 220 a 1320"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "g = VGroup()\nfor i in range(6):\n    x = (i-2.5)*STAGE_W*0.15\n    h = STAGE_H*0.6/(1+0.3*i)\n    g.add(Line([x,0,0],[x,h,0], color=ACC, stroke_width=18))\n    g.add(Text(str(220*(i+1)), font_size=24, color=INK).move_to([x,-0.35,0]))\nresult = g"
+      },
+      "duration_s": 6,
+      "math": [
+        {
+          "claim": "third harmonic of 220",
+          "expr": "220*3",
+          "value": 660,
+          "unit": "Hz"
+        },
+        {
+          "claim": "sixth harmonic of 220",
+          "expr": "220*6",
+          "value": 1320,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "La serie del la agudo empieza en cuatrocientos cuarenta y sigue con ochocientos ochenta.",
+      "on_screen": [
+        "Picos de La (440 Hz) en otro color"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "g = VGroup()\nfor i in range(6):\n    x = (i-2.5)*STAGE_W*0.15\n    h = STAGE_H*0.6/(1+0.3*i)\n    g.add(Line([x,0,0],[x,h,0], color=ACC, stroke_width=18))\n    g.add(Text(str(220*(i+1)), font_size=24, color=INK).move_to([x,-0.35,0]))\n    if i % 2 == 1:\n        g.add(Line([x,0,0],[x,h,0], color=\"#4aa8ff\", stroke_width=8))\nresult = g"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 440,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.45
+            ]
+          ],
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        }
+      },
+      "duration_s": 7,
+      "math": [
+        {
+          "claim": "second harmonic of 440",
+          "expr": "440*2",
+          "value": 880,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "En teoría, todos, incluso mil trescientos veinte, ya están en el la grave.",
+      "on_screen": [
+        "440, 880 y 1320 coinciden"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "sfx": "pop",
+      "duration_s": 6,
+      "math": [
+        {
+          "claim": "third harmonic of 440 equals sixth harmonic of 220",
+          "expr": "440*3",
+          "value": 1320,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Escucha el la grave solo.",
+      "on_screen": [
+        "La (220 Hz) solo"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "A3"
+          ],
+          "wave": "saw",
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        },
+        "chain": [
+          {
+            "fx": "lowpass",
+            "cutoff": 2000
+          }
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Ahora añade el la agudo. Los picos cambian de altura, pero no aparecen posiciones nuevas.",
+      "on_screen": [
+        "La (220 Hz) más La (440 Hz)",
+        "Picos en las mismas posiciones"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "A3",
+            "A4"
+          ],
+          "wave": "saw",
+          "dur": 3
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        },
+        "chain": [
+          {
+            "fx": "lowpass",
+            "cutoff": 2000
+          }
+        ],
+        "mode": "under"
+      },
+      "duration_s": 6,
+      "math": []
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Tu cerebro también influye, pero esta coincidencia es una de las razones principales.",
+      "on_screen": [
+        "Una gran razón: los armónicos coinciden"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:ear",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:brain"
+        ],
+        "labels": [
+          "Oído",
+          "",
+          "Cerebro"
+        ]
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "id": "s12",
+      "kind": "recap",
+      "narration": "Cuatrocientos cuarenta por dos da ochocientos ochenta, y los armónicos vuelven a coincidir.",
+      "on_screen": [
+        "Se ilumina cada la, de grave a agudo"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6"
+        ],
+        "label": "cada paso ×2"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.8
+          ]
+        },
+        "mode": "under"
+      },
+      "duration_s": 6,
+      "math": [
+        {
+          "claim": "each octave doubles the frequency",
+          "expr": "440*2",
+          "value": 880,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "La octava alta vibra el doble, así que sus armónicos coinciden con los de la nota grave.",
+      "on_screen": [
+        "Para recordar"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "El doble de rápido, mismo nombre"
+      },
+      "sfx": "impact",
+      "duration_s": 7,
+      "math": []
+    }
+  ],
+  "ui": {
+    "title": "Misma nota, el doble de rápido"
+  },
+  "packaging": {
+    "title": "¿Por qué las octavas suenan como la misma nota?",
+    "description": "Descubre por qué una nota una octava arriba vibra el doble de rápido. Mira y escucha cómo sus armónicos coinciden con los de la nota grave.",
+    "hashtags": [
+      "#teoriamusical",
+      "#octavas",
+      "#produccionmusical"
+    ],
+    "thumbnail_text": "Misma nota, el doble de rápido",
+    "thumbnail_prompt": "Close-up of piano keys with two matching keys an octave apart glowing amber, soft dark background"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Octave",
+    "https://en.wikipedia.org/wiki/Harmonic_series_(music)",
+    "https://en.wikipedia.org/wiki/Scientific_pitch_notation",
+    "https://en.wikipedia.org/wiki/A440_(pitch_standard)"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "glossary: 'overtone' should be 'sobretono' in es"
+    ],
+    "review_flags": 2,
+    "review_flags_first": 4
+  }
+}

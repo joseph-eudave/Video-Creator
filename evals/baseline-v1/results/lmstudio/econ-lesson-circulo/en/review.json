@@ -1,0 +1,66 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Money stops growing when it sits still.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Investopedia, Compound Interest"
+    },
+    {
+      "segment": "s02",
+      "claim": "If you stop the wheel, your wealth stops moving forward.",
+      "verdict": "uncertain",
+      "fix": "Wealth only stops growing if inflation erodes its value; it does not necessarily 'stop moving' (lose principal) without an active cycle of reinvestment. The claim conflates growth with movement.",
+      "cite": "SEC Investor.gov, Investing Basics"
+    },
+    {
+      "segment": "s05",
+      "claim": "This rotation represents the mechanism where cash converts to assets.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Investopedia: Asset Allocation"
+    },
+    {
+      "segment": "s06",
+      "claim": "Inside this spinning ring are your assets like a house or stock.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "SEC Investor.gov, Real Estate Investing Basics"
+    },
+    {
+      "segment": "s07",
+      "claim": "The circle spins faster as you reinvest your profits.",
+      "verdict": "uncertain",
+      "fix": "Spinning 'faster' implies speed (velocity), but the concept is about magnitude and compounding frequency. Better to say: 'The cycle compounds more aggressively.'",
+      "cite": "Investopedia, Compound Interest"
+    },
+    {
+      "segment": "s08",
+      "claim": "Look at the top of the wheel where your money exits.",
+      "verdict": "uncertain",
+      "fix": "Money does not necessarily 'exit' from a healthy investment circle; it circulates. It is only withdrawn when liquidity needs arise or for reinvestment elsewhere, which breaks the specific cycle described if removed entirely.",
+      "cite": "Investopedia: Cash Flow Management"
+    },
+    {
+      "segment": "s09",
+      "claim": "That single coin has transformed into several new coins.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Investopedia, Compound Interest"
+    }
+  ],
+  "tone": [
+    "s01: 'stagnant' (negative connotation not needed for factual claim)",
+    "s02: 'wheel', 'moving forward' (metaphorical language weakens the educational definition of growth vs. velocity)"
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.investopedia.com/terms/c/compoundinterest.asp",
+    "https://www.sec.gov/investor",
+    "https://www.investor.gov/introduction/investment-basics"
+  ],
+  "flags_first": 2
+}

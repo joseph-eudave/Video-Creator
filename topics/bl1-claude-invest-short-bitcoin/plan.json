@@ -1,0 +1,43 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:23:07",
+  "lessons": [
+    {
+      "id": "01-what-bitcoin-actually-is",
+      "title": "What bitcoin actually is",
+      "objective": "The viewer understands that bitcoin is digital money recorded on a shared ledger that a network of computers maintains without any bank.",
+      "search_question": "what actually is bitcoin",
+      "hook_idea": "Owning bitcoin means a shared record says you can spend it, and no bank keeps that record.",
+      "key_visual": "A coin icon opens into a list of transactions, then that same list is copied onto many computers linked in a network, with the bank icon absent from the middle.",
+      "visual_beats": [
+        "A single coin turns into a row in a ledger showing an amount moving from one address to another",
+        "The ledger is copied onto many computers around a network",
+        "A bank icon in the center fades out, leaving the computers connected directly",
+        "A key icon signs a transfer, showing that the private key lets you spend",
+        "New transactions are bundled into a block that snaps onto a chain of earlier blocks, labeled blockchain",
+        "The coin sits above the shared chain as the takeaway: money kept as a shared record"
+      ],
+      "facts_to_verify": [
+        "Bitcoin is a digital currency that runs on a peer-to-peer network without a central bank or single administrator",
+        "No physical bitcoin exists; ownership is determined by the transaction record on the blockchain",
+        "The blockchain is a public ledger of bitcoin transactions, and many computers (full nodes) keep copies and verify it",
+        "Spending bitcoin requires a digital signature made with the corresponding private key",
+        "Transactions are grouped into blocks, each linked to the previous one by a cryptographic hash",
+        "Miners add new blocks using computing power, and nodes check that the blocks follow the rules",
+        "Bitcoin's price can change sharply, according to securities regulator investor warnings"
+      ],
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

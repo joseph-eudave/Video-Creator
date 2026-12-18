@@ -1,0 +1,14 @@
+# Runs on the files you commit. Works with pre-commit or prek (a faster drop-in): `prek install` once per PC.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.6
+    hooks:
+      - id: ruff
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+        exclude: ^tools/
+      - id: check-added-large-files
+        args: ["--maxkb=2048"]
+      - id: detect-private-key

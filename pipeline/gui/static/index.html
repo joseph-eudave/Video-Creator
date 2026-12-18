@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="vc-token" content="__VC_TOKEN__">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>video creator</title>
 <style>
@@ -18,9 +19,10 @@
   main { display:grid; grid-template-columns: 360px 1fr; gap:18px; padding:18px 22px; height:calc(100% - 58px); }
   section.col { overflow:auto; }
   .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:14px; }
+  .savebar { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:10px 16px; margin-bottom:14px; }
   .card h2 { font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:0 0 12px; }
   label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
-  input[type=text], input[type=number], textarea, select { width:100%; background:var(--bg); color:var(--ink);
+  input[type=text], input[type=password], input[type=number], textarea, select { width:100%; background:var(--bg); color:var(--ink);
      border:1px solid var(--line); border-radius:8px; padding:9px 10px; font:inherit; }
   textarea { resize:vertical; min-height:60px; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
@@ -31,12 +33,34 @@
   button.go { background:var(--amber); color:#1a1205; border:0; border-radius:9px; padding:10px 16px; font-weight:600; cursor:pointer; font:inherit; }
   button.ghost { background:none; color:var(--ink); border:1px solid var(--line); border-radius:9px; padding:7px 12px; cursor:pointer; font:inherit; font-size:13px; }
   button.ghost:hover { border-color:var(--muted); }
+  button.danger { background:var(--coral); color:#1a0505; border:0; border-radius:9px; padding:10px 16px; font-weight:700; cursor:pointer; font:inherit; }
+  button.danger:disabled { opacity:.4; cursor:not-allowed; }
+  dialog#delDlg { background:var(--panel, #131C2E); color:var(--ink); border:1px solid var(--line); border-radius:var(--r); max-width:560px; padding:20px; }
+  dialog#delDlg::backdrop { background:rgba(0,0,0,.6); }
+  dialog#progDlg { background:var(--panel, #131C2E); color:var(--ink); border:1px solid var(--line); border-radius:var(--r); width:min(1100px, 94vw); max-height:90vh; padding:18px 20px; }
+  dialog#progDlg::backdrop { background:rgba(0,0,0,.6); }
+  #progDlg .pgrid { display:grid; grid-template-columns:minmax(260px, 1fr) 2fr; gap:16px; }
+  #progDlg table { width:100%; border-collapse:collapse; font-size:13px; }
+  #progDlg td { padding:3px 6px; border-top:1px solid var(--line); }
+  #progDlg tr.active td { color:var(--amber, #FF9F1C); font-weight:700; }
+  #progDlg tr.failed td, #progDlg tr.stopped td { color:var(--coral, #FF6B6B); }
+  #progDlg tr.cached td, #progDlg tr.planned td { opacity:.55; }
+  #progDlg pre { background:#070B14; border:1px solid var(--line); border-radius:8px; padding:8px 10px; height:300px; overflow:auto; font-size:12px; line-height:1.35; white-space:pre-wrap; word-break:break-word; margin:6px 0 0; }
+  #progDlg .tabs button { padding:3px 10px; }
+  #progDlg .tabs button.on { outline:2px solid var(--amber, #FF9F1C); }
+  #progDlg .gpu { margin:6px 0 10px; font-size:13px; }
+  #progDlg a { color:var(--ink); text-decoration:none; } #progDlg a:hover { text-decoration:underline; }
+  #delDlg .zone { border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:12px; }
+  #delDlg .zone.bad { border-color:var(--coral); background:rgba(255,107,107,.07); }
+  #delDlg ul { margin:6px 0; padding-left:18px; max-height:140px; overflow:auto; font:12px/1.4 ui-monospace,monospace; }
   .row { display:flex; gap:10px; align-items:center; }
   .job { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-top:1px solid var(--line); font-size:13px; cursor:pointer; }
   .job:first-child { border-top:0; }
   .st { font-size:12px; border-radius:6px; padding:1px 7px; }
   .st.running { background:rgba(106,169,255,.18); color:var(--blue); } .st.queued { color:var(--muted); border:1px solid var(--line); }
   .st.done { background:rgba(79,209,165,.15); color:var(--mint); } .st.failed { background:rgba(255,107,107,.15); color:var(--coral); }
+  .st.interrupted, .st.cancelling { color:#FFC46B; border:1px solid var(--line); } .st.cancelled { color:var(--muted); }
+  .chip.off { opacity:.45; cursor:not-allowed; border-style:dashed; }
   pre.log { background:#0A101C; border-radius:8px; padding:10px; max-height:320px; overflow:auto; font:12px/1.4 ui-monospace, Consolas, monospace; white-space:pre-wrap; color:#C9D1DD; }
   .topic { margin-bottom:22px; }
   .topic h3 { margin:0 0 4px; font-size:18px; } .sub { color:var(--muted); font-size:13px; }
@@ -74,10 +98,25 @@
   #drawer audio { width:100%; height:32px; margin-top:6px; }
   #drawer video { width:200px; border-radius:8px; background:#000; }
   #drawer .vids2 { display:flex; gap:14px; flex-wrap:wrap; }
+  #drawer .scene { display:grid; grid-template-columns:150px 1fr; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  #drawer .scene video { width:150px; }
+  #drawer .scene textarea.vis { font:12px/1.4 ui-monospace,monospace; min-height:90px; }
   #drawer .stages i { cursor:pointer; }
   .badge { display:inline-block; font-size:11px; padding:1px 6px; border-radius:4px; background:var(--panel2); margin-left:6px; }
   .badge.bad { color:var(--coral); background:rgba(255,107,107,.12); } .badge.good { color:var(--mint); }
   #stageLog { white-space:pre-wrap; font:12px/1.4 ui-monospace,monospace; background:#0a0f1a; padding:10px; border-radius:8px; max-height:260px; overflow:auto; }
+  #now .cur { font-size:15px; margin:2px 0 10px; } #now .meta { font-size:12px; color:var(--muted); }
+  .bar { position:relative; height:8px; border-radius:5px; background:var(--panel2); overflow:hidden; }
+  .bar > b { position:absolute; inset:0 auto 0 0; background:var(--blue); border-radius:5px; transition:width .6s ease; }
+  .bar.done > b { background:var(--mint); } .bar.failed > b { background:var(--coral); width:100% !important; }
+  .bar.est > b { background:repeating-linear-gradient(45deg, var(--blue) 0 8px, #5B93E0 8px 16px); }
+  .bar.idle > b { width:0 !important; }
+  .mrow { display:grid; grid-template-columns:118px 1fr 44px; gap:4px 10px; align-items:center; padding:7px 0; border-top:1px solid var(--line); font-size:13px; }
+  .mrow .nm { line-height:1.2; } .mrow .nm small { display:block; color:var(--muted); font-size:11px; }
+  .mrow .pc { text-align:right; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px; }
+  .mrow .dt { grid-column:2 / 4; color:var(--muted); font-size:11.5px; margin-top:-2px; }
+  .mrow.active .nm { color:var(--ink); } .mrow.idle { opacity:.55; }
+  .stages i.active { color:var(--amber); background:rgba(255,159,28,.14); } .stages i.skipped { opacity:.5; }
   .tbl { width:100%; border-collapse:collapse; font-size:13px; } .tbl td, .tbl th { text-align:left; padding:4px 6px; border-top:1px solid var(--line); }
 </style>
 </head>
@@ -88,19 +127,33 @@
     <button data-tab="create" class="on">Create</button>
     <button data-tab="review">Spot-check <span id="reviewCount" class="badge hidden">0</span></button>
     <button data-tab="analytics">Analytics</button>
+    <button data-tab="guides">Topic guides</button>
     <button data-tab="settings">Settings</button>
+    <button data-tab="health">Health <span id="healthBadge" class="badge hidden">!</span></button>
   </nav>
   <div style="flex:1"></div>
+  <button class="ghost" id="reloadAll" type="button" title="Restart the GUI with the newest code, settings and installed tools (LM Studio, ffmpeg, LaTeX...) without closing its window" style="margin-right:12px">⟳ Reload tools</button>
   <div class="sub" id="status">connecting…</div>
 </header>
 
 <main>
   <!-- left column: new topic, chat, jobs -->
   <section class="col">
+    <div class="card hidden" id="now" aria-live="polite">
+      <h2>Now running</h2>
+      <div id="nowBody"></div>
+    </div>
+
     <div class="card">
       <h2>New topic</h2>
+      <div id="notReady" class="err hidden" style="margin-bottom:8px"></div>
+      <label for="projPreset">Preset (platforms, languages and length in one pick)</label>
+      <div class="row" style="gap:6px"><select id="projPreset"></select>
+        <button class="ghost" id="presetSave" type="button" title="Save the platforms, languages and length below as a preset">Save as…</button></div>
       <label for="topic">Topic</label>
-      <input id="topic" type="text" placeholder="e.g. How a compressor shapes a drum hit">
+      <input id="topic" type="text" placeholder="e.g. How a turbo works, What is inflation, The fall of Rome">
+      <label for="guide">Topic guide (how the writer treats this kind of topic; picked from your words, change it if wrong)</label>
+      <select id="guide"></select>
       <div class="row" style="margin-top:6px;gap:8px;align-items:center"><span class="sub">Ideas people search for:</span>
         <button class="ghost" id="blRefresh" type="button">Refresh ideas</button></div>
       <div class="chips" id="backlog"></div>
@@ -110,8 +163,12 @@
       </div>
       <label>Platforms</label><div class="chips" id="profiles"></div>
       <label>Languages</label><div class="chips" id="langs"></div>
+      <label for="source">From an article (optional): a web address, or the path of a PDF, .txt or .md file on this PC</label>
+      <input type="text" id="source" placeholder="https://… or D:\\docs\\paper.pdf  (the topic can stay empty: the article's title is used)">
       <label for="note">Your angle (optional, shown to the writer)</label>
       <textarea id="note" placeholder="What you want viewers to take away, an example you like, a mistake to avoid…"></textarea>
+      <label class="row" style="gap:8px;color:var(--ink);cursor:pointer"><input type="checkbox" id="reviewScript">
+        Let me read and approve each script before it is voiced (off: the video is built right after writing)</label>
       <div class="row" style="margin-top:12px"><button class="go" id="make">Make videos</button>
         <button class="ghost" id="queueIt" type="button">Queue for tonight</button><span class="sub" id="makeMsg"></span></div>
     </div>
@@ -133,7 +190,7 @@
     </div>
 
     <div class="card">
-      <h2>Jobs</h2>
+      <h2>Jobs <button class="ghost" type="button" style="float:right;padding:1px 10px;font-size:12px" onclick="openProgress('')" title="Progress, logs and the queue: move or edit waiting jobs">Queue &amp; progress</button></h2>
       <div id="jobs" class="sub">No jobs yet.</div>
       <pre class="log hidden" id="log"></pre>
     </div>
@@ -168,7 +225,90 @@
         <div id="anBody" class="sub">No report yet. Stats come from Postiz once videos are published; the overnight run pulls them every night.</div>
       </div>
     </div>
+    <div id="tab-guides" class="hidden">
+      <div class="card">
+        <h2>Topic guides</h2>
+        <p class="sub">A guide tells the writer how to treat one kind of topic: audience, tone, which analogies fit, which
+          pictures to show, sources to trust, what to avoid. Every new topic uses one (picked from its words, or the one you
+          choose in New topic). Guides are files in config/topic-guides/, shared with your other PCs through git.</p>
+        <div class="row" style="gap:8px;align-items:end;flex-wrap:wrap">
+          <div><label for="gList">Guide</label><select id="gList"></select></div>
+          <button class="ghost" id="gNew" type="button">New (blank)</button>
+          <div style="flex:1;min-width:220px"><label for="gSubject">Or let the AI draft one for a subject</label>
+            <input id="gSubject" type="text" placeholder="e.g. Roman history, electric cars, personal finance"></div>
+          <button class="ghost" id="gDraft" type="button">Draft with AI</button>
+        </div>
+        <label for="gId">File name (letters, digits and dashes)</label>
+        <input id="gId" type="text" placeholder="e.g. roman-history">
+        <label for="gText">Guide (Markdown; the "Audience:" line becomes the topic's audience)</label>
+        <textarea id="gText" style="min-height:420px;font-family:ui-monospace,Consolas,monospace;font-size:13px"></textarea>
+        <div class="row" style="gap:8px;margin-top:10px"><button class="go" id="gSave" type="button">Save guide</button>
+          <span class="sub" id="gMsg">Nothing is saved until you press Save; the earlier version is kept in .zwork/topic-guides-kept/.</span></div>
+      </div>
+    </div>
+    <div id="tab-health" class="hidden">
+      <div class="card">
+        <h2>Health check</h2>
+        <div class="row" style="gap:8px;margin-bottom:10px"><button class="go" id="hRun" type="button">Check now</button>
+          <button class="ghost hidden" id="hInstAll" type="button">Install missing…</button>
+          <span class="sub" id="hSum"></span></div>
+        <div id="instPanel" class="hidden" style="border:1px solid var(--line);border-radius:9px;padding:12px;margin-bottom:12px">
+          <b>Install what is missing</b>
+          <div id="instList" style="margin:8px 0"></div>
+          <p class="sub">Programs come from winget (their publishers' licence agreements are accepted for you) and the project's own install scripts; Windows may ask for administrator permission. It runs as a job: follow it in Create &gt; Jobs, cancel it there, then press ⟳ Reload tools. Sign-ins and the narrator voice stay with you.</p>
+          <div class="row" style="gap:8px"><button class="go" id="instGo" type="button">Install selected</button>
+            <button class="ghost" id="instCancel" type="button">Close</button><span class="sub" id="instMsg"></span></div>
+        </div>
+        <table class="tbl" id="hTbl"></table>
+        <p class="sub" style="margin-top:10px">Red items stop a build. Grey ones are optional: without them a feature is off or simpler (ACE-Step music → a soft pad, no thumbnails, no speech check).</p>
+      </div>
+    </div>
     <div id="tab-settings" class="hidden">
+      <div class="savebar"><button class="go" id="saveSettings" type="button">Save settings</button>
+        <span class="sub" id="setMsg">Changes here apply after Save.</span></div>
+      <div class="card">
+        <h2>Brain (who plans and writes the scripts)</h2>
+        <label for="setBrain">Order</label>
+        <select id="setBrain">
+          <option value="claude-cli">Claude (CLI, your Claude plan), then LM Studio, Ollama: never the paid API</option>
+          <option value="claude">Claude CLI, then the Claude API key (paid per token), then local models</option>
+          <option value="cloud">Cloud API key first (below, paid per token), then Claude, then local models</option>
+          <option value="local">LM Studio first, then Claude</option>
+          <option value="local-only">Local only: LM Studio, then Ollama (nothing leaves this PC)</option>
+        </select>
+        <div class="grid2">
+          <div><label for="setLmsHost">LM Studio server</label><input id="setLmsHost" type="text" placeholder="http://127.0.0.1:1234"></div>
+          <div><label for="setLmsModel">LM Studio model (empty = the loaded one)</label><input id="setLmsModel" type="text" placeholder="e.g. qwen/qwen3-14b"></div>
+        </div>
+        <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap">
+          <button class="ghost" data-btest="claude-cli" type="button">Test Claude</button>
+          <button class="ghost" data-btest="lmstudio" type="button">Test LM Studio</button>
+          <button class="ghost" data-btest="ollama" type="button">Test Ollama</button>
+          <button class="ghost" data-btest="cloud" type="button">Test cloud API</button>
+        </div>
+        <label for="setCloudProv" style="margin-top:14px">Cloud AI API (your own key; prompts then leave this PC)</label>
+        <div class="grid2">
+          <div><select id="setCloudProv">
+            <option value="">None</option>
+            <option value="anthropic">Anthropic (Claude API)</option>
+            <option value="openai">OpenAI</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="mistral">Mistral</option>
+            <option value="custom">Other (OpenAI-compatible address)</option>
+          </select></div>
+          <div><input id="setCloudModel" type="text" placeholder="model id, e.g. claude-sonnet-5-5"></div>
+        </div>
+        <div class="grid2">
+          <div><input id="setCloudKey" type="password" autocomplete="off" placeholder="API key"></div>
+          <div><input id="setCloudUrl" type="text" class="hidden" placeholder="https://…/v1"></div>
+        </div>
+        <div class="sub" id="cloudKeyInfo"></div>
+        <div id="brainMsg" class="sub" style="margin-top:8px"></div>
+        <p class="sub">LM Studio: load a model, then Developer → Start server (Bionic uses the same server). Claude needs a one-time sign-in: run <code>claude</code> in a terminal and type <code>/login</code>. Health and builds use the saved settings; the Test buttons use what is typed here. The API key is kept on this PC only (data\\secrets, not in git) and never shown again.</p>
+      </div>
       <div class="card">
         <h2>Throughput, last 7 days</h2>
         <div id="metrics" class="sub">No builds recorded yet.</div>
@@ -179,13 +319,61 @@
         <label>Platforms built by default</label><div class="chips" id="setProfiles"></div>
         <div class="grid2">
           <div><label for="setMusic">Music</label>
-            <select id="setMusic"><option value="ace-step-1.5">ACE-Step 1.5 (GPU)</option><option value="pad">Procedural pad</option><option value="none">No music</option></select></div>
+            <select id="setMusic"><option value="ace-music-flash">ACE Music V1 Flash (GPU)</option><option value="ace-step-1.5">ACE-Step 1.5 (GPU)</option><option value="pad">Procedural pad</option><option value="none">No music</option></select></div>
           <div><label for="setMusicDb">Music under the voice (dB)</label><input id="setMusicDb" type="number" min="-40" max="-6" step="1"></div>
         </div>
+        <label for="setClean">Voice cleanup (takes the high AI hiss off each voice line; Resemble Enhance denoiser, MIT)</label>
+        <div class="grid2">
+          <div><select id="setClean"><option value="off">Off</option><option value="on">On</option></select>
+            <div id="setCleanNote" style="font-size:12px;color:var(--muted);margin-top:3px"></div></div>
+          <div><label for="setCleanStrength" style="margin-top:0">Strength <span id="setCleanPct"></span></label>
+            <input id="setCleanStrength" type="range" min="0" max="1" step="0.05" oninput="document.getElementById('setCleanPct').textContent = Math.round(this.value * 100) + '%'"></div>
+        </div>
+        <label for="setRenderer">Animation renderer</label>
+        <select id="setRenderer"><option value="cairo">Cairo (CPU, default)</option><option value="opengl">OpenGL (GPU, experimental)</option></select>
         <label for="setSfx">Transition effect</label>
         <select id="setSfx"><option>whoosh</option><option>rise</option><option>click</option><option>pop</option><option>impact</option><option>none</option></select>
-        <div class="row" style="margin-top:14px"><button class="go" id="saveSettings">Save</button><span class="sub" id="setMsg"></span></div>
+        <label for="setAsr">Speech recognition (checks each voice line, times the captions)</label>
+        <div class="grid2">
+          <div><select id="setAsr">
+            <option value="faster-whisper">faster-whisper (MIT)</option>
+            <option value="crisperwhisper" disabled>CrisperWhisper (locked: its licence is non-commercial)</option>
+          </select></div>
+          <div><select id="setAsrModel" title="bigger = more accurate, slower, more GPU memory">
+            <option value="tiny">tiny (fastest)</option><option value="base">base</option><option value="small">small (default)</option>
+            <option value="medium">medium</option><option value="large-v3">large-v3 (most accurate)</option>
+          </select></div>
+        </div>
+        <p class="sub">CrisperWhisper's model licence (nyra health) is for non-commercial research and excludes production use, even offline; it unlocks only with a commercial licence from them.</p>
         <p class="sub" style="margin-top:14px" id="setInfo"></p>
+      </div>
+      <div class="card" id="brandCard">
+        <h2>Brand kit (every video)</h2>
+        <p class="sub">Colours and fonts go into the animation; the watermark, intro and outro are added to every finished video (vertical, horizontal and Shorts). Files are kept in <code>library\brand</code>; the kit in <code>config\brand\brand.json</code>.</p>
+        <label for="brName">Channel name</label><input id="brName" type="text" maxlength="60">
+        <label>Colours</label>
+        <div class="row" style="gap:12px;flex-wrap:wrap" id="brColours"></div>
+        <div class="grid2">
+          <div><label for="brFontTitle">Title font (installed family name, e.g. Inter)</label><input id="brFontTitle" type="text" maxlength="60" placeholder="empty = Manim's default"></div>
+          <div><label for="brFontCap">Caption font (e.g. Atkinson Hyperlegible)</label><input id="brFontCap" type="text" maxlength="60" placeholder="empty = the title font"></div>
+        </div>
+        <div class="grid2">
+          <div><label>Title font file (for Shorts captions and thumbnails)</label><input type="file" accept=".ttf,.otf" data-brfile="font_title"><div class="sub" data-brshow="font_title"></div></div>
+          <div><label>Caption font file</label><input type="file" accept=".ttf,.otf" data-brfile="font_captions"><div class="sub" data-brshow="font_captions"></div></div>
+        </div>
+        <label>Logo (PNG with a transparent background)</label>
+        <input type="file" accept=".png,.webp" data-brfile="logo"><div class="sub" data-brshow="logo"></div>
+        <div class="grid2">
+          <div><label><input type="checkbox" id="brWm"> Watermark (the logo in a corner)</label>
+            <select id="brWmCorner"><option value="top-right">top right</option><option value="top-left">top left</option><option value="bottom-right">bottom right</option><option value="bottom-left">bottom left</option></select></div>
+          <div><label for="brWmOpacity">Opacity / size (share of the width)</label>
+            <div class="row" style="gap:8px"><input id="brWmOpacity" type="number" min="0.05" max="1" step="0.05"><input id="brWmSize" type="number" min="0.04" max="0.4" step="0.01"></div></div>
+        </div>
+        <div class="grid2">
+          <div><label><input type="checkbox" id="brIntro"> Intro clip</label><input type="file" accept=".mp4,.mov,.webm" data-brfile="intro"><div class="sub" data-brshow="intro"></div></div>
+          <div><label><input type="checkbox" id="brOutro"> Outro clip</label><input type="file" accept=".mp4,.mov,.webm" data-brfile="outro"><div class="sub" data-brshow="outro"></div></div>
+        </div>
+        <div class="row" style="margin-top:12px;gap:8px"><button class="go" id="brSave" type="button">Save brand kit</button><span class="sub" id="brMsg"></span></div>
       </div>
     </div>
   </section>
@@ -194,37 +382,136 @@
 <script>
 const $ = s => document.querySelector(s);
 let S = null, openJob = null, reviewKey = null;
-const api = (p, body) => fetch(p, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {}).then(r => r.json());
+const VC_TOKEN = document.querySelector('meta[name=vc-token]').content;
+let SAVED_BRAIN = null, CLOUD_KEYS = {};                              // the brain settings as saved, to flag unsaved edits
+const api = (p, body) => fetch(p, body ? {method:'POST', headers:{'Content-Type':'application/json', 'X-VC-Token': VC_TOKEN}, body:JSON.stringify(body)} : {}).then(r => r.json());
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  ['create','review','analytics','settings'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+  ['create','review','analytics','guides','settings','health'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab === 'health') loadHealth();
+  if (b.dataset.tab === 'guides') loadGuides();
+  if (b.dataset.tab === 'settings') loadBrand();
 });
 
-function chips(el, items, on, onToggle) {
-  el.innerHTML = items.map(i => `<span class="chip ${on.includes(i)?'on':''}" data-v="${esc(i)}">${esc(i)}</span>`).join('');
-  el.querySelectorAll('.chip').forEach(c => c.onclick = () => { c.classList.toggle('on'); onToggle && onToggle(); });
+function chips(el, items, on, onToggle, disabled = {}) {
+  el.innerHTML = items.map(i => disabled[i]
+    ? `<span class="chip off" data-v="${esc(i)}" title="${esc(disabled[i])}">${esc(i)}</span>`
+    : `<span class="chip ${on.includes(i)?'on':''}" data-v="${esc(i)}">${esc(i)}</span>`).join('');
+  el.querySelectorAll('.chip:not(.off)').forEach(c => c.onclick = () => { c.classList.toggle('on'); onToggle && onToggle(); });
 }
 const picked = el => [...el.querySelectorAll('.chip.on')].map(c => c.dataset.v);
 
 function initForms() {
   const st = S.settings;
-  $('#preset').innerHTML = st.presets.map(p => `<option value="${p.target_s}">${esc(p.label)}</option>`).join('');
+  $('#preset').innerHTML = st.presets.map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
   chips($('#profiles'), Object.keys(st.profiles), st.profiles_selected);
-  chips($('#langs'), ['en','es','pt','fr','de'], st.languages);
-  chips($('#setLangs'), ['en','es','pt','fr','de'], st.languages);
+  // only languages with a narrator voice can be picked; the others say how to make one
+  const vl = st.voice_languages || st.languages.map(code => ({code, ready: true}));
+  const noVoice = Object.fromEntries(vl.filter(v => !v.ready).map(v =>
+    [v.code, `No narrator voice for ${v.code} yet. Run: vc narrator --lang ${v.code} --candidates 5, then --pick N`]));
+  chips($('#langs'), vl.map(v => v.code), st.languages, null, noVoice);
+  chips($('#setLangs'), vl.map(v => v.code), st.languages, null, noVoice);
   chips($('#setProfiles'), Object.keys(st.profiles), st.profiles_selected);
-  $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx;
+  $('#setBrain').value = st.brain_order || 'claude'; $('#setLmsHost').value = st.lmstudio_host || ''; $('#setLmsModel').value = st.lmstudio_model || '';
+  $('#setCloudProv').value = st.cloud_provider || ''; $('#setCloudModel').value = st.cloud_model || ''; $('#setCloudUrl').value = st.cloud_base_url || '';
+  $('#setCloudKey').value = ''; CLOUD_KEYS = st.cloud_keys || {}; cloudUi();
+  $('#setAsr').value = st.asr_engine || 'faster-whisper'; $('#setAsrModel').value = st.asr_model || 'small';
+  SAVED_BRAIN = brainFields();
+  $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx; $('#setRenderer').value = st.renderer || 'cairo';
+  { const vc = st.voice_clean || {}; $('#setClean').value = vc.enabled ? 'on' : 'off';
+    $('#setCleanStrength').value = vc.strength ?? 1; $('#setCleanPct').textContent = Math.round((vc.strength ?? 1) * 100) + '%';
+    $('#setCleanNote').textContent = vc.ready ? ('runs on the ' + (vc.device === 'cuda' ? 'GPU' : 'CPU') + '; the original takes are kept')
+                                              : 'not set up on this PC yet (see pipeline/engines/voice_clean.py)'; }
+  renderPresets();
   const sc = st.spot_check || {};
   $('#setInfo').textContent = `Spot-check: first ${sc.first_per_series ?? 3} of each series, ${Math.round((sc.sample_rate ?? .2)*100)} % sample, and anything flagged. Brain: ${st.brain_chain.join(' → ')}.`;
 }
 
+function renderPresets() {
+  const pp = S.settings.project_presets || [];
+  $('#projPreset').innerHTML = '<option value="">Custom (pick below)</option>' + pp.map(p =>
+    `<option value="${esc(p.id)}">${esc(p.label)}${p.mine ? ' (mine)' : ''}</option>`).join('');
+}
+$('#projPreset').onchange = () => {
+  const p = (S.settings.project_presets || []).find(x => x.id === $('#projPreset').value);
+  if (!p) return;
+  document.querySelectorAll('#profiles .chip').forEach(c => c.classList.toggle('on', p.profiles.includes(c.dataset.v)));
+  document.querySelectorAll('#langs .chip:not(.off)').forEach(c => c.classList.toggle('on', p.languages.includes(c.dataset.v)));
+  if (p.length) $('#preset').value = p.length;
+};
+$('#presetSave').onclick = async () => {
+  const label = prompt('Name for this preset (platforms, languages and length as picked below):'); if (!label) return;
+  const r = await api('/api/preset', {label, profiles: picked($('#profiles')), languages: picked($('#langs')), length: $('#preset').value});
+  if (r.error) return alert(r.error);
+  S.settings.project_presets = r.presets; renderPresets();
+};
+
+let H = null;
+async function loadHealth() {
+  $('#hSum').textContent = 'checking…';
+  H = await fetch('/api/health').then(r => r.json()).catch(() => null);
+  if (!H) { $('#hSum').textContent = 'the check could not run'; return; }
+  const mark = c => c.ok === true ? '<span style="color:var(--mint)">✓</span>' : c.ok === false ? (c.needed ? '<span style="color:var(--coral)">✗</span>' : '<span style="color:#FFC46B">!</span>') : '<span class="muted">–</span>';
+  $('#hTbl').innerHTML = H.checks.map(c => `<tr><td>${mark(c)}</td><td><b>${esc(c.name)}</b>${c.needed ? '' : ' <span class="sub">optional</span>'}<div class="sub">${esc(c.detail)}</div>
+      ${c.fix ? `<div class="sub">Fix: <code>${esc(c.fix)}</code></div>` : ''}</td>
+      <td>${c.install ? `<button class="ghost" data-inst="${esc(c.install)}" type="button">Install</button>` : ''}</td></tr>`).join('');
+  document.querySelectorAll('[data-inst]').forEach(b => b.onclick = () => openInstall([b.dataset.inst]));
+  const missing = [...new Set(H.checks.map(c => c.install).filter(Boolean))];
+  $('#hInstAll').classList.toggle('hidden', !missing.length);
+  $('#hInstAll').onclick = () => openInstall(missing);
+  $('#hSum').textContent = H.ok ? 'Ready to build.' : 'Not ready: ' + H.blocking.join(', ');
+  $('#healthBadge').classList.toggle('hidden', H.ok);
+  $('#notReady').classList.toggle('hidden', H.ok);
+  $('#notReady').innerHTML = H.ok ? '' : `Not ready to make videos: ${esc(H.blocking.join(', '))}. See the Health tab.`;
+}
+$('#hRun').onclick = loadHealth;
+function openInstall(ids) {
+  const info = Object.fromEntries((H.installers || []).map(i => [i.id, i]));
+  $('#instList').innerHTML = ids.map(id => { const i = info[id] || {name: id, size: '', default: true};
+    return `<label style="display:block;margin:4px 0;text-transform:none;letter-spacing:0"><input type="checkbox" value="${esc(id)}" ${ids.length === 1 || i.default ? 'checked' : ''}> ${esc(i.name)} <span class="sub">${esc(i.size)}</span></label>`; }).join('');
+  $('#instMsg').textContent = ''; $('#instPanel').classList.remove('hidden');
+}
+$('#instCancel').onclick = () => $('#instPanel').classList.add('hidden');
+$('#instGo').onclick = async () => {
+  const ids = [...document.querySelectorAll('#instList input:checked')].map(x => x.value);
+  if (!ids.length) { $('#instMsg').textContent = 'nothing selected'; return; }
+  const r = await api('/api/install', {ids});
+  if (r.error) { $('#instMsg').textContent = r.error; return; }
+  $('#instMsg').innerHTML = 'Started: follow it in Create &gt; Jobs, then press ⟳ Reload tools.';
+  openJob = r.job; refresh();
+};
+$('#reloadAll').onclick = async () => {
+  const btn = $('#reloadAll');
+  if (!confirm('Reload the GUI with the newest code, settings and installed tools? Queued jobs wait and continue after.')) return;
+  btn.disabled = true; btn.textContent = '⟳ Reloading…';
+  const r = await api('/api/reload', {}).catch(() => ({error: 'the GUI did not answer'}));
+  if (r.error) { alert(r.error); btn.disabled = false; btn.textContent = '⟳ Reload tools'; return; }
+  await new Promise(res => setTimeout(res, 1200));
+  for (let i = 0; i < 60; i++) {                       // the fresh copy takes a few seconds to start
+    try { if ((await fetch('/api/state', {cache: 'no-store'})).ok) { location.reload(); return; } } catch (e) {}
+    await new Promise(res => setTimeout(res, 1000));
+  }
+  btn.disabled = false; btn.textContent = '⟳ Reload tools';
+  alert('The GUI did not come back. Look at its window for an error, or start GUI.bat again.');
+};
+loadHealth();
+
 function renderJobs() {
   const jobs = S.jobs;
   $('#jobs').innerHTML = jobs.length ? jobs.map(j => `<div class="job" data-id="${j.id}">
-      <span>${esc(j.title)}</span><span class="st ${j.status}">${j.status}</span></div>`).join('') : 'No jobs yet.';
+      <span>${esc(j.title)}${(j.brains || []).length ? ` <span class="sub" title="the brain that answered in this job">· ${esc(j.brains.join(', '))}</span>` : ''}</span><span class="row" style="gap:6px">${['running', 'queued'].includes(j.status) ? `<button class="ghost" data-cancel="${j.id}" type="button" style="padding:1px 8px">Cancel</button>` : ''}${j.resume ? `<button class="ghost" data-resume="${j.id}" type="button" style="padding:1px 8px" title="Carry on from where it stopped: keeps the plan, the scripts and every finished step; writes and builds only what is missing">Resume</button>` : ''}<span class="st ${j.status}">${j.status}</span></span></div>`).join('') : 'No jobs yet.';
+  $('#jobs').querySelectorAll('[data-cancel]').forEach(b => b.onclick = async (ev) => {
+    ev.stopPropagation(); if (!confirm('Stop this job? Everything it started (render, voice, ffmpeg) is stopped too.')) return;
+    await api('/api/cancel', {id: b.dataset.cancel}); refresh();
+  });
+  $('#jobs').querySelectorAll('[data-resume]').forEach(b => b.onclick = async (ev) => {
+    ev.stopPropagation(); const r = await api('/api/resume', {id: b.dataset.resume});
+    if (r.error) alert(r.error); else openJob = r.job; refresh();
+  });
   $('#jobs').querySelectorAll('.job').forEach(d => d.onclick = () => { openJob = openJob === d.dataset.id ? null : d.dataset.id; pollLog(); });
+  $('#jobs').querySelectorAll('.job').forEach(d => d.ondblclick = () => openProgress(d.dataset.id));
   const running = jobs.find(j => j.status === 'running');
   $('#status').textContent = running ? `working: ${running.title}` : 'idle';
 }
@@ -238,8 +525,195 @@ async function pollLog() {
   if (atBottom) el.scrollTop = el.scrollHeight;
 }
 
+// "Now running": the current task, the job's steps and one bar per model. A striped bar is an estimate from
+// past runs of the same model or stage; a plain bar is a real count (segments rendered, voice lines, install steps).
+const pct = p => p == null ? '' : Math.round(p * 100) + '%';
+function barHtml(p, state, est) {
+  const cls = ['bar', state, est && state === 'active' ? 'est' : ''].join(' ');
+  return `<div class="${cls}"><b style="width:${p == null ? 0 : Math.max(2, p * 100)}%"></b></div>`;
+}
+async function pollProgress() {
+  const card = $('#now');
+  let r;
+  try { r = await api('/api/progress' + (openJob ? '?id=' + encodeURIComponent(openJob) : '')); } catch (e) { return; }
+  if (!r || r.idle || r.error) { card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  const m = Math.floor(r.elapsed_s / 60), s = Math.floor(r.elapsed_s % 60);
+  const running = ['running', 'cancelling'].includes(r.status);
+  card.querySelector('h2').innerHTML = (running ? 'Now running' : 'Last job') +
+    ' <button class="ghost" type="button" style="float:right;padding:1px 10px;font-size:12px" onclick="openProgress(' + "'" + esc(r.id || '') + "'" + ')">Details &amp; log</button>';
+  $('#nowBody').innerHTML = `
+    <div class="meta">${esc(r.title || '')} · ${m ? m + 'm ' : ''}${s}s${r.queued ? ` · ${r.queued} queued after it` : ''}</div>
+    <div class="cur">${esc(r.current || '')}</div>
+    ${r.overall != null ? `<div class="mrow" style="border-top:0"><div class="nm">Overall</div>${barHtml(r.overall, running ? 'active' : r.status === 'done' ? 'done' : r.status === 'failed' ? 'failed' : 'active', false)}<div class="pc">${pct(r.overall)}</div></div>` : ''}
+    ${r.steps.length ? `<div class="stages" style="margin:4px 0 8px">${r.steps.map(x => `<i class="${x.state}" title="${esc(x.id)}: ${x.state}">${esc(x.label)}</i>`).join('')}</div>` : ''}
+    ${r.models.map(x => `<div class="mrow ${x.state}">
+        <div class="nm">${esc(x.label)}<small>${esc(x.engine || '')}</small></div>
+        ${barHtml(x.progress, x.state, x.estimated)}
+        <div class="pc">${x.state === 'active' ? (x.estimated ? '~' : '') + pct(x.progress) : x.state === 'done' ? '✓' : x.state === 'failed' ? '✗' : ''}</div>
+        ${x.detail && x.state !== 'done' ? `<div class="dt">${esc(x.detail)}</div>` : ''}</div>`).join('')}`;
+}
+setInterval(pollProgress, 1500); pollProgress();
+
+// ---------------------------------------------------------------- progress popup: stages, live console, queue
+let progJob = '', progTab = 'stage', progTimer = null;
+const dur = s => s == null || s < 0.5 ? '' : s < 60 ? Math.round(s) + 's' : Math.floor(s / 60) + 'm ' + String(Math.round(s % 60)).padStart(2, '0') + 's';
+const STATE_TXT = {active: 'running', done: 'done', cached: 'up to date', failed: 'failed', planned: 'would run', stopped: 'stopped'};
+let progBound = false;
+function bindProgress() {                     // the dialog sits after this script: bind on first open
+  if (progBound) return; progBound = true;
+  $('#progClose').onclick = () => $('#progDlg').close();
+  $('#progDlg').addEventListener('close', () => { clearInterval(progTimer); progTimer = null; });
+  document.querySelectorAll('[data-plog]').forEach(b => b.onclick = () => {
+    progTab = b.dataset.plog; document.querySelectorAll('[data-plog]').forEach(x => x.classList.toggle('on', x === b)); pollDetail();
+  });
+}
+function openProgress(id) {
+  bindProgress();
+  progJob = id || '';
+  const d = $('#progDlg'); if (!d.open) d.showModal();
+  pollDetail(); clearInterval(progTimer); progTimer = setInterval(pollDetail, 2000);
+}
+async function pollDetail() {
+  let r;
+  try { r = await api('/api/job_detail' + (progJob ? '?id=' + encodeURIComponent(progJob) : '')); } catch (e) { return; }
+  if (!r || r.error) return;
+  const live = ['running', 'cancelling'].includes(r.status);
+  $('#progTitle').textContent = r.idle ? 'Nothing running' : (r.title || 'Job');
+  $('#progHead').textContent = r.idle ? `${r.queued || 0} job(s) waiting` :
+    `${STATE_TXT[r.status] || r.status} · ${dur(r.elapsed_s) || '0s'}${r.current ? ' · ' + r.current : ''}`;
+  const g = r.gpu || {};
+  $('#progGpu').innerHTML = g.held ? `GPU: <b>busy</b> — ${esc(g.who || 'held')}${g.since ? ' (since ' + esc(g.since) + ')' : ''}` : 'GPU: free';
+  if (r.paused) {
+    $('#progGpu').innerHTML += ` · <b style="color:#FFC46B">Queue paused</b>: ${esc(r.paused.why)} <button class="ghost" type="button" id="progResume" style="padding:0 8px">Start now</button>`;
+    $('#progResume').onclick = async () => { await api('/api/queue_resume', {}); pollDetail(); };
+  }
+  const tl = r.timeline || [];
+  const multi = new Set(tl.map(x => x.lesson + x.lang)).size > 1;
+  $('#progStages').innerHTML = tl.length ? tl.map(x => `<tr class="${x.state}"><td>${esc(x.label)}${multi ? `<div class="sub">${esc(x.lesson)} ${x.lang.toUpperCase()}</div>` : ''}</td>
+      <td>${STATE_TXT[x.state] || x.state}</td><td style="text-align:right">${dur(x.seconds)}</td></tr>${x.detail ? `<tr class="failed"><td colspan="3">${esc(x.detail)}</td></tr>` : ''}`).join('')
+    : (r.steps || []).map(x => `<tr class="${x.state}"><td>${esc(x.label)}</td><td>${esc(x.state)}</td><td></td></tr>`).join('') || '<tr><td class="sub">no stages yet</td></tr>';
+  const q = r.queue || [];
+  $('#progQueue').innerHTML = q.slice(0, 15).map(j => `<tr class="${j.status === 'running' ? 'active' : j.status === 'failed' ? 'failed' : j.status === 'queued' ? '' : 'cached'}">
+      <td><a href="#" data-pjob="${esc(j.id)}">${esc(j.title || j.id)}</a></td>
+      <td>${j.status === 'queued' ? 'waiting #' + j.place : esc(j.status)}</td>
+      <td style="text-align:right;white-space:nowrap">${j.status === 'queued' ? `<button class="ghost" type="button" data-pmove="${esc(j.id)}|up" title="Move up" style="padding:0 6px">↑</button><button class="ghost" type="button" data-pmove="${esc(j.id)}|down" title="Move down" style="padding:0 6px">↓</button><button class="ghost" type="button" data-pmove="${esc(j.id)}|top" title="Run next" style="padding:0 6px">⤒</button><button class="ghost" type="button" data-pedit="${esc(j.id)}" style="padding:0 8px">Edit</button>` : ''}${['running', 'queued'].includes(j.status) ? `<button class="ghost" type="button" data-pcancel="${esc(j.id)}" style="padding:0 8px">Cancel</button>` : ''}</td></tr>`).join('') || '<tr><td class="sub">empty</td></tr>';
+  $('#progQueue').querySelectorAll('[data-pmove]').forEach(b => b.onclick = async () => {
+    const [id, to] = b.dataset.pmove.split('|'); const r = await api('/api/job_move', {id, to});
+    if (r.error) alert(r.error); pollDetail();
+  });
+  $('#progQueue').querySelectorAll('[data-pedit]').forEach(b => b.onclick = () => editJob(b.dataset.pedit));
+  $('#progQueue').querySelectorAll('[data-pjob]').forEach(a => a.onclick = ev => { ev.preventDefault(); progJob = a.dataset.pjob; pollDetail(); });
+  $('#progQueue').querySelectorAll('[data-pcancel]').forEach(b => b.onclick = async () => {
+    if (!confirm('Stop this job? Everything it started (render, voice, ffmpeg) is stopped too.')) return;
+    await api('/api/cancel', {id: b.dataset.pcancel}); pollDetail(); refresh();
+  });
+  const sl = r.stage_log;
+  const useStage = progTab === 'stage' && sl;
+  $('#progLogName').textContent = useStage ? `logs/${sl.stage}.log · ${sl.lesson} ${sl.lang.toUpperCase()} (voice model, Manim, Blender and ffmpeg write here)`
+    : progTab === 'stage' ? 'no stage running: showing the job log' : 'the job log (every step of this job)';
+  const pre = $('#progLog'), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 30;
+  pre.textContent = (useStage ? sl.text : r.log) || '(empty)';
+  if ($('#progFollow').checked && (atEnd || live)) pre.scrollTop = pre.scrollHeight;
+}
+
+// ---------------------------------------------------------------- edit a waiting job
+const FIELD_LABEL = {topic: 'Topic', source: 'Article (web address or file)', lessons: 'Lessons', note: 'Brief / note to the writer',
+  preset: 'Length preset (short, hook, micro, long)', target_s: 'Or target seconds per lesson', profiles: 'Platforms (comma separated)',
+  languages: 'Languages (comma separated, e.g. en, es)', series: 'Series', search_question: 'Search question', guide: 'Topic guide',
+  slug: 'Folder name', review_script: 'Stop for my script review first', lang: 'Language', count: 'How many Shorts', mode: 'fit or crop'};
+async function editJob(id) {
+  const f = await api('/api/job?id=' + encodeURIComponent(id));
+  const box = $('#editBox');
+  if (f.error || !f.editable) { alert(f.error || 'This job has started or has nothing to edit.'); return; }
+  const input = (k, v) => {
+    if (typeof v === 'boolean') return `<label><input type="checkbox" data-ef="${k}" ${v ? 'checked' : ''}> ${esc(FIELD_LABEL[k] || k)}</label>`;
+    const choices = (f.choices || {})[k];
+    if (choices) return `<label>${esc(FIELD_LABEL[k] || k)}</label><div class="row" style="gap:10px;flex-wrap:wrap">${choices.map(c =>
+      `<label><input type="checkbox" data-efc="${k}" value="${esc(c)}" ${(v || []).includes(c) ? 'checked' : ''}> ${esc(c)}</label>`).join('')}</div>
+      <div class="sub">none ticked = all</div>`;
+    const val = Array.isArray(v) ? v.join(', ') : (v ?? '');
+    return k === 'note' ? `<label>${esc(FIELD_LABEL[k])}</label><textarea data-ef="${k}" rows="3">${esc(val)}</textarea>`
+      : `<label>${esc(FIELD_LABEL[k] || k)}</label><input type="text" data-ef="${k}" value="${esc(val)}">`;
+  };
+  const br = f.brief;
+  box.innerHTML = `<h3 style="margin:0 0 4px">Edit waiting job</h3><div class="sub">${esc(f.command)}</div>
+    ${Object.entries(f.fields || {}).map(([k, v]) => input(k, v)).join('')}
+    ${br ? (br.written ? `<p class="sub">Lesson ${esc(br.lesson)}: its script is already written, so its brief can't change here (edit the script in Details).</p>` : `
+      <h3 style="margin:12px 0 4px">Brief of ${esc(br.lesson)} (used when its script is written)</h3>
+      <label>Promise / objective</label><textarea data-eb="objective" rows="2">${esc(br.objective)}</textarea>
+      <label>Length in seconds</label><input type="number" data-eb="target_s" value="${esc(br.target_s)}">
+      <label>Facts (one per line; numbers are kept as written)</label><textarea data-eb="facts" rows="5">${esc(br.facts)}</textarea>
+      <label>Avoid (one per line)</label><textarea data-eb="avoid" rows="2">${esc(br.avoid)}</textarea>
+      <label>Sources (one per line)</label><textarea data-eb="sources" rows="2">${esc(br.sources)}</textarea>`) : ''}
+    <div class="row" style="gap:8px;margin-top:10px"><button class="go" type="button" id="editSave">Save</button>
+      <button class="ghost" type="button" id="editCancel">Close</button><span class="sub" id="editMsg"></span></div>`;
+  box.classList.remove('hidden'); box.scrollIntoView({block: 'nearest'});
+  $('#editCancel').onclick = () => box.classList.add('hidden');
+  $('#editSave').onclick = async () => {
+    const fields = {};
+    box.querySelectorAll('[data-ef]').forEach(i => {
+      const k = i.dataset.ef, orig = f.fields[k];
+      fields[k] = i.type === 'checkbox' ? i.checked : Array.isArray(orig) ? i.value.split(',').map(x => x.trim()).filter(Boolean) : i.value.trim();
+    });
+    Object.keys(f.choices || {}).forEach(k => fields[k] = [...box.querySelectorAll(`[data-efc="${k}"]:checked`)].map(i => i.value));
+    const body = {id: f.id, fields};
+    if (br && !br.written) { body.brief = {}; box.querySelectorAll('[data-eb]').forEach(i => body.brief[i.dataset.eb] = i.value); }
+    const r = await api('/api/job_edit', body);
+    if (r.error) { $('#editMsg').innerHTML = `<span class="err">${esc(r.error)}</span>`; return; }
+    await editJob(f.id); $('#editMsg').textContent = '✓ saved'; pollDetail(); refresh();
+  };
+}
+
 function stageChips(stages) {
   return Object.entries(stages || {}).map(([k, v]) => `<i class="${v}" title="${k}: ${v}">${k}</i>`).join('');
+}
+
+let showHidden = false;
+const hiddenCount = t => t.lessons.reduce((n, l) => n + Object.values(l.langs).filter(v => v.hidden).length, 0);
+const mb = n => n >= 1e9 ? (n / 1e9).toFixed(1) + ' GB' : (n / 1e6).toFixed(1) + ' MB';
+
+// Delete a video: off the list only (nothing on disk changes), or also its generated files (clearly destructive).
+function shortsList(list) {
+  return (list || []).length ? `<div class="sub" style="margin-top:4px">Shorts: ${list.map((c, i) =>
+    `<a href="${c.url}" target="_blank" title="${esc(c.title || '')}">${i + 1} (${Math.round(c.seconds || 0)}s)</a>`).join(' · ')}</div>` : '';
+}
+async function askDelete(slug, lesson, lang, title) {
+  const dlg = $('#delDlg');
+  const f = await fetch('/api/video_files?' + new URLSearchParams({slug, lesson, lang})).then(r => r.json());
+  if (f.error) { alert(f.error); return; }
+  const confirmWord = `delete ${lesson}-${lang}`;
+  dlg.innerHTML = `
+    <h3 id="delTitle" style="margin-top:0">Delete “${esc(title)}” (${lang.toUpperCase()})?</h3>
+    <div class="zone"><b>Remove from the list only</b>
+      <div class="sub">Nothing on disk changes. “Show removed” on the topic brings it back.</div>
+      <button class="ghost" id="delHide" type="button" style="margin-top:8px">Remove from the list</button></div>
+    <div class="zone bad"><b style="color:var(--coral)">Also delete this video's files from disk: cannot be undone</b>
+      ${f.paths.length ? `<div class="sub">Removes ${f.files} file(s), ${mb(f.bytes)}, from this video's own output folders:</div>
+        <ul>${f.paths.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+        ${f.hand_edited.length ? `<div class="err">Includes a FilmCraft project you may have edited: ${f.hand_edited.map(esc).join(', ')}</div>` : ''}
+        ${f.package_status ? `<div class="warn">Publish package status: ${esc(f.package_status)}. A post already scheduled in Postiz is not cancelled by this.</div>` : ''}
+        <div class="sub">Kept: the script and plan (${f.keeps.map(esc).join(', ')}), other languages and other lessons. A rebuild makes the video again.</div>
+        ${f.busy ? '<div class="err">A job for this topic is queued or running: wait for it or cancel it first.</div>' : ''}
+        <label class="row" style="gap:8px;margin-top:8px;cursor:pointer"><input type="checkbox" id="delSure" ${f.busy ? 'disabled' : ''}>
+          I understand these files are deleted for good</label>
+        <button class="danger" id="delDisk" type="button" style="margin-top:8px" disabled>Delete ${f.files} file(s) from disk</button>`
+      : '<div class="sub">This video has no files on disk yet; removing it from the list is all there is to do.</div>'}</div>
+    <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" id="delCancel" type="button">Cancel</button>
+      <span class="sub" id="delMsg" style="margin-left:10px"></span></div>`;
+  const done = async (mode) => {
+    const r = await api('/api/delete_video', {slug, lesson, lang, mode, confirm: mode === 'disk' ? confirmWord : undefined});
+    if (r.error) { $('#delMsg').textContent = r.error; return; }
+    dlg.close(); refresh();
+  };
+  $('#delCancel').onclick = () => dlg.close();
+  $('#delHide').onclick = () => done('hide');
+  if ($('#delSure')) {
+    $('#delSure').onchange = () => { $('#delDisk').disabled = !$('#delSure').checked; };
+    $('#delDisk').onclick = () => { if ($('#delSure').checked) done('disk'); };
+  }
+  dlg.showModal();
+  $('#delCancel').focus();                 // the safe choice has the focus, so Enter never deletes
 }
 
 function renderTopics() {
@@ -249,44 +723,178 @@ function renderTopics() {
       <div class="row" style="justify-content:space-between">
         <div><h3>${esc(t.topic)}</h3><div class="sub">${t.lessons.length} lessons · ${(t.languages||[]).join(', ')} · ${(t.profiles||[]).join(', ')}
           ${t.report.finished ? ' · built ' + esc(t.report.finished.replace('T',' ')) : ''}</div></div>
-        <button class="ghost" data-rebuild="${esc(t.slug)}">Rebuild</button>
+        <div class="row" style="gap:6px"><button class="ghost" data-folder="${esc(t.slug)}" data-what="out">Outputs folder</button>
+          <button class="ghost" data-folder="${esc(t.slug)}" data-what="topic">Project folder</button>
+          <button class="ghost" data-rebuild="${esc(t.slug)}">Rebuild</button>
+          ${hiddenCount(t) ? `<button class="ghost" data-togglehidden="1">${showHidden ? 'Hide removed videos' : 'Show ' + hiddenCount(t) + ' removed'}</button>` : ''}</div>
       </div>
+      ${Object.entries(t.long || {}).map(([lang, lv]) => `<div class="sub" style="margin:6px 0">Long video ${lang.toUpperCase()}: <a href="${lv.video}" target="_blank">open</a>
+        <button class="ghost" data-shorts="${esc(t.slug)}||${lang}" title="Cut the long video into vertical Shorts">Make Shorts from it</button>${shortsList(lv.shorts)}</div>`).join('')}
       <div class="lessons">${t.lessons.map(l => `
         <div class="lesson">
           <h4>${esc(l.title || l.id)}</h4><div class="sub">${esc(l.objective || '')}</div>
-          <div class="vids">${Object.entries(l.langs).map(([lang, v]) => `
+          <div class="vids">${Object.entries(l.langs).filter(([lang, v]) => showHidden || !v.hidden).map(([lang, v]) => `
             <div class="vid"><div class="lang"><span>${lang.toUpperCase()}</span><span>${v.package ? esc(v.package.status) : ''}</span></div>
-              ${v.video ? `<video controls preload="metadata" src="${v.video}?v=${v.mtime}"></video>` : `<div class="empty">${v.errors.length ? 'failed' : 'not built yet'}</div>`}
+              ${v.video ? `<video controls preload="metadata" src="${v.video}?v=${v.mtime}"></video>` : `<div class="empty">${v.waiting ? 'script waiting for your approval' : v.errors.length ? 'failed' : 'not built yet'}</div>`}
               <div class="stages">${stageChips(v.stages)}</div>
               <button class="ghost" style="margin-top:6px" data-detail="${esc(t.slug)}|${esc(l.id)}|${lang}">Details</button>
+              ${v.hidden ? `<button class="ghost" style="margin-top:6px" data-show="${esc(t.slug)}|${esc(l.id)}|${lang}">Show in the list again</button>`
+                : `<button class="ghost" style="margin-top:6px" data-delete="${esc(t.slug)}|${esc(l.id)}|${lang}" data-title="${esc(v.title || l.title || l.id)}">Delete…</button>`}
+              ${v.waiting ? `<button class="go" style="margin-top:6px" data-detail="${esc(t.slug)}|${esc(l.id)}|${lang}|script">Review script</button>` : ''}
+              ${v.video ? `<button class="ghost" style="margin-top:6px" data-shorts="${esc(t.slug)}|${esc(l.id)}|${lang}" title="Cut this video into vertical Shorts: the best moments, word captions, the brand watermark">Make Shorts</button>` : ''}
+              ${shortsList(v.shorts)}
+              ${v.errors.length ? `<button class="ghost" style="margin-top:6px" data-retry="${esc(t.slug)}|${esc(l.id)}|${lang}" title="Carries on from the step that failed: finished steps are kept, a missing script is written first">Resume from failed step</button>` : ''}
               ${v.warnings.map(w => `<div class="warn">${esc(w)}</div>`).join('')}
               ${v.errors.map(e => `<div class="err">${esc(e)}</div>`).join('')}
             </div>`).join('')}</div>
           <button class="ghost" data-rebuild="${esc(t.slug)}" data-lesson="${esc(l.id)}">Rebuild lesson</button>
         </div>`).join('')}</div>
     </div>`).join('');
+  $('#topics').querySelectorAll('[data-folder]').forEach(b => b.onclick = () => openFolder({slug: b.dataset.folder, what: b.dataset.what}));
+  $('#topics').querySelectorAll('[data-delete]').forEach(b => b.onclick = () => askDelete(...b.dataset.delete.split('|'), b.dataset.title));
+  $('#topics').querySelectorAll('[data-togglehidden]').forEach(b => b.onclick = () => { showHidden = !showHidden; renderTopics(); });
+  $('#topics').querySelectorAll('[data-show]').forEach(b => b.onclick = async () => {
+    const [slug, lesson, lang] = b.dataset.show.split('|');
+    const r = await api('/api/delete_video', {slug, lesson, lang, mode: 'show'}); if (r.error) alert(r.error); refresh();
+  });
   $('#topics').querySelectorAll('[data-detail]').forEach(b => b.onclick = () => openDetail(...b.dataset.detail.split('|')));
+  $('#topics').querySelectorAll('[data-shorts]').forEach(b => b.onclick = async () => {
+    const [slug, lesson, lang] = b.dataset.shorts.split('|');
+    const r = await api('/api/shorts', {slug, lesson: lesson || null, lang}); if (r.error) { alert(r.error); return; }
+    openJob = r.job; refresh();
+  });
+  $('#topics').querySelectorAll('[data-retry]').forEach(b => b.onclick = async () => {
+    const [slug, lesson, lang] = b.dataset.retry.split('|');          // resume: writes a missing script first
+    const r = await api('/api/resume', {slug, lesson, lang}); if (r.error) alert(r.error); openJob = r.job; refresh();
+  });
   $('#topics').querySelectorAll('[data-rebuild]').forEach(b => b.onclick = async () => {
     const r = await api('/api/rebuild', {slug: b.dataset.rebuild, lesson: b.dataset.lesson || null});
     openJob = r.job; refresh();
   });
 }
 
-let detailKey = null, detailTimer = null;
-async function openDetail(slug, lesson, lang) {
-  detailKey = {slug, lesson, lang};
+let detailKey = null, detailTimer = null, logStage = null, scriptDirty = false, focusScript = false;
+async function openDetail(slug, lesson, lang, focus) {
+  detailKey = {slug, lesson, lang}; logStage = null; scriptDirty = false; focusScript = focus === 'script';
   $('#drawer').classList.remove('hidden');
   await loadDetail();
 }
-function closeDetail() { detailKey = null; $('#drawer').classList.add('hidden'); clearTimeout(detailTimer); }
+function closeDetail() {
+  if (scriptDirty && !confirm('Close without saving your script changes?')) return;
+  detailKey = null; scriptDirty = false; $('#drawer').classList.add('hidden'); clearTimeout(detailTimer);
+}
 async function loadDetail() {
   clearTimeout(detailTimer);
   if (!detailKey) return;
+  if (scriptDirty) { detailTimer = setTimeout(loadDetail, 5000); return; }   // never wipe unsaved edits
   const q = new URLSearchParams(detailKey).toString();
   const d = await fetch('/api/lesson?' + q).then(r => r.json());
   if (d.error) { $('#drawer').innerHTML = `<button class="ghost" id="dClose">Close</button><p class="err">${esc(d.error)}</p>`; $('#dClose').onclick = closeDetail; return; }
   renderDetail(d);
-  if (Object.values(d.stages || {}).includes('running')) detailTimer = setTimeout(loadDetail, 5000);
+  await loadScript();
+  await loadBoard();
+  if (logStage) await showStageLog(logStage);
+  if (focusScript) { $('#dScript').scrollIntoView(); focusScript = false; }
+  const busy = Object.values(d.stages || {}).includes('running') || (S && S.jobs.some(j => ['running', 'queued'].includes(j.status)));
+  if (busy) detailTimer = setTimeout(loadDetail, 4000);
+}
+
+async function showStageLog(stage) {
+  logStage = stage;
+  const r = await fetch('/api/stagelog?' + new URLSearchParams({...detailKey, stage})).then(x => x.json());
+  const el = $('#stageLog'); if (!el) return;
+  el.classList.remove('hidden');
+  el.innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:6px"><b>${esc(stage)} log</b>
+    <span class="row" style="gap:6px"><button class="ghost" id="slRerun" type="button">Rerun from this stage</button>
+    <button class="ghost" id="slClose" type="button">Hide</button></span></div><div id="slText"></div>`;
+  $('#slText').textContent = r.text || '(no log yet)';
+  $('#slClose').onclick = () => { logStage = null; el.classList.add('hidden'); };
+  $('#slRerun').onclick = async () => {
+    if (!confirm(`Rerun "${stage}" for ${detailKey.lesson} ${detailKey.lang.toUpperCase()}, then the stages after it?`)) return;
+    const r1 = await api('/api/rebuild', {...detailKey, stages: [stage], force: true});
+    if (r1.error) return alert(r1.error);
+    await api('/api/rebuild', {...detailKey});          // then the stages that depend on it catch up
+    openJob = r1.job; refresh(); setTimeout(loadDetail, 3000);
+  };
+  el.scrollTop = el.scrollHeight;
+}
+
+async function loadScript() {
+  const box = $('#dScript'); if (!box) return;
+  const s = await fetch('/api/script?' + new URLSearchParams(detailKey)).then(r => r.json());
+  if (s.error) { box.innerHTML = `<span class="sub">${esc(s.error)}</span>`; return; }
+  const ck = s.checks || {};
+  box.innerHTML = `
+    <div class="sub" style="margin-bottom:8px">${s.approved ? `<span style="color:var(--mint)">✓ Approved ${esc((s.approved_at || '').replace('T', ' '))}</span>`
+      : s.review_required ? '<span class="flag">Waiting for your approval: nothing is voiced until you approve.</span>' : 'Not approved (this topic does not wait for approval).'}</div>
+    <label>Title</label><input type="text" id="scTitle" value="${esc(s.title || '')}">
+    ${s.lines.map(l => `<label>${esc(l.id)} <span class="sub">${l.visual ? '· ' + esc(l.visual) + ' ' : ''}${l.on_screen ? '· on screen: ' + esc((l.on_screen || []).join(' / ')) : ''}</span></label>
+      <textarea data-line="${esc(l.id)}" rows="2">${esc(l.narration)}</textarea>`).join('')}
+    ${(ck.errors || []).map(e => `<div class="err">${esc(e)}</div>`).join('')}${(ck.warnings || []).map(e => `<div class="warn">${esc(e)}</div>`).join('')}
+    ${ck.stats ? `<div class="sub">${ck.stats.words} words, about ${ck.stats.estimated_s} s</div>` : ''}
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="ghost" id="scSave" type="button">Save</button>
+      <button class="go" id="scApprove" type="button">Save and approve${s.review_required ? ', then build' : ''}</button><span class="sub" id="scMsg"></span></div>
+    ${s.history.length ? `<div class="sub" style="margin-top:8px">Earlier versions kept in lessons/${esc(detailKey.lesson)}/history: ${s.history.map(esc).join(', ')}</div>` : ''}`;
+  box.querySelectorAll('textarea, input').forEach(el => el.oninput = () => { scriptDirty = true; $('#scMsg').textContent = 'unsaved changes'; });
+  const send = async (approve, anyway = false) => {
+    const lines = Object.fromEntries([...box.querySelectorAll('textarea[data-line]')].map(t => [t.dataset.line, t.value]));
+    const r = await api('/api/script', {...detailKey, title: $('#scTitle').value, lines, approve, anyway, build: s.review_required});
+    if (r.needs_confirm) {                // pictures the renderer can't draw: say so before approving anyway
+      if (confirm(`Some pictures can't be drawn; those lines would show plain text instead:\n\n${(r.visual_problems || []).join('\n')}\n\nApprove anyway?`)) return send(approve, true);
+      $('#scMsg').textContent = 'Not approved: fix the pictures (or rewrite the script) first.'; return;
+    }
+    if (r.error) { $('#scMsg').textContent = r.error; return; }
+    scriptDirty = false;
+    if (r.job) { openJob = r.job; refresh(); }
+    await loadScript(); $('#scMsg').textContent = approve ? (r.job ? 'Approved; building now.' : 'Approved.') : 'Saved.';
+  };
+  $('#scSave').onclick = () => send(false);
+  $('#scApprove').onclick = () => send(true);
+}
+async function loadBoard() {
+  const box = $('#dBoard'); if (!box) return;
+  const bd = await fetch('/api/board?' + new URLSearchParams(detailKey)).then(r => r.json());
+  if (bd.error) { box.innerHTML = `<span class="sub">${esc(bd.error)}</span>`; return; }
+  const frame = sg => bd.render && sg.start_s != null
+    ? `<video preload="metadata" muted src="${bd.render}#t=${(sg.start_s + (sg.fit_s || 2) / 2).toFixed(2)}"></video>` : '<div class="sub">not rendered yet</div>';
+  box.innerHTML = `<details><summary class="sub">Beat types: ${bd.types.map(esc).join(', ')} (open for the full list)</summary><pre class="sub" style="white-space:pre-wrap">${esc(bd.doc)}</pre></details>` +
+    bd.segments.map(sg => `<div class="scene" data-seg="${esc(sg.id)}">
+      <div>${frame(sg)}<div class="sub">${esc(sg.id)}${sg.fit_s ? ' · ' + sg.fit_s.toFixed(1) + ' s' : ''}</div>
+        ${sg.preview ? `<div class="sub" style="margin-top:6px">Preview${sg.preview_stale ? ' <span class="flag">(older than the script)</span>' : ''}</div><video controls preload="metadata" src="${sg.preview}"></video>` : ''}</div>
+      <div><label>Line</label><textarea data-f="narration" rows="2">${esc(sg.narration)}</textarea>
+        <label>On screen <span class="sub">one per line, up to 3</span></label><textarea data-f="on_screen" rows="1">${esc((sg.on_screen || []).join('\n'))}</textarea>
+        <label>Visual beat <span class="sub">JSON, e.g. {"type":"illustration","prompt":"…","label":"…"}</span></label>
+        <textarea class="vis" data-f="visual">${esc(JSON.stringify(sg.visual, null, 1))}</textarea>
+        ${sg.problems.map(e => `<div class="err">${esc(e)}</div>`).join('')}
+        <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="ghost" data-act="save" type="button">Save</button>
+          <button class="ghost" data-act="preview" type="button">Preview this scene</button>
+          <button class="go" data-act="remake" type="button">Remake the video</button><span class="sub" data-msg></span></div></div></div>`).join('');
+  box.querySelectorAll('.scene').forEach(card => {
+    const msg = card.querySelector('[data-msg]');
+    card.querySelectorAll('textarea').forEach(t => t.oninput = () => { scriptDirty = true; msg.textContent = 'unsaved changes'; });
+    card.querySelectorAll('[data-act]').forEach(btn => btn.onclick = async () => {
+      const f = n => card.querySelector(`[data-f="${n}"]`).value;
+      let visual;
+      try { visual = JSON.parse(f('visual')); } catch (e) { msg.textContent = 'Visual beat: not valid JSON (' + e.message + ')'; return; }
+      const send = async (anyway) => {
+        const r = await api('/api/scene', {...detailKey, segment: card.dataset.seg, action: btn.dataset.act, anyway,
+          narration: f('narration'), on_screen: f('on_screen').split('\n'), visual});
+        if (r.needs_confirm) {
+          if (confirm(`This scene can't be drawn as written; it would show plain text instead:\n\n${(r.visual_problems || []).join('\n')}\n\nKeep it anyway?`)) return send(true);
+          msg.textContent = 'Not saved: fix the beat first.'; return;
+        }
+        if (r.error) { msg.textContent = r.error; return; }
+        scriptDirty = false;
+        if (r.job) { openJob = r.job; refresh(); setTimeout(loadDetail, 4000); }
+        await loadBoard(); await loadScript();
+        const m = $(`#dBoard [data-seg="${card.dataset.seg}"] [data-msg]`);
+        if (m) m.textContent = {save: 'Saved.', preview: 'Saved; preview rendering (see Jobs).', remake: 'Saved and approved; remaking the video.'}[btn.dataset.act]
+          + ((r.notes || []).length ? ' ' + r.notes.join('; ') : '');
+      };
+      if (btn.dataset.act === 'remake' && !confirm(`Rebuild ${detailKey.lesson} ${detailKey.lang.toUpperCase()} with this scene? A changed line is voiced again; the rest is reused where it can be.`)) return;
+      send(false);
+    });
+  });
 }
 const aud = (u, label) => u ? `<div><span class="sub">${esc(label)}</span><audio controls preload="none" src="${u}"></audio></div>` : '';
 function renderDetail(d) {
@@ -296,7 +904,7 @@ function renderDetail(d) {
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h3>${esc(d.title || d.lesson)}</h3><div class="sub">${esc(d.slug)} · ${esc(d.lesson)} · ${d.lang.toUpperCase()}</div></div>
       <button class="ghost" id="dClose">Close</button></div>
-    <h4>Stages <span class="sub" style="text-transform:none;letter-spacing:0">click one to rerun it (and what depends on it) for this language; shift-click for its log</span></h4>
+    <h4>Stages <span class="sub" style="text-transform:none;letter-spacing:0">click one for its live log; rerun it from there</span></h4>
     <div class="stages" id="dStages">${stageChips(d.stages)}</div>
     <div id="stageLog" class="hidden"></div>
     <h4>Video</h4>
@@ -306,10 +914,15 @@ function renderDetail(d) {
       ${d.files.filmcraft ? `<div><div class="sub">FilmCraft export</div><video controls preload="metadata" src="${d.files.filmcraft}"></video></div>` : ''}
       ${!d.files.master && !d.files.render ? '<span class="sub">Not rendered yet.</span>' : ''}
     </div>
-    <h4>Script and voice</h4>
+    <h4>Scene board <span class="sub" style="text-transform:none;letter-spacing:0">change one scene, preview it alone in seconds, then remake the video</span></h4>
+    <div id="dBoard"><span class="sub">loading…</span></div>
+    <h4>Script <span class="sub" style="text-transform:none;letter-spacing:0">edit the spoken lines, then approve</span></h4>
+    <div id="dScript"><span class="sub">loading…</span></div>
+    <h4>Voice</h4>
     ${(d.lines || []).map(l => `<div class="line"><b>${esc(l.id)}</b><div>${esc(l.narration || '')}${asr(l.asr)}
         <div class="meta">${esc(l.visual || '')}${l.sfx ? ' · sfx ' + esc(JSON.stringify(l.sfx)) : ''}${l.cite ? ' · source: ' + esc(l.cite) : ''}</div>
-        ${aud(l.voice, 'voice')}${aud(l.demo, 'audio demo')}</div></div>`).join('') || '<span class="sub">No script yet.</span>'}
+        ${aud(l.voice, 'voice')}${aud(l.demo, 'audio demo')}
+        ${l.voice ? `<button class="ghost" data-redo="${esc(l.id)}" type="button" style="margin-top:4px">Redo this line's voice</button>` : ''}</div></div>`).join('') || '<span class="sub">No script yet.</span>'}
     <h4>Music and stems</h4>
     ${aud(d.files.music, 'music bed (ACE-Step)')}${aud(d.files.stem_voice, 'stem: voice')}${aud(d.files.stem_demos, 'stem: demos')}
     ${aud(d.files.stem_sfx, 'stem: effects')}${aud(d.files.stem_music, 'stem: music (ducked)')}
@@ -321,21 +934,22 @@ function renderDetail(d) {
     ${(d.facts || []).map(f => `<div class="sub">${f.ok ? '✓' : '✗'} ${esc(f.claim)}: ${esc(f.expr)} = ${f.computed}${f.unit ? ' ' + esc(f.unit) : ''}</div>`).join('')}
     ${qa.loudness ? `<div class="sub">Loudness ${esc(JSON.stringify(qa.loudness))}</div>` : ''}
     ${!c.errors && !qa.errors ? '<span class="sub">No checks yet.</span>' : ''}
+    <h4>Files</h4>
+    <div class="row" style="gap:8px"><button class="ghost" id="dBuildDir">Open build folder</button>
+      <button class="ghost" id="dEditDir">Open edit folder (Kdenlive .otio, FilmCraft)</button></div>
     <h4>Edit in FilmCraft</h4>
     <div class="sub">${esc(ed.status || 'not built yet')}</div>
     ${d.project ? `<button class="go" id="dOpen" style="margin-top:8px">Open in FilmCraft</button> <span class="sub">${esc(d.project)}</span>` : ''}
     ${d.sources && d.sources.length ? `<h4>Sources</h4>${d.sources.map(u => `<div class="sub">${esc(u)}</div>`).join('')}` : ''}`;
   $('#dClose').onclick = closeDetail;
+  $('#dBuildDir').onclick = () => openFolder({...detailKey, what: 'build'});
+  $('#dEditDir').onclick = () => openFolder({...detailKey, what: 'edit'});
   if ($('#dOpen')) $('#dOpen').onclick = async () => { const r = await api('/api/open_filmcraft', detailKey); if (r.error) alert(r.error); };
-  $('#dStages').querySelectorAll('i').forEach(i => i.onclick = async (ev) => {
-    const stage = i.textContent;
-    if (ev.shiftKey) {
-      const r = await fetch('/api/stagelog?' + new URLSearchParams({...detailKey, stage})).then(x => x.json());
-      $('#stageLog').textContent = r.text || '(no log)'; $('#stageLog').classList.remove('hidden'); return;
-    }
-    if (!confirm(`Rerun "${stage}" for ${detailKey.lesson} ${detailKey.lang.toUpperCase()}? Later stages update too.`)) return;
-    const r = await api('/api/rebuild', {...detailKey, stages: [stage], force: true});
-    await api('/api/rebuild', {...detailKey});          // then the stages that depend on it catch up
+  $('#dStages').querySelectorAll('i').forEach(i => i.onclick = () => showStageLog(i.textContent));
+  $('#drawer').querySelectorAll('[data-redo]').forEach(b => b.onclick = async () => {
+    if (!confirm(`Voice ${b.dataset.redo} again with a new take? The old take is kept, and the video is rebuilt.`)) return;
+    const r = await api('/api/retake', {...detailKey, lines: [b.dataset.redo]});
+    if (r.error) return alert(r.error);
     openJob = r.job; refresh(); setTimeout(loadDetail, 3000);
   });
 }
@@ -416,12 +1030,112 @@ $('#topic').addEventListener('input', () => { if (pickedIdea && $('#topic').valu
 $('#blRefresh').onclick = async () => { const r = await api('/api/backlog', {}); openJob = r.job; refresh(); setTimeout(loadBacklog, 15000); };
 loadBacklog();
 $('#make').onclick = async () => {
-  const topic = $('#topic').value.trim(); if (!topic) { $('#makeMsg').textContent = 'Write a topic first.'; return; }
-  const r = await api('/api/new', {topic, lessons: +$('#lessons').value, note: $('#note').value.trim(),
-    target_s: +$('#preset').value, profiles: picked($('#profiles')), languages: picked($('#langs')),
-    series: pickedIdea && pickedIdea.pillar, search_question: pickedIdea && pickedIdea.question});
-  $('#makeMsg').textContent = r.error || 'Queued.'; if (r.job) { openJob = r.job; $('#topic').value = ''; } refresh();
+  const topic = $('#topic').value.trim(), source = $('#source').value.trim();
+  if (!topic && !source) { $('#makeMsg').textContent = 'Write a topic or give an article first.'; return; }
+  const r = await api('/api/new', {topic, source, lessons: +$('#lessons').value, note: $('#note').value.trim(),
+    preset: $('#preset').value, profiles: picked($('#profiles')), languages: picked($('#langs')),
+    series: pickedIdea && pickedIdea.pillar, search_question: pickedIdea && pickedIdea.question,
+    review_script: $('#reviewScript').checked, guide: $('#guide').value});
+  $('#makeMsg').textContent = r.error || 'Queued.'; if (r.job) { openJob = r.job; $('#topic').value = ''; $('#source').value = ''; guideTouched = false; } refresh();
 };
+
+// ---------------------------------------------------------------- topic guides
+let GUIDES = null, guideTouched = false, pickTimer = null;
+async function loadGuideList() {
+  GUIDES = await api('/api/guides');
+  const opts = GUIDES.guides.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+  const keepNew = $('#guide').value, keepTab = $('#gList').value;
+  $('#guide').innerHTML = opts; $('#gList').innerHTML = opts;
+  $('#guide').value = keepNew || GUIDES.default; if (keepTab) $('#gList').value = keepTab;
+}
+// ---------------------------------------------------------------- brand kit (Settings)
+const BR_COLOURS = {background: 'Background', text: 'Text', muted: 'Secondary text', accent: 'Accent', accent2: 'Accent 2', accent3: 'Accent 3'};
+let BRAND = null;
+function brandShow(d) {
+  BRAND = d.kit;
+  const k = d.kit;
+  $('#brName').value = k.name || '';
+  $('#brColours').innerHTML = Object.entries(BR_COLOURS).map(([key, label]) =>
+    `<label style="display:flex;gap:6px;align-items:center"><input type="color" data-brc="${key}" value="${esc(k.colours[key] || '#000000')}">${esc(label)}</label>`).join('');
+  $('#brFontTitle').value = k.fonts.title.family || '';
+  $('#brFontCap').value = k.fonts.captions.family || '';
+  $('#brWm').checked = !!k.watermark.enabled; $('#brWmCorner').value = k.watermark.corner;
+  $('#brWmOpacity').value = k.watermark.opacity; $('#brWmSize').value = k.watermark.size;
+  $('#brIntro').checked = !!k.intro.enabled; $('#brOutro').checked = !!k.outro.enabled;
+  document.querySelectorAll('[data-brshow]').forEach(el => {
+    const f = d.files[el.dataset.brshow];
+    el.innerHTML = f.path ? (f.exists ? `✓ ${esc(f.path)}` : `<span class="err">missing: ${esc(f.path)}</span>`) : 'none';
+  });
+  $('#brMsg').innerHTML = (d.problems || []).length ? `<span class="err">${esc(d.problems.join('; '))}</span>` : '';
+}
+async function loadBrand() { brandShow(await api('/api/brand')); }
+function brandFromForm() {
+  const k = JSON.parse(JSON.stringify(BRAND));
+  k.name = $('#brName').value.trim();
+  document.querySelectorAll('[data-brc]').forEach(i => k.colours[i.dataset.brc] = i.value.toUpperCase());
+  k.fonts.title.family = $('#brFontTitle').value.trim(); k.fonts.captions.family = $('#brFontCap').value.trim();
+  k.watermark = {enabled: $('#brWm').checked, corner: $('#brWmCorner').value,
+                 opacity: parseFloat($('#brWmOpacity').value), size: parseFloat($('#brWmSize').value)};
+  k.intro.enabled = $('#brIntro').checked; k.outro.enabled = $('#brOutro').checked;
+  return k;
+}
+document.querySelectorAll('[data-brfile]').forEach(inp => inp.onchange = async () => {
+  const f = inp.files[0]; if (!f) return;
+  const kind = inp.dataset.brfile;
+  $('#brMsg').textContent = `uploading ${f.name}…`;
+  const data = await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(f); });
+  const r = await api('/api/brand_file', {kind, name: f.name, data});
+  if (r.error) { $('#brMsg').innerHTML = `<span class="err">${esc(r.error)}</span>`; return; }
+  BRAND = brandFromForm();
+  if (kind === 'logo') BRAND.logo = r.path;
+  else if (kind === 'intro' || kind === 'outro') BRAND[kind].file = r.path;
+  else BRAND.fonts[kind === 'font_title' ? 'title' : 'captions'].file = r.path;
+  $('#brMsg').textContent = `${f.name} uploaded: press Save brand kit to use it`;
+  document.querySelector(`[data-brshow="${kind}"]`).textContent = `✓ ${r.path} (not saved yet)`;
+});
+$('#brSave').onclick = async () => {
+  const r = await api('/api/brand', {kit: brandFromForm()});
+  if (r.error) { $('#brMsg').innerHTML = `<span class="err">${esc(r.error)}</span>`; return; }
+  brandShow(r); $('#brMsg').innerHTML = '<span style="color:var(--mint)">✓ saved: new builds use it</span>';
+};
+
+async function loadGuides() {
+  await loadGuideList();
+  if (!$('#gText').value) await openGuide($('#gList').value || GUIDES.default);
+}
+async function openGuide(id) {
+  const r = await api('/api/guide?id=' + encodeURIComponent(id));
+  if (r.error) { $('#gMsg').textContent = r.error; return; }
+  $('#gId').value = r.id; $('#gText').value = r.markdown; $('#gList').value = r.id;
+  $('#gMsg').textContent = 'Editing ' + r.id + '.';
+}
+$('#gList').onchange = () => openGuide($('#gList').value);
+$('#gNew').onclick = () => { $('#gId').value = ''; $('#gText').value = GUIDES ? GUIDES.template : '# Guide name\n\nAudience: \n';
+  $('#gMsg').textContent = 'New guide: give it a file name, fill it in and press Save.'; };
+$('#gDraft').onclick = async () => {
+  const subject = $('#gSubject').value.trim(); if (!subject) { $('#gMsg').textContent = 'Type a subject first.'; return; }
+  $('#gMsg').textContent = 'Drafting… (one call to the brain, up to a minute)'; $('#gDraft').disabled = true;
+  const r = await api('/api/guide_draft', {subject}); $('#gDraft').disabled = false;
+  if (r.error) { $('#gMsg').textContent = r.error; return; }
+  $('#gId').value = r.id; $('#gText').value = r.markdown;
+  $('#gMsg').textContent = `Draft by ${r.by || 'the brain'}. Read and edit it, then press Save.`;
+};
+$('#gSave').onclick = async () => {
+  const r = await api('/api/guide', {id: $('#gId').value.trim().toLowerCase(), markdown: $('#gText').value});
+  $('#gMsg').textContent = r.error || `Saved ${r.path}.`;
+  if (!r.error) { await loadGuideList(); $('#gList').value = r.id; }
+};
+$('#guide').onchange = () => { guideTouched = true; };
+$('#topic').addEventListener('input', () => {
+  if (guideTouched) return;
+  clearTimeout(pickTimer);
+  pickTimer = setTimeout(async () => {
+    const t = $('#topic').value.trim(); if (!t) return;
+    const r = await api('/api/guide_pick?topic=' + encodeURIComponent(t));
+    if (r.id && !guideTouched) $('#guide').value = r.id;
+  }, 400);
+});
+loadGuideList();
 
 $('#chatGo').onclick = async () => {
   const m = $('#chatIn').value.trim(); if (!m) return;
@@ -439,15 +1153,51 @@ $('#chatIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('#chatG
 
 document.querySelectorAll('[data-pub]').forEach(b => b.onclick = async () => {
   const k = b.dataset.pub;
+  if (k === 'go') {          // the publish gate: show exactly what would go out; only approved final cuts are in it
+    const p = await fetch('/api/publish_preview').then(x => x.json()).catch(() => ({items: [], count: 0}));
+    if (p.error) return alert('Could not read the schedule: ' + p.error);
+    if (!p.count) return alert('Nothing to schedule. Only videos you approved in the spot-check go to Postiz; a video rebuilt after approval needs approving again.');
+    const list = p.items.map(i => `• ${i.title || i.package} · ${(i.lang || '').toUpperCase()} → ${i.platform} (${i.privacy || 'default privacy'})`).join('\n');
+    if (!confirm(`Schedule these ${p.count} approved post(s) in Postiz?\n\n${list}`)) return;
+  }
   const r = await api('/api/publish', {dry_run: k === 'dry', integrations: k === 'list'});
   openJob = r.job; refresh();
 });
 
 $('#saveSettings').onclick = async () => {
   const r = await api('/api/settings', {languages: picked($('#setLangs')), profiles_selected: picked($('#setProfiles')),
-    music: $('#setMusic').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value});
-  $('#setMsg').textContent = r.error || 'Saved.'; refresh(true);
+    music: $('#setMusic').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value, renderer: $('#setRenderer').value,
+    voice_clean_enabled: $('#setClean').value === 'on', voice_clean_strength: +$('#setCleanStrength').value,
+    asr_engine: $('#setAsr').value, asr_model: $('#setAsrModel').value,
+    ...brainFields(), cloud_api_key: $('#setCloudKey').value.trim()});
+  $('#setMsg').innerHTML = r.error ? `<span class="err">${esc(r.error)}</span>` : '<span style="color:var(--mint)">✓ Saved. Health and new jobs use these now.</span>';
+  if (!r.error) { $('#setCloudKey').value = ''; refresh(true); loadHealth(); }
 };
+function cloudUi() {
+  const p = $('#setCloudProv').value, k = CLOUD_KEYS[p] || {};
+  $('#setCloudUrl').classList.toggle('hidden', p !== 'custom');
+  $('#setCloudKey').placeholder = !p ? 'choose a provider first' : k.masked ? `saved key ${k.masked} (type a new one to replace it)` : 'paste the API key';
+  $('#cloudKeyInfo').innerHTML = !p ? '' : k.from === 'env' ? 'The key comes from an environment variable on this PC.'
+    : k.masked ? 'Key saved on this PC. <a href="#" id="forgetKey">Forget it</a>' : 'No key saved for this provider yet.';
+  const f = $('#forgetKey');
+  if (f) f.onclick = async (e) => { e.preventDefault();
+    if (!confirm(`Delete the saved ${p} API key from this PC?`)) return;
+    const r = await api('/api/settings', {cloud_provider: p, cloud_forget_key: true});
+    $('#brainMsg').textContent = r.error || 'Key deleted.'; refresh(true); };
+}
+$('#setCloudProv').onchange = cloudUi;
+
+const brainFields = () => ({brain_order: $('#setBrain').value, lmstudio_host: $('#setLmsHost').value.trim(), lmstudio_model: $('#setLmsModel').value.trim(),
+  cloud_provider: $('#setCloudProv').value, cloud_model: $('#setCloudModel').value.trim(), cloud_base_url: $('#setCloudUrl').value.trim()});
+const brainUnsaved = () => SAVED_BRAIN && JSON.stringify(brainFields()) !== JSON.stringify(SAVED_BRAIN);
+document.querySelectorAll('[data-btest]').forEach(b => b.onclick = async () => {
+  $('#brainMsg').textContent = `Asking ${b.dataset.btest}…`;
+  const r = await api('/api/brain_test', {backend: b.dataset.btest, ...brainFields(), cloud_api_key: $('#setCloudKey').value.trim()});
+  $('#brainMsg').innerHTML = (r.ok ? `<span style="color:var(--mint)">✓ ${esc(r.backend)} answered in ${r.seconds}s${r.model ? ' (' + esc(r.model) + ')' : ''}</span>`
+    : `<span class="err">✗ ${esc(r.backend || b.dataset.btest)}: ${esc(r.error)}</span>`)
+    + (['lmstudio', 'cloud'].includes(b.dataset.btest) && (brainUnsaved() || $('#setCloudKey').value.trim()) ? ' <span class="err">· not saved yet: press "Save settings" at the top so Health and builds use it</span>' : '');
+});
+const openFolder = async (body) => { const r = await api('/api/open_folder', body); if (r.error) alert(r.error); };
 
 let first = true;
 async function loadAnalytics() {
@@ -529,5 +1279,33 @@ async function refreshLight() {
 }
 </script>
 <aside id="drawer" class="hidden" aria-label="Lesson details"></aside>
+<dialog id="delDlg" aria-labelledby="delTitle"></dialog>
+<dialog id="progDlg" aria-labelledby="progTitle">
+  <div class="row" style="justify-content:space-between;gap:10px">
+    <h2 id="progTitle" style="margin:0">Progress</h2>
+    <button class="ghost" type="button" id="progClose">Close</button>
+  </div>
+  <div class="sub" id="progHead" aria-live="polite"></div>
+  <div class="gpu" id="progGpu"></div>
+  <div class="pgrid">
+    <div>
+      <h3 style="margin:4px 0">Stages</h3>
+      <table id="progStages"></table>
+      <h3 style="margin:14px 0 4px">Queue (GUI jobs run one at a time)</h3>
+      <div class="sub">Waiting jobs stay queued when the GUI closes; a job cut off by closing it carries on first next time.</div>
+      <table id="progQueue"></table>
+    </div>
+    <div>
+      <div class="row tabs" style="gap:6px">
+        <button class="ghost on" type="button" data-plog="stage">Console of this stage</button>
+        <button class="ghost" type="button" data-plog="job">Whole job log</button>
+        <label class="sub" style="margin-left:auto"><input type="checkbox" id="progFollow" checked> follow</label>
+      </div>
+      <div class="sub" id="progLogName" style="margin-top:4px"></div>
+      <pre id="progLog"></pre>
+    </div>
+  </div>
+  <div id="editBox" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px"></div>
+</dialog>
 </body>
 </html>

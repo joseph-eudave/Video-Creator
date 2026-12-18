@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "history-lesson-telegraph",
+  "seconds": 446.4,
+  "error": null,
+  "quota": false,
+  "calls": 5,
+  "chars_in": 131076,
+  "chars_out": 69066,
+  "plan_lessons": 1
+}

@@ -1,0 +1,38 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'How the telegraph made news travel faster than a horse' (1-1 lessons, ~240s each)
+  search demand: 2 related questions
+  topic guide: general
+  brain: planner -> lmstudio (qwen3.5-9b), 8416 chars
+  brain: planner answered in 42s
+3 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-history-lesson-telegraph\plan.json (by lmstudio)
+01-why-a-horse-can-t-keep-up-with-news en: writing (~641 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22335 chars
+  brain: writer answered in 12s
+  en: 2 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 18840 chars
+  brain: writer answered in 60s
+  en: 3 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 22067 chars
+  brain: writer answered in 41s
+  en: 2 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20524 chars
+  brain: writer answered in 40s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3046 chars
+  brain: reviewer answered in 19s
+  en: reviewer flagged 3 items
+  brain: writer -> lmstudio (qwen3.5-9b), 21151 chars
+  brain: writer answered in 30s
+  en: 2 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20549 chars
+  brain: writer answered in 41s
+  en: 2 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20567 chars
+  brain: writer answered in 41s
+  en: 2 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20567 chars
+  brain: writer answered in 151s
+  en: s01: visual 'icon' could not be used; replaced by a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2540 chars
+  brain: reviewer answered in 16s
+  en: 2 claims still flagged after revision; marked for your spot-check

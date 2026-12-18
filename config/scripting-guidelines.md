@@ -4,6 +4,7 @@ version: 1.0
 updated: 2026-12-06
 languages: [en, es]
 max_sentence_words: 20
+max_segment_words: {en: 16, es: 20}   # one picture per segment: ~3-6 s on screen, so the picture changes often (es runs longer)
 max_lesson_objectives: 1
 max_examples: 1                 # only when it is the clearest way to make the idea land
 narration_rate_wps: {en: 2.7, es: 2.7}   # after the pace stage (pauses tightened, slow narrators sped up to audio.pace.target_wps); each language gets only the time it needs
@@ -29,6 +30,7 @@ Write like a respected expert who is glad you asked: **clear, warm and exact**. 
 3. **Examples only when essential.** Use at most one example, and only when it is the fastest route to understanding. Never add an example to fill time.
 4. **Concrete over abstract.** Prefer the precise word to the general one, and the picture on screen to the adjective in the narration.
 5. **Short sentences, natural rhythm.** At most 20 words per sentence. Vary length, and land the important word at the end of the sentence.
+   Keep each segment to one or two short sentences (at most 16 words in English): every segment is one picture, and the picture should change every few seconds.
 6. **Active voice, present tense, second person.** "The transform separates them", not "they are separated by the transform". Speak to the viewer ("you"), never about "the audience".
 7. **Professional warmth.** Friendly, never chummy. No slang, hype, clickbait or exclamation marks. Enthusiasm shows in clarity and pace, not in volume.
 8. **Accurate and honest.** Never trade correctness for punch. When simplifying, simplify without saying something false.

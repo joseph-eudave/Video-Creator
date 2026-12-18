@@ -1,0 +1,64 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T17:33:46",
+  "lessons": [
+    {
+      "title": "The Volume Balancer",
+      "objective": "Understand that a compressor's primary job is to reduce loud peaks to create a consistent volume level.",
+      "search_question": "what does a compressor do to vocals",
+      "hook_idea": "Your vocal sounds like someone shouting in a library because the loudest words are too far apart from the quiet ones.",
+      "key_visual": "A waveform on a screen with red spikes at high peaks; a meter jumping wildly between left and right.",
+      "visual_beats": [
+        "Waveform showing inconsistent volume levels with sudden loud spikes.",
+        "Compressor icon appearing over the waveform, turning red spikes down to match the average level.",
+        "Meter stabilizing from wild jumps to a steady mid-range needle."
+      ],
+      "facts_to_verify": [
+        "Definition of dynamic range reduction in audio engineering contexts.",
+        "Standard behavior of a compressor regarding gain reduction on peaks above a threshold."
+      ],
+      "id": "01-the-volume-balancer",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The Safety Net",
+      "objective": "Learn how a compressor protects quiet parts from becoming too loud by automatically adding volume when the signal drops.",
+      "search_question": "how to use a compressor on vocals",
+      "hook_idea": "A vocal track with no compression often sounds dead and thin because the soft breaths disappear into the silence.",
+      "key_visual": "Waveform where low-level sections are flatlined; compressor icon adding gain to lift these quiet areas up.",
+      "visual_beats": [
+        "Waveform showing very quiet, low-amplitude sections of a vocal phrase.",
+        "Compressor icon releasing its hold on the peaks while simultaneously boosting the tail end and quieter parts.",
+        "Resulting waveform filling in the empty space between words."
+      ],
+      "facts_to_verify": [
+        "Mechanism of make-up gain or output gain following compression.",
+        "Effect of gain reduction on perceived loudness of subsequent quiet signals (pumping effect vs. natural fill)."
+      ],
+      "id": "02-the-safety-net",
+      "variation": {
+        "hook_style": "question",
+        "layout": "center_stage",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "The lowest frequency humans can hear (20 Hz) has a wavelength of about 17 m",
+      "verdict": "correct",
+      "fix": "The wording is vague. Say 'The lowest note you can hear spans about seventeen meters.'",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s03",
+      "claim": "Wavelength depends on the speed of sound and the frequency",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s05",
+      "claim": "A forward push of the speaker cone compresses the air in front of it",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Sound"
+    },
+    {
+      "segment": "s06",
+      "claim": "The cone pulling back leaves the air spread out (rarefaction)",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Sound"
+    },
+    {
+      "segment": "s07",
+      "claim": "The traveling pattern of compressions and rarefactions is the sound wave",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Sound"
+    },
+    {
+      "segment": "s08",
+      "claim": "Wavelength is the distance from one compression to the next",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s09",
+      "claim": "Frequency is the number of compressions sent out per second",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s10",
+      "claim": "Frequency is measured in hertz (cycles per second) and is heard as pitch",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Pitch"
+    },
+    {
+      "segment": "s11",
+      "claim": "Fewer cycles per second (110 Hz) give a low note",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Pitch"
+    },
+    {
+      "segment": "s12",
+      "claim": "More cycles per second (1760 Hz) give a high note",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Pitch"
+    },
+    {
+      "segment": "s14",
+      "claim": "Sound travels about 343 m/s in air at 20 °C",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s15",
+      "claim": "Sound travels about 331 m/s in air at 0 °C",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s16",
+      "claim": "The medium sets the speed of sound; pitch does not change it",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s17",
+      "claim": "Low and high notes travel at the same speed in air",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s18",
+      "claim": "Bass and cymbals from a band reach a listener at the same time",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s19",
+      "claim": "Louder sound (larger amplitude) does not travel faster",
+      "verdict": "correct",
+      "fix": "Optional: this is true at ordinary listening levels. Only extreme, shock-level pressures behave differently.",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s22",
+      "claim": "The distance the first compression covers during one cycle equals one wavelength",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s25",
+      "claim": "v = f × λ",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s26",
+      "claim": "λ = v / f",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s27",
+      "claim": "At constant speed, lower frequency means longer wavelength",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s28",
+      "claim": "Halving frequency doubles wavelength and is one octave down",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Musical Intervals"
+    },
+    {
+      "segment": "s29",
+      "claim": "20 Hz is the bottom of human hearing",
+      "verdict": "correct",
+      "fix": "Optional: say 'roughly the bottom', because the limit varies from person to person.",
+      "cite": "Wikipedia, Hearing range"
+    },
+    {
+      "segment": "s30",
+      "claim": "343 ÷ 20 ≈ 17 m",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s31",
+      "claim": "A 17 m wave can be longer than a city bus",
+      "verdict": "correct",
+      "fix": "A standard city bus is about 12 m long, so the claim holds. An articulated bus (about 18 m) would be longer than the wave, so don't use one in the visual.",
+      "cite": "Wikipedia, Bus"
+    },
+    {
+      "segment": "s32",
+      "claim": "One cycle at 20 Hz lasts 0.05 s",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s33",
+      "claim": "Sound covers about 17 m in 0.05 s",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s34",
+      "claim": "A4 = 440 Hz is a common tuning reference",
+      "verdict": "correct",
+      "cite": "ISO 16:1975; Wikipedia, A440 (pitch standard)"
+    },
+    {
+      "segment": "s36",
+      "claim": "A 440 Hz wave at 20 °C is about 78 cm long",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s37",
+      "claim": "78 cm is about one outstretched arm",
+      "verdict": "correct",
+      "fix": "Rough comparison. An adult arm from shoulder to fingertip is about 65–75 cm."
+    },
+    {
+      "segment": "s38",
+      "claim": "20,000 Hz is near the top of human hearing",
+      "verdict": "correct",
+      "cite": "Wikipedia, Hearing range"
+    },
+    {
+      "segment": "s39",
+      "claim": "A 20 kHz wave at 20 °C is about 1.7 cm long",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s40",
+      "claim": "1.7 cm is roughly the width of a fingertip",
+      "verdict": "correct",
+      "fix": "Rough comparison. An adult fingertip is about 1.5–2 cm wide."
+    },
+    {
+      "segment": "s41",
+      "claim": "Audible wavelengths range from about 1.7 cm to 17 m",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s42",
+      "claim": "20,000 Hz is 1000 times 20 Hz",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s43",
+      "claim": "The longest audible wavelength is 1000 times the shortest",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s44",
+      "claim": "Temperature slightly changes wavelength by changing the speed of sound",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s45",
+      "claim": "The same note in 0 °C air has a slightly shorter wavelength than at 20 °C",
+      "verdict": "correct",
+      "fix": "Optional: give the size, about 3.5% shorter (331 vs 343 m/s).",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s46",
+      "claim": "Frequency stays the same; slower sound gives a shorter wave",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    },
+    {
+      "segment": "s47",
+      "claim": "Bass travels just as fast as treble",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound"
+    },
+    {
+      "segment": "s49",
+      "claim": "Low pitch means long waves because sound travels farther during each longer cycle",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Wave Relationships"
+    }
+  ],
+  "tone": [
+    "s02: 'The lowest you can hear' is missing its noun. Add 'note'.",
+    "s38: 'Jump to' is slightly casual. Use 'Now take'.",
+    "s16–s19 and s47: 'Same speed for every pitch' is stated four or five times. s18 and s19 together are enough before the recap.",
+    "s44–s46: The temperature section is a side point to the main idea. Consider cutting it to one line."
+  ],
+  "removable": [
+    "s16: 'itself'",
+    "s12: 'like this'",
+    "s35: 'Here is that note.' (the demo already plays it)",
+    "s17: the whole segment repeats s16 and s18",
+    "s37: optional. The arm comparison is filler if time is short."
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/souspe2.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/wavrel.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/pitch.html",
+    "https://en.wikipedia.org/wiki/Hearing_range",
+    "https://en.wikipedia.org/wiki/A440_(pitch_standard)",
+    "https://en.wikipedia.org/wiki/Bus"
+  ],
+  "flags_first": 1
+}

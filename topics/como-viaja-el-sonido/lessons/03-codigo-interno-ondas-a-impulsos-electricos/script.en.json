@@ -1,0 +1,133 @@
+{
+  "title": "Código interno: ondas a impulsos eléctricos",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Your ear turns sound waves into electricity instantly.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "human head side profile"
+          }
+        ],
+        "camera": "push_in"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s02",
+      "narration": "Fluid vibrations push tiny hairs inside your cochlea.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "fluid_wave",
+          "hair_cell"
+        ]
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s03",
+      "narration": "Bending these hairs opens ion channels to depolarize the cell.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "Close up of hair cells bending. Small particles (ions) flow inward from fluid, changing the cell's electrical charge."
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s04",
+      "narration": "This depolarization triggers a neural impulse that travels up.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Hair bends",
+          "Ions flow in",
+          "Impulse forms"
+        ]
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s05",
+      "narration": "The signal races through the auditory nerve at one two zero meters per second.",
+      "visual": {
+        "type": "statement",
+        "text": "Speed: 120 m/s"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s06",
+      "narration": "It leaves the ear and enters your brainstem.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "auditory_nerve",
+          "brainstem"
+        ]
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s07",
+      "narration": "The brain receives this electrical code instantly.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "brainstem",
+          "temporal_lobe"
+        ]
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s08",
+      "narration": "Your temporal lobe interprets the code as a sound.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A simplified brain highlighting the temporal lobe processing a waveform."
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    }
+  ],
+  "sources": [
+    "https://www.nidcd.nih.gov/health/hearing/how-hearing-works",
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5873691/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK538265/",
+    "https://open.oregonstate.education/anatomy/chapter/auditory-system/"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "shorts: ~31s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~31s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~31s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 2
+  }
+}

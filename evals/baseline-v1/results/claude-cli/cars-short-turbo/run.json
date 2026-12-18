@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "cars-short-turbo",
+  "seconds": 189.3,
+  "error": null,
+  "quota": false,
+  "calls": 6,
+  "chars_in": 103481,
+  "chars_out": 33299,
+  "plan_lessons": 1
+}

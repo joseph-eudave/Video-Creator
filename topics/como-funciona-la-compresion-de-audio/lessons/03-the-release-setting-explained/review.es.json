@@ -1,0 +1,10 @@
+{
+  "claims": [],
+  "tone": [
+    "s01: literal translation (missing context about 'too fast' pump effect, just says 'attack is fast')",
+    "s02: unnatural phrasing ('Escucha los artefactos de bombeo' sounds like an instruction to listen to artifacts rather than describing the visual phenomenon)",
+    "s03: literal translation (omits the specific concept of allowing recovery time before the next sound, making it vague)"
+  ],
+  "removable": [],
+  "flags_first": 0
+}

@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "audio-lesson-sample-rate",
+  "seconds": 807.0,
+  "error": null,
+  "quota": false,
+  "calls": 9,
+  "chars_in": 234240,
+  "chars_out": 94609,
+  "plan_lessons": 1
+}

@@ -1,0 +1,116 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "The higher note vibrates twice as fast but is still called A",
+      "verdict": "correct",
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "segment": "s02",
+      "claim": "A3 is the A just below middle C (C4)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Scientific pitch notation"
+    },
+    {
+      "segment": "s02",
+      "claim": "A3 vibrates 220 times a second",
+      "verdict": "correct",
+      "fix": "Optional: this holds in standard A440 tuning. You could add 'in standard tuning' for precision.",
+      "cite": "Wikipedia, A440 (pitch standard)"
+    },
+    {
+      "segment": "s03",
+      "claim": "A4, one octave above A3, vibrates 440 times a second",
+      "verdict": "correct",
+      "cite": "Wikipedia, A440 (pitch standard)"
+    },
+    {
+      "segment": "s03",
+      "claim": "An octave up is exactly double the frequency (220 × 2 = 440)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "segment": "s04",
+      "claim": "Two cycles of A4 fit inside one cycle of A3 (440 / 220 = 2)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s05",
+      "claim": "Real strings and voices produce higher tones called overtones on top of the fundamental",
+      "verdict": "correct",
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "segment": "s06",
+      "claim": "A3's overtone series runs 220, 440, 660, 880, 1100, 1320 (whole-number multiples of 220)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "segment": "s06",
+      "claim": "220 × 3 = 660 and 220 × 6 = 1320",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s07",
+      "claim": "A4's overtone series starts at 440, then 880 (440 × 2)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s08",
+      "claim": "Every overtone of A4 (440n) is already an overtone of A3 (220 × 2n), including 1320 = 440 × 3 = 220 × 6",
+      "verdict": "correct",
+      "fix": "Correct for ideal harmonic tones, which is why 'Ideally' is there. Real piano strings are slightly inharmonic. 'Ideally' may confuse beginners, so consider 'In an ideal tone, every one...'.",
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "segment": "s10",
+      "claim": "Adding A4 to A3 changes peak heights but adds no new peak positions",
+      "verdict": "correct",
+      "fix": "True here because the synth sawtooth tones are perfectly harmonic and exactly 2:1. With real instruments it is only approximately true."
+    },
+    {
+      "segment": "s11",
+      "claim": "Overlapping overtones are one major reason octaves sound alike, and the brain also plays a part",
+      "verdict": "correct",
+      "fix": "The wording is suitably hedged. Octave equivalence also has neural and learned components that are still being researched, so keep 'one big reason' and avoid stronger wording.",
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "segment": "s12",
+      "claim": "Each A up the keyboard doubles the previous A's frequency (440 → 880), and all are named A",
+      "verdict": "correct",
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "segment": "packaging",
+      "claim": "The overtones of a note an octave up line up with those of the lower note",
+      "verdict": "correct",
+      "cite": "Wikipedia, Harmonic series (music)"
+    }
+  ],
+  "tone": [
+    "s13: The takeaway 'twice as fast, same note name' only restates the fact. It leaves out the reason, which is the core of the objective: the overtones line up. Suggested line: 'An octave is twice as fast, so its overtones sit inside the lower note's.'",
+    "s12: The recap repeats doubling but does not recap the overtone overlap, so the 'why' never comes back at the end.",
+    "s06: The narration is a fragment with no subject ('From two hundred twenty, through...'). Starting it with 'Its overtones run from...' would be clearer.",
+    "s08: 'Ideally' is jargon-adjacent with no explanation and may confuse beginners.",
+    "s11: 'one big reason' is slightly casual. 'a main reason' is more neutral.",
+    "packaging: The thumbnail text 'Same Note, Twice Over' is vague and does not mean 'twice as fast'. Suggested: 'Same Note, Twice as Fast'."
+  ],
+  "removable": [
+    "s13: 'So remember an octave like this:'",
+    "s04: 'So'",
+    "s03: 'this A' (redundant after 'One octave up')"
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Octave",
+    "https://en.wikipedia.org/wiki/Harmonic_series_(music)",
+    "https://en.wikipedia.org/wiki/Scientific_pitch_notation",
+    "https://en.wikipedia.org/wiki/A440_(pitch_standard)"
+  ],
+  "flags_first": 0
+}

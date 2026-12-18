@@ -1,0 +1,104 @@
+{
+  "title": "The Piano Map",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Doubling the frequency of a note raises it by exactly one octave.",
+      "visual": {
+        "type": "statement",
+        "text": "Double Frequency = One Octave"
+      },
+      "duration_s": 3.5,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s02",
+      "narration": "Start at low C4. Its sound waves move slowly.",
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C4"
+        ]
+      },
+      "duration_s": 3.5,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s03",
+      "narration": "Count seven white keys and five black ones to reach the next C.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "7 White Keys",
+          "5 Black Keys"
+        ]
+      },
+      "duration_s": 4.0,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s04",
+      "narration": "You land on C5. This is the next high C.",
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C5"
+        ]
+      },
+      "duration_s": 3.5,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s05",
+      "narration": "Listen to both notes playing together.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Low C",
+          "text": "Slow Wave"
+        },
+        "right": {
+          "title": "High C",
+          "text": "Fast Wave"
+        }
+      },
+      "duration_s": 4.0,
+      "cite": "Music theory textbooks"
+    },
+    {
+      "id": "s06",
+      "narration": "This represents a frequency ratio of exactly two to one.",
+      "visual": {
+        "type": "equation",
+        "tex": "f_{high} = 2 \\times f_{low}"
+      },
+      "duration_s": 4.0,
+      "cite": "Music theory textbooks"
+    }
+  ],
+  "sources": [
+    "Music theory textbooks",
+    "https://en.wikipedia.org/wiki/Octave",
+    "https://en.wikipedia.org/wiki/Sine_wave",
+    "https://www.physicsclassroom.com/class/sound/Lesson-1/Frequency-and-Pitch"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~4.4s (12 words); max 3s",
+      "shorts: ~25s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~25s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~25s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s02: digits in narration; spell numbers as they should be said",
+      "s04: digits in narration; spell numbers as they should be said"
+    ],
+    "review_flags": 1,
+    "review_flags_first": 1
+  }
+}

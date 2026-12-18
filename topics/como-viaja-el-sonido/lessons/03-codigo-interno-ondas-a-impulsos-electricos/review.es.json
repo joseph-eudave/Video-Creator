@@ -1,0 +1,30 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "El tímpano vibra y empuja huesecillos; Las vibraciones viajan hasta la cóclea",
+      "verdict": "uncertain",
+      "fix": "Corregir a 'La cadena de tres huesecillos (malleus, incus, stapes) transmite las vibraciones al fluido de la cóclea' para precisión técnica."
+    },
+    {
+      "segment": "s05",
+      "claim": "120.0 metros por segundo",
+      "verdict": "correct",
+      "fix": ""
+    }
+  ],
+  "tone": [
+    "s01: literal translation ('golpean' is too violent compared to 'strike'/'hit' in the context of gentle acoustic pressure; use 'impactan' or 'llegan a').",
+    "s02: unnatural phrasing ('diminutos' sounds archaic/poetic for scientific content; use 'minúsculos')."
+  ],
+  "removable": [
+    "none"
+  ],
+  "sources": [
+    "https://www.nidcd.nih.gov/health/hearing/how-hearing-works",
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5873691/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK538265/",
+    "https://open.oregonstate.education/anatomy/chapter/auditory-system/"
+  ],
+  "flags_first": 1
+}

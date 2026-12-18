@@ -1,0 +1,108 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Bitcoin funciona sin banco",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s02",
+      "claim": "Normalmente un banco lleva el registro oficial de quién le pagó a quién",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s03",
+      "claim": "Al registro se le llama 'cadena de bloques' (blockchain)",
+      "verdict": "correct",
+      "cite": "Bitcoin.org, How it works"
+    },
+    {
+      "segment": "s03",
+      "claim": "Bitcoin copia ese registro en una red de computadoras",
+      "verdict": "correct",
+      "cite": "Bitcoin.org, How it works"
+    },
+    {
+      "segment": "s04",
+      "claim": "Bitcoin es dinero digital y no lo controla una sola empresa ni un solo gobierno",
+      "verdict": "correct",
+      "cite": "Bitcoin.org, How it works"
+    },
+    {
+      "segment": "s05",
+      "claim": "Al enviar bitcoin, el pago se transmite a la red",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s06",
+      "claim": "Las computadoras verifican la firma del dueño y que las monedas no se hayan gastado ya",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s07",
+      "claim": "Los mineros reúnen los pagos verificados en un bloque",
+      "verdict": "correct",
+      "cite": "Bitcoin Developer Guide"
+    },
+    {
+      "segment": "s08",
+      "claim": "Los mineros compiten con potencia de cómputo (prueba de trabajo) y el ganador recibe bitcoin",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s08",
+      "claim": "Término técnico 'prueba de trabajo' para proof of work",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s09",
+      "claim": "Cada bloque se enlaza con el anterior, por eso reescribir el historial es extremadamente difícil",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s10",
+      "claim": "El suministro total está limitado a veintiún millones de monedas (21000000)",
+      "verdict": "correct",
+      "cite": "Bitcoin.org, FAQ"
+    },
+    {
+      "segment": "s10",
+      "claim": "Término 'suministro' en la narración frente a 'oferta' en pantalla y etiqueta",
+      "verdict": "uncertain",
+      "fix": "Usar un solo término. Recomiendo 'oferta', que coincide con la pantalla: «Las reglas limitan la oferta total a veintiún millones de monedas.» 'Suministro' también se usa en cripto, pero es un calco de 'supply'."
+    },
+    {
+      "segment": "s11",
+      "claim": "Una oferta limitada no implica un precio estable; el precio puede cambiar bruscamente",
+      "verdict": "correct",
+      "cite": "SEC, Investor.gov"
+    }
+  ],
+  "tone": [
+    "s04: «Es dinero digital, y no lo controla»: la coma antes de 'y' es un calco del inglés. Mejor: «Es dinero digital y no lo controla ninguna empresa ni gobierno por sí solo.»",
+    "s05: 'envías… se envía' repite el mismo verbo. Mejor: «Imagina que le envías bitcoin a un amigo. Tu pago sale hacia la red.» ('un amigo' también sigue mejor al inglés)",
+    "s09: 'reescribir la historia' suena a historia universal. Para el registro de pagos es más natural 'reescribir el historial'.",
+    "s10: la narración dice 'suministro' y la pantalla dice 'oferta'. Hay que unificar en 'oferta'.",
+    "s11: «Que haya un límite no significa un precio estable» es una frase forzada. Mejor: «Que la oferta sea limitada no significa que el precio sea estable. Puede subir y bajar bruscamente.»",
+    "s11: la etiqueta del gráfico 'Cambios de precio, solo ilustrativo' no coincide con 'Vaivenes' en pantalla. Mejor: «Vaivenes de precio (solo ilustrativo)».",
+    "packaging: el acento en '#EducaciónFinanciera' puede romper el hashtag en algunas plataformas. Conviene usar '#EducacionFinanciera'."
+  ],
+  "removable": [
+    "s06: 'de verdad' (se puede quitar: «verifican que tienes derecho a gastar esas monedas»)",
+    "s04: 'un solo' repetido. «ninguna empresa ni gobierno por sí solo» lo dice con menos palabras"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://bitcoin.org/bitcoin.pdf",
+    "https://developer.bitcoin.org/devguide/block_chain.html",
+    "https://www.investor.gov/additional-resources/spotlight/crypto-assets",
+    "https://bitcoin.org/en/how-it-works",
+    "https://bitcoin.org/en/faq"
+  ],
+  "flags_first": 1
+}

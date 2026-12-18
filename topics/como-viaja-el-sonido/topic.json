@@ -1,0 +1,51 @@
+{
+  "topic": "como viaja el sonido",
+  "guide": "general",
+  "audience": "curious adults and teens, no prior knowledge",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "en",
+    "es"
+  ],
+  "profiles": [
+    "shorts",
+    "reels",
+    "tiktok"
+  ],
+  "creator_note": null,
+  "glossary": {},
+  "length_preset": "short",
+  "searches": [
+    "como viaja el sonido",
+    "como viaja el sonido al oido",
+    "como viaja el sonido en el aire",
+    "como viaja el sonido niños",
+    "como viaja el sonido al cerebro",
+    "como viaja el sonido para niños",
+    "como viaja el sonido al oido para niños",
+    "como viaja el sonido por el oido",
+    "como viaja el sonido en el agua",
+    "experimento de como viaja el sonido"
+  ],
+  "glossary_proposed": {
+    "es": {
+      "Pressure waves": "Ondas de presión",
+      "Membrane": "Membrana",
+      "Air molecules": "Moléculas de aire",
+      "Tympanum": "Tímpano",
+      "Malleus": "Martillo",
+      "Incus": "Yunque",
+      "Stapes": "Estribo",
+      "Ossicles": "Huesecillos",
+      "Cochlea": "Cóclea",
+      "cochlea": "cóclea",
+      "hair cells": "vellos ciliares (o vellos)",
+      "ion channels": "canales iónicos",
+      "depolarize": "despolarizar"
+    }
+  }
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "segment": "s16",
+    "claim": "at 2 hertz each cycle lasts 0.5 seconds",
+    "expr": "1/2",
+    "value": 0.5,
+    "computed": 0.5,
+    "unit": "s",
+    "ok": true
+  },
+  {
+    "segment": "s20",
+    "claim": "a 440 hertz wave repeats every 2.27 milliseconds",
+    "expr": "1000/440",
+    "value": 2.27,
+    "computed": 2.272727,
+    "unit": "ms",
+    "ok": true
+  },
+  {
+    "segment": "s21",
+    "claim": "three cycles at 440 hertz last about 6.82 milliseconds",
+    "expr": "3*1000/440",
+    "value": 6.82,
+    "computed": 6.818182,
+    "unit": "ms",
+    "ok": true
+  },
+  {
+    "segment": "s32",
+    "claim": "the period at 440 hertz is about 2.27 milliseconds",
+    "expr": "1000/440",
+    "value": 2.27,
+    "computed": 2.272727,
+    "unit": "ms",
+    "ok": true
+  }
+]

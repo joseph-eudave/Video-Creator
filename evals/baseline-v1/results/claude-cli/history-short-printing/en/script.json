@@ -1,0 +1,467 @@
+{
+  "version": "1.0",
+  "project": "01-printing-press-who-could-read",
+  "title": "How the printing press opened up reading",
+  "language": "en",
+  "audience": "Curious adults and teens, no prior knowledge",
+  "objectives": [
+    "Explain that the printing press made reading material cheaper and more plentiful in Europe, which helped literacy spread gradually over centuries."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Printing didn't teach reading, but helped it spread.",
+      "on_screen": [
+        "One handwritten copy beside many printed pages"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Scribe",
+          "text": "One copy, slowly"
+        },
+        "right": {
+          "title": "Press",
+          "text": "Many matching pages"
+        }
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Before it, European books were mostly copied by hand.",
+      "on_screen": [
+        "A hand copying a single book"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:writing-hand",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:closed-book"
+        ],
+        "labels": [
+          "Scribe",
+          "",
+          "One copy"
+        ]
+      },
+      "duration_s": 3.5,
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Some printing used carved wooden blocks, but books generally stayed costly.",
+      "on_screen": [
+        "A book with a high price"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:closed-book",
+          "fluent-emoji-flat:money-bag"
+        ],
+        "labels": [
+          "Book",
+          "Costly"
+        ]
+      },
+      "duration_s": 4.1,
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Around fourteen fifty, in Mainz, Johannes Gutenberg developed printing with metal type.",
+      "on_screen": [
+        "Gutenberg's press"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "Gutenberg printing press replica",
+        "label": "Mainz, around 1450"
+      },
+      "duration_s": 4.8,
+      "cite": "Encyclopaedia Britannica, Johannes Gutenberg"
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Movable type already existed in China and Korea. Gutenberg's system transformed European printing.",
+      "on_screen": [
+        "Movable type before and at Mainz"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "1040s",
+            "label": "China: movable type"
+          },
+          {
+            "at": "1377",
+            "label": "Korea: oldest surviving metal-type book (Jikji)"
+          },
+          {
+            "at": "c. 1450",
+            "label": "Mainz: Gutenberg"
+          }
+        ]
+      },
+      "duration_s": 4.8,
+      "cite": "Encyclopaedia Britannica; UNESCO, Jikji"
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Ink the metal letters, press the paper, repeat. Identical pages pile up.",
+      "on_screen": [
+        "Ink, press and a growing stack of pages"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2.5d",
+        "camera": "push_in",
+        "label": "Ink, press, repeat",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "square",
+            "color": "muted",
+            "at": [
+              -0.5,
+              -0.2
+            ],
+            "size": 0.35,
+            "label": "Metal type",
+            "enter": "fade",
+            "start": 0
+          },
+          {
+            "kind": "shape",
+            "shape": "rounded",
+            "color": "ink",
+            "at": [
+              -0.5,
+              0.35
+            ],
+            "size": 0.3,
+            "label": "Press",
+            "enter": "drop",
+            "start": 0.2,
+            "motion": "bounce"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:page-facing-up",
+            "at": [
+              0.45,
+              -0.35
+            ],
+            "size": 0.3,
+            "enter": "slide_left",
+            "start": 0.4
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:page-facing-up",
+            "at": [
+              0.48,
+              -0.1
+            ],
+            "size": 0.3,
+            "enter": "slide_left",
+            "start": 0.6
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:page-facing-up",
+            "at": [
+              0.51,
+              0.15
+            ],
+            "size": 0.3,
+            "enter": "slide_left",
+            "start": 0.75
+          }
+        ]
+      },
+      "duration_s": 4.4,
+      "sfx": "pop"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Books became far more plentiful, and the price of each one fell.",
+      "on_screen": [
+        "A pile of books and a falling price"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:books",
+          "mdi:arrow-down-bold",
+          "fluent-emoji-flat:coin"
+        ],
+        "labels": [
+          "More books",
+          "",
+          "Lower price"
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Latin stayed important, but printing in German, English and French grew.",
+      "on_screen": [
+        "A Latin page joined by other languages"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "text",
+            "text": "Latin",
+            "at": [
+              0,
+              0.5
+            ],
+            "size": 0.25,
+            "color": "amber",
+            "enter": "fade",
+            "start": 0
+          },
+          {
+            "kind": "text",
+            "text": "Deutsch",
+            "at": [
+              -0.55,
+              -0.2
+            ],
+            "size": 0.2,
+            "enter": "pop",
+            "start": 0.4
+          },
+          {
+            "kind": "text",
+            "text": "English",
+            "at": [
+              0,
+              -0.45
+            ],
+            "size": 0.2,
+            "enter": "pop",
+            "start": 0.55
+          },
+          {
+            "kind": "text",
+            "text": "Français",
+            "at": [
+              0.55,
+              -0.2
+            ],
+            "size": 0.2,
+            "enter": "pop",
+            "start": 0.7
+          }
+        ]
+      },
+      "duration_s": 4.1,
+      "cite": "Encyclopaedia Britannica, History of publishing"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "That put more pages into languages people actually spoke.",
+      "on_screen": [
+        "A reader with a page in a familiar language"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "An ordinary person in sixteenth century clothing reading a printed page by a window in a simple home",
+        "label": "Familiar words"
+      },
+      "duration_s": 3.5
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Still, literacy rose slowly over centuries, unevenly by region, sex and class.",
+      "on_screen": [
+        "Readers multiplying slowly across centuries"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "1500s",
+            "label": "Western Europe: few read"
+          },
+          {
+            "at": "1700s",
+            "label": "More readers, uneven"
+          },
+          {
+            "at": "1800s",
+            "label": "Much wider literacy"
+          }
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "Our World in Data, Literacy"
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Schools, religious reform and economic change helped drive that rise.",
+      "on_screen": [
+        "Other forces behind rising literacy"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:school",
+          "fluent-emoji-flat:church",
+          "fluent-emoji-flat:chart-increasing"
+        ],
+        "labels": [
+          "Schools",
+          "Reform",
+          "Economy"
+        ]
+      },
+      "duration_s": 4.1,
+      "cite": "Our World in Data, Literacy"
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "A cheap printed pamphlet could pass from hand to hand.",
+      "on_screen": [
+        "A pamphlet passing between readers"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "pan_right",
+        "label": "Shared reading",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:person",
+            "at": [
+              -0.65,
+              -0.1
+            ],
+            "size": 0.35,
+            "enter": "fade",
+            "start": 0
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:person",
+            "at": [
+              0.65,
+              -0.1
+            ],
+            "size": 0.35,
+            "enter": "fade",
+            "start": 0
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.5,
+                0.15
+              ],
+              [
+                0,
+                0.5
+              ],
+              [
+                0.5,
+                0.15
+              ]
+            ],
+            "color": "amber",
+            "enter": "draw",
+            "start": 0.3
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:scroll",
+            "at": [
+              0,
+              0.35
+            ],
+            "size": 0.3,
+            "label": "Pamphlet",
+            "enter": "slide_right",
+            "start": 0.4,
+            "motion": "float"
+          }
+        ]
+      },
+      "duration_s": 3.7
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "Cheaper, plentiful print gave more reason to read, and reading slowly spread over centuries.",
+      "on_screen": [
+        "The takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "More to read, more reason to learn"
+      },
+      "duration_s": 5.6
+    }
+  ],
+  "sources": [
+    "https://www.britannica.com/topic/printing-publishing",
+    "https://www.britannica.com/biography/Johannes-Gutenberg",
+    "https://ourworldindata.org/literacy",
+    "https://www.britannica.com/biography/Bi-Sheng",
+    "https://www.britannica.com/topic/publishing"
+  ],
+  "ui": {
+    "title": "Who could read?"
+  },
+  "packaging": {
+    "title": "How did the printing press change who could read?",
+    "description": "See how printing made reading material cheaper and more plentiful in Europe. Learn why literacy still took centuries to spread, and what else helped.",
+    "hashtags": [
+      "#PrintingPress",
+      "#History",
+      "#Literacy"
+    ],
+    "thumbnail_text": "Who Could Read?",
+    "thumbnail_prompt": "A wooden fifteenth century printing press in a warm workshop with a tall stack of freshly printed pages beside it"
+  },
+  "hooks": [
+    "The press taught no one, yet spread reading.",
+    "A machine slowly changed who could read.",
+    "Cheaper pages opened reading to more people."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "tiktok: ~59s estimated, under the 60s minimum"
+    ],
+    "review_flags": 1,
+    "review_flags_first": 2
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "claims": [
+    {
+      "segment": "s05",
+      "claim": "A 5% yearly rate is used as a hypothetical assumption",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s06",
+      "claim": "Real investments rarely move as smoothly as a steady rate",
+      "verdict": "correct",
+      "cite": "Investor.gov, What is Risk?"
+    },
+    {
+      "segment": "s07",
+      "claim": "5% of $1,000 is $50",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s08",
+      "claim": "Total after year 1 is $1,050",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s11",
+      "claim": "Year 2 starts from $1,050 if the gain is reinvested",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "Year 2 gain is $52.50 (1,050 × 0.05)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s14",
+      "claim": "Total after year 2 is $1,102.50",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s15",
+      "claim": "The second gain exceeds the first by $2.50",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s16",
+      "claim": "The $2.50 extra equals 5% of the first $50 gain",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "Compounding means returns building on earlier returns",
+      "verdict": "correct",
+      "cite": "Investor.gov, Compound Interest (glossary)"
+    },
+    {
+      "segment": "s19",
+      "claim": "No new deposits were added; the extra growth came only from reinvested gains",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s23",
+      "claim": "If gains are withdrawn, each year starts at $1,000",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s24",
+      "claim": "Withdrawing path earns $50 every year at 5%",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s26",
+      "claim": "$1,000 at 5% compounded yearly for 10 years ≈ $1,629 (1,628.89)",
+      "verdict": "correct",
+      "cite": "Investor.gov, Compound Interest Calculator"
+    },
+    {
+      "segment": "s27",
+      "claim": "Withdrawing $50 for 10 years totals $500",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s28",
+      "claim": "Withdraw path totals $1,500 after 10 years",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s29",
+      "claim": "The $1,500 total assumes withdrawn cash earns nothing",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s30",
+      "claim": "Reinvesting is about $129 ahead after 10 years (128.89)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s32",
+      "claim": "$1,000 at 5% for 20 years ≈ $2,653 (2,653.30)",
+      "verdict": "correct",
+      "cite": "Investor.gov, Compound Interest Calculator"
+    },
+    {
+      "segment": "s33",
+      "claim": "Withdraw path totals $2,000 after 20 years",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s34",
+      "claim": "Gap after 20 years ≈ $653",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s35",
+      "claim": "Doubling the time makes the gap roughly five times wider (653.30/128.89 ≈ 5.07)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s36",
+      "claim": "The reinvested curve bends upward because its base keeps growing",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s39",
+      "claim": "Returns are not guaranteed and some years can be negative; a 15% drop turns 100 into 85",
+      "verdict": "correct",
+      "cite": "Investor.gov, What is Risk?"
+    },
+    {
+      "segment": "s40",
+      "claim": "Investors can lose money when value falls",
+      "verdict": "correct",
+      "cite": "Investor.gov, What is Risk?"
+    },
+    {
+      "segment": "s41",
+      "claim": "Reinvested earnings stay exposed to losses",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s43",
+      "claim": "Fees and taxes reduce the amount left to compound",
+      "verdict": "correct",
+      "cite": "Investor.gov, How Fees and Expenses Affect Your Investment Portfolio"
+    },
+    {
+      "segment": "s44",
+      "claim": "Inflation means rising prices and reduces the buying power of a future total",
+      "verdict": "correct",
+      "cite": "Investor.gov, Inflation (glossary)"
+    }
+  ],
+  "tone": [
+    "s01: 'Here is the loop.' is a casual teaser that adds no content",
+    "s21: 'Maybe they pay for your groceries.' is chatty; it can be dropped or folded into s22",
+    "s12/s25/s31: the repeated 'Now' openers are filler",
+    "s42: the balloon icon for inflation and the bank icon for taxes are ambiguous; a rising price tag fits inflation better and a tax form fits taxes better"
+  ],
+  "removable": [
+    "s01: 'Here is the loop.'",
+    "s03: 'That is reinvesting.'",
+    "s12: 'Now'",
+    "s21: the whole segment (s22 already says the money is spent)",
+    "s25: 'Now'",
+    "s31: 'Now', 'full'",
+    "s40: overlaps heavily with s39 and could be merged into it"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest",
+    "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+    "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/inflation",
+    "https://www.investor.gov/additional-resources/information/updated-investor-bulletin-how-fees-expenses-affect-your-investment-portfolio",
+    "https://www.investor.gov/introduction-investing/getting-started/understanding-fees"
+  ],
+  "flags_first": 1
+}

@@ -1,0 +1,1086 @@
+{
+  "version": "1.0",
+  "project": "04-why-sound-is-faster-in-some-materials",
+  "title": "Why Sound Is Faster in Some Materials",
+  "language": "en",
+  "audience": "curious beginners in music and music production",
+  "objectives": [
+    "Explain that sound speed depends on stiffness compared with density, not on density alone."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Why does steel carry sound faster than air?",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Air",
+          "Steel"
+        ],
+        "values": [
+          331,
+          5960
+        ],
+        "unit": "m/s",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 3,
+      "cite": "HyperPhysics"
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "The answer is stiffness.",
+      "visual": {
+        "type": "title",
+        "text": "Stiffness beats density"
+      },
+      "duration_s": 2.5
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Sound is a push that travels, passed from one bit of material to the next.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Push",
+          "Neighbor",
+          "Next neighbor",
+          "Your ear"
+        ]
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Picture a row of balls, each joined to its neighbor by a spring.",
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              -0.7,
+              0
+            ],
+            "size": 0.15,
+            "color": "blue"
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              -0.23,
+              0
+            ],
+            "size": 0.15,
+            "color": "blue"
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              0.23,
+              0
+            ],
+            "size": 0.15,
+            "color": "blue"
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              0.7,
+              0
+            ],
+            "size": 0.15,
+            "color": "blue"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.62,
+                0
+              ],
+              [
+                -0.54,
+                0.08
+              ],
+              [
+                -0.46,
+                -0.08
+              ],
+              [
+                -0.39,
+                0.08
+              ],
+              [
+                -0.31,
+                0
+              ]
+            ],
+            "color": "muted"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.15,
+                0
+              ],
+              [
+                -0.07,
+                0.08
+              ],
+              [
+                0,
+                -0.08
+              ],
+              [
+                0.07,
+                0.08
+              ],
+              [
+                0.15,
+                0
+              ]
+            ],
+            "color": "muted"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                0.31,
+                0
+              ],
+              [
+                0.39,
+                0.08
+              ],
+              [
+                0.46,
+                -0.08
+              ],
+              [
+                0.54,
+                0.08
+              ],
+              [
+                0.62,
+                0
+              ]
+            ],
+            "color": "muted"
+          }
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Nudge the first ball, and the nudge ripples down the whole row.",
+      "visual": {
+        "type": "plot",
+        "expr": "exp(-(x-5)**2)",
+        "x": [
+          0,
+          10
+        ],
+        "label": "A pulse along the row"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Each ball moves only a little and swings back. The push keeps going.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Ball",
+          "text": "Wiggles in place"
+        },
+        "right": {
+          "title": "Push",
+          "text": "Travels onward"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "That is why sound needs a material. With nothing to push, nothing travels.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:bell",
+          "mdi:close-thick",
+          "fluent-emoji-flat:ear"
+        ],
+        "labels": [
+          "Vacuum",
+          "",
+          "Silence"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Now use stiff springs. Each ball shoves its neighbor harder and sooner.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Soft spring",
+          "text": "Gentle, late shove"
+        },
+        "right": {
+          "title": "Stiff spring",
+          "text": "Firm, early shove"
+        }
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "So the push arrives faster. Stiffness is how strongly a material resists being squeezed.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:arrow-collapse-horizontal",
+          "mdi:wall"
+        ],
+        "labels": [
+          "Squeeze",
+          "Resistance"
+        ]
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Next, make the balls heavier while keeping the same springs.",
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "Heavier balls",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              -0.6,
+              0
+            ],
+            "size": 0.3,
+            "color": "coral",
+            "enter": "grow"
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.3,
+            "color": "coral",
+            "enter": "grow"
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              0.6,
+              0
+            ],
+            "size": 0.3,
+            "color": "coral",
+            "enter": "grow"
+          }
+        ]
+      },
+      "duration_s": 3.7
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Heavy balls are slow to get moving, so the push crawls.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:snail",
+        "label": "Slower push"
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "In a real material, density tells you how much mass fills each bit of space.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Low density",
+          "text": "Little mass per volume"
+        },
+        "right": {
+          "title": "High density",
+          "text": "Much mass per volume"
+        }
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "So every material stages a tug of war between its springs and its weights.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:arrow-left-bold",
+          "mdi:scale-balance",
+          "mdi:arrow-right-bold"
+        ],
+        "labels": [
+          "Stiffness",
+          "",
+          "Density"
+        ]
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "One short formula holds both. Speed is the square root of stiffness over density.",
+      "visual": {
+        "type": "equation",
+        "tex": "v = \\sqrt{\\frac{\\text{stiffness}}{\\text{density}}}"
+      },
+      "duration_s": 5.2,
+      "cite": "OpenStax University Physics, 17.2"
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "Stiffness sits on top, so raising it makes sound faster.",
+      "visual": {
+        "type": "plot",
+        "expr": "sqrt(x)",
+        "x": [
+          0.2,
+          4
+        ],
+        "label": "Speed vs stiffness"
+      },
+      "duration_s": 3.7
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Density sits underneath, so raising it alone makes sound slower.",
+      "visual": {
+        "type": "plot",
+        "expr": "1/sqrt(x)",
+        "x": [
+          0.2,
+          4
+        ],
+        "label": "Speed vs density"
+      },
+      "duration_s": 3.7
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "The square root softens both effects. Four times the stiffness only doubles the speed.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Stiffness",
+          "Speed"
+        ],
+        "values": [
+          4,
+          2
+        ],
+        "unit": "×",
+        "colors": [
+          "amber",
+          "green"
+        ]
+      },
+      "duration_s": 5.2,
+      "math": [
+        {
+          "claim": "four times the stiffness doubles the speed",
+          "expr": "sqrt(4)",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Likewise, four times the density only cuts the speed in half.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Density",
+          "Speed"
+        ],
+        "values": [
+          4,
+          0.5
+        ],
+        "unit": "×",
+        "colors": [
+          "coral",
+          "green"
+        ]
+      },
+      "duration_s": 4.1,
+      "math": [
+        {
+          "claim": "four times the density halves the speed",
+          "expr": "1/sqrt(4)",
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "In air at zero degrees Celsius, sound travels three hundred thirty-one meters per second.",
+      "visual": {
+        "type": "number",
+        "value": 331,
+        "unit": "m/s",
+        "label": "Air at 0 °C"
+      },
+      "duration_s": 5.2,
+      "cite": "OpenStax University Physics, 17.2"
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "Air is easy to squeeze. You can feel it give inside a bicycle pump.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "a hand pressing down the handle of a bicycle pump beside a bicycle wheel",
+        "label": "Air gives way"
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "In water, sound reaches one thousand four hundred eighty meters per second.",
+      "visual": {
+        "type": "number",
+        "value": 1480,
+        "unit": "m/s",
+        "label": "Water"
+      },
+      "duration_s": 4.5,
+      "cite": "HyperPhysics"
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "That is about four point four seven times the speed in air.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Air",
+          "Water"
+        ],
+        "values": [
+          331,
+          1480
+        ],
+        "unit": "m/s",
+        "colors": [
+          "blue",
+          "green"
+        ]
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "water is about 4.47 times faster than air",
+          "expr": "1480/331",
+          "value": 4.47
+        }
+      ]
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Yet water is about seven hundred seventy-five times denser, which alone would slow sound down.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:droplet",
+          "mdi:weight",
+          "mdi:arrow-down-bold"
+        ],
+        "labels": [
+          "Water",
+          "Denser",
+          "Slower"
+        ]
+      },
+      "duration_s": 5.9,
+      "math": [
+        {
+          "claim": "water is about 775 times denser than air",
+          "expr": "1000/1.29",
+          "value": 775
+        }
+      ]
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "But water is also about fifteen thousand five hundred times stiffer. Stiffness wins.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Density",
+          "text": "Hundreds of times higher"
+        },
+        "right": {
+          "title": "Stiffness",
+          "text": "Over 10,000 times higher"
+        }
+      },
+      "duration_s": 5.2,
+      "math": [
+        {
+          "claim": "water is about 15500 times stiffer than air",
+          "expr": "(1480/331)**2*1000/1.29",
+          "value": 15500
+        }
+      ],
+      "sfx": "pop"
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Trap water in a syringe and push. It barely budges.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:syringe",
+          "fluent-emoji-flat:droplet"
+        ],
+        "labels": [
+          "Push hard",
+          "Barely moves"
+        ]
+      },
+      "duration_s": 3.7
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "Solid steel goes further, at five thousand nine hundred sixty meters per second.",
+      "visual": {
+        "type": "number",
+        "value": 5960,
+        "unit": "m/s",
+        "label": "Steel"
+      },
+      "duration_s": 4.8,
+      "cite": "HyperPhysics",
+      "sfx": "impact"
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "That is eighteen times the speed in air.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Air",
+          "Water",
+          "Steel"
+        ],
+        "values": [
+          331,
+          1480,
+          5960
+        ],
+        "unit": "m/s",
+        "colors": [
+          "blue",
+          "green",
+          "amber"
+        ]
+      },
+      "duration_s": 3,
+      "math": [
+        {
+          "claim": "steel is eighteen times faster than air",
+          "expr": "5960/331",
+          "value": 18
+        }
+      ]
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Steel is heavy, but its atoms are held together by extremely stiff bonds.",
+      "visual": {
+        "type": "scene",
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio",
+        "label": "Stiffly bonded atoms",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "sphere",
+            "at": [
+              -0.45,
+              0
+            ],
+            "size": 0.25,
+            "color": "muted",
+            "finish": "metal"
+          },
+          {
+            "kind": "shape",
+            "shape": "sphere",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.25,
+            "color": "muted",
+            "finish": "metal"
+          },
+          {
+            "kind": "shape",
+            "shape": "sphere",
+            "at": [
+              0.45,
+              0
+            ],
+            "size": 0.25,
+            "color": "muted",
+            "finish": "metal"
+          }
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "So it is tempting to think denser materials carry sound faster. They do not.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Myth",
+          "text": "Denser means faster"
+        },
+        "right": {
+          "title": "Reality",
+          "text": "Density slows sound"
+        }
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Compare two solid metals, aluminum and brass.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:cube",
+          "mdi:cube"
+        ],
+        "labels": [
+          "Aluminum",
+          "Brass"
+        ]
+      },
+      "duration_s": 2.8
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Brass is three times denser than aluminum.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Aluminum",
+          "Brass"
+        ],
+        "values": [
+          1,
+          3
+        ],
+        "unit": "× density",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 2.8,
+      "cite": "HyperPhysics, Density table"
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Sound crosses brass at four thousand seven hundred meters per second.",
+      "visual": {
+        "type": "number",
+        "value": 4700,
+        "unit": "m/s",
+        "label": "Brass"
+      },
+      "duration_s": 4.1,
+      "cite": "HyperPhysics"
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "In aluminum, it reaches six thousand four hundred twenty.",
+      "visual": {
+        "type": "number",
+        "value": 6420,
+        "unit": "m/s",
+        "label": "Aluminum"
+      },
+      "duration_s": 3.3,
+      "cite": "HyperPhysics"
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "The lighter metal wins by one thousand seven hundred twenty meters per second.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Brass",
+          "Aluminum"
+        ],
+        "values": [
+          4700,
+          6420
+        ],
+        "unit": "m/s",
+        "colors": [
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 4.8,
+      "math": [
+        {
+          "claim": "aluminum is faster than brass by 1720 meters per second",
+          "expr": "6420-4700",
+          "unit": "m/s",
+          "value": 1720
+        }
+      ]
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Brass is actually the stiffer of the two.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:trumpet",
+        "label": "Brass: stiffer"
+      },
+      "duration_s": 3.2,
+      "sfx": "rise"
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "It is about one point six one times stiffer than aluminum.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Aluminum",
+          "Brass"
+        ],
+        "values": [
+          1,
+          1.61
+        ],
+        "unit": "× stiffness",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 4.4,
+      "math": [
+        {
+          "claim": "brass is about 1.61 times stiffer than aluminum",
+          "expr": "3*(4700/6420)**2",
+          "value": 1.61
+        }
+      ]
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "On its own, that extra stiffness would make brass the faster metal.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Stiffer brass",
+          "Same density?",
+          "Faster sound"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "But its density is three times higher, and that outweighs the stiffness gain.",
+      "visual": {
+        "type": "equation",
+        "tex": "\\sqrt{\\frac{1.6}{3}} \\approx 0.73",
+        "note": "Brass speed vs aluminum"
+      },
+      "duration_s": 4.8,
+      "math": [
+        {
+          "claim": "brass carries sound at about 0.73 of the aluminum speed",
+          "expr": "sqrt(1.6/3)",
+          "value": 0.73
+        }
+      ]
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "So neither property decides alone. What counts is stiffness compared with density.",
+      "visual": {
+        "type": "equation",
+        "tex": "v = \\sqrt{\\frac{\\text{stiffness}}{\\text{density}}}",
+        "note": "The ratio decides"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "Gases show the density side clearly. Swap the air for helium.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:balloon",
+        "label": "Helium"
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "At the same pressure, both gases resist squeezing about equally well.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Air",
+          "text": "Similar stiffness"
+        },
+        "right": {
+          "title": "Helium",
+          "text": "Similar stiffness"
+        }
+      },
+      "duration_s": 4.1,
+      "cite": "OpenStax University Physics, 17.2"
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "Helium, though, is much lighter, so it gets moving far more easily.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Air",
+          "Helium"
+        ],
+        "values": [
+          29,
+          4
+        ],
+        "unit": "g/mol",
+        "colors": [
+          "blue",
+          "purple"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s43",
+      "kind": "teach",
+      "narration": "Sound in helium travels nearly three times as fast as in air.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:balloon",
+          "mdi:fast-forward"
+        ],
+        "labels": [
+          "Helium",
+          "Nearly 3×"
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "HyperPhysics"
+    },
+    {
+      "id": "s46",
+      "kind": "recap",
+      "narration": "So why does steel beat air? Its stiffness grows far more than its density.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Air",
+          "Steel"
+        ],
+        "values": [
+          331,
+          5960
+        ],
+        "unit": "m/s",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s47",
+      "kind": "recap",
+      "narration": "From gases to liquids to solids, that gain in stiffness usually wins.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Gas",
+          "Liquid",
+          "Solid"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s48",
+      "kind": "recap",
+      "narration": "When two materials are similarly stiff, the lighter one carries sound faster.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:feather",
+          "mdi:fast-forward"
+        ],
+        "labels": [
+          "Lighter",
+          "Faster"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s49",
+      "kind": "recap",
+      "narration": "Strong springs help, and heavy balls hold back.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "a neat row of metal balls linked by coiled springs on a wooden table",
+        "label": "Springs and weights"
+      },
+      "duration_s": 3.2
+    },
+    {
+      "id": "s50",
+      "kind": "recap",
+      "narration": "For any material, ask two questions. How stiff is it, and how dense?",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "How stiff?",
+          "How dense?",
+          "Compare the two"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s51",
+      "kind": "recap",
+      "narration": "Stiffness speeds sound up, density slows it down, and their ratio decides.",
+      "visual": {
+        "type": "statement",
+        "text": "Stiffness speeds sound. Density slows it."
+      },
+      "duration_s": 4.4
+    }
+  ],
+  "ui": {
+    "title": "Why Sound Speeds Up"
+  },
+  "packaging": {
+    "title": "Why does sound travel faster in steel than in air?",
+    "description": "Learn how stiffness and density together set the speed of sound. See why heavier brass carries sound more slowly than aluminum.",
+    "hashtags": [
+      "#speedofsound",
+      "#soundscience",
+      "#acoustics"
+    ],
+    "thumbnail_text": "Stiffness Beats Density",
+    "thumbnail_prompt": "a polished steel rod being struck by a small hammer, glowing ripples running along it, dark background"
+  },
+  "sources": [
+    "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/Soundv.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/density.html",
+    "https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus"
+  ],
+  "hooks": [
+    "Why does steel carry sound faster than air?",
+    "Why is sound slower in heavier brass?",
+    "What lets sound race through solid steel?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

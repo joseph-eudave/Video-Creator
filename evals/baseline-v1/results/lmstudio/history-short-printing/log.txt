@@ -1,0 +1,41 @@
+planning 'How the printing press changed who could read' (1-1 lessons, ~60s each)
+  search demand: 3 related questions
+  topic guide: general
+  brain: planner -> lmstudio (qwen3.5-9b), 8481 chars
+  brain: planner answered in 59s
+5 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-history-short-printing\plan.json (by lmstudio)
+01-the-problem-with-hand-copied-books en: writing (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22134 chars
+  brain: writer answered in 28s
+  en: 10 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 19737 chars
+  brain: writer answered in 24s
+  en: 10 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 19737 chars
+  brain: writer answered in 24s
+  en: 9 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 19598 chars
+  brain: writer answered in 194s
+  en: s01: no visual; added a statement (check it)
+  en: s02: no visual; added a statement (check it)
+  en: s03: no visual; added a statement (check it)
+  en: s04: no visual; added a statement (check it)
+  en: s05: no visual; added a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 19193 chars
+  brain: reviewer answered in 38s
+  en: reviewer flagged 10 items
+  brain: writer -> lmstudio (qwen3.5-9b), 37453 chars
+  brain: writer answered in 205s
+  en: 9 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 36001 chars
+  brain: writer answered in 207s
+  en: 9 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 36068 chars
+  brain: writer answered in 453s
+  en: 8 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 36077 chars
+  brain: writer answered in 135s
+  brain: writer reply mended: segment ids 's01', 's01' renumbered s01..s02
+  en: s01: no visual; added a statement (check it)
+  en: s02: no visual; added a statement (check it)
+  en: anchor dropped (anchor to 's05' is not a segment id)

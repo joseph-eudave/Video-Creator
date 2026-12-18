@@ -1,0 +1,51 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "It fits exactly into the space on a LaserDisc.",
+      "verdict": "wrong",
+      "fix": "It fits exactly into the unused data slots left over after encoding video for a Compact Disc (CD), which was developed to be compatible with existing LaserDisc players from 1978/1980.",
+      "cite": "Wikipedia: Red book (optical disc format)"
+    },
+    {
+      "segment": "s03",
+      "claim": "By 1978, engineers needed to fit music on a LaserDisc.",
+      "verdict": "wrong",
+      "fix": "Engineers were adapting the existing LaserDisc player technology (released in 1978) to store audio data by repurposing unused sectors; they did not need to 'fit' music onto a standard video LaserDisc, but rather created a new format (CD) that used the same players.",
+      "cite": "Wikipedia: Compact Disc"
+    },
+    {
+      "segment": "s04",
+      "claim": "The disc could hold 128,000 frames per second.",
+      "verdict": "wrong",
+      "fix": "Standard NTSC LaserDisc video runs at approximately 30 frames per second (or 60 fields), not 128,000. The number 128,000 likely refers to the total data capacity in bytes or a specific bit-count calculation, but it is incorrectly labeled as 'frames per second'.",
+      "cite": "Wikipedia: Laserdisc"
+    },
+    {
+      "segment": "s06",
+      "claim": "Forty-four point one thousand fits perfectly into the gap.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Calculated based on CD sector structure (98,304 bytes per frame * 2 channels * 16 bits/sample = 3,145,728 bits; divided by 2^20 sectors etc. leads to the specific timing derived from the video clock)."
+    },
+    {
+      "segment": "s09",
+      "claim": "You hear this same rate in your phone, car, and headphones.",
+      "verdict": "uncertain",
+      "fix": "Most consumer devices default to 44.1 kHz or 48 kHz for playback compatibility, but high-end equipment often uses higher rates (96/192). The claim is partially true as a standard default but imprecise.",
+      "cite": "Audio Engineering Society"
+    }
+  ],
+  "tone": [
+    "s03: 'needed' implies an urgent requirement rather than a technical adaptation process."
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)",
+    "https://en.wikipedia.org/wiki/Laserdisc",
+    "https://en.wikipedia.org/wiki/Compact_Disc"
+  ],
+  "flags_first": 4
+}

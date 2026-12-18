@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "econ-short-inflation",
+  "seconds": 573.7,
+  "error": null,
+  "quota": false,
+  "calls": 11,
+  "chars_in": 188099,
+  "chars_out": 27155,
+  "plan_lessons": 3
+}

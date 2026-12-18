@@ -1,0 +1,20 @@
+planning 'What a compressor does to a vocal' (1-1 lessons, ~60s each)
+  search demand: 3 related questions
+  topic guide: audio-engineering
+  brain: planner -> claude-cli (sonnet), 8278 chars
+  brain: planner answered in 5s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-audio-short-compressor\plan.json (by claude-cli)
+01-what-a-compressor-does-to-vocals en: writing (~155 words)
+  brain: writer -> claude-cli (sonnet), 22419 chars
+  brain: writer answered in 45s
+  en: 1 problems, revision 1
+  brain: writer -> claude-cli (sonnet), 26564 chars
+  brain: writer answered in 25s
+  brain: reviewer -> claude-cli (opus), 9260 chars
+  brain: reviewer answered in 33s
+  en: reviewer flagged 11 items
+  brain: writer -> claude-cli (sonnet), 28290 chars
+  brain: writer answered in 37s
+  brain: reviewer -> claude-cli (opus), 8619 chars
+  brain: reviewer answered in 39s
+  en: 3 claims still flagged after revision; marked for your spot-check

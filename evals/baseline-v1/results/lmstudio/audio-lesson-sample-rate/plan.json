@@ -1,0 +1,68 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T17:40:18",
+  "lessons": [
+    {
+      "title": "Why 44.1 kHz Was Chosen",
+      "objective": "Explain that 44.1 kHz was selected to capture human hearing while fitting exactly onto compact disc storage.",
+      "search_question": "why is the sample rate 44.1 khz",
+      "hook_idea": "The number forty-four thousand one hundred isn't random math; it's a storage limit.",
+      "key_visual": "A digital tape counter showing '0:00' and a stack of discs rising until they fill the screen.",
+      "visual_beats": [
+        "A waveform stretches across a timeline as numbers count up to forty-four thousand one hundred per second.",
+        "A compact disc icon fills with data blocks until it is completely full, leaving no room for higher rates.",
+        "A graph shows the audible spectrum from twenty Hz to twenty kilohertz fitting perfectly under the Nyquist limit of 44.1 kHz.",
+        "The final frame displays '44.100' in large text while the audio of a CD plays clearly."
+      ],
+      "facts_to_verify": [
+        "The original PCM format required 32 frames per second for compatibility with video standards.",
+        "Each frame held 8 samples, resulting in exactly 44,100 samples per second.",
+        "This specific rate was chosen to balance audio quality against the limited storage of early CD-ROMs."
+      ],
+      "id": "01-why-44-1-khz-was-chosen",
+      "variation": {
+        "hook_style": "question",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "When You Should Use 48 kHz",
+      "objective": "Explain that 48 kHz became the standard for video production because it synchronizes with frame rates.",
+      "search_question": "difference between 44.1 khz and 48 khz",
+      "hook_idea": "If you are working with video, forty-eight thousand is not just a choice; it's a necessity.",
+      "key_visual": "A film reel spinning alongside an audio waveform that locks perfectly in sync without drift.",
+      "visual_beats": [
+        "A timeline shows a 24 frames-per-second video track aligning exactly with the audio grid at 48 kHz.",
+        "A comparison splits the screen: the left side shows slight lip-sync errors on 44.1 kHz, while the right stays perfect on 48 kHz.",
+        "An icon of a professional interface (like Pro Tools or Adobe Premiere) displays 'Sample Rate: 48000 Hz' by default.",
+        "The final frame shows a clean spectrum analyzer for speech and music within the 48 kHz bandwidth."
+      ],
+      "facts_to_verify": [
+        "Professional audio standards adopted 48 kHz to match standard video frame rates of 24, 25, or 30 fps.",
+        "At 48 kHz, one sample occurs every 20.8 microseconds, providing a Nyquist frequency of 24 kHz for better high-frequency headroom.",
+        "Many modern DAWs default to 48 kHz because it is the industry standard for film and broadcast delivery."
+      ],
+      "id": "02-when-you-should-use-48-khz",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

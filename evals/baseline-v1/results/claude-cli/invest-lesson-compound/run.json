@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "invest-lesson-compound",
+  "seconds": 456.8,
+  "error": null,
+  "quota": false,
+  "calls": 6,
+  "chars_in": 145604,
+  "chars_out": 66536,
+  "plan_lessons": 1
+}

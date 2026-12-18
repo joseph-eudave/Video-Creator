@@ -1,0 +1,30 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "A single piano note mixes many frequencies.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Wikipedia, Harmonic series"
+    },
+    {
+      "segment": "s03",
+      "claim": "Your brain instantly identifies the pitch.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Nature Reviews Physics (general consensus on auditory processing)"
+    }
+  ],
+  "tone": [
+    "s02: 'mixes' is slightly informal; 'contains a superposition' or 'is composed of' is more precise for an educational context.",
+    "s04: Visual values [8, 3.5] are illustrative but labeled as absolute 'values'. Without specifying units (e.g., amplitude ratio), this implies specific physical measurements which may be misleading if the viewer assumes these are universal constants rather than example ratios."
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Harmonic_series_(acoustics)",
+    "https://www.soundonsound.com/techniques/harmonicity-in-pianos"
+  ],
+  "flags_first": 3
+}

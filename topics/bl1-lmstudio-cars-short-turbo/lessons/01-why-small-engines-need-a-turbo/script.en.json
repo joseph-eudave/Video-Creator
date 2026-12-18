@@ -1,0 +1,123 @@
+{
+  "title": "Why Small Engines Need a Turbo",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Your engine wastes most power pushing hot air out.",
+      "on_screen": [
+        "Exhaust gases exit cylinder, energy meter drops."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Exhaust gases exit cylinder, energy meter drops.",
+        "repaired_from": "meter"
+      },
+      "duration_s": 6,
+      "cite": "SAE: Exhaust Energy Loss"
+    },
+    {
+      "id": "s02",
+      "narration": "That thermal energy spins a hidden turbine.",
+      "on_screen": [
+        "Exhaust gases hit the turbine wheel inside the turbocharger."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Exhaust gases hit the turbine wheel inside the turbocharger.",
+        "repaired_from": "object"
+      },
+      "duration_s": 6,
+      "cite": "SAE: Turbocharger Anatomy"
+    },
+    {
+      "id": "s03",
+      "narration": "The spinning wheel drives a compressor on the other side.",
+      "on_screen": [
+        "Turbine shaft connects to compressor, forcing air into engine."
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "turbine",
+          "compressor",
+          "shaft"
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s04",
+      "narration": "More air allows the engine to burn more fuel.",
+      "on_screen": [
+        "Engine intake shows denser airflow, cylinders firing rapidly."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Engine intake shows denser airflow, cylinders firing rapidly.",
+        "repaired_from": "object"
+      },
+      "duration_s": 6,
+      "cite": "SAE: Air-Fuel Ratio"
+    },
+    {
+      "id": "s05",
+      "narration": "Small engines gain huge power from this recycled heat.",
+      "on_screen": [
+        "Engine size stays small while output bar grows tall."
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Naturally Aspirated",
+          "text": "Limited air"
+        },
+        "right": {
+          "title": "Turbocharged Small Engine",
+          "text": "High power density"
+        }
+      },
+      "duration_s": 8,
+      "cite": "SAE: Power Density"
+    },
+    {
+      "id": "s06",
+      "narration": "You get big performance without a massive engine.",
+      "on_screen": [
+        "Small engine block, large power output arrow."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Big power from small space."
+      },
+      "duration_s": 7,
+      "cite": "SAE: Turbocharging Benefits"
+    }
+  ],
+  "sources": [
+    "SAE: Exhaust Energy Loss",
+    "SAE: Turbocharger Anatomy",
+    "SAE: Air-Fuel Ratio",
+    "SAE: Power Density",
+    "SAE: Turbocharging Benefits"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "shorts: ~22s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~22s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~22s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "hook takes ~3.3s; aim for ≤ 3s",
+      "s01: visual was 'meter', now 'statement' (auto-fixed)",
+      "s02: visual was 'object', now 'statement' (auto-fixed)",
+      "s04: visual was 'object', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 2,
+    "review_flags_first": 2
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "The A played is at 110 Hz (A2)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "segment": "s03",
+      "claim": "A guitar's open A string sounds the same note, A2 at 110 Hz, in standard tuning",
+      "verdict": "correct",
+      "cite": "Wikipedia, Guitar tunings"
+    },
+    {
+      "segment": "s04",
+      "claim": "Two waves that repeat 110 times a second have the same pitch",
+      "verdict": "correct",
+      "cite": "Wikipedia, Pitch (music)"
+    },
+    {
+      "segment": "s06",
+      "claim": "Splitting each sound into its frequencies shows components at the same positions for both instruments",
+      "verdict": "correct",
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "segment": "s08",
+      "claim": "A string fixed at both ends can vibrate as one loop along its whole length",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s09",
+      "claim": "The one-loop mode is the slowest one and is called the fundamental; here it is A2 at 110 Hz",
+      "verdict": "correct",
+      "cite": "Wikipedia, Fundamental frequency"
+    },
+    {
+      "segment": "s11",
+      "claim": "The two-loop mode vibrates twice as fast",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s12",
+      "claim": "2 × 110 = 220 Hz, which is A3",
+      "verdict": "correct",
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "segment": "s13",
+      "claim": "3 × 110 = 330 Hz, very close to E4 (329.63 Hz)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "segment": "s14",
+      "claim": "4 × 110 = 440 Hz, which is A4",
+      "verdict": "correct",
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "segment": "s15",
+      "claim": "5 × 110 = 550 Hz, about 14 cents below the equal-tempered C#5 at 554.37 Hz",
+      "verdict": "correct",
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "segment": "s16",
+      "claim": "6 × 110 = 660 Hz, very close to E5 (659.26 Hz)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Piano key frequencies"
+    },
+    {
+      "segment": "s17",
+      "claim": "A plucked string vibrates in many modes at the same time, and they add up to one complex motion",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s20",
+      "claim": "Adding harmonics makes the tone richer, but the pitch heard is still A",
+      "verdict": "correct",
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "segment": "s21",
+      "claim": "These components are called harmonics, and the fundamental counts as the first harmonic",
+      "verdict": "correct",
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "segment": "s22",
+      "claim": "On real strings, the overtones sit close to whole-number multiples but not exactly on them",
+      "verdict": "correct",
+      "cite": "Wikipedia, Inharmonicity"
+    },
+    {
+      "segment": "s23",
+      "claim": "String stiffness pushes the upper partials slightly sharp, especially on a piano",
+      "verdict": "correct",
+      "cite": "Wikipedia, Inharmonicity"
+    },
+    {
+      "segment": "s24",
+      "claim": "The ear usually takes pitch from the spacing of the harmonics, even when their strengths differ",
+      "verdict": "correct",
+      "cite": "Wikipedia, Missing fundamental"
+    },
+    {
+      "segment": "s26",
+      "claim": "Changing only the harmonic strengths, with more strength in the upper harmonics, keeps the pitch but makes the tone brighter",
+      "verdict": "correct",
+      "cite": "Wikipedia, Timbre"
+    },
+    {
+      "segment": "s27",
+      "claim": "Tone colour is called timbre, and harmonic strengths help shape it",
+      "verdict": "correct",
+      "cite": "Wikipedia, Timbre"
+    },
+    {
+      "segment": "s29",
+      "claim": "A guitar string is pulled aside by a finger or pick and then released",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s30",
+      "claim": "A piano string is struck by a felt-covered hammer",
+      "verdict": "correct",
+      "cite": "Wikipedia, Piano"
+    },
+    {
+      "segment": "s31",
+      "claim": "Plucking near the bridge gives a brighter tone",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s32",
+      "claim": "Plucking at the exact middle strongly weakens the even harmonics (ideally removes them) and gives a mellower tone",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s33",
+      "claim": "A bare string moves very little air on its own",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Guitar acoustics"
+    },
+    {
+      "segment": "s34",
+      "claim": "The guitar body and the piano soundboard take up the string's vibration and radiate it as sound",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics"
+    },
+    {
+      "segment": "s35",
+      "claim": "The body or soundboard boosts some frequencies more than others",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Guitar acoustics"
+    },
+    {
+      "segment": "s37",
+      "claim": "On plucked and struck strings, higher harmonics generally die away faster",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s38",
+      "claim": "So the tone gets mellower as the note fades",
+      "verdict": "correct",
+      "cite": "UNSW Music Acoustics, Strings"
+    },
+    {
+      "segment": "s39",
+      "claim": "The very start of a note is called the attack, and it is an important clue to timbre",
+      "verdict": "correct",
+      "cite": "Wikipedia, Timbre"
+    },
+    {
+      "segment": "s42",
+      "claim": "Cutting the attack off real recordings makes instruments harder to identify",
+      "verdict": "correct",
+      "cite": "Wikipedia, Timbre"
+    }
+  ],
+  "tone": [
+    "s15: 'noticeably below' may overstate a gap of about 14 cents; 'slightly below' is safer",
+    "s38: 'in its own way on each instrument' is vague and does not say how the instruments differ"
+  ],
+  "removable": [
+    "s38: 'in its own way on each instrument'",
+    "s43: 'Back to our two instruments:'"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Piano_key_frequencies",
+    "https://en.wikipedia.org/wiki/Guitar_tunings",
+    "https://en.wikipedia.org/wiki/Harmonic_series_(music)",
+    "https://en.wikipedia.org/wiki/Inharmonicity",
+    "https://en.wikipedia.org/wiki/Missing_fundamental",
+    "https://en.wikipedia.org/wiki/Timbre",
+    "https://en.wikipedia.org/wiki/Piano",
+    "https://newt.phys.unsw.edu.au/jw/strings.html",
+    "https://newt.phys.unsw.edu.au/jw/guitarintro.html"
+  ],
+  "flags_first": 0
+}

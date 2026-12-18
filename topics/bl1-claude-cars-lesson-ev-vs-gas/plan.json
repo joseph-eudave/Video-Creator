@@ -1,0 +1,60 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:55:58",
+  "lessons": [
+    {
+      "id": "01-electric-vs-gas-torque-from-standstill",
+      "title": "Why electric motors pull hard from zero",
+      "objective": "Explain that a motor's torque comes from controlled electric current, available at rest, while a gas engine must already be spinning to breathe and burn fuel.",
+      "search_question": "Why do electric cars have instant torque?",
+      "hook_idea": "A motor can push hardest before turning.",
+      "key_visual": "An electric motor and a gas engine sit side by side at zero rpm. The motor's torque gauge jumps to maximum as its shaft starts to move, while the engine's gauge stays at zero.",
+      "visual_beats": [
+        "Motor and gas engine side by side, both at zero rpm; only the motor's torque gauge jumps to maximum",
+        "Label 'torque' appears as a curved arrow twisting a wheel",
+        "Motor opens to show the fixed outer part, the stator, and the spinning centre, the rotor",
+        "Current flows into the stator coils and a magnetic field lights up",
+        "The field pulls on the rotor while the rotor is still at rest",
+        "A power electronics box, the inverter, steers current so the field stays just ahead of the rotor",
+        "A current dial turns up and the torque arrow grows with it",
+        "Gas engine cylinder opens at rest: piston still, no air moving, no spark",
+        "Four strokes play as steps: intake, compression, power, exhaust",
+        "Only the power stroke glows, showing that push arrives in pulses",
+        "A starter motor, itself electric, cranks the engine into life",
+        "Engine idles, with an idle speed marker on the rev counter",
+        "Torque curve of the gas engine rises from idle to a mid-range peak, then falls as breathing gets harder",
+        "A clutch or torque converter slides between the spinning engine and the still wheels, with gears beside it",
+        "Motor torque curve drawn over it: flat from zero, then falling at higher speed",
+        "Spinning rotor generates an opposing voltage that pushes back against the battery, and the torque arrow shrinks",
+        "Limit icons for battery, inverter, heat and tyre grip cap the flat section",
+        "Final split screen: current ready at rest versus engine that must spin first"
+      ],
+      "facts_to_verify": [
+        "Torque is a turning force.",
+        "In an electric motor, torque arises from the interaction of magnetic fields and is set largely by the current and the magnetic field strength.",
+        "A motor with a suitable inverter can produce its maximum torque from zero speed up to its base speed. 'Full torque' is limited by inverter current, battery output, temperature and control software.",
+        "In AC traction motors, the inverter controls the stator's field relative to the rotor, including at standstill.",
+        "Some carmakers deliberately soften initial torque, and tyre grip and traction control can limit what reaches the road.",
+        "A spinning motor produces back electromotive force that opposes the supply voltage, so torque falls above base speed, where power stays roughly limited.",
+        "A four-stroke engine has one power stroke per cylinder every two crankshaft revolutions.",
+        "A gas engine cannot sustain running at zero speed; it needs a starter to crank it and it idles at several hundred rpm or more, commonly about six hundred to one thousand in passenger cars.",
+        "A gas engine's torque depends mainly on how much air and fuel each cylinder takes in and how efficiently it burns, and typically peaks at mid-range speeds.",
+        "At higher engine speeds, breathing losses and friction reduce torque.",
+        "A clutch or torque converter lets the engine keep turning while the wheels are stopped, and gears multiply engine torque.",
+        "Conventional starter motors are electric motors."
+      ],
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

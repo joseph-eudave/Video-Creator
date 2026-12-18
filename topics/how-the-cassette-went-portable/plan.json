@@ -1,0 +1,25 @@
+{
+ "planned_by": "hand",
+ "planned_at": "2026-12-13T22:40:00",
+ "lessons": [
+  {
+   "id": "01-music-you-could-carry",
+   "title": "Music You Could Carry",
+   "objective": "How the compact cassette, the boombox and the Walkman took music out of the house.",
+   "search_question": "how did the walkman change music",
+   "hook_idea": "In 1979 music left the house.",
+   "variation": {
+    "hook_style": "visual_first",
+    "layout": "full_bleed",
+    "accent": "coral",
+    "pacing": "brisk",
+    "music_mood": "uplifting"
+   },
+   "target_s": 30,
+   "visuals": {
+    "engine": "manim-beats",
+    "orientation": "vertical"
+   }
+  }
+ ]
+}

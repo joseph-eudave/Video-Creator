@@ -1,0 +1,22 @@
+{
+  "claims": [
+    {
+      "segment": "s07",
+      "claim": "In air at twenty degrees Celsius, this wave travels about three hundred forty-three meters per second.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "HyperPhysics, Georgia State University; NASA Acoustics"
+    }
+  ],
+  "tone": [],
+  "removable": [
+    "s07: 'about' (redundant with 'three hundred forty-three')"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://hyperphysics.phy-astr.gsu.edu/hbase/Sound/spe.html",
+    "https://www.nasa.gov/mission_pages/station/research/news/NASA_Sound_Waves"
+  ],
+  "flags_first": 0
+}

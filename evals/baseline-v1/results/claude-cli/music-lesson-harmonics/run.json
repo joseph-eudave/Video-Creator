@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "music-lesson-harmonics",
+  "seconds": 309.9,
+  "error": null,
+  "quota": false,
+  "calls": 4,
+  "chars_in": 89889,
+  "chars_out": 45285,
+  "plan_lessons": 1
+}

@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "history-short-printing",
+  "seconds": 1369.1,
+  "error": null,
+  "quota": false,
+  "calls": 10,
+  "chars_in": 256439,
+  "chars_out": 90723,
+  "plan_lessons": 5
+}

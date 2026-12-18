@@ -1,0 +1,60 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "One millisecond (1 ms) is cited as a specific value for 'fast attack'.",
+      "verdict": "uncertain",
+      "fix": "Remove the specific number 'one millisecond' or change to 'a few milliseconds', as 'fast' is relative and can range from 0.1ms to ~20ms depending on context.",
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "segment": "s03",
+      "claim": "Fast attack removes the transient and makes sound duller.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "segment": "s04",
+      "claim": "Slow attack lets the initial transient pass untouched.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "segment": "s05",
+      "claim": "Slow attack allows the compressor to control overall level after the transient.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "segment": "s06",
+      "claim": "Slow attack preserves punch while managing loudness.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "segment": "s07",
+      "claim": "Standard attack times range from 0.1 to 500 milliseconds.",
+      "verdict": "wrong",
+      "fix": "Change upper limit to 200ms or remove the specific number, as high-end compressors often go up to 300-400ms for extreme slow settings, and 'standard' ranges vary by device. The cited source confirms 0.1s (100ms) to 500ms is possible but usually phrased more broadly.",
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    }
+  ],
+  "tone": [
+    "s07: 'zero point one' is overly casual; use '0.1'."
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.izotope.com/en/learn/compression-101.html",
+    "https://www.soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-settings/",
+    "https://www.soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/",
+    "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/",
+    "https://izotope.com/en/learn/compression-101.html"
+  ],
+  "flags_first": 2
+}

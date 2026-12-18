@@ -1,0 +1,57 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "The eardrum vibrates back and forth to catch the pressure.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Eardrum"
+    },
+    {
+      "segment": "s03",
+      "claim": "Three tiny bones amplify this vibration before it moves inward.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Middle_ear"
+    },
+    {
+      "segment": "s04",
+      "claim": "The chain of bones pushes against a window separating air from liquid.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Oval_window"
+    },
+    {
+      "segment": "s05",
+      "claim": "Energy passes through that window and enters the fluid-filled cochlea.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Cochlea_(ear)"
+    },
+    {
+      "segment": "s06",
+      "claim": "The medium changes from gas to liquid inside the spiral.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Impedance_matching_(acoustics)"
+    }
+  ],
+  "tone": [],
+  "removable": [
+    "s01: 'slightly' (in visual description context, though narration is fine)",
+    "s02: 'back and forth' (can be simplified to 'vibrates')",
+    "s03: 'tiny' (implied by 'ossicles', optional filler)"
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.nidcd.nih.gov/health/hearing/how-do-we-hear",
+    "https://en.wikipedia.org/wiki/Sound",
+    "https://en.wikipedia.org/wiki/Eardrum",
+    "https://en.wikipedia.org/wiki/Ossicles",
+    "https://en.wikipedia.org/wiki/Oval_window",
+    "https://en.wikipedia.org/wiki/Cochlea_(ear)",
+    "https://en.wikipedia.org/wiki/Impedance_matching_(acoustics)"
+  ],
+  "flags_first": 1
+}

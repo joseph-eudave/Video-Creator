@@ -1,0 +1,25 @@
+{
+  "claims": [
+    {
+      "segment": "s05",
+      "claim": "The signal races through the auditory nerve at one two zero meters per second (120 m/s).",
+      "verdict": "wrong",
+      "fix": "The action potential speed in myelinated auditory nerves is typically 60–120 m/s, but the conduction velocity of the specific signal from inner hair cells to the brainstem synapse is often lower (approx. 3-5 m/s) before saltatory conduction takes over; however, stating 'one two zero' as a fixed general speed without qualification implies maximum velocity for all segments. A safer correction: 'The signal travels rapidly through the auditory nerve.'",
+      "cite": "Kandel, E. R., et al. Principles of Neural Science (5th ed.), Oxford University Press; Purves, D., et al. Neuroscience, Sinauer Associates."
+    }
+  ],
+  "tone": [],
+  "removable": [
+    "s01: instantly",
+    "s07: instantly"
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.nidcd.nih.gov/health/hearing/how-hearing-works",
+    "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5873691/",
+    "https://www.ncbi.nlm.nih.gov/books/NBK538265/",
+    "https://open.oregonstate.education/anatomy/chapter/auditory-system/"
+  ],
+  "flags_first": 2
+}

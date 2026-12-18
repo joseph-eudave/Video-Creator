@@ -1,0 +1,482 @@
+{
+  "version": "1.0",
+  "project": "01-turbo-small-engine-more-air",
+  "title": "How a turbo boosts a small engine",
+  "language": "en",
+  "audience": "car-curious teens and adults with no engineering background",
+  "objectives": [
+    "Explain that a turbo uses exhaust energy to pack more air into the cylinders, so more fuel can burn and make more power."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Small engines can match big ones. They reuse their exhaust.",
+      "on_screen": [
+        "Small engine with turbo",
+        "Exhaust drives turbine, shaft drives compressor"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "toon",
+        "label": "Turbocharged engine",
+        "parts": [
+          {
+            "id": "engine",
+            "shape": "cube",
+            "size": [
+              0.7,
+              0.6,
+              0.7
+            ],
+            "at": [
+              -0.55,
+              0,
+              0
+            ],
+            "color": "steel",
+            "material": "metal",
+            "label": "small engine"
+          },
+          {
+            "id": "turbine",
+            "shape": "gear",
+            "size": 0.4,
+            "at": [
+              0.15,
+              0,
+              0.1
+            ],
+            "color": "coral",
+            "material": "metal",
+            "label": "turbine"
+          },
+          {
+            "id": "shaft",
+            "shape": "block",
+            "size": [
+              0.25,
+              0.08,
+              0.08
+            ],
+            "at": [
+              0.475,
+              0,
+              0.1
+            ],
+            "color": "steel",
+            "material": "metal"
+          },
+          {
+            "id": "comp",
+            "shape": "gear",
+            "size": 0.4,
+            "at": [
+              0.8,
+              0,
+              0.1
+            ],
+            "color": "blue",
+            "material": "metal",
+            "label": "compressor"
+          }
+        ],
+        "moves": [
+          {
+            "part": "turbine",
+            "do": "snap",
+            "at": "small"
+          },
+          {
+            "part": "shaft",
+            "do": "slide",
+            "at": "big"
+          },
+          {
+            "part": "comp",
+            "do": "snap",
+            "at": "reuse"
+          }
+        ],
+        "shots": [
+          {
+            "camera": "push_in",
+            "target": "all",
+            "at": 0
+          }
+        ],
+        "effects": [
+          {
+            "kind": "current",
+            "part": "engine",
+            "to": "turbine",
+            "at": "exhaust"
+          }
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Power starts with breathing. A piston draws air in as it moves down.",
+      "on_screen": [
+        "Cylinder with a few air dots",
+        "Piston"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "walls = VGroup(Line([-1.5,2,0],[-1.5,-2,0]), Line([1.5,2,0],[1.5,-2,0]), Line([-1.5,2,0],[1.5,2,0])).set_color(INK)\npiston = Rectangle(width=2.9, height=0.6).set_fill(MUTED, 1).set_stroke(INK).move_to([0,-1.2,0])\nrod = Line([0,-1.5,0],[0,-2.6,0]).set_color(INK)\nair = VGroup()\nfor i in range(6):\n    air.add(Dot([-0.8+0.8*(i%3), 0.1+1.0*(i//3), 0], radius=0.13, color=ACC))\nlabel = Text(\"air\", color=ACC).scale(0.7).move_to([0,2.5,0])\nresult = VGroup(walls, piston, rod, air, label)"
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Without help, it only gets what outside air pressure pushes in.",
+      "on_screen": [
+        "Same cylinder, limited air"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "duration_s": 4,
+      "math": []
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Hot exhaust rushes out, still carrying energy that usually goes to waste.",
+      "on_screen": [
+        "Engine",
+        "Glowing exhaust leaving"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:engine",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:fire",
+          "fluent-emoji-flat:dashing-away"
+        ],
+        "labels": [
+          "Engine",
+          "",
+          "Heat",
+          "Exhaust"
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "A turbo puts a turbine wheel in that stream, and the exhaust spins it.",
+      "on_screen": [
+        "Exhaust arrow",
+        "Turbine wheel spinning"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "at": [
+              -0.8,
+              0
+            ],
+            "size": 0.15,
+            "color": "coral",
+            "label": "exhaust"
+          },
+          {
+            "kind": "icon",
+            "name": "mdi:turbine",
+            "at": [
+              0.35,
+              0
+            ],
+            "size": 0.55,
+            "color": "amber",
+            "motion": "spin",
+            "label": "turbine"
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1,
+            "color": "coral",
+            "start": 0.3
+          }
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "A shared shaft turns a second wheel, the compressor, on the intake side.",
+      "on_screen": [
+        "Turbine",
+        "Shaft",
+        "Compressor"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "mdi:fan",
+            "at": [
+              -0.55,
+              0
+            ],
+            "size": 0.4,
+            "color": "coral",
+            "motion": "spin",
+            "label": "turbine"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.3,
+                0
+              ],
+              [
+                0.3,
+                0
+              ]
+            ],
+            "color": "ink",
+            "label": "shaft",
+            "start": 0.1
+          },
+          {
+            "kind": "icon",
+            "name": "mdi:fan",
+            "at": [
+              0.55,
+              0
+            ],
+            "size": 0.4,
+            "color": "blue",
+            "motion": "spin",
+            "label": "compressor",
+            "start": 0.4
+          }
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "The compressor squeezes incoming air, packing more of it into the same cylinder.",
+      "on_screen": [
+        "Same cylinder, crowded with air dots",
+        "Boost"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "walls = VGroup(Line([-1.5,2,0],[-1.5,-2,0]), Line([1.5,2,0],[1.5,-2,0]), Line([-1.5,2,0],[1.5,2,0])).set_color(INK)\npiston = Rectangle(width=2.9, height=0.6).set_fill(MUTED, 1).set_stroke(INK).move_to([0,-1.2,0])\nrod = Line([0,-1.5,0],[0,-2.6,0]).set_color(INK)\nair = VGroup()\nfor i in range(10):\n    air.add(Dot([-1.0+0.5*(i%5), 0.1+1.0*(i//5), 0], radius=0.13, color=ACC))\nlabel = Text(\"boost\", color=ACC).scale(0.7).move_to([0,2.5,0])\nresult = VGroup(walls, piston, rod, air, label)"
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Squeezing heats air, so many turbo engines use an intercooler to cool it, making it denser.",
+      "on_screen": [
+        "Compressor to intercooler to cylinder"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Compressor",
+          "Intercooler",
+          "Cylinder"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": "Wikipedia, Intercooler"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "More air means the injectors can add more fuel and still burn it.",
+      "on_screen": [
+        "Extra air",
+        "Extra fuel"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:wind-face",
+          "mdi:plus",
+          "fluent-emoji-flat:fuel-pump"
+        ],
+        "labels": [
+          "More air",
+          "",
+          "More fuel"
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "That bigger burn pushes the piston harder, so the engine makes more power.",
+      "on_screen": [
+        "Combustion",
+        "Stronger piston push"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2.5d",
+        "camera": "push_in",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:collision",
+            "at": [
+              0,
+              0.5
+            ],
+            "size": 0.4,
+            "enter": "grow",
+            "label": "burn"
+          },
+          {
+            "kind": "shape",
+            "shape": "block",
+            "at": [
+              0,
+              -0.5
+            ],
+            "size": 0.35,
+            "color": "muted",
+            "motion": "bounce",
+            "label": "piston"
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1,
+            "color": "amber",
+            "start": 0.3
+          }
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "There is a trade-off: the turbine restricts exhaust flow.",
+      "on_screen": [
+        "Trade-off: backpressure"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Engine",
+          "Turbine",
+          "Tailpipe"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "A small turbo engine can match a larger one without a turbo.",
+      "on_screen": [
+        "Comparable power"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Small + turbo",
+          "text": "Forced air"
+        },
+        "right": {
+          "title": "Large, no turbo",
+          "text": "Bigger cylinders"
+        }
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Turbocharger"
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "Remember the chain: exhaust spins, air packs in, and power goes up.",
+      "on_screen": [
+        "Turbo takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Waste exhaust becomes extra power"
+      },
+      "duration_s": 5,
+      "math": []
+    }
+  ],
+  "ui": {
+    "title": "How a turbo works"
+  },
+  "packaging": {
+    "title": "How does a turbo give a small engine more power?",
+    "description": "See how exhaust gas spins a turbine that packs more air into the cylinders. Learn why that lets a small engine burn more fuel and make more power.",
+    "hashtags": [
+      "#turbocharger",
+      "#howengineswork",
+      "#carbasics"
+    ],
+    "thumbnail_text": "Small Engine, More Air",
+    "thumbnail_prompt": "Close-up of a turbocharger beside a compact car engine on a workbench, glowing amber exhaust pipe, clean bright background"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Turbocharger",
+    "https://en.wikipedia.org/wiki/Intercooler",
+    "https://www.britannica.com/technology/supercharger",
+    "https://en.wikipedia.org/wiki/Four-stroke_engine",
+    "https://en.wikipedia.org/wiki/Naturally_aspirated_engine"
+  ],
+  "hooks": [
+    "Guess how small engines hit like big ones.",
+    "Try getting big power from a small engine.",
+    "Beat a bigger engine with a smaller one."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 3
+  }
+}

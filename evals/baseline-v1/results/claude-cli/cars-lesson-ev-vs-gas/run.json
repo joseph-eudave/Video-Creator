@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "cars-lesson-ev-vs-gas",
+  "seconds": 464.4,
+  "error": null,
+  "quota": false,
+  "calls": 6,
+  "chars_in": 147895,
+  "chars_out": 78136,
+  "plan_lessons": 1
+}

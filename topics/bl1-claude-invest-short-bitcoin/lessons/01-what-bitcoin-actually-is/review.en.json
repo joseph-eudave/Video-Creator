@@ -1,0 +1,106 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "No bank keeps the record of bitcoin; a network of computers does.",
+      "verdict": "correct",
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "segment": "s02",
+      "claim": "Bitcoin is digital money with no physical coin.",
+      "verdict": "correct",
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "segment": "s03",
+      "claim": "The ledger records amounts moving from one address to another.",
+      "verdict": "correct",
+      "fix": "This is an acceptable simplification. Technically, transactions spend earlier outputs locked to addresses. Change the cite to bitcoin.org Developer Guide, Transactions, because the white paper describes coins as chains of signatures, not addresses.",
+      "cite": "bitcoin.org, Developer Guide (Transactions)"
+    },
+    {
+      "segment": "s04",
+      "claim": "Many computers around the world each keep their own full copy of the ledger.",
+      "verdict": "correct",
+      "cite": "bitcoin.org, Developer Guide (Block Chain)"
+    },
+    {
+      "segment": "s05",
+      "claim": "Computers check the ledger against shared rules, with no central authority in charge.",
+      "verdict": "correct",
+      "fix": "Change 'no central bank' to 'no bank or central authority'. 'Central bank' names a specific institution, such as the Federal Reserve, and does not match the 'no bank' framing used in s01 and s13.",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s06",
+      "claim": "Spending bitcoin requires signing the transfer with a private key.",
+      "verdict": "correct",
+      "cite": "bitcoin.org, Developer Guide (Transactions)"
+    },
+    {
+      "segment": "s07",
+      "claim": "Losing the private key without a backup can mean permanent loss of access.",
+      "verdict": "correct",
+      "cite": "U.S. SEC, Investor.gov, Crypto Assets"
+    },
+    {
+      "segment": "s08",
+      "claim": "New transactions are grouped into blocks.",
+      "verdict": "correct",
+      "cite": "bitcoin.org, Developer Guide (Block Chain)"
+    },
+    {
+      "segment": "s09",
+      "claim": "Miners use computing power to add each new block, and other nodes check it.",
+      "verdict": "correct",
+      "fix": "Optional wording: 'Miners compete, using computing power, to add the next block.' This makes clear that only one miner adds each block.",
+      "cite": "bitcoin.org, Developer Guide (Block Chain)"
+    },
+    {
+      "segment": "s10",
+      "claim": "Each block contains a hash ('digital fingerprint') of the previous block, which forms the blockchain.",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s11",
+      "claim": "Hash links plus accumulated proof-of-work make old entries extremely hard to rewrite.",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s13",
+      "claim": "Bitcoin is digital money recorded on a shared ledger with no bank in charge.",
+      "verdict": "correct",
+      "fix": "Add a cite field, as the other segments have one: bitcoin.org, How it works.",
+      "cite": "bitcoin.org, How it works"
+    }
+  ],
+  "tone": [
+    "s05: 'central bank' is the wrong term here. It suggests a government institution, not 'a bank'.",
+    "s05: on_screen 'Computers check each other' does not match the visual text 'Network checks the record'. Use one phrasing.",
+    "s01: on_screen 'Ledger' does not match the visual label 'Record'. Use 'Ledger' in both places, as the term is taught in s03.",
+    "s07: the line about permanent loss is a warning about storing keys safely. It moves away from the lesson objective and slightly toward fear.",
+    "packaging: thumbnail_prompt 'large golden coin' contradicts s02 'no physical coin'. Show the coin as a glowing digital symbol or icon instead.",
+    "packaging: title 'What actually is bitcoin?' does not match the ui title 'What bitcoin actually is'. Use one wording in both places.",
+    "structure: segment IDs skip s12. Renumber them or confirm the segment was removed on purpose.",
+    "s13: 'a ledger a network shares' reads awkwardly. Use 'a shared ledger kept by a network'."
+  ],
+  "removable": [
+    "s01: 'whole' ('A network does.' is enough)",
+    "s08: 'together' (repeats 'bundled')",
+    "s04: 'around the world' (optional; 'many computers' already makes the point)",
+    "s06–s07: both segments. Private keys and losing access are about ownership and security, not about how the network keeps the ledger without a bank."
+  ],
+  "one_idea": false,
+  "takeaway_ok": true,
+  "sources": [
+    "https://bitcoin.org/bitcoin.pdf",
+    "https://bitcoin.org/en/how-it-works",
+    "https://developer.bitcoin.org/devguide/block_chain.html",
+    "https://developer.bitcoin.org/devguide/transactions.html",
+    "https://www.investor.gov/additional-resources/spotlight/crypto-assets"
+  ],
+  "flags_first": 1
+}

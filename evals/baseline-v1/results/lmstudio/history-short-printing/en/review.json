@@ -1,0 +1,60 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Before 1440, books were expensive status symbols accessible only to royalty and high-ranking clergy.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Encyclopedia Britannica"
+    },
+    {
+      "segment": "s02",
+      "claim": "A single scribe spent months copying one manuscript by hand onto expensive parchment.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "History of the Book (Scribes and Parchment)"
+    },
+    {
+      "segment": "s03",
+      "claim": "The cost was so high that only the rich elite could afford to own a book.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "History of the Book (Cost of Books)"
+    },
+    {
+      "segment": "s04",
+      "claim": "Common people could not read because they had no access to written knowledge at all.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "History of the Book (Literacy Rates)"
+    },
+    {
+      "segment": "s05",
+      "claim": "This manual process created a massive wall between the educated and ordinary citizens everywhere.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "History of the Book (Social Divide)"
+    }
+  ],
+  "tone": [
+    "s01: hype, filler, repetitive phrasing about 'digital revolution' and 'screens' irrelevant to manuscript history.",
+    "s02: filler, excessive detail on ink composition ('oak galls') not relevant to the core thesis of cost/elite access.",
+    "s03: filler, repetitive explanation of scarcity already covered in s01/s02.",
+    "s04: filler, repetitive explanation of elite hoarding and printing press benefits.",
+    "s05: filler, repetitive summary of previous points."
+  ],
+  "removable": [
+    "s01: 'whether you are reading this on a tablet or paper...', 'digital media revolutionized learning', 'connect us all today through screens'.",
+    "s02: 'using a quill pen dipped in iron gall ink derived from oak galls and iron sulfate.'",
+    "s03: 'popes, bishops, and high-ranking nobility' (redundant with 'royalty').",
+    "s04: 'artisans, and merchants'.",
+    "s05: 'everywhere'."
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.britannica.com/topic/history-of-the-book",
+    "https://en.wikipedia.org/wiki/History_of_the_book"
+  ],
+  "flags_first": 0
+}

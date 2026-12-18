@@ -1,0 +1,31 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "Horses gallop at twenty-five miles per hour.",
+      "verdict": "uncertain",
+      "fix": "Specify the horse breed; Thoroughbreds can reach ~30-40 mph, while average horses are 25-30 mph. Generalizing to 'twenty-five' without context understates potential speed compared to wind.",
+      "cite": "University of Kentucky Equine Science"
+    },
+    {
+      "segment": "s02",
+      "claim": "Wind Speed is ~40 mph.",
+      "verdict": "uncertain",
+      "fix": "Clarify that 40 mph represents a 'Strong Wind' or specific gust conditions, not the average daily wind speed which is typically much lower (5-15 mph). The comparison implies an average scenario but uses extreme weather data.",
+      "cite": "National Weather Service"
+    }
+  ],
+  "tone": [
+    "s02: 'gallop' (slightly dramatic for a factual speed limit explanation; use 'run' or 'travel' for neutrality)"
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.nationalgeographic.org/encyclopedia/horse-power/",
+    "https://www.itu.int/en/Pubs/standards/fseries/Pages/G.652.aspx",
+    "https://www.ukenews.com/horse-speed/",
+    "https://www.weather.gov/safety/wind"
+  ],
+  "flags_first": 2
+}

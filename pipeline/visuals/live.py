@@ -23,6 +23,24 @@ FMIN, FMAX = 30.0, 16000.0
 DB_FLOOR = -84.0
 
 
+def _vm(**kw):
+    """A bare path that fits the renderer: with --renderer=opengl, Manim 0.22's VGroup takes only OpenGLVMobject
+    and a plain VMobject is the Cairo class (every scope, spectrum, envelope panel failed and fell back to a
+    statement). Line, Rectangle and VGroup convert themselves; a bare VMobject does not."""
+    from manim import config
+    if "opengl" in str(config.renderer).lower():
+        from manim.mobject.opengl.opengl_vectorized_mobject import OpenGLVMobject
+        return OpenGLVMobject(**kw)
+    return VMobject(**kw)
+
+
+def _k(ref, size: float) -> float:
+    """How much the panel was scaled since it was built (fit() shrinks two-panel layouts): the reference
+    shape's width (or height) now over what it was built at. Updates draw at k times their build size, else a
+    trace drawn at build size spills past the shrunken frame (lesson 5, two-panel shots)."""
+    return float(ref.width / size) if size else 1.0
+
+
 def _anchor():
     """Invisible point at the panel's origin: updates add its position, so a panel can be moved freely."""
     return Dot([0, 0, 0], radius=0.001, fill_opacity=0, stroke_opacity=0)
@@ -62,7 +80,7 @@ def scope(clip: Clip, w, h, color, muted, freq_hint=None, window_ms=None):
     n = max(64, int(clip.sr * window_ms / 1000))
     frame = Rectangle(width=w, height=h, stroke_color=muted, stroke_width=1.5)
     mid = Line([-w / 2, 0, 0], [w / 2, 0, 0], color=muted, stroke_width=1, stroke_opacity=0.4)
-    trace = VMobject(stroke_color=color, stroke_width=3)
+    trace = _vm(stroke_color=color, stroke_width=3)
     xs = np.linspace(-w / 2, w / 2, n)
     anc = _anchor()
 
@@ -76,7 +94,7 @@ def scope(clip: Clip, w, h, color, muted, freq_hint=None, window_ms=None):
         seg = big[start:start + n]
         seg = np.pad(seg, (0, n - len(seg)))
         ys = np.clip(seg, -1, 1) * h * 0.45
-        trace.set_points_as_corners(np.column_stack([xs, ys, np.zeros(n)]) + o)
+        trace.set_points_as_corners(np.column_stack([xs, ys, np.zeros(n)]) * _k(frame, w) + o)
 
     update(0)
     return VGroup(frame, mid, trace, anc), update
@@ -86,8 +104,8 @@ def spectrum(clip: Clip, w, h, color, muted, marker=None, window=2048, nfft=8192
     """marker: function t -> Hz (e.g. a filter cutoff) drawn as a moving line."""
     frame = Rectangle(width=w, height=h, stroke_color=muted, stroke_width=1.5)
     labels = _axis_labels(w, h, muted)
-    curve = VMobject(stroke_color=color, stroke_width=3)
-    fill = VMobject(stroke_width=0, fill_color=color, fill_opacity=0.25)
+    curve = _vm(stroke_color=color, stroke_width=3)
+    fill = _vm(stroke_width=0, fill_color=color, fill_opacity=0.25)
     freqs = np.fft.rfftfreq(nfft, 1 / clip.sr)
     grid = np.geomspace(FMIN, FMAX, points)
     win = np.blackman(window)                          # low side lobes: clean gaps between harmonics
@@ -107,12 +125,13 @@ def spectrum(clip: Clip, w, h, color, muted, marker=None, window=2048, nfft=8192
             db = np.maximum(db, smooth["prev"] - fall_db)
         smooth["prev"] = db
         ys = (db - DB_FLOOR) / -DB_FLOOR * h - h / 2
+        k = _k(frame, w)
         pts = np.column_stack([xs, ys, np.zeros(points)])
-        curve.set_points_as_corners(pts + o)
-        fill.set_points_as_corners(np.vstack([[xs[0], -h / 2, 0], pts, [xs[-1], -h / 2, 0], [xs[0], -h / 2, 0]]) + o)
+        curve.set_points_as_corners(pts * k + o)
+        fill.set_points_as_corners(np.vstack([[xs[0], -h / 2, 0], pts, [xs[-1], -h / 2, 0], [xs[0], -h / 2, 0]]) * k + o)
         if mk is not None:
-            x = _log_x(marker(t), w)
-            mk.put_start_and_end_on(o + [x, -h / 2, 0], o + [x, h / 2, 0])
+            x = _log_x(marker(t), w) * k
+            mk.put_start_and_end_on(o + [x, -h / 2 * k, 0], o + [x, h / 2 * k, 0])
             mk_lab.next_to(mk, UP, buff=0.05)
 
     update(0)
@@ -150,11 +169,12 @@ def spectrogram(clip: Clip, w, h, color, muted, rows=540, cols=1000, nfft=2048):
     def update(t):
         o = anc.get_center()
         p = float(np.clip(t / clip.dur, 0, 1))
-        x = -w / 2 + p * w
-        rest = max(1e-3, w * (1 - p))
+        k = _k(frame, w)
+        x = (-w / 2 + p * w) * k
+        rest = max(1e-3, w * (1 - p) * k)
         cover.stretch_to_fit_width(rest).move_to(o + [x + rest / 2, 0, 0])
         cover.set_opacity(0 if p >= 0.999 else 1)
-        head.put_start_and_end_on(o + [x, -h / 2, 0], o + [x, h / 2, 0])
+        head.put_start_and_end_on(o + [x, -h / 2 * k, 0], o + [x, h / 2 * k, 0])
 
     update(0)
     return Group_(pic, cover, frame, head, hz, anc), update
@@ -179,9 +199,11 @@ def waveform(clip: Clip, w, h, color, muted, points=1200):
         k = int(p * len(bars_lit))
         for i, b in enumerate(bars_lit):
             b.set_stroke(opacity=1.0 if i < k else 0.0)
-        x = -w / 2 + p * w
-        head.put_start_and_end_on(o + [x, -h / 2, 0], o + [x, h / 2, 0])
+        kk = _k(bars_dim, span)
+        x = (-w / 2 + p * w) * kk
+        head.put_start_and_end_on(o + [x, -h / 2 * kk, 0], o + [x, h / 2 * kk, 0])
 
+    span = bars_dim.width
     update(0)
     return VGroup(bars_dim, bars_lit, head, anc), update
 
@@ -189,8 +211,8 @@ def waveform(clip: Clip, w, h, color, muted, points=1200):
 def envelope(env: dict, total: float, w, h, color, muted, adsr_curve=None):
     t_curve, y_curve = adsr_curve(env, total)
     pts = np.column_stack([t_curve / total * w - w / 2, y_curve * h - h / 2, np.zeros(len(t_curve))])
-    line = VMobject(stroke_color=muted, stroke_width=4).set_points_as_corners(pts)
-    lit = VMobject(stroke_color=color, stroke_width=6)
+    line = _vm(stroke_color=muted, stroke_width=4).set_points_as_corners(pts)
+    lit = _vm(stroke_color=color, stroke_width=6)
     dot = Dot(pts[0], color=color, radius=0.1)
     names = VGroup()
     a, d, r = float(env.get("a", 0.01)), float(env.get("d", 0.1)), float(env.get("r", 0.2))
@@ -202,8 +224,9 @@ def envelope(env: dict, total: float, w, h, color, muted, adsr_curve=None):
     def update(t):
         o = anc.get_center()
         k = int(np.clip(t / total, 0, 1) * (len(pts) - 1))
-        dot.move_to(pts[k] + o)
-        lit.set_points_as_corners(pts[:max(2, k + 1)] + o)
+        sc = _k(base, w)
+        dot.move_to(pts[k] * sc + o)
+        lit.set_points_as_corners(pts[:max(2, k + 1)] * sc + o)
 
     update(0)
     return VGroup(base, line, lit, dot, names, anc), update
@@ -228,12 +251,11 @@ def chain(clip: Clip, stages: list[str], w, h, color, muted, palette):
                             stroke_width=3, max_tip_length_to_length_ratio=0.3) for i in range(n - 1)])
     level = Rectangle(width=boxes.width, height=0.12, stroke_width=0, fill_color=color, fill_opacity=0.9)
     level.next_to(boxes, DOWN, buff=0.3).align_to(boxes, LEFT)
-    full_w = boxes.width
 
     def update(t):
         rms = float(np.sqrt(np.mean(clip.at(t, 1024) ** 2)) + 1e-9)
         a = float(np.clip((20 * np.log10(rms) + 50) / 50, 0.02, 1))
-        level.stretch_to_fit_width(max(0.02, full_w * a)).align_to(boxes, LEFT)
+        level.stretch_to_fit_width(max(0.02, boxes.width * a)).align_to(boxes, LEFT)
         boxes[-1][0].set_fill(opacity=0.08 + 0.5 * a)
 
     update(0)
@@ -260,10 +282,11 @@ def meter(clip: Clip, w, h, color, muted):
         pk = 20 * np.log10(np.max(np.abs(seg)) + 1e-9)
         if pk > hold["p"] or t - hold["t"] > 1.0:
             hold["p"], hold["t"] = pk, t
-        hh = max(0.01, (np.clip(rms, -60, 0) + 60) / 60 * h)
-        bar.stretch_to_fit_height(hh).move_to(o + [0, -h / 2 + hh / 2, 0])
-        y = (np.clip(hold["p"], -60, 0) + 60) / 60 * h - h / 2
-        peak.put_start_and_end_on(o + [-bar_w / 2, y, 0], o + [bar_w / 2, y, 0])
+        k = float(frame.height / h) if h else 1.0
+        hh = max(0.01, (np.clip(rms, -60, 0) + 60) / 60 * h * k)
+        bar.stretch_to_fit_height(hh).move_to(o + [0, -h * k / 2 + hh / 2, 0])
+        y = ((np.clip(hold["p"], -60, 0) + 60) / 60 * h - h / 2) * k
+        peak.put_start_and_end_on(o + [-bar_w * k / 2, y, 0], o + [bar_w * k / 2, y, 0])
 
     update(0)
     return VGroup(frame, bar, peak, ticks, label, anc), update

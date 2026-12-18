@@ -1,0 +1,209 @@
+{
+  "title": "Turning Air Pressure into Motion",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Sound starts as physical pressure pushing a thin membrane.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage car"
+          },
+          {
+            "kind": "text",
+            "text": "Diaphragm"
+          }
+        ],
+        "camera": "push_in"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "Incoming waves create rising and falling air pressure.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "sphere"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.5,
+                0
+              ],
+              [
+                0.5,
+                0
+              ]
+            ]
+          }
+        ],
+        "camera": "static"
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "This pressure hits the front and forces vibration.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage car"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder"
+          }
+        ],
+        "camera": "push_in"
+      }
+    },
+    {
+      "id": "s04",
+      "narration": "A ruler shows how small this movement is.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "cylinder"
+          },
+          {
+            "kind": "text",
+            "text": "Tiny amplitude"
+          }
+        ],
+        "camera": "static"
+      }
+    },
+    {
+      "id": "s05",
+      "narration": "Attached to the back is a voice coil.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage car"
+          },
+          {
+            "kind": "text",
+            "text": "Voice Coil"
+          }
+        ],
+        "camera": "push_in"
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "This rigid connection turns air pressure into motion.",
+      "visual": {
+        "type": "statement",
+        "text": "Air Pressure → Linear Motion"
+      }
+    },
+    {
+      "id": "s07",
+      "narration": "The diaphragm acts as the transducer converting pressure.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage car"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder"
+          }
+        ],
+        "camera": "static"
+      }
+    },
+    {
+      "id": "s08",
+      "narration": "Sound waves are longitudinal variations of air pressure.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage car"
+          },
+          {
+            "kind": "text",
+            "text": "Longitudinal Waves"
+          }
+        ],
+        "camera": "push_in"
+      }
+    },
+    {
+      "id": "s09",
+      "narration": "The voice coil is rigidly attached to the back.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage car"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder"
+          }
+        ],
+        "camera": "static"
+      }
+    },
+    {
+      "id": "s10",
+      "narration": "Sound waves physically push and pull the diaphragm.",
+      "visual": {
+        "type": "statement",
+        "text": "Air Pressure Pushes Diaphragm"
+      }
+    }
+  ],
+  "ui": {
+    "title": "Turning Air Pressure into Motion"
+  },
+  "packaging": {
+    "title": "How Microphones Convert Sound",
+    "description": "Discover how sound waves physically push a membrane to create motion. Learn the exact mechanics of dynamic microphone conversion.",
+    "hashtags": [
+      "AudioEngineering",
+      "MicrophonePhysics",
+      "SoundWaves"
+    ],
+    "thumbnail_text": "Air Pressure Hits Diaphragm",
+    "thumbnail_prompt": "A close up 3D shot of a thin metallic diaphragm vibrating in front of a speaker cone."
+  },
+  "sources": [
+    "https://www.aes.org/publications/technicalreports/071/",
+    "https://www.soundonsound.com/techniques/microphone-construction"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "reels: ~35s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~35s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "hook takes ~3.3s; aim for ≤ 3s",
+      "shorts: ~35s estimated, under the 40s minimum"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

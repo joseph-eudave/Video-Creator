@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://aka.ms/configuration-dsc-schema/0.2
+# Sets up a Windows PC for the video creator. Run it once per PC, from the project folder:
+#   winget configure -f config\winget\configuration.dsc.yaml
+# It only installs what is missing; running it again changes nothing.
+# Not covered here (install by hand): the NVIDIA driver, CUDA and Visual Studio Build Tools
+# (only needed to build audio.cpp, see tools/drama3/build_here.ps1), and the Claude Code CLI.
+# Docker Desktop (for Postiz) is in postiz.dsc.yaml, so a PC without Postiz skips it.
+properties:
+  configurationVersion: 0.2.0
+  resources:
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: python
+      directives:
+        description: Python 3.12 (the pipeline and tools/.venv)
+      settings:
+        id: Python.Python.3.12
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: uv
+      directives:
+        description: uv (fast pip, used by FINISH INSTALL.bat)
+      settings:
+        id: astral-sh.uv
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: git
+      directives:
+        description: Git (SYNC FROM GITHUB.bat and tools/sync.ps1)
+      settings:
+        id: Git.Git
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: pwsh
+      directives:
+        description: PowerShell 7 (tools/*.ps1)
+      settings:
+        id: Microsoft.PowerShell
+        source: winget
+    - resource: Microsoft.WinGet.DSC/WinGetPackage
+      id: syncthing
+      directives:
+        description: Syncthing (large media and models between the two PCs, see plan/two-pcs.md)
+      settings:
+        id: Syncthing.Syncthing
+        source: winget

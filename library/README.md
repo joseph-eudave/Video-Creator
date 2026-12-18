@@ -27,7 +27,7 @@ Add a per-file `<file>.licence.json` only when a source asks for credit; its `cr
 
 Generated one-shots (Stable Audio 3 Small SFX) are written to `sfx/generated/` with their prompt and seed, so they can be reused.
 
-`library/index.json` is rebuilt automatically (M4): it lists every file with its tags, duration, loudness and licence, so the agent can search it.
+The library index (`.zwork/library-index.json`, one per PC, not in git) is rebuilt automatically (M4): it lists every file with its tags, duration, loudness and licence, so the agent can search it.
 
 ## Free packs to start `sfx/` (CC0, commercial use OK, no credit needed)
 

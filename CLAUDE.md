@@ -1,0 +1,80 @@
+# Video-Creator
+
+Local pipeline that turns a topic into short narrated, animated lessons about audio and music for the
+Sinwave channel (sinwav.es), in English and Spanish. It runs on Windows PCs (RTX 3070 8 GB, 32 GB RAM);
+most of it never touches the internet. The owner works from more than one PC and syncs through GitHub.
+
+Plan of record: `plan/roadmap-v3.md`. Session notes: `HANDOFF.md` (update it at the end of a session).
+
+## Commands
+
+```
+python -m pytest                       # fast tests, no GPU/Manim/FFmpeg/Claude needed (CI runs these on Windows)
+python -m ruff check .                 # lint (rule set grows over time, see pyproject.toml)
+vc build topics\fourier --dry-run      # what would run, nothing rendered (Windows)
+vc build topics\fourier --lang es --stage visuals   # one stage of one language
+vc new "topic" --lessons 3             # plan + write + build
+vc compile topics\fourier --lang en   # long-form video with YouTube chapters from the horizontal copies
+vc eval --lang en                      # golden-set eval of the brain (uses Claude); compare before/after a prompt change
+python pipeline\gui\server.py          # local GUI on http://127.0.0.1:8765
+```
+
+`vc` is `vc.bat`: it runs `pipeline\vc.py` with the render environment `tools\.venv` (Python 3.12, Manim 0.22.1,
+made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint and brain-free code paths run.
+
+## How it fits together
+
+- Brain (`pipeline/brain/`): `plan` -> `write` (EN) -> rule checks (`visuals/beats.py`, `brain/facts.py`) ->
+  reviewer model (fact-check gate, rechecked after a revision) -> native ES script -> its own fact-check.
+  LLM calls go through `brain/llm.py` (claude CLI, then SDK, then Ollama); every call passes a schema from
+  `brain/schemas.py`, and a reply that doesn't fit gets one retry. A new prompt needs a schema there too.
+  `evals/golden.json` + `brain/evalset.py` score prompt changes (`vc eval`).
+- Build (`pipeline/core/build.py`), stages in order: voice -> demo -> pace -> timing -> music -> sfx -> visuals ->
+  assemble -> landscape (16:9 copy when asked) -> edit -> deliver -> qa -> licence -> package. Each stage has `plan()` (params, inputs, outputs, used
+  for the content-hash cache in `.stamps`) and `run()`. GPU stages take `.zwork/gpu.lock`.
+- Audio engines: voice uses `engines.voice.default` (Drama 3); if it fails and `engines.voice.fallback` is set
+  (Qwen3-TTS), that engine re-voices the whole lesson, so a video never mixes two voices, and retakes stay on it.
+  Heavy models (Qwen3-TTS, ACE-Step, MOSS-SoundEffect) run in their own venvs through a script in
+  `pipeline/engines/`; the stage only builds the command. SFX: library first, then a generated sound (when
+  `engines.fx.generate` is enabled; cached in `library/sfx/generated` with a `.licence.json` sidecar), then the
+  procedural one-shots in `sound/sfx.py`.
+- Edit stage: `timeline.json` -> `edit/lesson.otio` (`core/otio_export.py`, plain OTIO JSON, opens in Kdenlive
+  25.04+) and FilmCraft `.fcproj` (`engines/filmcraft.py`; command ids in `config/filmcraft-commands.json`).
+- Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
+  `visuals/beats.py`. Math expression strings always go through `visuals/safe_expr.py`.
+- After the build: `publish/thumbs.py` (ComfyUI), `publish/postiz.py` (schedule), `publish/inbox.py` (comment
+  replies), `core/analytics.py`. `out/publish/<lesson>-<lang>/package.json` is shared state: write it only through
+  `core/publish_state.py` or a read-modify-write that keeps keys you don't own.
+- Config: `config/pipeline.json` (shared, in git) + `config/pipeline.local.json` (this PC, not in git). Always load
+  with `core.config.load()`; never read `pipeline.json` directly, never write it from code.
+- Legacy, do not extend: `pipeline/orchestrate.py`, `stages.py`, `adapters.py`, `schema.py`, `pipeline/config/`,
+  `pipeline/examples/`, `pipeline/schemas/`, `skill/`. `pipeline/licence.py` is shared and still used.
+
+## Rules
+
+- Open source first: before building something, look for a maintained open-source project that does it and
+  record why it was or wasn't used. Any new model, library or asset needs a licence check that allows a
+  monetised channel (note revenue caps). Use the `licence-check` skill.
+- Every behaviour change comes with a test in `tests/`. Tests must not need the GPU, network or a Claude login;
+  mark anything that does with `@pytest.mark.gpu`.
+- The brain never gets tools: `brain/llm.py` runs `claude -p --tools ""` from an empty temp folder because prompts
+  can carry YouTube comments and web text. Keep it that way.
+- The GUI binds 127.0.0.1 and checks Host, Origin and its per-launch token. New POST routes go through
+  `do_POST` (which runs the guard) and validate ids with `_ids()`.
+- Child processes that may run long (GUI jobs) start through `core.proc.Tree` so a cancel stops the whole
+  tree; GUI jobs live in `core.jobs.Store` (SQLite), not in memory.
+- Never delete or overwrite something the owner may have edited by hand (FilmCraft projects, package.json,
+  narrator anchors in `library/voices/`). Set it aside instead.
+- Paths: use `pathlib` and `config.local()`; no drive letters in shared config or scripts. Sibling tools and
+  models are `{projects}/...` (the folder next to this one, or `VC_PROJECTS` / `paths.projects` in
+  `pipeline.local.json`). Scripts find themselves with `%~dp0` / `$PSScriptRoot`. See `plan/two-pcs.md`.
+- Publishing, posting replies, and anything that spends money or calls Postiz/YouTube for real needs the owner's
+  yes. Use `--dry-run` while developing.
+- Windows first: test path handling with backslashes and spaces ("video creator" has a space).
+
+## Working style
+
+- Small branches and pull requests, one roadmap item each. Don't merge to main yourself.
+- Skills in `.claude/skills/` cover the common jobs (make an animated video end to end, Blender 2D/2.5D/3D scenes, add a visual beat, add a
+  stage, run a topic end to end, licence check, debug a render, update the handoff). `AGENTS.md` points other
+  agents to them.

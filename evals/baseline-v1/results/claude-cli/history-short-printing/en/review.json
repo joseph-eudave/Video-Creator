@@ -1,0 +1,128 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "The printing press did not itself teach people to read, but it helped reading spread.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Printing; Our World in Data, Literacy"
+    },
+    {
+      "segment": "s02",
+      "claim": "Before printing with movable type, European books were mostly copied by hand.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "segment": "s03",
+      "claim": "Some printing in Europe before Gutenberg used carved wooden blocks (woodcuts and block books).",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "segment": "s03",
+      "claim": "Books generally stayed costly before movable-type printing.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "segment": "s04",
+      "claim": "Around 1450, in Mainz, Johannes Gutenberg developed printing with metal movable type.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Johannes Gutenberg"
+    },
+    {
+      "segment": "s05",
+      "claim": "Movable type existed in China by the 1040s (Bi Sheng).",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Bi Sheng"
+    },
+    {
+      "segment": "s05",
+      "claim": "Jikji, printed in Korea in 1377, is the oldest surviving book printed with movable metal type.",
+      "verdict": "correct",
+      "cite": "UNESCO, Memory of the World: Jikji"
+    },
+    {
+      "segment": "s05",
+      "claim": "Gutenberg's system transformed European printing.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Johannes Gutenberg"
+    },
+    {
+      "segment": "s06",
+      "claim": "In letterpress printing, inked metal type is pressed onto paper again and again to produce identical pages.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "segment": "s07",
+      "claim": "After the press, books became far more plentiful and the price of each book fell.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Printing"
+    },
+    {
+      "segment": "s08",
+      "claim": "Latin stayed important, but printing in vernacular languages such as German, English and French grew.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, History of publishing"
+    },
+    {
+      "segment": "s09",
+      "claim": "Vernacular printing put more reading material into languages people actually spoke.",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, History of publishing"
+    },
+    {
+      "segment": "s10",
+      "claim": "Literacy rose slowly over centuries and unevenly by region, sex and class.",
+      "verdict": "correct",
+      "cite": "Our World in Data, Literacy"
+    },
+    {
+      "segment": "s10",
+      "claim": "Timeline: in the 1500s few people in Western Europe could read, and by the 1800s literacy was much wider.",
+      "verdict": "uncertain",
+      "fix": "Broadly right, but 'much wider literacy' in the 1800s fits northwestern Europe (Britain, the Netherlands, Scandinavia, German states) better than Europe as a whole. Mass literacy across most of Europe came in the late 1800s. Consider changing the label to 'Late 1800s: majority literate in much of Western Europe'.",
+      "cite": "Our World in Data, Literacy"
+    },
+    {
+      "segment": "s11",
+      "claim": "Schools, religious reform and economic change helped drive the rise in literacy.",
+      "verdict": "correct",
+      "fix": "The source works, but Our World in Data focuses mainly on education. If you want a direct citation for religious reform, add one on the Protestant Reformation and Bible reading (e.g. Becker & Woessmann, 2009).",
+      "cite": "Our World in Data, Literacy"
+    },
+    {
+      "segment": "s12",
+      "claim": "Cheap printed pamphlets circulated from hand to hand.",
+      "verdict": "correct",
+      "fix": "Add a cite. Also, the visual uses a scroll icon for a pamphlet, which is the wrong format for printed pamphlets. Use a page or newspaper icon instead.",
+      "cite": "Encyclopaedia Britannica, History of publishing"
+    },
+    {
+      "segment": "s13",
+      "claim": "Cheaper, more plentiful print gave people more reason to read, and reading spread slowly over centuries.",
+      "verdict": "correct",
+      "cite": "Our World in Data, Literacy"
+    }
+  ],
+  "tone": [
+    "s01: The narration is very compressed ('Printing didn't teach reading, but helped it spread'). It is clear enough, but 'The printing press didn't teach anyone to read, but it helped reading spread' would land better for viewers with no prior knowledge.",
+    "s06: 'Identical pages pile up' is a little casual, but acceptable.",
+    "s12: This is a single example with no connective tissue, so it feels slightly tacked on after the s10–s11 caveat. Consider moving it before s10 so the caveat comes right before the recap."
+  ],
+  "removable": [
+    "s09: 'actually'"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.britannica.com/topic/printing-publishing",
+    "https://www.britannica.com/biography/Johannes-Gutenberg",
+    "https://www.britannica.com/biography/Bi-Sheng",
+    "https://www.britannica.com/topic/publishing",
+    "https://ourworldindata.org/literacy",
+    "https://www.britannica.com/technology/movable-type"
+  ],
+  "flags_first": 2
+}

@@ -1,0 +1,1121 @@
+{
+  "version": "1.0",
+  "project": "01-circulo-de-inversion-reinvertir",
+  "title": "The Investment Circle",
+  "language": "en",
+  "audience": "Young adults starting to save and invest, with no finance background",
+  "objectives": [
+    "Understand that reinvesting earnings creates a loop where each round can start from a larger amount."
+  ],
+  "anchor": {
+    "type": "icon",
+    "name": "fluent-emoji-flat:jar",
+    "from": "s07",
+    "to": "s17",
+    "place": "left"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Your earnings can start earning their own money. Here is the loop.",
+      "on_screen": [
+        "Jar inside a loop of arrows"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:jar",
+            "at": [
+              0,
+              -0.05
+            ],
+            "size": 0.4
+          },
+          {
+            "kind": "text",
+            "text": "Invest",
+            "at": [
+              0,
+              0.7
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Earn",
+            "at": [
+              0.65,
+              -0.45
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Reinvest",
+            "at": [
+              -0.65,
+              -0.45
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 2,
+            "to": 3,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 3,
+            "to": 1,
+            "color": "amber"
+          }
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "You invest, your money earns something, and those earnings go back in.",
+      "on_screen": [
+        "Invest, earn, return"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:coin",
+          "fluent-emoji-flat:chart-increasing",
+          "fluent-emoji-flat:jar"
+        ],
+        "labels": [
+          "Invest",
+          "Earn",
+          "Back in"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s03",
+      "kind": "intro",
+      "narration": "The next round can then start from a larger amount. That is reinvesting.",
+      "on_screen": [
+        "Reinvesting: a bigger start"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Reinvest: start the next round bigger"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Picture a jar holding one thousand dollars that you have invested.",
+      "on_screen": [
+        "Starting amount: $1,000"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 1000,
+        "unit": "dollars",
+        "label": "invested"
+      },
+      "duration_s": 4.3
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Suppose it earns five percent every year. That rate is only an assumption.",
+      "on_screen": [
+        "5% a year, hypothetical"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 5,
+        "unit": "% per year",
+        "label": "hypothetical rate"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Real investments rarely move that smoothly, but a steady rate reveals the pattern.",
+      "on_screen": [
+        "Real path vs. simple model"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Real life",
+          "text": "Uneven ups and downs"
+        },
+        "right": {
+          "title": "Our model",
+          "text": "Steady 5%"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "After one year, five percent of a thousand gives you fifty dollars.",
+      "on_screen": [
+        "Year 1 gain"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1000 \\times 0.05 = 50",
+        "note": "Year 1 gain"
+      },
+      "duration_s": 4.4,
+      "math": [
+        {
+          "claim": "first year gain is fifty dollars",
+          "expr": "1000*0.05",
+          "value": 50,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Add that gain, and your total is now one thousand fifty dollars.",
+      "on_screen": [
+        "Total: $1,050"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 1050,
+        "unit": "dollars",
+        "label": "after year 1"
+      },
+      "duration_s": 4.4,
+      "math": [
+        {
+          "claim": "total after one year",
+          "expr": "1000*1.05",
+          "value": 1050,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Now comes the key choice. What happens to those fifty dollars?",
+      "on_screen": [
+        "Keep in or take out?"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Reinvest",
+          "text": "Stays in the jar"
+        },
+        "right": {
+          "title": "Withdraw",
+          "text": "Leaves the jar"
+        }
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Reinvest them, and they stay in the jar, ready to earn too.",
+      "on_screen": [
+        "+$50 returns to the jar"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "coin",
+            "color": "gold",
+            "at": [
+              0.65,
+              0.45
+            ],
+            "size": 0.2,
+            "label": "+$50",
+            "enter": "pop"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:jar",
+            "at": [
+              -0.3,
+              -0.15
+            ],
+            "size": 0.45
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1,
+            "color": "amber"
+          }
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Year two begins with one thousand fifty dollars instead of one thousand.",
+      "on_screen": [
+        "A bigger base"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Start of year 1",
+          "Start of year 2"
+        ],
+        "values": [
+          1000,
+          1050
+        ],
+        "unit": "$",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Now apply five percent to that new total.",
+      "on_screen": [
+        "Same rate, bigger base"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1050 \\times 0.05",
+        "note": "Year 2"
+      },
+      "duration_s": 3.2
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "This time, the gain is fifty-two dollars and fifty cents.",
+      "on_screen": [
+        "Year 2 gain: $52.50"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 52.5,
+        "unit": "dollars",
+        "label": "year 2 gain"
+      },
+      "duration_s": 3.8,
+      "math": [
+        {
+          "claim": "second year gain",
+          "expr": "1050*0.05",
+          "value": 52.5,
+          "unit": "dollars"
+        }
+      ],
+      "sfx": "pop"
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "Your total reaches one thousand one hundred two dollars and fifty cents.",
+      "on_screen": [
+        "Total: $1,102.50"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1050 + 52.50 = 1102.50",
+        "note": "After year 2"
+      },
+      "duration_s": 4.8,
+      "math": [
+        {
+          "claim": "total after two years",
+          "expr": "1000*1.05**2",
+          "value": 1102.5,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "The second gain beats the first by two dollars and fifty cents.",
+      "on_screen": [
+        "Difference: $2.50"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Gain, year 1",
+          "Gain, year 2"
+        ],
+        "values": [
+          50,
+          52.5
+        ],
+        "unit": "$",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "second gain exceeds the first",
+          "expr": "52.5-50",
+          "value": 2.5,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "That extra amount is exactly five percent of your first fifty dollars.",
+      "on_screen": [
+        "Gain on a gain"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "50 \\times 0.05 = 2.50",
+        "note": "Gain on a gain"
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "five percent of the first gain",
+          "expr": "50*0.05",
+          "value": 2.5,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "Your earlier gain has produced a gain of its own.",
+      "on_screen": [
+        "$50 → $2.50"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:coin",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:coin"
+        ],
+        "labels": [
+          "First gain",
+          "",
+          "Its own gain"
+        ]
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "This is called compounding, which means returns building on top of earlier returns.",
+      "on_screen": [
+        "Compounding"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Compounding: returns on returns"
+      },
+      "duration_s": 4.8,
+      "cite": "Investor.gov, compound interest"
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "We added no new savings. The extra growth came from leaving gains inside.",
+      "on_screen": [
+        "No new deposits"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "New deposits",
+          "text": "None"
+        },
+        "right": {
+          "title": "Kept inside",
+          "text": "Every gain"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "There is another path, where you take the earnings out every year.",
+      "on_screen": [
+        "Path 2: withdraw"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Jar",
+          "Gain",
+          "Withdrawn"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "Maybe they pay for your groceries.",
+      "on_screen": [
+        "Everyday spending"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:shopping-cart",
+        "label": "Groceries"
+      },
+      "duration_s": 2.8
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "Spending them can be a perfectly good choice, but that money leaves the circle.",
+      "on_screen": [
+        "Out of the loop"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:money-with-wings",
+        "label": "leaves the loop"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Your jar goes back to one thousand dollars before each new year begins.",
+      "on_screen": [
+        "Base stays $1,000"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Year 1",
+          "Year 2",
+          "Year 3"
+        ],
+        "values": [
+          1000,
+          1000,
+          1000
+        ],
+        "unit": "$",
+        "colors": [
+          "blue",
+          "blue",
+          "blue"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "At the same assumed rate, every year then earns fifty dollars.",
+      "on_screen": [
+        "$50 each year"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "Year 1",
+            "label": "+$50"
+          },
+          {
+            "at": "Year 2",
+            "label": "+$50"
+          },
+          {
+            "at": "Year 3",
+            "label": "+$50"
+          }
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Now compare both paths over ten years, starting with the same thousand dollars.",
+      "on_screen": [
+        "10 years"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:spiral-calendar",
+        "label": "10 years"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "Reinvest every gain, and you end with about one thousand six hundred twenty-nine dollars.",
+      "on_screen": [
+        "Reinvested: ≈ $1,629"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1000 \\times 1.05^{10} \\approx 1629",
+        "note": "Reinvesting"
+      },
+      "duration_s": 5.6,
+      "math": [
+        {
+          "claim": "ten years reinvested",
+          "expr": "1000*1.05**10",
+          "value": 1629,
+          "unit": "dollars"
+        }
+      ],
+      "cite": "Compound interest formula, Investor.gov"
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "Withdraw every gain instead, and you collect fifty dollars ten separate times.",
+      "on_screen": [
+        "$50 × 10 = $500"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "50 \\times 10 = 500",
+        "note": "Total withdrawn"
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "total withdrawn over ten years",
+          "expr": "50*10",
+          "value": 500,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Add your original thousand, and that path totals one thousand five hundred dollars.",
+      "on_screen": [
+        "10 years"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Reinvest",
+          "Withdraw"
+        ],
+        "values": [
+          1629,
+          1500
+        ],
+        "unit": "$",
+        "colors": [
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 5,
+      "math": [
+        {
+          "claim": "starting money plus withdrawals",
+          "expr": "1000+50*10",
+          "value": 1500,
+          "unit": "dollars"
+        }
+      ],
+      "sfx": "impact"
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "That total counts the cash you took out, assuming it earned nothing afterward.",
+      "on_screen": [
+        "Withdrawn cash earns 0"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "In the jar",
+          "text": "$1,000"
+        },
+        "right": {
+          "title": "Taken out",
+          "text": "$500, no growth"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Reinvesting finishes about one hundred twenty-nine dollars ahead in this example.",
+      "on_screen": [
+        "Gap: ≈ $129"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 129,
+        "unit": "dollars",
+        "label": "gap at 10 years"
+      },
+      "duration_s": 4.4,
+      "math": [
+        {
+          "claim": "ten year gap",
+          "expr": "1000*1.05**10-1500",
+          "value": 128.9,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Now let the same circle keep turning for a full twenty years.",
+      "on_screen": [
+        "20 years"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "mdi:autorenew",
+        "label": "20 rounds"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Reinvesting brings you to about two thousand six hundred fifty-three dollars.",
+      "on_screen": [
+        "Reinvested: ≈ $2,653"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1000 \\times 1.05^{20} \\approx 2653",
+        "note": "Reinvesting"
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "twenty years reinvested",
+          "expr": "1000*1.05**20",
+          "value": 2653,
+          "unit": "dollars"
+        }
+      ],
+      "cite": "Compound interest formula, Investor.gov"
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "Taking the gains out brings your combined total to two thousand dollars.",
+      "on_screen": [
+        "20 years"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Reinvest",
+          "Withdraw"
+        ],
+        "values": [
+          2653,
+          2000
+        ],
+        "unit": "$",
+        "colors": [
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 4.8,
+      "math": [
+        {
+          "claim": "starting money plus twenty withdrawals",
+          "expr": "1000+50*20",
+          "value": 2000,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "The gap between the two paths is now about six hundred fifty-three dollars.",
+      "on_screen": [
+        "Gap: ≈ $653"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 653,
+        "unit": "dollars",
+        "label": "gap at 20 years"
+      },
+      "duration_s": 5,
+      "math": [
+        {
+          "claim": "twenty year gap",
+          "expr": "1000*1.05**20-2000",
+          "value": 653.3,
+          "unit": "dollars"
+        }
+      ]
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "You doubled the time, and the gap became roughly five times wider.",
+      "on_screen": [
+        "The gap widens"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Gap at 10 years",
+          "Gap at 20 years"
+        ],
+        "values": [
+          129,
+          653
+        ],
+        "unit": "$",
+        "colors": [
+          "yellow",
+          "amber"
+        ]
+      },
+      "duration_s": 4.6,
+      "math": [
+        {
+          "claim": "the gap grows about five times",
+          "expr": "(1000*1.05**20-2000)/(1000*1.05**10-1500)",
+          "value": 5.07
+        }
+      ]
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "On a chart, the reinvested line bends upward as its base keeps growing.",
+      "on_screen": [
+        "Growth at an assumed 5%"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1000*1.05**x",
+        "x": [
+          0,
+          20
+        ],
+        "label": "Reinvested, assumed 5%"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "Think of a snowball. As it grows, each turn can gather more snow.",
+      "on_screen": [
+        "Snowball effect"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "a large snowball made of golden coins rolling down a gentle snowy hill, leaving a widening track",
+        "label": "snowball effect"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "Time matters because each extra year can build on everything already inside.",
+      "on_screen": [
+        "More years, more rounds"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Invest",
+          "Earn",
+          "Reinvest",
+          "Repeat"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "Real returns, however, are not guaranteed, and some years can be negative.",
+      "on_screen": [
+        "Returns can be negative"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Before",
+          "Example: -15%"
+        ],
+        "values": [
+          100,
+          85
+        ],
+        "colors": [
+          "blue",
+          "red"
+        ]
+      },
+      "duration_s": 4.6,
+      "cite": "Investor.gov, investment risk"
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "When that happens, your value falls, and you can lose money.",
+      "on_screen": [
+        "Loss is possible"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:chart-decreasing",
+        "label": "value can fall"
+      },
+      "duration_s": 4.1,
+      "cite": "Investor.gov, investment risk"
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "Reinvested earnings stay exposed, so they can lose value along with everything else.",
+      "on_screen": [
+        "Reinvested money is at risk"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Good year",
+          "text": "Larger base gains"
+        },
+        "right": {
+          "title": "Bad year",
+          "text": "Larger base can lose"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "Our numbers also leave out three things: fees, taxes, and inflation.",
+      "on_screen": [
+        "Not included"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:receipt",
+          "fluent-emoji-flat:bank",
+          "fluent-emoji-flat:balloon"
+        ],
+        "labels": [
+          "Fees",
+          "Taxes",
+          "Inflation"
+        ]
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s43",
+      "kind": "teach",
+      "narration": "Fees and taxes can take part of your money, leaving less to compound.",
+      "on_screen": [
+        "Less left to reinvest"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Gain",
+          "Fees and taxes",
+          "Reinvested"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s44",
+      "kind": "teach",
+      "narration": "Inflation means rising prices, so your final total may buy less than expected.",
+      "on_screen": [
+        "Buying power"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:shopping-bags",
+        "label": "buying power"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s45",
+      "kind": "recap",
+      "narration": "So this circle shows how growth can work, not what you will get.",
+      "on_screen": [
+        "An example, not a promise"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "An example, not a promise"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s46",
+      "kind": "recap",
+      "narration": "Invest, earn, reinvest. When returns are positive, your next round starts bigger.",
+      "on_screen": [
+        "Invest · Earn · Reinvest"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "text",
+            "text": "Invest",
+            "at": [
+              0,
+              0.65
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Earn",
+            "at": [
+              0.65,
+              -0.4
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "text",
+            "text": "Reinvest",
+            "at": [
+              -0.65,
+              -0.4
+            ],
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "color": "amber"
+          },
+          {
+            "kind": "arrow",
+            "from": 2,
+            "to": 0,
+            "color": "amber"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:jar",
+            "at": [
+              0,
+              -0.05
+            ],
+            "size": 0.35
+          }
+        ]
+      },
+      "duration_s": 4.6
+    }
+  ],
+  "ui": {
+    "title": "The Investment Circle"
+  },
+  "packaging": {
+    "title": "How Does Reinvesting Your Earnings Work?",
+    "description": "See how reinvested gains can earn gains of their own, using a simple hypothetical example over ten and twenty years. You also learn what the numbers leave out and why returns are never guaranteed.",
+    "hashtags": [
+      "#CompoundInterest",
+      "#Reinvesting",
+      "#InvestingBasics"
+    ],
+    "thumbnail_text": "Gains That Earn Gains",
+    "thumbnail_prompt": "a glass jar filled with gold coins on a wooden table, encircled by a glowing amber loop of arrows, dark background"
+  },
+  "sources": [
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest",
+    "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+    "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/inflation",
+    "https://www.investor.gov/additional-resources/information/updated-investor-bulletin-how-fees-expenses-affect-your-investment-portfolio"
+  ],
+  "hooks": [
+    "Your earnings can start earning their own money.",
+    "One choice can make your gains grow.",
+    "This extra money came from earlier gains."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

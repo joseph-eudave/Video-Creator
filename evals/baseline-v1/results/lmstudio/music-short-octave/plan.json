@@ -1,0 +1,37 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T17:12:41",
+  "lessons": [
+    {
+      "title": "The Piano Map",
+      "objective": "To understand that an octave is a doubling of frequency, which maps to exactly seven white keys and five black keys.",
+      "search_question": "why are there 12 notes in music",
+      "hook_idea": "Every time you go up one full octave, the sound waves vibrate twice as fast.",
+      "key_visual": "A piano keyboard appears. A red dot starts on 'C'. A blue path travels to the next 'C' above it, highlighting all 12 keys crossed.",
+      "visual_beats": [
+        "The keyboard anchor appears with a low C highlighted in green.",
+        "A sound wave visualizer shows a slow, deep wave for that low C.",
+        "A fast-forward effect pulses through the middle notes (D, E, F, G, A, B) and black keys.",
+        "The red dot lands on the next high C. The keyboard lights up all 12 steps in sequence.",
+        "The visualizer shows two identical waves: one low, one high, playing simultaneously."
+      ],
+      "facts_to_verify": [
+        "There are exactly 12 distinct pitches between a note and its octave in equal temperament tuning.",
+        "An octave represents a frequency ratio of exactly 2:1."
+      ],
+      "id": "01-the-piano-map",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

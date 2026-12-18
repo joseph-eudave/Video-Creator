@@ -1,0 +1,92 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T18:31:13",
+  "lessons": [
+    {
+      "title": "The Cost of Bread",
+      "objective": "To explain that inflation is simply a rise in prices over time, measured by tracking what you need to buy.",
+      "search_question": "what is inflation and recession",
+      "hook_idea": "In 1920s America, a loaf of bread cost 4 cents. Today it costs nearly $3.",
+      "key_visual": "A timeline showing a single loaf of bread on a counter: first small (1920s) with '4¢' label, then large (Today) with '$3.50' label.",
+      "visual_beats": [
+        "Close up on the 1920s price tag fading out."
+      ],
+      "facts_to_verify": [
+        "Historical price of a loaf of bread in the US during the 1920s (approx $0.04).",
+        "Current average retail price of a standard loaf of white or wheat bread in the US.",
+        "Definition of inflation as a sustained increase in general price levels."
+      ],
+      "id": "01-the-cost-of-bread",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The Basket of Goods",
+      "objective": "To explain how economists calculate inflation by tracking the cost of a fixed basket of essential goods and services.",
+      "search_question": "how is inflation measured",
+      "hook_idea": "Economists do not guess prices; they track a specific shopping list called 'the basket'.",
+      "key_visual": "A graphic of a shopping cart filling up with standard items: milk, eggs, rent icon, gas pump.",
+      "visual_beats": [
+        "The shopping cart fills with icons representing the CPI basket (food, energy, housing, transport).",
+        "A hand holding a calculator appears next to the cart."
+      ],
+      "facts_to_verify": [
+        "Components of the Consumer Price Index (CPI) basket.",
+        "How price changes in these specific items are aggregated into an index number.",
+        "The concept that the 'basket' composition is fixed for a set period before being updated."
+      ],
+      "id": "02-the-basket-of-goods",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The Percentage Rise",
+      "objective": "To demonstrate how the raw dollar increase in prices translates into a percentage rate of inflation.",
+      "search_question": "how inflation is calculated",
+      "hook_idea": "If your basket costs 10% more this year, you have inflation, regardless of whether that is $5 or $50.",
+      "key_visual": "A bar chart where the blue bar (prices) grows taller than the red bar (money in pocket), showing a percentage marker rising to '3.2%'.",
+      "visual_beats": [
+        "The price bars rise above the money bar.",
+        "A number '3.2%' appears next to the growth."
+      ],
+      "facts_to_verify": [
+        "Current official inflation rate reported by major national statistics offices (e.g., US Bureau of Labor Statistics).",
+        "How percentage change is calculated from index numbers.",
+        "The distinction between absolute price increase and relative inflation rate."
+      ],
+      "id": "03-the-percentage-rise",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "center_stage",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "none"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

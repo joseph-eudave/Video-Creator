@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "cars-lesson-ev-vs-gas",
+  "seconds": 506.6,
+  "error": "every backend failed:\n  lmstudio: LM Studio: model qwen3.5-9b ran past 4000 tokens twice (a loop in its reply); try another model or raise brain.lmstudio_max_tokens",
+  "quota": false,
+  "calls": 2,
+  "chars_in": 31023,
+  "chars_out": 2376,
+  "plan_lessons": 2
+}

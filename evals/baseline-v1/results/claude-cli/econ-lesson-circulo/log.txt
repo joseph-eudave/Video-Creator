@@ -1,0 +1,31 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'El círculo de inversión' (1-1 lessons, ~240s each)
+  topic guide: investing
+  brain: planner -> claude-cli (sonnet), 8329 chars
+  brain: planner answered in 20s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-econ-lesson-circulo\plan.json (by claude-cli)
+01-circulo-de-inversion-reinvertir en: writing (~641 words)
+  brain: writer -> claude-cli (sonnet), 23948 chars
+  brain: writer answered in 70s
+  en: 13 problems, revision 1
+  brain: writer -> claude-cli (sonnet), 37394 chars
+  brain: writer answered in 41s
+  brain: reviewer -> claude-cli (opus), 18510 chars
+  brain: reviewer answered in 27s
+  en: reviewer flagged 7 items
+  brain: writer -> claude-cli (sonnet), 36564 chars
+  brain: writer answered in 43s
+  brain: reviewer -> claude-cli (opus), 18318 chars
+  brain: reviewer answered in 23s
+01-circulo-de-inversion-reinvertir es: writing natively (~641 words)
+  brain: writer -> claude-cli (sonnet), 37175 chars
+  brain: writer answered in 51s
+  brain: reviewer -> claude-cli (opus), 37056 chars
+  brain: reviewer answered in 34s
+  es: reviewer flagged 17 items
+  brain: writer -> claude-cli (sonnet), 38842 chars
+  brain: writer answered in 50s
+  brain: reviewer -> claude-cli (opus), 37149 chars
+  brain: reviewer answered in 33s
+  es: 2 claims still flagged after revision; marked for your spot-check

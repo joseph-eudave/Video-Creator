@@ -1,0 +1,158 @@
+{
+  "title": "The Diaphragm's Job",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Sound hits a thin, flexible membrane first.",
+      "visual": {
+        "type": "statement",
+        "text": "Sound hits a thin, flexible membrane first",
+        "repaired_from": "object"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "This lightweight membrane vibrates instantly to match incoming sound waves.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage microphone diaphragm close up"
+          }
+        ],
+        "camera": "push_in",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s03",
+      "narration": "Sound pressure pushes this drumhead inward.",
+      "visual": {
+        "type": "assembly",
+        "parts": [
+          {
+            "shape": "disc",
+            "id": "disc"
+          }
+        ],
+        "moves": [
+          {
+            "part": "disc",
+            "do": "drop",
+            "at": 0.4
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s04",
+      "narration": "Pressure drops behind the skin, and it moves outward to follow the wave.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "sphere"
+          }
+        ],
+        "style": "3d"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s05",
+      "narration": "The material must have low mass to track the waveform accurately.",
+      "visual": {
+        "type": "statement",
+        "text": "Low Mass For Accurate Tracking"
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "This vibrating skin turns invisible sound into physical movement for the coil.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "vintage microphone diaphragm close up"
+          }
+        ],
+        "camera": "push_in",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s07",
+      "narration": "A dynamic microphone uses a lightweight diaphragm attached to a coil.",
+      "visual": {
+        "type": "statement",
+        "text": "Diaphragm Attached To Coil"
+      }
+    },
+    {
+      "id": "s08",
+      "narration": "Sound pressure causes physical displacement of the diaphragm inward and outward.",
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Inward Pressure",
+          "Outward Release"
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s09",
+      "narration": "The membrane vibrates rapidly, matching the frequency and amplitude of all sound waves.",
+      "visual": {
+        "type": "plot",
+        "expr": "exp(-0.3*x)*sin(4*x)"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s10",
+      "narration": "Sound pushes on the diaphragm to convert energy into motion.",
+      "visual": {
+        "type": "statement",
+        "text": "Sound Pushes The Diaphragm First"
+      }
+    }
+  ],
+  "anchor": {
+    "type": "icon",
+    "from": "s03",
+    "to": "s10",
+    "place": "top",
+    "name": "fluent-emoji-flat:microphone"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Diaphragm_(microphone)",
+    "https://www.audiosciencereview.com/forum/index.php?threads/microphone-mechanics.15842/",
+    "https://aes.org/publications/technical-articles",
+    "https://en.wikipedia.org/wiki/Dynamic_microphone"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "tiktok: ~44s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "reels: ~44s estimated, under the 45s minimum",
+      "s01: visual was 'object', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 2,
+    "review_flags_first": 4
+  }
+}

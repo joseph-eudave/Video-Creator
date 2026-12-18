@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "audio-lesson-sample-rate",
+  "seconds": 1304.1,
+  "error": null,
+  "quota": false,
+  "calls": 21,
+  "chars_in": 381701,
+  "chars_out": 58499,
+  "plan_lessons": 2
+}

@@ -1,0 +1,379 @@
+{
+  "version": "1.0",
+  "project": "01-how-inflation-is-measured",
+  "title": "How inflation is measured",
+  "language": "en",
+  "audience": "Curious adults and teens with no economics background",
+  "objectives": [
+    "The viewer can explain that inflation is the percentage change in the price of a typical basket of goods and services."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "To measure inflation, keep pricing the same basket.",
+      "on_screen": [
+        "A basket with its price tag moving from 100 to 103, then a large 3%"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:basket",
+            "at": [
+              0,
+              0.25
+            ],
+            "size": 0.5,
+            "enter": "pop",
+            "start": 0
+          },
+          {
+            "kind": "text",
+            "text": "100",
+            "at": [
+              -0.5,
+              -0.3
+            ],
+            "size": 0.2,
+            "enter": "fade",
+            "start": 0
+          },
+          {
+            "kind": "text",
+            "text": "103",
+            "at": [
+              0.5,
+              -0.3
+            ],
+            "size": 0.2,
+            "enter": "pop",
+            "start": 0.4
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "color": "amber",
+            "start": 0.25
+          },
+          {
+            "kind": "text",
+            "text": "3%",
+            "at": [
+              0,
+              -0.7
+            ],
+            "size": 0.35,
+            "color": "amber",
+            "enter": "grow",
+            "start": 0.65
+          }
+        ]
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Say its total price goes from one hundred to one hundred three in a year.",
+      "on_screen": [
+        "Same basket, one year apart"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Year ago",
+          "Today"
+        ],
+        "values": [
+          100,
+          103
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Compare the two totals, and that three percent rise is the yearly inflation rate.",
+      "on_screen": [
+        "The difference becomes 3%"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "\\frac{103 - 100}{100} \\times 100 = 3\\%",
+        "note": "Yearly inflation"
+      },
+      "math": [
+        {
+          "claim": "a basket rising from 100 to 103 is 3% inflation",
+          "expr": "(103-100)/100*100",
+          "value": 3,
+          "unit": "%"
+        }
+      ],
+      "sfx": "impact",
+      "duration_s": 5
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "The basket holds what households typically buy, from bread and bus rides to rent.",
+      "on_screen": [
+        "Bread, bus, home and electricity fill the basket"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:bread",
+          "fluent-emoji-flat:bus",
+          "fluent-emoji-flat:house",
+          "fluent-emoji-flat:light-bulb"
+        ],
+        "labels": [
+          "Food",
+          "Transport",
+          "Housing",
+          "Energy"
+        ]
+      },
+      "cite": "US Bureau of Labor Statistics, CPI",
+      "duration_s": 5.5
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Statistics offices collect many prices, usually every month, in shops and online.",
+      "on_screen": [
+        "Prices gathered month after month"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "Jan",
+            "label": "Collect prices"
+          },
+          {
+            "at": "Feb",
+            "label": "Collect again"
+          },
+          {
+            "at": "Mar",
+            "label": "And again"
+          }
+        ]
+      },
+      "cite": "UK Office for National Statistics",
+      "duration_s": 5
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Tracked over time, the basket's cost becomes the consumer price index.",
+      "on_screen": [
+        "From basket to index"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Basket",
+          "Monthly prices",
+          "Consumer price index"
+        ],
+        "highlight": 2
+      },
+      "cite": "IMF, Finance and Development",
+      "duration_s": 4.5
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Not everything counts equally. Things that take more of household spending weigh more.",
+      "on_screen": [
+        "Large home and food, small cinema ticket"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "Weight follows spending",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:house",
+            "at": [
+              -0.55,
+              0
+            ],
+            "size": 0.55,
+            "enter": "grow",
+            "start": 0.2
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:bread",
+            "at": [
+              0.2,
+              0
+            ],
+            "size": 0.35,
+            "enter": "grow",
+            "start": 0.4
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:admission-tickets",
+            "at": [
+              0.7,
+              0
+            ],
+            "size": 0.15,
+            "enter": "grow",
+            "start": 0.6
+          }
+        ]
+      },
+      "cite": "US Bureau of Labor Statistics, CPI",
+      "duration_s": 5
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "A ten percent jump in rent matters far more than one in cinema tickets.",
+      "on_screen": [
+        "Same price rise, different effect"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Rent",
+          "text": "Big share, big effect"
+        },
+        "right": {
+          "title": "Cinema",
+          "text": "Small share, small effect"
+        }
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Some prices can fall while the total climbs, because it's an average.",
+      "on_screen": [
+        "One item drops as the basket rises"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:television",
+          "mdi:arrow-down-bold",
+          "fluent-emoji-flat:basket",
+          "mdi:arrow-up-bold"
+        ],
+        "labels": [
+          "One item",
+          "Cheaper",
+          "Whole basket",
+          "Pricier"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Your own inflation can differ. If you drive a lot, fuel matters more.",
+      "on_screen": [
+        "Two households, two baskets"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Driver",
+          "text": "Fuel weighs heavily"
+        },
+        "right": {
+          "title": "Walker",
+          "text": "Fuel barely counts"
+        }
+      },
+      "cite": "UK Office for National Statistics",
+      "duration_s": 5
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "As habits change, statisticians update what goes in and how much it counts.",
+      "on_screen": [
+        "Basket contents and weights refresh"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Spending habits shift",
+          "Items change",
+          "Weights change"
+        ]
+      },
+      "cite": "UK Office for National Statistics",
+      "duration_s": 5.5
+    },
+    {
+      "id": "s12",
+      "kind": "recap",
+      "narration": "Inflation is the percentage change in the price of a typical basket.",
+      "on_screen": [
+        "Old total to new total"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Same basket, new price, percent change"
+      },
+      "duration_s": 4.5
+    }
+  ],
+  "ui": {
+    "title": "How inflation is measured"
+  },
+  "packaging": {
+    "title": "How is inflation calculated? Follow one basket",
+    "description": "See how statistics offices turn the price of a typical shopping basket into one inflation number. Learn why some items weigh more and why your own inflation can differ.",
+    "hashtags": [
+      "#inflation",
+      "#economicsexplained",
+      "#consumerpriceindex"
+    ],
+    "thumbnail_text": "How inflation is measured",
+    "thumbnail_prompt": "A full shopping basket with bread, a light bulb and a small model house, a blank price tag hanging from the handle, warm amber light, plain background"
+  },
+  "sources": [
+    "https://www.bls.gov/cpi/questions-and-answers.htm",
+    "https://www.ons.gov.uk/economy/inflationandpriceindices",
+    "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation",
+    "https://www.bls.gov/cpi/tables/relative-importance/"
+  ],
+  "hooks": [
+    "Inflation starts with one shopping basket.",
+    "To measure inflation, keep buying the same basket.",
+    "One shopping basket can track rising prices."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

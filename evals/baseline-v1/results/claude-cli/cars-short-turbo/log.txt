@@ -1,0 +1,20 @@
+planning 'How a turbocharger gives a small engine more power' (1-1 lessons, ~60s each)
+  search demand: 1 related questions
+  topic guide: cars
+  brain: planner -> claude-cli (sonnet), 8283 chars
+  brain: planner answered in 6s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-cars-short-turbo\plan.json (by claude-cli)
+01-turbo-small-engine-more-air en: writing (~155 words)
+  brain: writer -> claude-cli (sonnet), 22911 chars
+  brain: writer answered in 40s
+  en: 4 problems, revision 1
+  brain: writer -> claude-cli (sonnet), 26295 chars
+  brain: writer answered in 22s
+  brain: reviewer -> claude-cli (opus), 8818 chars
+  brain: reviewer answered in 25s
+  en: reviewer flagged 12 items
+  brain: writer -> claude-cli (sonnet), 27219 chars
+  brain: writer answered in 27s
+  brain: reviewer -> claude-cli (opus), 8779 chars
+  brain: reviewer answered in 23s
+  en: 1 claims still flagged after revision; marked for your spot-check
