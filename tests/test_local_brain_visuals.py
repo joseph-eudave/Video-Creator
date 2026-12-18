@@ -73,7 +73,7 @@ def test_lossy_repair_turns_a_hopeless_beat_into_a_short_statement():
     beats.repair(segs, lossy=True)
     v = segs[0]["visual"]
     assert v == {"type": "statement", "text": "La red valida transacciones públicamente sin permiso bancario…",
-                 "repaired_from": "video"}
+                 "repaired_from": "video", "why": "s01: unknown visual type 'video'"}
     assert segs[1]["visual"]["type"] == "keep" and beats.check(segs) == []
 
 

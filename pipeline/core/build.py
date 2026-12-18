@@ -1077,7 +1077,7 @@ class Visuals(Stage):
             if errs:
                 raise vr.VisualsBlocked("visuals stopped before rendering, the script's pictures break its animation "
                                         "style: " + "; ".join(errs[:6]) + f". Rewrite the lesson (vc write "
-                                        f"{ctx.topic_dir.name} --force) or see vc visuals-report {ctx.topic_dir.name}")
+                                        f"topics\\{ctx.topic_dir.name} --lesson {getattr(L, 'id', '<lesson>')} --lang {lang} --force) or see vc visuals-report {ctx.topic_dir.name}")
             man = prepare_assets(ctx, L, lang, log)
             (b / "assets.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
         else:
