@@ -62,19 +62,31 @@ SEGS = SCRIPT["segments"]
 DUR = ({s["id"]: s["fit_s"] for s in TIMING["segments"]} if TIMING
        else {s["id"]: float(s.get("fit_s", s.get("duration_s", 5))) for s in SEGS})
 CAPTIONS = os.environ.get("VC_CAPTIONS", "1") != "0"
+ONLY = os.environ.get("VC_ONLY") or None          # scene board preview: render this one segment alone
 DEMO_DIR = Path(os.environ["VC_DEMO_DIR"]) if os.environ.get("VC_DEMO_DIR") else None
 DEMO_T = ({s["id"]: (s["demo_start_s"], s["demo_s"]) for s in TIMING["segments"] if "demo_start_s" in s}
           if TIMING else {})
-from core.captions import scene_cues  # noqa: E402 - same splitter as the .srt files
+from core.captions import active_word, glyph_spans, scene_cues  # noqa: E402 - same splitter as the .srt files
+CAPTION_STYLE = os.environ.get("VC_CAPTION_STYLE", "phrase")     # "words": light up the word being said
+WORDS = (json.loads(Path(os.environ["VC_WORDS"]).read_text(encoding="utf-8")).get("words")
+         if os.environ.get("VC_WORDS") and Path(os.environ["VC_WORDS"]).exists() else None)
 CUES = scene_cues(TIMING, SCRIPT, int(os.environ.get("VC_CAPTION_CHARS", "26")),
-                  int(os.environ.get("VC_CAPTION_LINES", "1")))
+                  int(os.environ.get("VC_CAPTION_LINES", "1")), words=WORDS, with_words=CAPTION_STYLE == "words")
 LIVE_TYPES = ("scope", "spectrum", "spectrogram", "waveform", "envelope", "chain", "meter")
 
 # brand (plan/brand-direction.md): navy ground, amber primary accent, mint/coral secondary
 BG, INK, MUTED = "#0F1726", "#F4F1EA", "#9AA6B8"
 ACCENTS = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B"}
+# the brand kit (core/brand.py, Settings > Brand kit) when it differs from these: colours and font families
+BRAND = json.loads(os.environ["VC_BRAND"]) if os.environ.get("VC_BRAND") else {}
+if BRAND:
+    BG, INK, MUTED = BRAND.get("background", BG), BRAND.get("text", INK), BRAND.get("muted", MUTED)
+    ACCENTS = {"amber": BRAND.get("accent", ACCENTS["amber"]), "mint": BRAND.get("accent2", ACCENTS["mint"]),
+               "coral": BRAND.get("accent3", ACCENTS["coral"])}
+TITLE_FONT = (BRAND.get("fonts") or {}).get("title") or ""
+CAPTION_FONT = (BRAND.get("fonts") or {}).get("captions") or TITLE_FONT
 ACC = ACCENTS.get(VAR.get("accent", "amber"), ACCENTS["amber"])
-PALETTE = [ACC] + [c for c in ("#FF9F1C", "#4FD1A5", "#6AA9FF", "#FF6B6B") if c != ACC]
+PALETTE = [ACC] + [c for c in (ACCENTS["amber"], ACCENTS["mint"], "#6AA9FF", ACCENTS["coral"]) if c != ACC]
 PACE = 0.75 if VAR.get("pacing") == "brisk" else 1.0       # animation run-time factor
 LAYOUT = VAR.get("layout", "center_stage")
 
@@ -137,12 +149,16 @@ def z(m, n: int):
     return m.set_z_index(n) if hasattr(m, "set_z_index") else m
 
 
-def T(text, size=34, color=INK, weight=NORMAL, width=None):
+def T(text, size=34, color=INK, weight=NORMAL, width=None, font=None):
     """Wrapped text. Fraction glyphs the fonts lack (they render as white boxes) are spelled out."""
     width = width or STAGE_W
     text = "".join(_GLYPHS.get(ch, ch) for ch in str(text))
     lines = textwrap.wrap(str(text), max(8, int(width * 118 / size)), break_long_words=False, break_on_hyphens=False)
-    g = VGroup(*[Text(l, font_size=size, color=color, weight=weight) for l in lines]).arrange(DOWN, buff=0.14)
+    font = font if font is not None else TITLE_FONT
+    g = VGroup(*[Text(line, font_size=size, color=color, weight=weight, **({"font": font} if font else {}))
+                 for line in lines]).arrange(DOWN, buff=0.14)
+    for t, line in zip(g, lines):
+        t.src = line                         # the line as written (Text.text is altered): word-by-word captions
     if g.width > width:
         g.scale_to_fit_width(width)
     return g
@@ -188,7 +204,8 @@ class Lesson(Scene):
         self.current = None
         self.anchor_on, self.anchor_m, self.akb, self.overlays = False, None, None, []
         for seg in SEGS:
-            self.segment(seg)
+            if ONLY is None or seg["id"] == ONLY:
+                self.segment(seg)
         if OVERLAYS_OUT is not None:
             OVERLAYS_OUT.parent.mkdir(parents=True, exist_ok=True)
             OVERLAYS_OUT.write_text(json.dumps(self.overlays, indent=1), encoding="utf-8")
@@ -223,6 +240,8 @@ class Lesson(Scene):
             self.beat(beat, budget)
         except Exception as e:                                     # never lose a lesson to one bad beat
             print(f"[lesson_scene] {sid}: beat {beat.get('type')} failed ({e}); showing a statement instead")
+            import traceback                                       # where it failed: the message alone hid it
+            print("".join(traceback.format_exception(e)[-4:]).rstrip())
             self.swap(fit(T((seg.get("on_screen") or [""])[0] or beat.get("text") or title_text_fallback(seg),
                             40, INK, BOLD)), 0.6)
         self.inspect(sid)
@@ -282,28 +301,57 @@ class Lesson(Scene):
         return z(t, 10)
 
     def caption(self, text):
-        t = T(text, 28 if ORIENT == "vertical" else 30, WHITE, width=STAGE_W)
+        t = T(text, 28 if ORIENT == "vertical" else 30, WHITE, width=STAGE_W, font=CAPTION_FONT)
         bg = BackgroundRectangle(t, color=BLACK, fill_opacity=0.55, buff=0.18, corner_radius=0.1)
         return z(VGroup(bg, t).move_to(UP * CAP_Y), 10)
 
     def captions_for(self, seg):
         """A few words at a time, following the voice (CUES), instead of the whole line at once.
-        One holder on screen; a time-based updater swaps in the cue that is due."""
+        One holder on screen; a time-based updater swaps in the cue that is due. With captions.burned.style
+        "words" the word being said is lit in the accent colour, the ones said are white, the rest dimmed."""
         cues = CUES.get(seg["id"]) or [(0.0, seg["narration"])]
-        chunks = [(at, self.caption(text)) for at, text in cues]
-        holder = z(VGroup(chunks[0][1]), 10)
-        holder.cap_top = max(c.get_top()[1] for _, c in chunks)
-        holder.elapsed, holder.shown = 0.0, 0
+        chunks = [(c[0], self.caption(c[1]), c[2] if len(c) > 2 else None) for c in cues]
+        # every cue stays in the holder and only its opacity changes: Cairo fixes the list of moving mobjects
+        # when a play/wait starts, so a cue removed mid-wait would still be drawn under the next one
+        holder = z(VGroup(*[c for _, c, _ in chunks]), 10)
+        holder.cap_top = max(c.get_top()[1] for _, c, _ in chunks)
+        holder.elapsed, holder.shown, holder.lit = 0.0, 0, None
+        spans = [self.word_glyphs(c, starts) for _, c, starts in chunks]
+
+        def show(i, on):
+            bg, t = chunks[i][1]
+            bg.set_fill(opacity=0.55 if on else 0.0)
+            t.set_fill(WHITE, opacity=1.0 if on else 0.0)
+        for i in range(1, len(chunks)):
+            show(i, False)
 
         def follow(m, dt):
             m.elapsed += dt
-            due = max(i for i, (at, _) in enumerate(chunks) if at <= m.elapsed + 1e-6)
+            due = max(i for i, (at, _, _) in enumerate(chunks) if at <= m.elapsed + 1e-6)
             if due != m.shown:
-                m.remove(*m.submobjects)
-                m.add(chunks[due][1])
-                m.shown = due
+                show(m.shown, False)
+                show(due, True)
+                m.shown, m.lit = due, None
+            if spans[due]:
+                k = active_word(chunks[due][2], m.elapsed)
+                if k != m.lit:
+                    for i, glyphs in enumerate(spans[due]):
+                        glyphs.set_fill(ACC if i == k else WHITE, opacity=1.0 if i <= k else 0.45)
+                    m.lit = k
         holder.add_updater(follow)
         return holder
+
+    @staticmethod
+    def word_glyphs(cap, starts):
+        """The glyphs of each word of a caption (VGroup(bg, lines)), or None when it can't be matched
+        word for word (then the caption stays plain)."""
+        if not starts:
+            return None
+        lines = cap[1]
+        spans = glyph_spans([getattr(ln, "src", "") for ln in lines])
+        if len(spans) != len(starts) or any(e > len(lines[li]) for li, _, e in spans):
+            return None
+        return [VGroup(*lines[li][a:b]) for li, a, b in spans]
 
     def swap(self, new: Mobject, rt=0.8):
         new.move_to(C()) if not getattr(new, "_placed", False) else None
@@ -341,6 +389,7 @@ class Lesson(Scene):
         if DEMO_DIR is None or not (DEMO_DIR / f"{sid}.wav").exists():
             raise FileNotFoundError(f"no demo audio for {sid}")
         x, sr = rcp.read_wav(DEMO_DIR / f"{sid}.wav")
+        x = x * rcp.display_gain(DEMO_DIR, sid)        # level demos: one scale for the lesson, real proportions
         return live.Clip(x if x.shape[0] > 1 else x[0], sr)
 
     def _marker(self, recipe, clip):
@@ -748,7 +797,11 @@ class Lesson(Scene):
         self.current = g
 
     def photo_group(self, b, w, h):
-        info = ASSETS.get("images", {}).get(b.get("query"))
+        if b.get("type") == "illustration":                         # drawn by engines/comfy_images.py
+            from engines.comfy_images import clean
+            info = ASSETS.get("illustrations", {}).get(clean(b.get("prompt")))
+        else:
+            info = ASSETS.get("images", {}).get(b.get("query"))
         if not info or not Path(info["path"]).exists():
             return None
         img = Img(info["path"])
@@ -784,6 +837,10 @@ class Lesson(Scene):
             self.play(UpdateFromAlphaFunc(img, lambda x, a: x.scale_to_fit_width(w0 * (1 + 0.05 * a))),
                       run_time=hold, rate_func=linear)
 
+    def b_illustration(self, b, budget):
+        """A picture of an idea from the local image model; without one, the icon or the label (b_image)."""
+        self.b_image(b, budget)
+
     def overlay_slot(self, kind, w, h, label=None) -> bool:
         """Leave a box empty for a clip the visuals stage lays over the render (overlays.py) and note where and
         when. False when no clip was prepared for this segment (the beat then falls back to Manim)."""
@@ -814,6 +871,48 @@ class Lesson(Scene):
             return
         if b.get("icon"):
             return self.b_icon({"name": b["icon"], "label": b.get("label")}, budget)
+        self.b_statement({"text": b.get("label") or short_text(self.seg_now)}, budget)
+
+    def b_scene(self, b, budget):
+        """A Blender scene (engines/blender_spec.py) laid over a square box. Without Blender or a render: the
+        scene's icons in a row, else its label or first text as a statement."""
+        side = min(STAGE_W * 0.95, STAGE_H * 0.8)
+        if self.overlay_slot("scene", side, side, b.get("label")):
+            return
+        items = [i for i in b.get("items") or [] if isinstance(i, dict)]
+        names = [i["name"] for i in items if i.get("kind") == "icon" and i.get("name")][:4]
+        if len(names) >= 2:
+            return self.b_icons({"names": names, "labels": [""] * len(names)}, budget)
+        if len(names) == 1:
+            return self.b_icon({"name": names[0], "label": b.get("label")}, budget)
+        text = b.get("label") or next((i.get("text") for i in items if i.get("kind") == "text"), None)
+        self.b_statement({"text": text or short_text(self.seg_now)}, budget)
+
+    def b_assembly(self, b, budget):
+        """A 3D assembly (engines/assembly_spec.py, toon parts that drop in and snap together) over a tall box.
+        Without Blender or a render: its caption words as a statement, else the label."""
+        h = STAGE_H * 0.82
+        w = min(STAGE_W * 0.95, h * 864 / 1152)
+        if self.overlay_slot("assembly", w, w * 1152 / 864, b.get("label")):
+            return
+        words = [str(c.get("text")) for c in b.get("captions") or [] if isinstance(c, dict) and c.get("text")]
+        self.b_statement({"text": b.get("label") or " · ".join(words[:3]) or short_text(self.seg_now)}, budget)
+
+    def b_score(self, b, budget):
+        """Sheet music engraved by MuseScore (engines/notation.py), laid over a wide box. Without MuseScore or a
+        render: the same notes lit on the keyboard."""
+        clip = ASSETS.get("overlays", {}).get(self.seg_now["id"]) or {}
+        w = STAGE_W * 0.95
+        h = min(STAGE_H * 0.6, w * clip.get("h", 1) / max(1, clip.get("w", 3)))
+        if self.overlay_slot("score", w, h, b.get("label")):
+            return
+        from engines import notation
+        try:
+            notes = notation.keyboard_notes(b)
+        except ValueError:
+            notes = []
+        if notes:
+            return self.b_keyboard({"notes": notes, "label": b.get("label")}, budget)
         self.b_statement({"text": b.get("label") or short_text(self.seg_now)}, budget)
 
     def b_title(self, b, budget):

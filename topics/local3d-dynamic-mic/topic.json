@@ -1,0 +1,27 @@
+{
+  "topic": "How a dynamic microphone turns sound into electricity",
+  "guide": "audio-engineering",
+  "audience": "home producers and beginner engineers, teens and adults; no maths beyond arithmetic",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "en"
+  ],
+  "profiles": [
+    "shorts",
+    "reels",
+    "tiktok"
+  ],
+  "creator_note": "Test of a full 3D Blender video. Make most visuals Blender 3D: assembly beats that build the microphone from its parts (diaphragm, voice coil, magnet, base), explode it apart and put it back, and scene beats with style 3d and an orbit or push-in camera. Use a 2D chart only where a graph explains better.",
+  "glossary": {},
+  "length_preset": "short",
+  "searches": [
+    "how dynamic microphones work",
+    "how does a dynamic microphone work",
+    "convert sound into electricity",
+    "how do dynamic microphones work"
+  ]
+}

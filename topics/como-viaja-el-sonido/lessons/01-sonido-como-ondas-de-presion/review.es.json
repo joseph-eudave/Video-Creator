@@ -1,0 +1,17 @@
+{
+  "claims": [
+    {
+      "segment": "s07",
+      "claim": "En aire a veinte grados, viaja trescientos cuarenta y tres metros por segundo.",
+      "verdict": "correct",
+      "fix": ""
+    }
+  ],
+  "tone": [
+    "s01: literal translation (unnatural phrasing)",
+    "s02: literal translation"
+  ],
+  "removable": [],
+  "sources": [],
+  "flags_first": 2
+}

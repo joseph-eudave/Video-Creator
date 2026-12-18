@@ -1,0 +1,25 @@
+{
+ "planned_by": "hand",
+ "planned_at": "2026-12-13T22:30:00",
+ "lessons": [
+  {
+   "id": "01-inside-a-dynamic-mic",
+   "title": "Inside a Dynamic Mic",
+   "objective": "See the four parts of a dynamic microphone and how sound becomes current.",
+   "search_question": "how does a dynamic microphone work",
+   "hook_idea": "Four parts, no power.",
+   "variation": {
+    "hook_style": "visual_first",
+    "layout": "full_bleed",
+    "accent": "amber",
+    "pacing": "brisk",
+    "music_mood": "uplifting"
+   },
+   "target_s": 25,
+   "visuals": {
+    "engine": "manim-beats",
+    "orientation": "vertical"
+   }
+  }
+ ]
+}

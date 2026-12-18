@@ -8,6 +8,11 @@ from contextlib import contextmanager
 from pathlib import Path
 
 
+def who(path: Path) -> Path:
+    """The holder note next to the lock file (.zwork/gpu.who): the lock's own bytes can't be read while held."""
+    return Path(path).with_suffix(".who")
+
+
 @contextmanager
 def gpu_lock(path: Path, wait_s: float = 6 * 3600, log=print):
     path = Path(path)
@@ -34,10 +39,19 @@ def gpu_lock(path: Path, wait_s: float = 6 * 3600, log=print):
                 time.sleep(2)
         fh.seek(0)
         fh.truncate()
-        fh.write(f"pid {os.getpid()} since {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
+        holder = f"pid {os.getpid()} since {time.strftime('%Y-%m-%d %H:%M:%S')}\n"
+        fh.write(holder)
         fh.flush()
+        try:                                     # readable while the lock is held (the GUI shows who has the GPU)
+            who(path).write_text(holder, encoding="utf-8")
+        except OSError:
+            pass
         yield
     finally:
+        try:
+            who(path).unlink(missing_ok=True)
+        except OSError:
+            pass
         try:
             if os.name == "nt":
                 import msvcrt

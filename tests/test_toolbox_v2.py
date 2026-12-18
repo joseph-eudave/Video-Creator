@@ -330,6 +330,8 @@ def test_blender_turntable_command_and_cc0_model_search(tmp_path):
     assert m["id"] == "car_01" and Path(m["gltf"]).exists()
     assert (Path(m["gltf"]).parent / "textures" / "a.jpg").exists() and m["record"]["licence"] == "CC0-1.0"
     assert bs.find_model("rocket", tmp_path, get) is None                  # no name word matches: no model
+    assert bs.find_model("vintage microphone diaphragm close up", tmp_path, get) is None   # "vintage" alone: no
+    assert bs.find_model("wooden stool", tmp_path, get) is None                          # "wooden" alone: no
 
 
 def test_no_blender_means_no_clip():

@@ -1,0 +1,36 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:05:56",
+  "lessons": [
+    {
+      "id": "01-what-a-compressor-does-to-vocals",
+      "title": "What a compressor does to a vocal",
+      "objective": "The viewer can explain that a compressor turns down the loud parts of a vocal, so the level stays more even once you raise it.",
+      "search_question": "what does a compressor do to vocals",
+      "hook_idea": "A compressor makes your vocal sound louder by first turning parts of it down.",
+      "key_visual": "A vocal waveform with a few tall peaks and many quiet words; a threshold line appears, the peaks above it shrink, then the whole waveform rises so the quiet words become easier to see and hear.",
+      "visual_beats": [
+        "Uneven vocal waveform: some words tower, others nearly vanish, with an audio demo of the uncompressed take",
+        "Signal chain diagram: microphone, compressor, speaker",
+        "Threshold line draws across the waveform and parts above it light up",
+        "Those peaks are turned down while a gain reduction meter moves; signal below the threshold stays untouched",
+        "Ratio shown as a simple case: at four to one, four decibels over the threshold becomes one decibel over",
+        "Makeup gain raises the whole compressed waveform",
+        "Before and after audio demo at matched loudness, with level meters showing the smaller swing",
+        "Takeaway: loud parts come down, then everything can come up"
+      ],
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

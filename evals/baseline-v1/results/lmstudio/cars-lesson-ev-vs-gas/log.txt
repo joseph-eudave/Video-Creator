@@ -1,0 +1,12 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'Why an electric motor delivers full torque from a standstill and a gas engine does not' (1-1 lessons, ~240s each)
+  topic guide: cars
+  brain: planner -> lmstudio (qwen3.5-9b), 8199 chars
+  brain: planner answered in 31s
+2 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-cars-lesson-ev-vs-gas\plan.json (by lmstudio)
+01-the-instant-spin-why-electric-motors-start-hard en: writing (~641 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22432 chars
+brain: lmstudio failed, trying next (LM Studio: model qwen3.5-9b ran past 4000 tokens twice (a loop in its reply); try another model or raise brain.lmstudio_)
+01-the-instant-spin-why-electric-motors-start-hard: FAILED every backend failed:
+  lmstudio: LM Studio: model qwen3.5-9b ran past 4000 tokens twice (a loop in its reply); try another model or raise brain.lmstudio_max_tokens

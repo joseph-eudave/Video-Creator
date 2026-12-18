@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -94,10 +95,97 @@ def cmd_narrator(a) -> int:
 
 
 def cmd_plan(a) -> int:
-    from brain import writer
-    tdir = writer.plan_topic(config.load(), a.topic, slug=a.slug, lessons=a.lessons, audience=a.audience,
-                             profiles=a.profile, note=a.note, guide=a.guide)
+    from brain import sources, writer
+    source = None
+    if getattr(a, "source", None):
+        try:
+            source = sources.load(a.source)
+        except sources.SourceError as e:
+            print(f"source: {e}")
+            return 1
+    if not (a.topic or source):
+        print("give a topic, or --from <url|pdf>")
+        return 2
+    tdir = writer.plan_topic(config.load(), a.topic or "", slug=a.slug, lessons=a.lessons, audience=a.audience,
+                             profiles=a.profile, note=a.note, guide=a.guide, source=source)
     print(f"\nnext: vc write {tdir.relative_to(config.ROOT)}")
+    return 0
+
+
+def cmd_blender(a) -> int:
+    """Render a scene beat (JSON) with Blender and make a preview: the way to try a spec by hand or from any agent."""
+    import subprocess
+    from engines import blender_spec
+    beat = json.loads(Path(a.spec).read_text(encoding="utf-8-sig"))
+    if beat.get("type") not in (None, "scene"):
+        print(f"{a.spec}: not a scene beat (type {beat.get('type')!r})")
+        return 2
+    problems = blender_spec.check(beat)
+    if problems:
+        print("problems:\n  " + "\n  ".join(problems))
+        return 2
+    w, h = (int(v) for v in a.size.lower().split("x"))
+    cfg = config.load()
+    clip = blender_spec.render(cfg, beat, a.seconds, w, h, config.ROOT / "library", log=print)
+    if not clip:
+        print("not rendered (no Blender found, or the render failed: see the log above)")
+        return 1
+    out = Path(a.out) if a.out else Path(clip["frames"]).parent
+    out.mkdir(parents=True, exist_ok=True)
+    ff = config.find_tool("ffmpeg") or "ffmpeg"
+    mp4, sheet = out / "preview.mp4", out / "sheet.png"
+    bg = f"color=c=0x0F1726:s={w}x{h}:r={clip['fps']}"
+    subprocess.run([ff, "-v", "error", "-y", "-f", "lavfi", "-i", bg, "-framerate", str(clip["fps"]),
+                    "-start_number", "1", "-i", clip["frames"], "-filter_complex", "[0][1]overlay=shortest=1,format=yuv420p",
+                    "-c:v", "libx264", "-crf", "20", str(mp4)], check=False)
+    step = max(0.25, a.seconds / 12)
+    subprocess.run([ff, "-v", "error", "-y", "-i", str(mp4), "-vf", f"fps=1/{step},scale=240:-1,tile=6x2", "-frames:v", "1",
+                    str(sheet)], check=False)
+    print(f"frames:  {clip['frames']}\npreview: {mp4}\nsheet:   {sheet}")
+    return 0
+
+
+def cmd_trellis(a) -> int:
+    """Image -> GLB with TRELLIS.2 on the local ComfyUI (engines/trellis2.py); prints time and peak VRAM."""
+    from engines import comfyui, trellis2
+    cfg = config.load()
+    base = a.url or cfg.get("engines", {}).get("thumbnails", {}).get("comfyui_url") or "http://127.0.0.1:8188"
+    if a.dry_run:
+        print(json.dumps(trellis2.workflow("input.png", a.res, a.texture, a.seed), indent=1))
+        return 0
+    try:
+        from core.gpulock import gpu_lock
+        with gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=print):     # waits for a build's GPU stage
+            run = trellis2.generate(base, Path(a.image), config.ROOT / "library", a.res, a.texture, a.seed, log=print)
+    except comfyui.ComfyError as e:
+        print(f"trellis2: {e}")
+        return 1
+    print(json.dumps(run, indent=1))
+    return 0
+
+
+def cmd_image(a) -> int:
+    """A picture of an idea through the local ComfyUI (engines/comfy_images.py), saved in library/images/generated."""
+    from engines import comfy_images, comfyui
+    cfg = config.load()
+    if a.engine:
+        cfg.setdefault("engines", {}).setdefault("images", {})["engine"] = a.engine
+    s = comfy_images.settings(cfg)
+    if a.dry_run:
+        print(json.dumps({"engine": s["engine"], "url": s["comfyui_url"], "workflow": str(comfy_images.workflow_file(s)),
+                          "licence": comfyui.licence_info(s["engine"], s),
+                          "values": comfy_images.values(s, comfy_images.clean(a.prompt))}, indent=1))
+        return 0
+    try:
+        from core.gpulock import gpu_lock
+        got = comfy_images.generate(cfg, a.prompt, config.ROOT / "library",
+                                    lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=print), log=print)
+    except comfyui.ComfyError as e:
+        print(f"images: {e}")
+        return 1
+    if not got:
+        return 1
+    print(got["path"])
     return 0
 
 
@@ -156,6 +244,30 @@ def cmd_compile(a) -> int:
     return 0
 
 
+def cmd_shorts(a) -> int:
+    """Cut a long video (a file, or a topic's compiled long video / one lesson's video) into vertical Shorts."""
+    from core import shorts
+    src = Path(a.source)
+    if src.is_dir():
+        media = shorts.source_of(src.resolve(), a.lang, a.lesson)
+        out_dir = src.resolve() / "out" / "shorts" / (a.lesson or "long") / a.lang
+    else:
+        if not src.is_file():
+            print(f"no such video: {src}")
+            return 1
+        media, out_dir = src.resolve(), src.resolve().parent / "shorts" / src.stem
+    if a.out:
+        out_dir = Path(a.out).resolve()
+    r = shorts.make(config.load(), media, out_dir, lang=a.lang if a.lang != "auto" else None, count=a.count,
+                    mode=a.mode, dry_run=a.dry_run, captions=a.captions)
+    print(f"{len(r['clips'])} Short(s) from {media.name}, picked by {r['picked_by']}"
+          + (" (dry run: nothing rendered)" if a.dry_run else f" -> {out_dir}"))
+    for c in r["clips"]:
+        print(f"  {c['start']:7.1f}-{c['end']:7.1f}s  {c['seconds']:4.0f}s  {c['score']:3d}  {c['title']}"
+              + ("" if a.dry_run else f"\n      {c['file']}"))
+    return 0
+
+
 def cmd_eval(a) -> int:
     """Write the golden lessons (evals/golden.json) and score them, to compare prompt or model changes."""
     from brain import evalset
@@ -189,8 +301,19 @@ def cmd_new(a) -> int:
             return 1
         a.topic = pick["question"]
         print(f"next from backlog: {pick['question']}  ({pick['pillar_name']}, score {pick['score']})")
+    source = None
+    if getattr(a, "source", None):
+        from brain import sources
+        try:
+            source = sources.load(a.source)
+        except sources.SourceError as e:
+            print(f"source: {e}")
+            return 1
+        print(f"source: {source['kind']} \"{source['title']}\", {source['chars']} characters"
+              + (f" (the first {len(source['text'])} are used)" if source["truncated"] else ""))
+        a.topic = a.topic or source["title"]
     if not a.topic:
-        print("give a topic, or --next")
+        print("give a topic, or --next, or --from <url|pdf>")
         return 2
     slug = a.slug or writer.slugify(a.topic)
     tdir = config.ROOT / "topics" / slug
@@ -200,7 +323,8 @@ def cmd_new(a) -> int:
                           preset=getattr(a, "preset", None),
                           series=pick["pillar"] if pick else getattr(a, "series", None),
                           search_question=pick["question"] if pick else getattr(a, "search_question", None),
-                          guide=getattr(a, "guide", None))
+                          guide=getattr(a, "guide", None), source=source,
+                          scene_style=getattr(a, "scene_style", None))
     if getattr(a, "review_script", False):
         tj = tdir / "topic.json"
         topic = json.loads(tj.read_text(encoding="utf-8-sig"))
@@ -212,7 +336,53 @@ def cmd_new(a) -> int:
             if not r["ok"]:
                 print(f"note {l['lesson']} {lang}: script still breaks {len(r['errors'])} rule(s); flagged for your spot-check")
     print()
+    from brain import llm
+    llm.release_lmstudio()
     return cmd_build(argparse.Namespace(topic=str(tdir), lang=None, lesson=None, stage=None, force=False, dry_run=False))
+
+
+def cmd_resume(a) -> int:
+    """Carry on a topic that stopped partway: keep the plan, every script and every build stage that is still up
+    to date (content-hash stamps in build/<lang>/.stamps), write only the scripts that are missing, then build
+    what is left. Nothing is redone unless its inputs changed."""
+    from brain import writer
+    cfg = config.load()
+    tdir = Path(a.topic).resolve()
+    if not (tdir / "plan.json").exists():
+        print(f"{tdir.name}: no plan yet, nothing to resume; start it again with vc new")
+        return 1
+    st = writer.resume_state(tdir, lessons=a.lesson, langs=a.lang)
+    print(f"resume {tdir.name}: {st['kept']} script(s) kept, {len(st['missing'])} to write"
+          + "".join(f"\n  write {m}" for m in st["missing"]))
+    bad = 0
+    if st["missing"] and getattr(a, "dry_run", False):
+        print("(dry run: no script is written)")
+    elif st["missing"]:
+        rep = writer.write_topic(cfg, tdir, lessons=sorted({m.split()[0] for m in st["missing"]}), langs=a.lang)
+        for l in rep["lessons"]:
+            if "error" in l:
+                bad += 1
+                print(f"FAIL {l['lesson']}: {l['error'].splitlines()[0]}")
+    print()
+    from brain import llm
+    llm.release_lmstudio()
+    code = cmd_build(argparse.Namespace(topic=str(tdir), lang=a.lang, lesson=a.lesson, stage=None, force=False,
+                                        dry_run=getattr(a, "dry_run", False)))
+    return code or (1 if bad else 0)
+
+
+def cmd_source(a) -> int:
+    """Show what `vc new --from` would read from an article, web page or PDF (title, size, the start of the text)."""
+    from brain import sources
+    try:
+        src = sources.load(a.ref)
+    except sources.SourceError as e:
+        print(f"source: {e}")
+        return 1
+    print(f"{src['kind']}: {src['title']}\n{src['chars']} characters" +
+          (f", the first {len(src['text'])} used" if src["truncated"] else "") + f"\ncredit: {sources.credit(src)}\n")
+    print(src["text"] if a.full else src["text"][:1200] + ("\n..." if len(src["text"]) > 1200 else ""))
+    return 0
 
 
 def cmd_retake(a) -> int:
@@ -222,6 +392,18 @@ def cmd_retake(a) -> int:
     if a.no_build:
         return 0
     return cmd_build(argparse.Namespace(topic=a.topic, lang=[a.lang], lesson=[a.lesson], stage=None, force=False, dry_run=False))
+
+
+def cmd_scene(a) -> int:
+    """Scene board preview: one segment rendered alone (low quality, with its voice) into build/<lang>/board/."""
+    from core import build
+    try:
+        out = build.preview_segment(Path(a.topic), a.lesson, a.lang, a.segment)
+    except ValueError as e:
+        print(f"scene: {e}")
+        return 1
+    print(out)
+    return 0
 
 
 def cmd_health(a) -> int:
@@ -350,6 +532,9 @@ def cmd_thumbs(a) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vc", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--local", action="store_true",
+                    help="only models on this PC: the brain is LM Studio (Bionic) then Ollama, pictures use local "
+                         "ComfyUI (sets VC_LOCAL_ONLY=1 for every step)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build", help="build a topic")
     b.add_argument("topic")
@@ -358,13 +543,19 @@ def main(argv=None) -> int:
     b.add_argument("--stage", nargs="+", choices=build.STAGES)
     b.add_argument("--force", action="store_true")
     b.add_argument("--dry-run", action="store_true")
+    rs = sub.add_parser("resume", help="carry on a topic that stopped: write missing scripts, build only what is left")
+    rs.add_argument("topic")
+    rs.add_argument("--lang", nargs="+")
+    rs.add_argument("--lesson", nargs="+")
+    rs.add_argument("--dry-run", action="store_true")
     n = sub.add_parser("narrator", help="choose the channel narrator for a language")
     n.add_argument("--lang", required=True)
     n.add_argument("--candidates", type=int, default=5)
     n.add_argument("--text")
     n.add_argument("--pick", type=int)
     p = sub.add_parser("plan", help="split a topic into lessons (brain)")
-    p.add_argument("topic", help='the topic in words, e.g. "How vaccines train the immune system"')
+    p.add_argument("topic", nargs="?", help='the topic in words, e.g. "How vaccines train the immune system"')
+    p.add_argument("--from", dest="source", metavar="URL_OR_FILE", help="plan from an article: web address, PDF, .txt/.md")
     p.add_argument("--slug")
     p.add_argument("--lessons", type=int)
     p.add_argument("--audience")
@@ -379,6 +570,8 @@ def main(argv=None) -> int:
     nw = sub.add_parser("new", help="plan + write + build a topic in one go")
     nw.add_argument("topic", nargs="?", help="topic text; leave out with --next")
     nw.add_argument("--next", action="store_true", help="plan the best candidate from vc backlog")
+    nw.add_argument("--from", dest="source", metavar="URL_OR_FILE",
+                    help="make the topic from an article: a web address, a PDF, or a .txt/.md file (topic text optional)")
     nw.add_argument("--series", help="pillar id from config/series.json")
     nw.add_argument("--search-question", help="the search question this topic answers")
     nw.add_argument("--slug")
@@ -390,8 +583,35 @@ def main(argv=None) -> int:
     nw.add_argument("--preset", help="length preset id from formats.gui_duration_presets (short, hook, micro, long); "
                                      "the preset sets the length and drops platforms that can't take it")
     nw.add_argument("--guide", help="topic guide id from config/topic-guides (default: picked from the topic's words)")
+    nw.add_argument("--scene-style", choices=["2d", "2.5d", "3d"],
+                    help="the look of Blender scene beats that don't name one (default: 2d)")
     nw.add_argument("--review-script", action="store_true",
                     help="stop after writing: voice and render a lesson only once you approved its script in the GUI")
+    bl = sub.add_parser("blender", help="render a scene beat (JSON file) with Blender and make a preview video")
+    bl.add_argument("spec", help='a scene beat: {"type":"scene","style":"2d|2.5d|3d","items":[...]}')
+    bl.add_argument("--seconds", type=float, default=5.0)
+    bl.add_argument("--size", default="1080x1080", help="WxH in pixels (default 1080x1080)")
+    bl.add_argument("--out", help="folder for preview.mp4 and sheet.png (default: next to the frames)")
+    so = sub.add_parser("source", help="show what vc new --from would read from a web page, PDF or text file")
+    so.add_argument("ref", help="web address or file")
+    so.add_argument("--full", action="store_true", help="print all the text the brain would see")
+    scn = sub.add_parser("scene", help="preview one segment of a lesson alone (scene board), quick and low quality")
+    scn.add_argument("topic")
+    scn.add_argument("--lesson", required=True)
+    scn.add_argument("--lang", required=True)
+    scn.add_argument("--segment", required=True, help="segment id, e.g. s03")
+    im = sub.add_parser("image", help="draw a scene picture of an idea with the local ComfyUI image model")
+    im.add_argument("prompt", help="what the picture shows, in plain words")
+    im.add_argument("--engine", help="engine from engines.thumbnails.workflows (default: engines.images.engine)")
+    im.add_argument("--dry-run", action="store_true", help="show the engine, workflow, licence and values; draw nothing")
+    tr = sub.add_parser("trellis", help="image -> textured 3D model (GLB) with TRELLIS.2 on the local ComfyUI")
+    tr.add_argument("image")
+    tr.add_argument("--res", type=int, default=512, choices=[512, 1024, 1536],
+                    help="512 = least VRAM (8 GB cards); 1024/1536 add the upsample stage")
+    tr.add_argument("--texture", default="vertex", choices=["vertex", "baked"])
+    tr.add_argument("--seed", type=int, default=42)
+    tr.add_argument("--url", help="ComfyUI address (default: engines.thumbnails.comfyui_url)")
+    tr.add_argument("--dry-run", action="store_true", help="print the ComfyUI workflow, run nothing")
     gd = sub.add_parser("guides", help="list the topic guides (config/topic-guides), show one, or pick one for a topic")
     gd.add_argument("--show", metavar="ID")
     gd.add_argument("--pick", metavar="TOPIC")
@@ -441,14 +661,26 @@ def main(argv=None) -> int:
     co.add_argument("topic")
     co.add_argument("--lang", default="en")
     co.add_argument("--orientation", choices=["horizontal", "vertical"], default="horizontal")
+    sh = sub.add_parser("shorts", help="cut a long video into vertical Shorts (word captions, brand watermark)")
+    sh.add_argument("source", help="a video file, or a topic folder (its compiled long video, or --lesson's video)")
+    sh.add_argument("--lang", default="en", help="spoken language (auto = detect)")
+    sh.add_argument("--lesson", help="with a topic: cut this lesson's video instead of the long one")
+    sh.add_argument("--count", type=int, help="how many Shorts (default: shorts.count in the config)")
+    sh.add_argument("--mode", choices=["fit", "crop"], help="fit: whole frame over a blurred fill; crop: the centre")
+    sh.add_argument("--out", help="folder for the clips (default: next to the video, or the topic's out/shorts)")
+    sh.add_argument("--captions", choices=["auto", "on", "off"],
+                    help="word captions (auto: only when the source is horizontal; a vertical one has its own)")
+    sh.add_argument("--dry-run", action="store_true", help="transcribe and pick only; render nothing")
     ev = sub.add_parser("eval", help="write the golden lessons and score them (uses Claude; compare prompt changes)")
     ev.add_argument("--lang", nargs="+")
     ev.add_argument("--lesson", nargs="+", help="golden lesson ids, e.g. g01-octave")
     c = sub.add_parser("check", help="run the script rules on every lesson")
     c.add_argument("topic")
     a = ap.parse_args(argv)
+    if a.local:
+        os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "new": cmd_new, "guides": cmd_guides, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install}[a.cmd](a)
 
 

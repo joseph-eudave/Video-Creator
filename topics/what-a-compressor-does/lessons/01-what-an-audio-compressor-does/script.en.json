@@ -1,0 +1,984 @@
+{
+  "title": "What a Compressor Really Does",
+  "language": "en",
+  "objectives": [
+    "Explain that a compressor automatically turns down the loud parts of a signal, and that makeup gain can then raise the whole result."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "A compressor doesn't boost your quiet words.",
+      "on_screen": [
+        "Loud peaks turning down"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "hs = [0.25,1.0,0.2,0.35,0.95,0.3,0.15,0.9,0.4,0.2,1.0,0.3]\nbars = VGroup()\nfor i in range(12):\n    x = STAGE_W*(-0.38 + 0.07*i)\n    h = STAGE_H*0.35*hs[i]\n    bars.add(Line([x,-h,0],[x,h,0], color=ACC if hs[i] > 0.5 else INK, stroke_width=14))\nline = DashedLine([-STAGE_W*0.42,STAGE_H*0.17,0],[STAGE_W*0.42,STAGE_H*0.17,0], color=MUTED)\nresult = VGroup(bars, line)"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "It turns the loud ones down. Then you can raise everything.",
+      "on_screen": [
+        "Down first, then up"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Turn down loud parts",
+          "Raise the whole result"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Here is the problem. Some sounds jump out, while others almost disappear.",
+      "on_screen": [
+        "Uneven level"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "C4",
+            "E4",
+            "D4",
+            "G4",
+            "C4",
+            "E4"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "chain": [
+          {
+            "fx": "tremolo",
+            "rate": 0.9,
+            "depth": 0.85
+          }
+        ]
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "In a voice recording, one word towers and the next one hides.",
+      "on_screen": [
+        "Loud word, quiet word"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "This",
+          "HUGE",
+          "word",
+          "hides"
+        ],
+        "values": [
+          5,
+          10,
+          4,
+          2
+        ],
+        "colors": [
+          "blue",
+          "amber",
+          "blue",
+          "blue"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "You could ride a mixer fader, pulling down every time a word jumps.",
+      "on_screen": [
+        "Riding the fader"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:level-slider",
+        "label": "Manual level control"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "A compressor does that job automatically, reacting to the level of the signal.",
+      "on_screen": [
+        "Automatic level control"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Microphone",
+          "Compressor",
+          "Speaker"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "The difference between the loud and quiet parts is called dynamic range.",
+      "on_screen": [
+        "Dynamic range"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Wide range",
+          "text": "Big level jumps"
+        },
+        "right": {
+          "title": "Narrow range",
+          "text": "Steadier level"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "A compressor makes that range smaller. It does not shrink your file.",
+      "on_screen": [
+        "Not data compression"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Audio compression",
+          "text": "Controls level"
+        },
+        "right": {
+          "title": "Data compression",
+          "text": "Shrinks files, like MP3"
+        }
+      },
+      "duration_s": 5,
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "To act, it needs a set level, called the threshold.",
+      "on_screen": [
+        "Threshold"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "line = DashedLine([-STAGE_W*0.4,0,0],[STAGE_W*0.4,0,0], color=ACC, stroke_width=8)\nlabel = Text('Threshold', color=INK).scale(0.8).next_to(line, UP)\nresult = VGroup(line, label)"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "When the level rises above that line, the compressor starts turning it down.",
+      "on_screen": [
+        "Above: reduced"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "-20+14*exp(-((x-3)**2))+12*exp(-((x-7)**2))-8*exp(-((x-5)**2))",
+        "x": [
+          0,
+          10
+        ],
+        "label": "Level over time"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Below the line, the signal normally passes through without any reduction.",
+      "on_screen": [
+        "Below: unchanged"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Above threshold",
+          "text": "Turned down"
+        },
+        "right": {
+          "title": "Below threshold",
+          "text": "Left alone"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Watch the gain reduction meter. It shows how much level is being removed.",
+      "on_screen": [
+        "Gain reduction"
+      ],
+      "visual": {
+        "type": "meter"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "saw",
+          "freq": 110,
+          "dur": 3
+        },
+        "chain": [
+          {
+            "fx": "tremolo",
+            "rate": 1.5,
+            "depth": 0.8
+          },
+          {
+            "fx": "compressor",
+            "threshold_db": -24,
+            "ratio": 4
+          }
+        ],
+        "mode": "under"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "Ratio sets the strength. Hold a signal eight decibels over threshold, at four to one.",
+      "on_screen": [
+        "Going in"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 8,
+        "unit": "dB over",
+        "label": "Input, ratio 4:1"
+      },
+      "duration_s": 6,
+      "cite": "Sound On Sound, compression guides"
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "It comes out only two decibels over. Six decibels have been removed.",
+      "on_screen": [
+        "Coming out"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "In",
+          "Out"
+        ],
+        "values": [
+          8,
+          2
+        ],
+        "unit": " dB over",
+        "colors": [
+          "amber",
+          "green"
+        ]
+      },
+      "math": [
+        {
+          "claim": "eight decibels over at four to one comes out two over",
+          "expr": "8/4",
+          "value": 2,
+          "unit": "dB"
+        },
+        {
+          "claim": "six decibels are removed",
+          "expr": "8-8/4",
+          "value": 6,
+          "unit": "dB"
+        }
+      ],
+      "duration_s": 6
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "On a graph, input runs across and output runs up.",
+      "on_screen": [
+        "Input versus output"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "x",
+        "x": [
+          -40,
+          0
+        ],
+        "label": "No compression"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "At the threshold, the line bends. Extra input now produces less extra output.",
+      "on_screen": [
+        "The bend, ratio 4:1"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "(x-20-abs(x+20))/2+(x+20+abs(x+20))/8",
+        "x": [
+          -40,
+          0
+        ],
+        "label": "Ratio 4:1"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Raise the ratio, and everything above the bend gets flatter.",
+      "on_screen": [
+        "Ratio 10:1"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "(x-20-abs(x+20))/2+(x+20+abs(x+20))/20",
+        "x": [
+          -40,
+          0
+        ],
+        "label": "Ratio 10:1"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "A compressor also has timing.",
+      "on_screen": [
+        "Attack and release"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Attack",
+          "Release"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "Attack sets how quickly the turning down builds once the level crosses over.",
+      "on_screen": [
+        "Attack: clamping speed"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "6*(1-exp(-x*1.5))",
+        "x": [
+          0,
+          5
+        ],
+        "label": "Gain reduction building"
+      },
+      "duration_s": 5,
+      "cite": "FabFilter Pro-C help"
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "It is not a simple waiting period. Reduction begins and then grows.",
+      "on_screen": [
+        "A speed, not a pause"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Not this",
+          "text": "Wait, then clamp"
+        },
+        "right": {
+          "title": "This",
+          "text": "Clamp builds over time"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "A drum hit starts with a sharp spike, called a transient.",
+      "on_screen": [
+        "Transient"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:drum",
+        "label": "Sharp front"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "With a slow attack, more of that spike slips through.",
+      "on_screen": [
+        "Slow attack"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "noise",
+          "wave": "pink",
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.001,
+          "d": 0.25,
+          "s": 0.05,
+          "r": 0.2
+        },
+        "chain": [
+          {
+            "fx": "compressor",
+            "threshold_db": -30,
+            "ratio": 8,
+            "attack_ms": 80,
+            "release_ms": 150
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "With a fast attack, the compressor catches much more of it.",
+      "on_screen": [
+        "Fast attack"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "noise",
+          "wave": "pink",
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.001,
+          "d": 0.25,
+          "s": 0.05,
+          "r": 0.2
+        },
+        "chain": [
+          {
+            "fx": "compressor",
+            "threshold_db": -30,
+            "ratio": 8,
+            "attack_ms": 0.1,
+            "release_ms": 150
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Release sets how quickly the level recovers after the loud moment passes.",
+      "on_screen": [
+        "Release: recovery speed"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "6*exp(-x)",
+        "x": [
+          0,
+          5
+        ],
+        "label": "Gain reduction recovering"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "A slow release lets go gradually, so the gain returns gently.",
+      "on_screen": [
+        "Slow release"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "6*exp(-0.4*x)",
+        "x": [
+          0,
+          5
+        ],
+        "label": "Slow recovery"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "So a quiet sound right after a loud one may still be reduced.",
+      "on_screen": [
+        "Still recovering"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Loud hit",
+          "Quiet sound",
+          "Full recovery"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Some release settings make the level audibly swell. That is called pumping.",
+      "on_screen": [
+        "Pumping"
+      ],
+      "visual": {
+        "type": "meter"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "saw",
+          "freq": 110,
+          "dur": 4
+        },
+        "chain": [
+          {
+            "fx": "tremolo",
+            "rate": 2,
+            "depth": 0.95
+          },
+          {
+            "fx": "compressor",
+            "threshold_db": -35,
+            "ratio": 10,
+            "attack_ms": 1,
+            "release_ms": 200
+          }
+        ],
+        "mode": "under"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "So far, the compressor has only turned things down.",
+      "on_screen": [
+        "Only reduction so far"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 0,
+        "unit": "dB of boost",
+        "label": "From compression alone"
+      },
+      "duration_s": 4,
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "So the result often sounds quieter than what you started with.",
+      "on_screen": [
+        "Peaks lower"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Before",
+          "Compressed"
+        ],
+        "values": [
+          10,
+          6
+        ],
+        "colors": [
+          "blue",
+          "green"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "That is where makeup gain comes in. It raises the whole compressed signal.",
+      "on_screen": [
+        "Makeup gain"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Input",
+          "Compressor",
+          "Makeup gain",
+          "Output"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "With the peaks under control, you have room to lift everything.",
+      "on_screen": [
+        "Room above the peaks"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "hs = [0.35,0.75,0.3,0.5,0.72,0.42,0.25,0.7,0.55,0.3,0.75,0.42]\nbars = VGroup()\nfor i in range(12):\n    x = STAGE_W*(-0.38 + 0.07*i)\n    h = STAGE_H*0.42*hs[i]\n    bars.add(Line([x,-h,0],[x,h,0], color=ACC, stroke_width=14))\nresult = bars"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "Now the quiet words come up, and the loud ones stay in check.",
+      "on_screen": [
+        "Easier to hear"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "This",
+          "HUGE",
+          "word",
+          "hides"
+        ],
+        "values": [
+          8,
+          10,
+          7,
+          5
+        ],
+        "colors": [
+          "green",
+          "amber",
+          "green",
+          "green"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "That is why compressed sound can feel louder, even with similar peaks.",
+      "on_screen": [
+        "Similar peaks, higher average"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Before",
+          "text": "Peaks high, average low"
+        },
+        "right": {
+          "title": "After makeup",
+          "text": "Peaks similar, average higher"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "But makeup gain cannot tell your voice apart from the room around it.",
+      "on_screen": [
+        "Everything rises"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:studio-microphone",
+          "mdi:plus",
+          "mdi:fan"
+        ],
+        "labels": [
+          "Voice",
+          "",
+          "Room noise"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "Hiss, hum and fan noise get raised along with the signal.",
+      "on_screen": [
+        "Noise floor rises"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "noise",
+          "wave": "pink",
+          "dur": 3
+        },
+        "chain": [
+          {
+            "fx": "gain",
+            "db": [
+              -24,
+              -12
+            ]
+          }
+        ],
+        "mode": "under"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "So listen to the gaps between words while you set it.",
+      "on_screen": [
+        "Check the pauses"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:ear",
+        "label": "Listen to the gaps"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "More compression is not always better. Heavy settings can flatten a performance.",
+      "on_screen": [
+        "Heavy compression"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "bars = VGroup()\nfor i in range(30):\n    x = STAGE_W*(-0.4 + 0.027*i)\n    h = STAGE_H*(0.3 + 0.02*np.sin(2.3*i))\n    bars.add(Line([x,-h,0],[x,h,0], color=ACC, stroke_width=12))\nresult = bars"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "Add a fast attack, and drums can lose their punch.",
+      "on_screen": [
+        "Punch fades"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "noise",
+          "wave": "pink",
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.001,
+          "d": 0.3,
+          "s": 0.05,
+          "r": 0.2
+        },
+        "chain": [
+          {
+            "fx": "compressor",
+            "threshold_db": -40,
+            "ratio": 20,
+            "attack_ms": 0.1,
+            "release_ms": 80
+          }
+        ],
+        "compare": "dry_then_wet"
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "Louder playback tends to sound better, even when nothing else has improved.",
+      "on_screen": [
+        "Loudness bias"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:speaker-low-volume",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:speaker-high-volume"
+        ],
+        "labels": [
+          "Quieter",
+          "",
+          "Seems better"
+        ]
+      },
+      "duration_s": 5,
+      "cite": "iZotope loudness guides"
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "So match the loudness of before and after, then switch between them.",
+      "on_screen": [
+        "Level match"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Before",
+          "text": "Same loudness"
+        },
+        "right": {
+          "title": "After",
+          "text": "Same loudness"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s43",
+      "kind": "teach",
+      "narration": "Listen for steadiness, punch and noise, not just volume.",
+      "on_screen": [
+        "What to listen for"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Steadiness",
+          "Punch",
+          "Noise"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s44",
+      "kind": "teach",
+      "narration": "The threshold decides where it acts, and the ratio decides how strongly.",
+      "on_screen": [
+        "Where and how much"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Threshold",
+          "text": "Where it acts"
+        },
+        "right": {
+          "title": "Ratio",
+          "text": "How strongly"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s45",
+      "kind": "teach",
+      "narration": "Attack and release decide how quickly it clamps down and lets go.",
+      "on_screen": [
+        "How fast"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Attack",
+          "text": "Clamping down"
+        },
+        "right": {
+          "title": "Release",
+          "text": "Letting go"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s46",
+      "kind": "recap",
+      "narration": "A compressor turns the loud parts down. You choose how far to turn everything up.",
+      "on_screen": [
+        "The takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Loud parts down, then everything up",
+        "sub": "Compression, then makeup gain"
+      },
+      "duration_s": 6
+    }
+  ],
+  "ui": {
+    "title": "What Compressors Really Do"
+  },
+  "packaging": {
+    "title": "What Does an Audio Compressor Actually Do?",
+    "description": "Learn how a compressor turns down loud parts and how makeup gain then raises the whole result. See and hear what threshold, ratio, attack and release change.",
+    "hashtags": [
+      "#audiocompression",
+      "#mixingtips",
+      "#homestudio"
+    ],
+    "thumbnail_text": "Louder by Turning Down?",
+    "thumbnail_prompt": "A studio microphone beside a mixer fader being pulled down, a glowing uneven sound wave behind them, mint accent light"
+  },
+  "sources": [
+    "https://www.soundonsound.com/techniques/compression-made-easy",
+    "https://www.fabfilter.com/help/pro-c/using/overview",
+    "https://en.wikipedia.org/wiki/Dynamic_range_compression"
+  ],
+  "hooks": [
+    "A compressor doesn't boost your quiet words.",
+    "Compression starts by turning your sound down.",
+    "Think compressors make sound louder? Not directly."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

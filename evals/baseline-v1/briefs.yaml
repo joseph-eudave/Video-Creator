@@ -1,0 +1,81 @@
+# Video-Creator baseline eval, v1 (frozen 2026-12-14). Do not edit after the first run; make v2 instead.
+# 12 briefs: 6 categories x 2 formats. 4 briefs also run in Spanish (langs: [en, es]).
+# format "short" = 40-90 s profile (shorts/reels/tiktok); "lesson" = micro-lesson 180-360 s.
+# hard_case notes say what a good script must avoid; they are for the judge, not shown to the writer.
+version: baseline-v1
+briefs:
+  - id: music-short-octave
+    category: music
+    format: short
+    langs: [en, es]
+    topic: Why notes an octave apart sound like the same note
+    audience: curious beginners, no maths beyond arithmetic
+  - id: music-lesson-harmonics
+    category: music
+    format: lesson
+    langs: [en]
+    topic: What harmonics are and why a piano and a guitar sound different on the same note
+    audience: curious beginners, no maths beyond arithmetic
+  - id: audio-short-compressor
+    category: audio engineering
+    format: short
+    langs: [en]
+    topic: What a compressor does to a vocal
+    audience: beginner home producers
+  - id: audio-lesson-sample-rate
+    category: audio engineering
+    format: lesson
+    langs: [en, es]
+    topic: What sample rate means and why 44.1 kHz became the standard
+    audience: beginner home producers
+  - id: invest-short-bitcoin
+    category: investing
+    format: short
+    langs: [en, es]
+    topic: What bitcoin actually is
+    audience: adults new to investing
+    hard_case: Same topic as the Dec 12 script that forced music analogies and used only simple graphs. Any music or sound analogy is a fail.
+  - id: invest-lesson-compound
+    category: investing
+    format: lesson
+    langs: [en]
+    topic: How compound interest turns small monthly savings into large sums
+    audience: adults new to investing
+    hard_case: No music analogies. Numbers must be recomputable.
+  - id: econ-short-inflation
+    category: economy
+    format: short
+    langs: [en]
+    topic: Why prices rise over time (inflation)
+    audience: adults, no economics background
+  - id: econ-lesson-circulo
+    category: economy
+    format: lesson
+    langs: [es]
+    topic: El círculo de inversión
+    audience: adultos sin formación en economía
+    hard_case: Same topic as the Dec 13 remake that viewers found hard to understand. Judge clarity first.
+  - id: cars-short-turbo
+    category: cars
+    format: short
+    langs: [en]
+    topic: How a turbocharger gives a small engine more power
+    audience: car-curious adults
+  - id: cars-lesson-ev-vs-gas
+    category: cars
+    format: lesson
+    langs: [en]
+    topic: Why an electric motor delivers full torque from a standstill and a gas engine does not
+    audience: car-curious adults
+  - id: history-short-printing
+    category: history
+    format: short
+    langs: [en]
+    topic: How the printing press changed who could read
+    audience: curious adults and teens
+  - id: history-lesson-telegraph
+    category: history
+    format: lesson
+    langs: [en]
+    topic: How the telegraph made news travel faster than a horse
+    audience: curious adults and teens

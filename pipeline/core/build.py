@@ -28,13 +28,13 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, cache, config, encode, publish_state
+from . import audio, brand, cache, config, encode, publish_state
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
 import licence as licence_gate  # noqa: E402
 
-STAGES = ["voice", "demo", "pace", "timing", "music", "sfx", "visuals", "assemble", "landscape", "edit", "deliver", "qa",
+STAGES = ["voice", "clean", "demo", "pace", "timing", "music", "sfx", "visuals", "assemble", "landscape", "edit", "deliver", "qa",
           "licence", "package"]
 
 DRAMA3_SOURCE = "https://huggingface.co/Jmica/Drama-3-GGUF/blob/main/LICENSE"
@@ -51,7 +51,11 @@ class Lesson:
         return self.dir / f"script.{lang}.json"
 
     def script(self, lang: str) -> dict:
-        return json.loads(self.script_file(lang).read_text(encoding="utf-8-sig"))
+        f = self.script_file(lang)
+        if not f.exists():
+            raise FileNotFoundError(f"no {lang} script yet ({f.name}): writing it failed or never ran; "
+                                    "Resume (vc resume) writes the missing scripts and keeps everything already made")
+        return json.loads(f.read_text(encoding="utf-8-sig"))
 
     def voice_dir(self, lang: str) -> Path:
         return self.dir / "voice" / lang
@@ -89,6 +93,28 @@ def load_topic(topic_dir: Path) -> tuple[dict, list[Lesson]]:
 def _seg_wavs(L: Lesson, lang: str) -> list[Path]:
     """Raw voice takes, as the engine made them."""
     return [L.voice_dir(lang) / f"{s['id']}.wav" for s in L.script(lang)["segments"]]
+
+
+def voice_clean_cfg(cfg: dict) -> dict:
+    """audio.voice_clean with defaults: off, Resemble Enhance's denoiser, full strength, on the CPU."""
+    c = cfg.get("audio", {}).get("voice_clean", {}) or {}
+    dev = c.get("device", "cpu")
+    try:
+        strength = max(0.0, min(1.0, float(c.get("strength", 1.0))))
+    except (TypeError, ValueError):
+        strength = 1.0
+    return {"enabled": bool(c.get("enabled", False)), "engine": c.get("engine", "resemble-denoise"),
+            "strength": round(strength, 2), "device": dev if dev in ("cpu", "cuda") else "cpu"}
+
+
+def _clean_wavs(L: Lesson, lang: str) -> list[Path]:
+    """Takes after voice cleanup (build/<lang>/voice-clean); the raw takes stay as the engine made them."""
+    return [L.build_dir(lang) / "voice-clean" / f"{s['id']}.wav" for s in L.script(lang)["segments"]]
+
+
+def _voice_takes(ctx, L: Lesson, lang: str) -> list[Path]:
+    """What pacing reads: the cleaned takes when audio.voice_clean is on, else the raw ones."""
+    return _clean_wavs(L, lang) if voice_clean_cfg(ctx.cfg)["enabled"] else _seg_wavs(L, lang)
 
 
 def _paced_dir(L: Lesson, lang: str) -> Path:
@@ -398,6 +424,57 @@ class Voice(Stage):
         return cmd
 
 
+class Clean(Stage):
+    """Voice cleanup (audio.voice_clean, GUI Settings): Resemble Enhance's denoiser alone takes the fizzy high
+    hiss off each TTS take (tested 2026-12-14 on Drama 3 lines: the most hiss removed without dulling the
+    voice; the full enhancer re-synthesises the voice and was not used). strength blends cleaned and original.
+    Runs in its own venv (pipeline/engines/voice_clean.py); CPU by default so it never waits for the GPU.
+    The raw takes are kept; pacing reads build/<lang>/voice-clean. Off: nothing runs and nothing changes."""
+    name = "clean"
+
+    def plan(self, ctx, L, lang):
+        c = voice_clean_cfg(ctx.cfg)
+        if not c["enabled"]:
+            return {"enabled": False}, [], []
+        return c, _seg_wavs(L, lang), _clean_wavs(L, lang)
+
+    def run(self, ctx, L, lang, log):
+        c = voice_clean_cfg(ctx.cfg)
+        if not c["enabled"]:
+            return {"enabled": False}
+        cmd, status = voice_clean_command(ctx.cfg, c, _seg_wavs(L, lang), _clean_wavs(L, lang),
+                                          L.build_dir(lang) / "logs" / "clean-status.json")
+        status.parent.mkdir(parents=True, exist_ok=True)
+        status.unlink(missing_ok=True)
+        if c["device"] == "cuda":
+            with gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log):
+                _stream(cmd, log)
+        else:
+            _stream(cmd, log)
+        st = _read_json(status)
+        if not st.get("ok"):
+            raise RuntimeError(f"voice cleanup: {st.get('message') or 'the cleaner wrote no status file'}")
+        log(f"voice cleanup: {len(st.get('files', []))} takes, strength {c['strength']}, {c['device']}, "
+            f"{st.get('seconds', 0)} s")
+        return {"engine": c["engine"], "strength": c["strength"], "device": c["device"], "seconds": st.get("seconds")}
+
+
+def voice_clean_command(cfg: dict, c: dict, srcs: list[Path], dsts: list[Path], status: Path) -> tuple[list[str], Path]:
+    """The cleaner's command line: its own venv's python (audio.voice_clean.python, set per PC)."""
+    if c["engine"] != "resemble-denoise":
+        raise RuntimeError(f"unknown voice cleanup engine '{c['engine']}' (resemble-denoise)")
+    raw = (cfg.get("audio", {}).get("voice_clean", {}) or {}).get("python")
+    py = config.local(raw) if raw else None
+    if not (py and Path(py).exists()):
+        raise RuntimeError(f"voice cleanup python not found at {py}: set audio.voice_clean.python in "
+                           "pipeline.local.json (see pipeline/engines/voice_clean.py), or turn cleanup off in Settings")
+    cmd = [str(py), str(config.ROOT / "pipeline" / "engines" / "voice_clean.py"), "--status", str(status),
+           "--strength", str(c["strength"]), "--device", c["device"]]
+    for a, b in zip(srcs, dsts):
+        cmd += ["--pair", str(a), str(b)]
+    return cmd, status
+
+
 def _demo_dir(L: Lesson, lang: str) -> Path:
     return L.build_dir(lang) / "demo"
 
@@ -450,6 +527,9 @@ class Demo(Stage):
             subprocess.run([uv, "pip", "install", "--python", sys.executable, "pedalboard"], check=True)
         sys.path.insert(0, str(config.ROOT / "pipeline"))
         from sound import recipe as rcp
+        if any((s["demo"].get("source") or {}).get("type") == "synth" for s in segs):
+            n = rcp.prerender_synths([s["demo"] for s in segs], log=log)   # one Surge XT process for the lesson
+            log(f"synth: {n} demo(s) played on Surge XT")
         info = {}
         for s in segs:
             m = rcp.render_to(s["demo"], _demo_dir(L, lang) / f"{s['id']}.wav", config.ROOT)
@@ -459,8 +539,9 @@ class Demo(Stage):
 
 
 class Music(Stage):
-    """Background bed sized to the lesson: ACE-Step 1.5 on the GPU (engines.music), falling back to the
-    procedural pad (pipeline/sound/pad.py) when ACE-Step is missing or fails. mood 'none' = no music."""
+    """Background bed sized to the lesson, on the GPU (engines.music.default): ACE Music V1 Flash
+    ("ace-music-flash", replaced ACE-Step 1.5 on 2026-12-14) or ACE-Step 1.5, falling back to the procedural
+    pad (pipeline/sound/pad.py) when the model is missing or fails. mood 'none' = no music."""
     name, gpu = "music", True
 
     def _mood(self, ctx, L):
@@ -481,7 +562,12 @@ class Music(Stage):
             return {"music": "none"}
         total = json.loads((L.build_dir(lang) / "timing.json").read_text(encoding="utf-8"))["total_s"]
         sys.path.insert(0, str(config.ROOT / "pipeline"))
-        if params["engine"].startswith("ace-step"):
+        if params["engine"] == "ace-music-flash":
+            try:
+                return self._acemusic(ctx, params, total + 1.0, outs[0], log)
+            except Exception as e:                                  # noqa: BLE001
+                log(f"ACE Music failed, using the procedural pad: {str(e).splitlines()[0][:200]}")
+        elif params["engine"].startswith("ace-step"):
             try:
                 return self._acestep(ctx, params, total + 1.0, outs[0], log)
             except Exception as e:                                  # noqa: BLE001
@@ -491,6 +577,19 @@ class Music(Stage):
                              params["seed"] % 1000)
         log(f"music: pad, {params['mood']}, {meta['seconds']}s")
         return meta
+
+    def _acemusic(self, ctx, params, seconds, out, log):
+        a = ctx.cfg["engines"]["music"].get("ace-music-flash", {})
+        cmd, env, runs = acemusic_command(a, params, seconds, out)
+        shutil.rmtree(runs, ignore_errors=True)
+        _stream(cmd, log, cwd=config.local(a.get("root", "{projects}/ACE-Music-V1-Flash")), env=env)
+        made = sorted(runs.glob("*/music.wav"), key=lambda f: f.stat().st_mtime)
+        if not made:
+            raise RuntimeError(f"ACE Music wrote no music.wav under {runs}")
+        subprocess.run(fit_bed_command(ctx.ffmpeg(), made[-1], out, seconds), check=True, capture_output=True)
+        shutil.rmtree(runs, ignore_errors=True)
+        log(f"music: ACE Music V1 Flash, {params['mood']}, {seconds:.0f}s")
+        return {"engine": "ace-music-flash", "mood": params["mood"], "seconds": seconds}
 
     def _acestep(self, ctx, params, seconds, out, log):
         a = ctx.cfg["engines"]["music"].get("ace-step-1.5", {})
@@ -506,6 +605,51 @@ class Music(Stage):
         _stream(cmd, log, cwd=root)
         log(f"music: ACE-Step, {params['mood']}, {seconds:.0f}s")
         return {"engine": "ace-step-1.5", "mood": params["mood"], "seconds": seconds}
+
+
+def music_licence(engine: str) -> dict:
+    """Licence record fields for the music bed by the engine that made it."""
+    if engine == "ace-music-flash":                      # checked 2026-12-14 (huggingface.co/ACE-Music/ACE-Music-V1-Flash LICENSE)
+        return {"licence": "ace-music-v1-flash-community", "source_url": "https://huggingface.co/ACE-Music/ACE-Music-V1-Flash",
+                "note": "commercial use allowed while yearly revenue stays under US$500k (then a separate licence); "
+                        "Outputs need no credit; no training other models on Outputs"}
+    if engine.startswith("ace-step"):
+        return {"licence": "MIT", "source_url": "https://github.com/ace-step/ACE-Step-1.5"}
+    return {"licence": "own-synthesis", "source_url": "pipeline/sound/pad.py"}
+
+
+def fit_bed_command(ffmpeg: str, src: Path, dst: Path, seconds: float) -> list[str]:
+    """A generated song cut (or looped, if it came out short) to the lesson's length, with a 2 s fade out."""
+    fade = max(0.0, seconds - 2.0)
+    return [ffmpeg, "-y", "-v", "error", "-stream_loop", "-1", "-i", str(src), "-t", f"{seconds:.2f}",
+            "-af", f"afade=t=out:st={fade:.2f}:d=2", "-ar", "48000", "-ac", "2", str(dst)]
+
+
+def acemusic_command(a: dict, params: dict, seconds: float, out: Path) -> tuple[list[str], dict, Path]:
+    """ACE Music V1 Flash as one instrumental (no lyrics) from its own venv: python -m acemusic.generate.
+    An 8 GB RTX 30 card takes the INT4 language model (no FP8 on Ampere) with ACEMUSIC_LOW_VRAM and
+    ACEMUSIC_SPLIT_VOCAB (the repo's measured 8 GB setting); a.env overrides any of these per PC."""
+    root = config.local(a.get("root", "{projects}/ACE-Music-V1-Flash"))
+    py = config.local(a["python"]) if a.get("python") else (root / ".venv" / "Scripts" / "python.exe" if config.IS_WINDOWS
+                                                            else root / ".venv" / "bin" / "python")
+    models = config.local(a.get("models", "{projects}/ACE-Music-V1-Flash/models"))
+    if not (py and Path(py).exists()):
+        raise RuntimeError(f"ACE Music python not found at {py} (see engines.music.ace-music-flash._doc)")
+    if not (models / "dit").is_dir():
+        raise RuntimeError(f"ACE Music models not found in {models}")
+    caption = a.get("captions", {}).get(params["mood"], f"{params['mood']} instrumental background music, "
+                                        "soft, unobtrusive, no vocals, for an educational video")
+    runs = out.parent / "acemusic-runs"
+    cmd = [str(py), "-m", "acemusic.generate", "--models", str(models), "--caption", caption,
+           "--duration", f"{min(seconds, 600.0):.1f}", "--seed", str(params["seed"] % 100000), "--out", str(runs),
+           "--quiet"]
+    lm = a.get("lm", "lm-int4")
+    if lm:
+        cmd += ["--target", str(models / lm)]
+    cmd += [str(x) for x in a.get("args", [])]
+    env = {**os.environ, "ACEMUSIC_LOW_VRAM": "1", "ACEMUSIC_SPLIT_VOCAB": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0",
+           "PYTHONUTF8": "1", **{k: str(v) for k, v in (a.get("env") or {}).items() if not k.startswith("_")}}
+    return cmd, env, runs
 
 
 class Sfx(Stage):
@@ -657,12 +801,12 @@ class Pace(Stage):
     def plan(self, ctx, L, lang):
         params = self._cfg(ctx, lang)
         params["words"] = [len(s["narration"].split()) for s in L.script(lang)["segments"]]
-        return params, _seg_wavs(L, lang), _paced_wavs(L, lang)
+        return params, _voice_takes(ctx, L, lang), _paced_wavs(L, lang)
 
     def run(self, ctx, L, lang, log):
         p = self._cfg(ctx, lang)
         ff = ctx.ffmpeg()
-        srcs, dsts = _seg_wavs(L, lang), _paced_wavs(L, lang)
+        srcs, dsts = _voice_takes(ctx, L, lang), _paced_wavs(L, lang)
         if not p["enabled"]:
             for a, b in zip(srcs, dsts):
                 b.parent.mkdir(parents=True, exist_ok=True)
@@ -728,6 +872,9 @@ class Visuals(Stage):
                   "variation": L.spec.get("variation", {}), "captions": _burn_captions(ctx, orient)}
         if params["captions"]:
             params["burned_captions"] = _burned_cues(ctx)
+        look = brand.scene_look(brand.load())
+        if look:                                      # only then, so videos made before the brand kit stay cached
+            params["brand"] = look
         if _renderer(ctx) != "cairo":                 # only then, so Cairo renders made before the toggle stay cached
             params["renderer"] = _renderer(ctx)
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
@@ -748,10 +895,13 @@ class Visuals(Stage):
         shutil.copy2(found, b / "render.mp4")
         return {"render": str(found)}
 
-    def render(self, ctx, L, lang, log, orientation: str, media: Path, name: str) -> Path:
-        """Render the lesson scene in one orientation; returns the mp4 Manim wrote."""
+    def render(self, ctx, L, lang, log, orientation: str, media: Path, name: str, only: str | None = None,
+               quality: str = "h", assets: Path | None = None) -> Path:
+        """Render the lesson scene in one orientation; returns the mp4 Manim wrote.
+        only: one segment id (scene board preview), quality: Manim's l/m/h, assets: the manifest to use."""
         f, cls, _ = self._spec(L)
         b = L.build_dir(lang)
+        assets = assets or b / "assets.json"
         # equations: one shared LaTeX->SVG cache, so a formula rendered once never needs LaTeX again
         tex_dir = config.ROOT / "library" / "tex-cache"
         tex_dir.mkdir(parents=True, exist_ok=True)
@@ -762,13 +912,18 @@ class Visuals(Stage):
         if no_latex:
             log(f"note: {', '.join(no_latex)} not found; equations must already be in library/tex-cache")
         env = dict(os.environ, VC_LANG=lang, VC_SCRIPT=str(L.script_file(lang)),
-                   VC_TIMING=str(b / "timing.json"), PYTHONIOENCODING="utf-8",
+                   VC_TIMING=str(b / "timing.json") if (b / "timing.json").exists() else "", PYTHONIOENCODING="utf-8",
                    VC_ORIENTATION=orientation, VC_VARIATION=json.dumps(L.spec.get("variation", {})),
                    VC_DEMO_DIR=str(_demo_dir(L, lang)), VC_CAPTIONS="1" if _burn_captions(ctx, orientation) else "0",
-                   VC_ASSETS=str(b / "assets.json") if (b / "assets.json").exists() else "",
+                   VC_ASSETS=str(assets) if assets.exists() else "", VC_ONLY=only or "",
                    VC_OVERLAYS=str(b / f"overlays-{name}.json"),
-                   VC_CAPTION_CHARS=str(_burned_cues(ctx)["max_chars"]), VC_CAPTION_LINES=str(_burned_cues(ctx)["max_lines"]))
-        cmd = [config.render_python(ctx.cfg), "-m", "manim", "-qh", "--fps", str(_fps(ctx, L, lang)),
+                   VC_CAPTION_CHARS=str(_burned_cues(ctx)["max_chars"]), VC_CAPTION_LINES=str(_burned_cues(ctx)["max_lines"]),
+                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"])
+        words = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orientation) else None
+        env["VC_WORDS"] = str(words) if words else ""
+        look = brand.scene_look(brand.load())
+        env["VC_BRAND"] = json.dumps(look) if look else ""
+        cmd = [config.render_python(ctx.cfg), "-m", "manim", f"-q{quality}", "--fps", str(_fps(ctx, L, lang)),
                str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
                "--config_file", str(cfg_file)]
         if _renderer(ctx) == "opengl":
@@ -783,7 +938,7 @@ class Visuals(Stage):
         found = sorted(media.rglob(f"{name}.mp4"), key=lambda p: p.stat().st_mtime)
         if not found:
             raise RuntimeError(f"manim wrote no {name}.mp4 under {media}")
-        clips = _read_json(b / "assets.json").get("overlays") or {}
+        clips = _read_json(assets).get("overlays") or {}
         if clips:
             from visuals import overlays
             return overlays.composite(ctx.ffmpeg(), found[-1], b / f"overlays-{name}.json", clips,
@@ -793,13 +948,33 @@ class Visuals(Stage):
 
 
 VISUAL_TOOLS = [config.ROOT / "pipeline" / "visuals" / n for n in ("assets.py", "overlays.py", "raster_icons.py")] + \
-    [config.ROOT / "pipeline" / "engines" / n for n in ("blender_shot.py", "blender_turntable.py", "effectcraft_title.py")]
+    [config.ROOT / "pipeline" / "engines" / n for n in ("blender_shot.py", "blender_turntable.py", "effectcraft_title.py",
+                                                                   "blender_spec.py", "blender_scene.py", "notation.py",
+                                                                   "comfy_images.py", "assembly_spec.py",
+                                                                   "blender_assembly.py")]
 ACCENT_HEX = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B"}      # same as visuals/lesson_scene.py
 STAGE_BG = "#0F1726"                                                          # lesson_scene.BG: icons are flattened on it
+SCENE_PX = 960                                                                # Blender scene beats: square clips
+ASSEMBLY_PX = (864, 1152)                                                     # 3D assembly beats: a tall 3:4 clip
 
 
-def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log) -> dict:
-    """Pictures for icon, icons, image, object and title beats and the anchor, before Manim runs:
+def assembly_style(ctx: Ctx) -> str | None:
+    """The topic guide's "3D style:" line (toon or flat); None lets the beat's own style or toon stand."""
+    from brain import topic_guides, writer
+    try:
+        return topic_guides.assembly_style(topic_guides.load(writer.guide_id(ctx.topic)))
+    except Exception:                                               # noqa: BLE001 - a guide problem keeps the default
+        return None
+
+
+def word_starts(L: Lesson, lang: str) -> dict:
+    """Word start times per take from build/<lang>/words.json (made for word-by-word captions), if any."""
+    w = _read_json(L.build_dir(lang) / "words.json").get("words") or {}
+    return {sid: [float(a) for a, _ in v] for sid, v in w.items()}
+
+
+def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None) -> dict:
+    """Pictures for icon, icons, image, illustration, object and title beats and the anchor, before Manim runs:
     icons and photos (visuals/assets.py), icons as PNGs (visuals/raster_icons.py, Cairo), Blender turntables
     and EffectCraft titles as transparent frame sequences. The scene reads the manifest (VC_ASSETS); whatever is
     missing falls back to text. Never fails the stage: a picture problem is logged and skipped."""
@@ -807,6 +982,8 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log) -> dict:
     from visuals import assets
     lib = config.ROOT / "library"
     sc = L.script(lang)
+    if only:                                                        # a scene board preview: that segment's pictures
+        sc = {**sc, "segments": [x for x in sc.get("segments", []) if x.get("id") == only]}
     try:
         man = assets.prepare(sc, lib, log=log)
     except Exception as e:                                          # noqa: BLE001
@@ -829,10 +1006,24 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log) -> dict:
             log((r.stdout or r.stderr).strip().splitlines()[-1] if (r.stdout or r.stderr).strip() else "icons: no output")
         except (subprocess.SubprocessError, OSError) as e:
             log(f"icons: rasterising failed ({e})")
+    man["illustrations"] = {}
+    from engines import comfy_images
+    for prompt in comfy_images.wanted(sc):
+        try:
+            got = comfy_images.generate(ctx.cfg, prompt, lib, lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log),
+                                        log)
+        except Exception as e:                                      # noqa: BLE001 - the beat shows its label instead
+            log(f"images: {prompt[:40]!r} skipped ({e})")
+            got = None
+        if got:
+            man["illustrations"][prompt] = {"path": got["path"], "credit": ""}
+            man["records"].append(got["record"])
     man["overlays"] = {}
     tpath = L.build_dir(lang) / "timing.json"
     fit_s = {s["id"]: float(s["fit_s"]) for s in _read_json(tpath).get("segments", [])} if tpath.exists() else {}
-    from engines import blender_shot, effectcraft_title
+    from engines import assembly_spec, blender_shot, blender_spec, effectcraft_title, notation
+    timing = _read_json(tpath) if tpath.exists() else {}
+    starts = word_starts(L, lang)
     for seg in sc.get("segments", []):
         b, sid = seg.get("visual") or {}, seg.get("id")
         clip = None
@@ -844,6 +1035,20 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log) -> dict:
                 icon = man["icons"].get(str(b.get("icon") or ""), {}).get("svg")
                 clip = blender_shot.render(ctx.cfg, b, lib, icon, assets.http_get,
                                            lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
+            elif b.get("type") == "scene":
+                # the box opens after the previous beat fades out (~0.4 s): end the scene before the segment does
+                clip = blender_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - 0.5), SCENE_PX, SCENE_PX, lib,
+                                           assets.http_get,
+                                           lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
+            elif b.get("type") == "assembly":
+                # moves land on their words: the clip opens ~0.5 s into the segment, the take after the lead-in
+                clip = assembly_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - 0.5), *ASSEMBLY_PX, lib,
+                                            narration=seg.get("narration", ""), starts=starts.get(sid),
+                                            offset=0.5 - float(timing.get("lead_in_s", 0.15)),
+                                            style=assembly_style(ctx), get=assets.http_get,
+                                            lock=lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log=log)
+            elif b.get("type") == "score":
+                clip = notation.render(ctx.cfg, b, lib, log)
         except Exception as e:                                      # noqa: BLE001 - the beat falls back to Manim
             log(f"{sid}: {b.get('type')} clip skipped ({e})")
         if clip:
@@ -881,7 +1086,36 @@ def _wants_horizontal(ctx: Ctx) -> bool:
 def _burned_cues(ctx: Ctx) -> dict:
     """Size of the captions drawn into the picture: a few words at a time (captions.burned in the config)."""
     b = ctx.cfg.get("captions", {}).get("burned", {})
-    return {"max_chars": int(b.get("max_chars", 26)), "max_lines": int(b.get("max_lines", 1))}
+    style = b.get("style", "phrase")
+    return {"max_chars": int(b.get("max_chars", 26)), "max_lines": int(b.get("max_lines", 1)),
+            "style": style if style in CAPTION_STYLES else "phrase"}
+
+
+CAPTION_STYLES = ("phrase", "words")        # captions.burned.style: whole cue, or the word being said lit up
+
+
+def scene_words(ctx: Ctx, L: Lesson, lang: str, log=print) -> Path | None:
+    """Word start/end times of each take for word-by-word burned captions (build/<lang>/words.json), from the
+    narrator's own takes (faster-whisper, captions.word_timing "asr"). Reused while the takes are unchanged;
+    None when the style is "phrase" or no word timing is available (the scene then times words by length)."""
+    if _burned_cues(ctx)["style"] != "words":
+        return None
+    out = L.build_dir(lang) / "words.json"
+    wavs = {s["id"]: w for s, w in zip(L.script(lang)["segments"], _paced_wavs(L, lang)) if w.exists()}
+    stamp = {sid: [w.stat().st_size, w.stat().st_mtime_ns] for sid, w in wavs.items()}
+    old = _read_json(out)
+    if old.get("stamp") == stamp and old.get("words"):
+        return out
+    if ctx.cfg.get("captions", {}).get("word_timing", "asr") != "asr":
+        return None
+    from . import captions
+    words = {sid: captions.words_for(w, lang) for sid, w in wavs.items()}
+    words = {sid: [[round(a, 3), round(b, 3)] for a, b in v] for sid, v in words.items() if v}
+    if not words:
+        log("captions: word-by-word timed by text length (install faster-whisper for the narrator's own timing)")
+        return None
+    out.write_text(json.dumps({"stamp": stamp, "words": words}), encoding="utf-8")
+    return out
 
 
 def _burn_captions(ctx: Ctx, orientation: str) -> bool:
@@ -939,6 +1173,9 @@ class Landscape(Stage):
         params = {"enabled": True, "fps": _fps(ctx, L, lang), "variation": L.spec.get("variation", {}),
                   "captions": _burn_captions(ctx, "horizontal"),
                   "manim": ctx.cfg["engines"]["visuals"]["manim"].get("version")}
+        look = brand.scene_look(brand.load())
+        if look:
+            params["brand"] = look
         if _renderer(ctx) != "cairo":
             params["renderer"] = _renderer(ctx)
         return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \
@@ -1017,6 +1254,9 @@ class Deliver(Stage):
     def plan(self, ctx, L, lang):
         profs = config.profiles(ctx.cfg, ctx.topic.get("profiles"))
         params = {"profiles": profs}
+        finish = brand.finish_params(brand.load())
+        if finish:                                    # watermark / intro / outro (with each file's hash)
+            params["brand"] = finish
         b = L.build_dir(lang)
         return params, [b / "master.mp4", b / "landscape.json"], [ctx.out_dir / f"{L.id}-{lang}.mp4", b / "deliver.json"]
 
@@ -1033,11 +1273,19 @@ class Deliver(Stage):
             checks[name] = {"ok": not problems, "problems": problems}
             log(f"{name}: {'ok' if not problems else '; '.join(problems)}")
         outs[0].parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ins[0], outs[0])
-        info = {"seconds": round(secs, 2), "profiles": checks, "file": str(outs[0])}
+        kit = brand.load() if params.get("brand") else None
+        vargs = encode.video_args(ctx.cfg, ctx.ffmpeg(), log)
+
+        def finish(src: Path, dst: Path) -> Path:
+            """The master with the brand kit's watermark, intro and outro, else a plain copy."""
+            if not (kit and brand.apply(ctx.ffmpeg(), src, dst, kit, vargs, log)):
+                shutil.copy2(src, dst)
+            return dst
+        finish(ins[0], outs[0])
+        info = {"seconds": round(secs, 2), "profiles": checks, "file": str(outs[0]), "brand": params.get("brand")}
         hz = L.build_dir(lang) / "master-h.mp4"
         if _read_json(ins[1]).get("enabled") and hz.exists():
-            info["file_horizontal"] = str(shutil.copy2(hz, ctx.out_dir / f"{L.id}-{lang}-h.mp4"))
+            info["file_horizontal"] = str(finish(hz, ctx.out_dir / f"{L.id}-{lang}-h.mp4"))
         outs[1].write_text(json.dumps(info, indent=2), encoding="utf-8")
         return info
 
@@ -1077,7 +1325,8 @@ class Licence(Stage):
 
     def plan(self, ctx, L, lang):
         b = L.build_dir(lang)
-        return {"gate": "v2", "opt_in": ctx.cfg.get("licence", {}).get("opt_in", [])}, \
+        return {"gate": "v2", "opt_in": ctx.cfg.get("licence", {}).get("opt_in", []),
+                "voice_clean": voice_clean_cfg(ctx.cfg)["enabled"]}, \
             [b / "master.mp4", b / "voice-engine.json", b / "assets.json", *_seg_wavs(L, lang)], [b / "licences.json"]
 
     def run(self, ctx, L, lang, log):
@@ -1087,6 +1336,10 @@ class Licence(Stage):
         recs = [{"path": str(w.relative_to(L.dir)), "licence": d.get("licence", "unknown"),
                  "source_url": VOICE_SOURCES.get(eng) or d.get("source_url", ""), "commercial_ok": True, "engine": eng}
                 for w in _seg_wavs(L, lang)]
+        if voice_clean_cfg(ctx.cfg)["enabled"]:
+            recs.append({"path": str((b / "voice-clean").relative_to(L.dir)), "licence": "MIT", "commercial_ok": True,
+                         "source_url": "https://huggingface.co/ResembleAI/resemble-enhance", "engine": "resemble-enhance",
+                         "note": "denoiser only; code and weights MIT (checked 2026-12-14)"})
         recs.append({"path": str((b / "render.mp4").relative_to(L.dir)), "licence": "MIT",
                      "source_url": "https://github.com/ManimCommunity/manim", "commercial_ok": True,
                      "engine": "manim", "note": "rendered from our own scene code"})
@@ -1098,9 +1351,7 @@ class Licence(Stage):
         if (L.build_dir(lang) / "music.wav").exists():
             eng = json.loads(mjson.read_text(encoding="utf-8")).get("info", {}).get("engine", "pad") if mjson.exists() else "pad"
             recs.append({"path": "build/" + lang + "/music.wav", "commercial_ok": True, "engine": eng,
-                         "licence": "MIT" if eng.startswith("ace-step") else "own-synthesis",
-                         "source_url": "https://github.com/ace-step/ACE-Step-1.5" if eng.startswith("ace-step")
-                         else "pipeline/sound/pad.py"})
+                         **music_licence(eng)})
         sj = L.build_dir(lang) / "sfx.json"
         lib_idx = {}
         from sound import sfxlib
@@ -1250,7 +1501,7 @@ class Package(Stage):
         return {"folder": str(d), "needs_attention": pkg["needs_attention"]}
 
 
-STAGE_OBJS = {s.name: s for s in (Voice(), Demo(), Pace(), Timing(), Music(), Sfx(), Visuals(), Assemble(), Landscape(), Edit(), Deliver(), Qa(), Licence(), Package())}
+STAGE_OBJS = {s.name: s for s in (Voice(), Clean(), Demo(), Pace(), Timing(), Music(), Sfx(), Visuals(), Assemble(), Landscape(), Edit(), Deliver(), Qa(), Licence(), Package())}
 
 
 # ----------------------------------------------------------------------------- runner
@@ -1376,6 +1627,47 @@ def script_approved(topic: dict, L: "Lesson", lang: str) -> bool:
         return False
     ap = sc.get("approved") or {}
     return bool(ap) and ap.get("hash") == script_hash(sc)
+
+
+def preview_segment(topic_dir: Path, lesson: str, lang: str, sid: str, log=print) -> Path:
+    """Scene board: render one segment alone at low quality, with its voice take when there is one, into
+    build/<lang>/board/<sid>.mp4, so a changed scene can be checked in seconds before the lesson is rebuilt.
+    Uses the lesson's timing when it has been built (else the script's durations); pictures are prepared for
+    that segment only."""
+    cfg = config.load()
+    topic_dir = topic_dir.resolve()
+    topic, all_lessons = load_topic(topic_dir)
+    L = next((x for x in all_lessons if x.id == lesson), None)
+    if L is None:
+        raise ValueError(f"no lesson {lesson}")
+    if sid not in {s["id"] for s in L.script(lang)["segments"]}:
+        raise ValueError(f"no segment {sid} in {lesson} {lang}")
+    ctx = Ctx(cfg, topic_dir, topic, [lang], False, False)
+    board = L.build_dir(lang) / "board"
+    board.mkdir(parents=True, exist_ok=True)
+    vis = STAGE_OBJS["visuals"]
+    f, _, orient = vis._spec(L)
+    if f != vis.GENERIC:
+        raise ValueError(f"{lesson} has its own scene file ({f.name}); scene previews need the generic lesson scene")
+    lg = Logger(L.build_dir(lang) / "logs" / "scene.log", f"{lesson} {lang} {sid}")
+    try:
+        man = prepare_assets(ctx, L, lang, lg, only=sid)
+        man_file = board / f"assets-{sid}.json"
+        man_file.write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
+        found = vis.render(ctx, L, lang, lg, orient, board / "media", f"board_{sid}_{lang}", only=sid, quality="l",
+                           assets=man_file)
+    finally:
+        lg.close()
+    out = board / f"{sid}.mp4"
+    take = next((w for s, w in zip(L.script(lang)["segments"], _paced_wavs(L, lang)) if s["id"] == sid), None)
+    lead = float(_read_json(L.build_dir(lang) / "timing.json").get("lead_in_s", 0.15))
+    if take is not None and take.exists():
+        subprocess.run([ctx.ffmpeg(), "-y", "-v", "error", "-i", str(found), "-itsoffset", f"{lead:.3f}", "-i", str(take),
+                        "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac", str(out)], check=True)
+    else:
+        shutil.copy2(found, out)
+    log(f"scene board: {lesson} {lang} {sid} -> {out}")
+    return out
 
 
 def retake_lines(topic_dir: Path, lesson: str, lang: str, line_ids: list[str], log=print) -> dict:

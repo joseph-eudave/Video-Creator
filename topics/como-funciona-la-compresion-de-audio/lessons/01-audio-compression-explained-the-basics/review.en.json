@@ -1,0 +1,28 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Uncontrolled dynamic range makes your voice sound uneven and boomy.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://www.soundonsound.com/techniques/compression-basics"
+    },
+    {
+      "segment": "s01",
+      "claim": "Audio compression reduces dynamic range.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://www.soundonsound.com/techniques/compression-basics"
+    }
+  ],
+  "tone": [
+    "s01: 'boomy' is subjective slang; use technical terms like 'excessive low-frequency energy' or 'uneven amplitude'"
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.soundonsound.com/techniques/compression-basics"
+  ],
+  "flags_first": 1
+}

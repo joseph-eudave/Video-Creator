@@ -42,3 +42,33 @@ def test_ids_cannot_leave_topics():
             continue
         raise AssertionError(f"accepted {bad}")
     assert server._ids("fourier", "l01-what-is-a-sine", "es") == ("fourier", "l01-what-is-a-sine", "es")
+
+
+# ----------------------------------------------------------------------------- Cloudflare Tunnel + Access
+REMOTE = ("studio.sinwav.es",)
+JWT = "eyJhbGciOi.signed.byaccess"
+REMOTE_POST = {"Host": "studio.sinwav.es", "Origin": "https://studio.sinwav.es", "Content-Type": "application/json",
+               "X-VC-Token": TOK, "Sec-Fetch-Site": "same-origin", "Cf-Access-Jwt-Assertion": JWT}
+
+
+def remote(method, **h):
+    return server.request_allowed(method, h, PORT, TOK, remote=REMOTE)
+
+
+def test_the_tunnel_hostname_works_only_through_cloudflare_access():
+    assert remote("GET", Host="studio.sinwav.es", **{"Cf-Access-Jwt-Assertion": JWT})[0]
+    assert remote("POST", **REMOTE_POST)[0]
+    assert remote("GET", Host="studio.sinwav.es")[1] == 403                     # no Access login: refused
+    assert remote("POST", **{k: v for k, v in REMOTE_POST.items() if k != "Cf-Access-Jwt-Assertion"})[1] == 403
+
+
+def test_the_tunnel_hostname_keeps_the_other_checks():
+    assert remote("POST", **{**REMOTE_POST, "Origin": "http://127.0.0.1:8765"})[1] == 403   # page must be the tunnel's
+    assert remote("POST", **{**REMOTE_POST, "X-VC-Token": "nope"})[1] == 403
+    assert remote("GET", Host="other.sinwav.es", **{"Cf-Access-Jwt-Assertion": JWT})[1] == 421
+
+
+def test_no_remote_hostname_unless_configured():
+    h = {"Host": "studio.sinwav.es", "Cf-Access-Jwt-Assertion": JWT}
+    assert server.request_allowed("GET", h, PORT, TOK, remote=())[1] == 421
+    assert remote("GET", Host="127.0.0.1:8765")[0]                              # this PC still works as before

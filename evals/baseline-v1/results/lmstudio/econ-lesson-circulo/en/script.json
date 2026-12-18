@@ -1,0 +1,141 @@
+{
+  "title": "The Investment Circle Explained",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Money stops growing when it sits still.",
+      "visual": {
+        "type": "statement",
+        "text": "Stagnant Wealth"
+      },
+      "duration_s": 3,
+      "math": []
+    },
+    {
+      "id": "s02",
+      "narration": "If you stop the wheel, your wealth stops moving forward.",
+      "visual": {
+        "type": "statement",
+        "text": "Money Stops Moving"
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s03",
+      "narration": "Imagine a single coin sitting alone in the center.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:coin"
+      },
+      "duration_s": 4,
+      "math": []
+    },
+    {
+      "id": "s04",
+      "narration": "That coin enters a channel and rotates.",
+      "visual": {
+        "type": "icon",
+        "name": "mdi:arrow-right"
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s05",
+      "narration": "This rotation represents the mechanism where cash converts to assets.",
+      "visual": {
+        "type": "statement",
+        "text": "Investment Circle Defined"
+      },
+      "duration_s": 4,
+      "math": []
+    },
+    {
+      "id": "s06",
+      "narration": "Inside this spinning ring are your assets like a house or stock.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:house",
+          "simple-icons:bitcoin"
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s07",
+      "narration": "The circle spins faster as you reinvest your profits.",
+      "visual": {
+        "type": "statement",
+        "text": "Reinvesting Profits"
+      },
+      "duration_s": 4,
+      "math": []
+    },
+    {
+      "id": "s08",
+      "narration": "Look at the top of the wheel where your money exits.",
+      "visual": {
+        "type": "statement",
+        "text": "Money Exits Top"
+      },
+      "duration_s": 4,
+      "math": []
+    },
+    {
+      "id": "s09",
+      "narration": "That single coin has transformed into several new coins.",
+      "visual": {
+        "type": "statement",
+        "text": "One Coin Becomes Many"
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s10",
+      "narration": "This continuous loop turns a small start into lasting wealth.",
+      "visual": {
+        "type": "statement",
+        "text": "Wealth Multiplier Effect"
+      },
+      "duration_s": 4,
+      "math": []
+    }
+  ],
+  "ui": {
+    "title": "The Investment Cycle"
+  },
+  "packaging": {
+    "title": "How to Make Money Grow Automatically",
+    "description": "This video explains the continuous cycle of converting cash into assets. Learn how reinvestment turns a single coin into many.",
+    "hashtags": [
+      "#investing101",
+      "#compoundinterest"
+    ],
+    "thumbnail_text": "The Investment Circle",
+    "thumbnail_prompt": "A flat 2d illustration of a large glowing golden coin spinning inside a dashed amber circle, with small house and stock icons orbiting it."
+  },
+  "sources": [
+    "Investopedia: Compound Interest",
+    "SEC Investor.gov",
+    "https://www.investopedia.com/terms/c/compoundinterest.asp",
+    "https://www.sec.gov/investor",
+    "https://www.investor.gov/introduction/investment-basics"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~40s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 3,
+    "review_flags_first": 2
+  }
+}

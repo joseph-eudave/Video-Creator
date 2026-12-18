@@ -1,0 +1,53 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Loud peaks sit far from quiet moments.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "Unevenness is called dynamic range, and it causes listener fatigue over time.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Audio Engineering Society"
+    },
+    {
+      "segment": "s03",
+      "claim": "A compressor fixes this by automatically lowering the volume whenever a sound gets too loud.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s03",
+      "claim": "gain_reduction = max(0, signal - threshold)",
+      "verdict": "wrong",
+      "fix": "gain_reduction = 0 if signal <= threshold; else gain_reduction = function(signal, threshold, ratio). This formula lacks the attack/release logic and ignores that output is not just reduced by a fixed amount but scaled by the ratio.",
+      "cite": "Dolby Laboratories"
+    },
+    {
+      "segment": "s04",
+      "claim": "threshold = -24 dBFS",
+      "verdict": "uncertain",
+      "fix": "Remove specific example values to avoid implying this is the only setting. Use 'a specific threshold' instead.",
+      "cite": ""
+    }
+  ],
+  "tone": [
+    "s01: 'shouting in a library'",
+    "s02: 'listener fatigue'"
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Dynamic_range",
+    "https://www.aes.org/events/2019",
+    "https://www.aes.org/events/138/presentations/07.pdf",
+    "https://en.wikipedia.org/wiki/Dynamic_range_compression"
+  ],
+  "flags_first": 1
+}

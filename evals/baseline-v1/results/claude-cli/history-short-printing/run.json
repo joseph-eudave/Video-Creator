@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "history-short-printing",
+  "seconds": 182.6,
+  "error": null,
+  "quota": false,
+  "calls": 5,
+  "chars_in": 76650,
+  "chars_out": 26229,
+  "plan_lessons": 1
+}

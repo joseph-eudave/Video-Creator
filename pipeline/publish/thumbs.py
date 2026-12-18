@@ -37,10 +37,7 @@ from core import config                                       # noqa: E402
 from engines import comfyui                                   # noqa: E402
 from visuals import thumbnail                                 # noqa: E402
 
-LICENCES = {"ming-image-0.2": {"licence": "MIT", "source_url": "https://huggingface.co/inclusionAI/Ming-Image-0.2-Design"},
-            "minimax-h3-image": {"licence": "minimax-h3-image-community", "source_url": "https://huggingface.co/MiniMaxAI"},
-            # core ComfyUI nodes + any checkpoint: its licence comes from engines.thumbnails.workflow_values
-            "comfy-core-t2i": {"licence": "unknown", "source_url": None}}
+LICENCES = comfyui.LICENCES                  # image models' licences: one gate for thumbnails and scene images
 DEFAULT_STYLE = ("bold clean educational illustration, one clear subject, high contrast, deep navy background, "
                  "amber and teal accents, cinematic light")
 TEXT_STYLE = ("YouTube thumbnail. Headline text, spelled exactly, with all accents: \"{text}\". Huge heavy sans-serif "
@@ -58,21 +55,8 @@ def _cfg() -> dict:
     return t
 
 
-def _licence_info(engine: str, t: dict | None = None) -> dict:
-    """Fixed licence for a known model; for the generic workflow, the checkpoint's own (from config)."""
-    info = dict(LICENCES.get(engine, {"licence": "unknown", "source_url": None}))
-    vals = ((t or {}).get("workflow_values") or {}).get(engine) or {}
-    if engine == "comfy-core-t2i":
-        info.update({k: vals[k] for k in ("licence", "source_url") if vals.get(k)})
-    return info
-
-
-def _licence_ok(engine: str, t: dict | None = None) -> tuple[bool, str]:
-    import licence as gate
-    lic = _licence_info(engine, t).get("licence") or "unknown"
-    denied = gate.denied(lic) if hasattr(gate, "denied") else any(
-        __import__("fnmatch").fnmatch(lic.lower(), p.lower()) for p in gate.DENY_PATTERNS)
-    return (not denied), lic
+_licence_info = comfyui.licence_info
+_licence_ok = comfyui.licence_ok
 
 
 def _prompt(pkg: dict, t: dict, with_text: bool, side: str = "left") -> str:

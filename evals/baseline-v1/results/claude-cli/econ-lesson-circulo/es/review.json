@@ -1,0 +1,174 @@
+{
+  "claims": [
+    {
+      "segment": "s04",
+      "claim": "Cantidad inicial invertida: mil dólares ($1,000)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s05",
+      "claim": "Tasa hipotética del 5 % anual, presentada como supuesto",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s06",
+      "claim": "Las inversiones reales rara vez avanzan de forma constante; el modelo usa un 5 % fijo",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s07",
+      "claim": "El 5 % de 1000 = 50 dólares de ganancia el año 1",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s08",
+      "claim": "Total tras el año 1: 1050 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s11",
+      "claim": "El año 2 empieza con 1050 en lugar de 1000",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "Ganancia del año 2: 52,50 dólares (1050 × 0,05)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s14",
+      "claim": "Total tras el año 2: 1102,50 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s15",
+      "claim": "La segunda ganancia supera a la primera en 2,50 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s16",
+      "claim": "2,50 es exactamente el 5 % de los primeros 50 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "Término técnico: 'interés compuesto', definido como rendimientos que crecen sobre rendimientos anteriores",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s23",
+      "claim": "Si se retiran las ganancias, la base vuelve a 1000 cada año",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s24",
+      "claim": "Al retirar, cada año genera 50 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s26",
+      "claim": "Reinvirtiendo durante 10 años: ≈ 1629 dólares (1000 × 1,05^10 = 1628,89)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s27",
+      "claim": "Retirando: 50 × 10 = 500 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s28",
+      "claim": "Camino de retiro a 10 años: 1000 + 500 = 1500 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s29",
+      "claim": "Se supone que el efectivo retirado no genera nada después",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s30",
+      "claim": "Ventaja a 10 años ≈ 129 dólares (128,89)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s32",
+      "claim": "Reinvirtiendo durante 20 años: ≈ 2653 dólares (2653,30)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s33",
+      "claim": "Camino de retiro a 20 años: 1000 + 1000 = 2000 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s34",
+      "claim": "Brecha a 20 años ≈ 653 dólares",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s35",
+      "claim": "Al duplicar el tiempo, la brecha es unas cinco veces mayor (653,3 / 128,9 ≈ 5,07)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s36",
+      "claim": "La curva 1000·1,05^x se curva hacia arriba entre 0 y 20 años",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s39",
+      "claim": "Los rendimientos no están garantizados; ejemplo de −15 %: 100 → 85",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s40",
+      "claim": "Se puede perder dinero",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s42",
+      "claim": "El modelo no incluye comisiones, impuestos ni inflación",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s43",
+      "claim": "Las comisiones y los impuestos reducen lo que queda para reinvertir",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s44",
+      "claim": "Definición: la inflación es el alza de precios",
+      "verdict": "uncertain",
+      "fix": "La inflación es la subida generalizada de los precios, así que tu total podría comprar menos de lo esperado."
+    },
+    {
+      "segment": "s04",
+      "claim": "Formato numérico en pantalla '$1,000', '$52.50', '$1,102.50' (coma para miles, punto para decimales)",
+      "verdict": "uncertain",
+      "fix": "Es válido en México, EE. UU. y Centroamérica. Si el público es de España o del Cono Sur, usar '1000 $' o '$1.000' y '52,50'. Elegir una variante y aplicarla en todo el guion."
+    }
+  ],
+  "tone": [
+    "s06: es demasiado larga para 4,8 s (17 palabras frente a 13). Propuesta: 'Las inversiones reales rara vez suben tan parejo, pero una tasa fija deja ver el patrón.'",
+    "s10: 'listos para generar ganancias también' suena a calco del inglés. Mejor: 'listos para generar sus propias ganancias'.",
+    "s16: 'Ese extra' es coloquial y suena traducido. Mejor: 'Esa diferencia es exactamente el cinco por ciento de tus primeros cincuenta dólares.'",
+    "s19: 'agregamos ahorros nuevos' suena poco natural. Mejor: 'No añadimos dinero nuevo. El crecimiento extra vino de dejar las ganancias dentro.'",
+    "s21: el texto en pantalla 'Gasto diario' es un calco de 'Everyday spending'. Mejor: 'Gastos del día a día'.",
+    "s28: repite 'Suma… suma en total'. Mejor: 'Súmale tus mil iniciales y ese camino da un total de mil quinientos dólares.'",
+    "s33: el gerundio 'Retirando las ganancias' resulta rígido. Mejor: 'Si retiras las ganancias, en total tienes dos mil dólares.'",
+    "s41: 'sigue expuesto' sin complemento queda incompleto. Mejor: 'Lo reinvertido sigue expuesto al riesgo y puede perder valor junto con todo lo demás.' En pantalla, 'Una base mayor gana' debería ser 'Una base mayor gana más'.",
+    "s44: el punto y coma rompe la relación de causa. Mejor: 'La inflación es la subida de precios, así que tu total podría comprar menos de lo esperado.'"
+  ],
+  "removable": [
+    "s05: 'un' en 'gana un cinco por ciento' (basta con 'gana el cinco por ciento')",
+    "s22: 'perfectamente' (basta con 'puede ser una decisión válida')",
+    "s28: 'en total' (redundante con 'suma')"
+  ],
+  "sources": [
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest",
+    "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/inflation",
+    "https://www.investor.gov/additional-resources/information/updated-investor-bulletin-how-fees-expenses-affect-your-investment-portfolio"
+  ],
+  "flags_first": 2
+}

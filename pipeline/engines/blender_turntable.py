@@ -160,8 +160,16 @@ def scene(spec, out):
     world = bpy.data.worlds.new("w")
     sc.world = world
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.05, 0.07, 0.12, 1)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8
+    bg = world.node_tree.nodes["Background"]
+    bg.inputs["Color"].default_value = (0.05, 0.07, 0.12, 1)
+    bg.inputs["Strength"].default_value = 0.8
+    hdri = spec.get("hdri")
+    if hdri and Path(hdri).exists():                     # Poly Haven studio HDRI: reflections and soft fill light
+        env = world.node_tree.nodes.new("ShaderNodeTexEnvironment")
+        env.image = bpy.data.images.load(hdri, check_existing=True)
+        world.node_tree.links.new(env.outputs["Color"], bg.inputs["Color"])
+        bg.inputs["Strength"].default_value = 1.0
+    light_k = 0.5 if hdri else 1.0
     cam_data = bpy.data.cameras.new("cam")
     cam_data.lens = 50
     cam = bpy.data.objects.new("cam", cam_data)
@@ -171,7 +179,7 @@ def scene(spec, out):
     sc.camera = cam
     for loc, energy, sz in (((-3, -4, 4), 900, 4), ((4, -2, 1), 400, 3), ((0, 4, 3), 600, 3)):
         ld = bpy.data.lights.new("l", "AREA")
-        ld.energy, ld.size = energy, sz
+        ld.energy, ld.size = energy * light_k, sz
         lo = bpy.data.objects.new("l", ld)
         sc.collection.objects.link(lo)
         lo.location = loc

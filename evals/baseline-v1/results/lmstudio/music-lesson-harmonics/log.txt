@@ -1,0 +1,39 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'What harmonics are and why a piano and a guitar sound different on the same note' (1-1 lessons, ~240s each)
+  topic guide: music
+  brain: planner -> lmstudio (qwen3.5-9b), 8510 chars
+  brain: planner answered in 51s
+3 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-music-lesson-harmonics\plan.json (by lmstudio)
+01-why-a-piano-note-isn-t-just-one-tone en: writing (~641 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22784 chars
+  brain: writer answered in 91s
+  en: 6 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 23153 chars
+  brain: writer answered in 28s
+  en: 2 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 19826 chars
+  brain: writer answered in 27s
+  en: 2 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 19824 chars
+  brain: writer answered in 43s
+  en: s01: visual 'waveform' could not be used; replaced by a statement (check it)
+  en: s02: visual 'scope' could not be used; replaced by a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2835 chars
+  brain: reviewer answered in 27s
+  en: reviewer flagged 8 items
+  brain: writer -> lmstudio (qwen3.5-9b), 21608 chars
+  brain: writer answered in 43s
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20578 chars
+  brain: writer answered in 54s
+  en: 2 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20934 chars
+  brain: writer answered in 54s
+  en: 2 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20916 chars
+  brain: writer answered in 52s
+  en: s02: visual 'scope' could not be used; replaced by a statement (check it)
+  en: s03: visual 'scope' could not be used; replaced by a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3374 chars
+  brain: reviewer answered in 16s

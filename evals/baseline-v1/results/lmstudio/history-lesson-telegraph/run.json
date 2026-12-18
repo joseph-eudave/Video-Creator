@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "history-lesson-telegraph",
+  "seconds": 493.3,
+  "error": null,
+  "quota": false,
+  "calls": 11,
+  "chars_in": 182758,
+  "chars_out": 32400,
+  "plan_lessons": 3
+}

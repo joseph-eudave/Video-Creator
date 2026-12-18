@@ -1,0 +1,56 @@
+[
+  {
+    "segment": "s12",
+    "claim": "the second harmonic of 110 hertz is 220 hertz",
+    "expr": "2*110",
+    "value": 220,
+    "computed": 220.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s13",
+    "claim": "the third harmonic is 330 hertz",
+    "expr": "3*110",
+    "value": 330,
+    "computed": 330.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s14",
+    "claim": "the fourth harmonic is 440 hertz",
+    "expr": "4*110",
+    "value": 440,
+    "computed": 440.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s15",
+    "claim": "the fifth harmonic is 550 hertz",
+    "expr": "5*110",
+    "value": 550,
+    "computed": 550.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s15",
+    "claim": "equal tempered C sharp five is about 554 hertz",
+    "expr": "440*2**(4/12)",
+    "value": 554.37,
+    "computed": 554.365262,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s16",
+    "claim": "the sixth harmonic is 660 hertz",
+    "expr": "6*110",
+    "value": 660,
+    "computed": 660.0,
+    "unit": "Hz",
+    "ok": true
+  }
+]

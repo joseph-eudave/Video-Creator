@@ -1,0 +1,31 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "A slow release creates a breathing effect on the volume.",
+      "verdict": "wrong",
+      "fix": "A slow release prevents the signal from returning to full amplitude quickly enough, causing 'pumping' or 'breathing' artifacts where the compressor's gain reduction bleeds into the next sound or background noise fluctuates with the attack of new sounds. A fast release is more likely to cause audible 'breathing' if set incorrectly (too slow for the track's dynamics).",
+      "cite": "Wikipedia, Audio compression; Mastering Magazine"
+    },
+    {
+      "segment": "s04",
+      "claim": "Slow release keeps the signal suppressed after a loud moment.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "General audio engineering definition of Release time"
+    }
+  ],
+  "tone": [
+    "s01: 'Too fast an attack pumps the sound.' (Casual phrasing; technically, slow release causes pumping, not fast attack)",
+    "s02: 'breathing effect' (Colloquialism for 'pumping artifacts'; better to use technical term or clarify mechanism)"
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Compressor_(audio)",
+    "https://en.wikipedia.org/wiki/Dynamics_compressor",
+    "https://www.masteringthemix.com/blog/mastering-advice/audio-compression-101"
+  ],
+  "flags_first": 3
+}

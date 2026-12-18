@@ -1,0 +1,8 @@
+{"type": "scene", "style": "2d", "camera": "push_in", "label": "Del teléfono al banco",
+ "items": [
+  {"kind": "icon", "name": "fluent-emoji-flat:mobile-phone", "at": [-0.6, 0.35], "size": 0.3, "label": "Tú", "enter": "pop", "start": 0.05},
+  {"kind": "icon", "name": "fluent-emoji-flat:bank", "at": [0.6, 0.35], "size": 0.3, "label": "Banco", "enter": "pop", "start": 0.25},
+  {"kind": "arrow", "from": 0, "to": 1, "color": "amber", "start": 0.4},
+  {"kind": "line", "points": [[-0.8, -0.75], [-0.4, -0.45], [0, -0.6], [0.4, -0.2], [0.8, -0.3]], "color": "mint", "start": 0.55},
+  {"kind": "shape", "shape": "star", "at": [0.8, -0.3], "size": 0.1, "color": "yellow", "enter": "pop", "start": 0.85, "motion": "pulse"}
+ ]}

@@ -1,0 +1,27 @@
+{
+  "topic": "El círculo de inversión",
+  "guide": "investing",
+  "audience": "adultos sin formación en economía",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "es"
+  ],
+  "profiles": [
+    "youtube_mid"
+  ],
+  "creator_note": null,
+  "glossary": {},
+  "length_preset": "micro",
+  "searches": [],
+  "glossary_proposed": {
+    "es": {
+      "Reinvestment of profits": "Reinversión de ganancias",
+      "Wealth Multiplier Effect": "Efecto multiplicador de la riqueza",
+      "Stagnant Wealth": "Riqueza estancada"
+    }
+  }
+}

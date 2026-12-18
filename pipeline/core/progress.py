@@ -32,12 +32,12 @@ INSTALL_HEAD = re.compile(r"^== (?P<name>.+) \((?P<size>[^)]*)\)$")
 SEGMENT = re.compile(r"\[lesson_scene\] segment (?P<i>\d+)/(?P<n>\d+)")
 
 # stage -> (model row id, what the row is called)
-STAGE_MODEL = {"voice": "voice", "demo": "sound", "pace": "mix", "timing": "mix", "music": "music", "sfx": "sfx",
+STAGE_MODEL = {"voice": "voice", "clean": "voice", "demo": "sound", "pace": "mix", "timing": "mix", "music": "music", "sfx": "sfx",
                "visuals": "visuals", "assemble": "mix", "landscape": "visuals", "edit": "mix", "deliver": "mix",
                "qa": "check", "licence": "check", "package": "mix"}
 ROWS = {"brain": "Brain (script)", "voice": "Voice", "music": "Music", "sfx": "Sound effects",
         "visuals": "Animation", "sound": "Audio demos", "mix": "Mix, edit and encode", "check": "Checks", "install": "Install"}
-STAGE_LABEL = {"voice": "Voicing the narration", "demo": "Making the audio demos", "pace": "Tightening the pace",
+STAGE_LABEL = {"voice": "Voicing the narration", "clean": "Cleaning the voice", "demo": "Making the audio demos", "pace": "Tightening the pace",
                "timing": "Timing the segments", "music": "Composing the music", "sfx": "Placing sound effects",
                "visuals": "Rendering the animation", "assemble": "Mixing voice, music and effects",
                "landscape": "Making the 16:9 copy", "edit": "Writing the editor project", "deliver": "Encoding for each platform",
@@ -56,6 +56,44 @@ class LineClock:
             first = not self.times
             self.times += [mtime if first else now] * (n_lines - len(self.times))
         return self.times[:n_lines]
+
+
+def stage_timeline(text: str, times: list[float], now: float, live: bool) -> list[dict]:
+    """Every stage the job log announced, in order, with how long it took: [{lesson, lang, stage, label, state,
+    start, seconds}]. state: active (running now), done, cached (up to date), failed, planned (--dry-run), or
+    stopped (the job ended while it ran). A stage ends when the next stage line appears."""
+    rows: list[dict] = []
+    open_row = None
+    lines = text.splitlines()
+    for i, ln in enumerate(lines):
+        m = STAGE_LINE.match(ln.strip())
+        if not m:
+            continue
+        t = times[i] if i < len(times) else now
+        key = (m["lesson"], m["lang"], m["stage"])
+        if open_row is not None:
+            open_row["seconds"] = round(max(0.0, t - open_row["start"]), 1)
+            if (open_row["lesson"], open_row["lang"], open_row["stage"]) == key and m["state"].startswith("FAILED"):
+                open_row.update(state="failed", detail=m["state"][6:].strip(" :")[:300])
+                open_row = None
+                continue
+            open_row["state"] = "done"
+            open_row = None
+        state = {"running": "active", "up to date": "cached", "would run": "planned"}.get(m["state"], "failed")
+        row = {"lesson": m["lesson"], "lang": m["lang"], "stage": m["stage"],
+               "label": STAGE_LABEL.get(m["stage"], m["stage"]), "state": state, "start": round(t, 1),
+               "seconds": 0.0}
+        if state == "failed":
+            row["detail"] = m["state"][6:].strip(" :")[:300]
+        rows.append(row)
+        if state == "active":
+            open_row = row
+    if open_row is not None:
+        end = now if live else (times[-1] if times else now)
+        open_row["seconds"] = round(max(0.0, end - open_row["start"]), 1)
+        if not live:
+            open_row["state"] = "stopped"
+    return rows
 
 
 def history(path: Path | None = None, last: int = 12) -> dict:

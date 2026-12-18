@@ -1,0 +1,11 @@
+[
+  {
+    "segment": "s02",
+    "claim": "Fast attack measured in milliseconds",
+    "expr": "1",
+    "value": null,
+    "computed": 1.0,
+    "unit": "ms",
+    "ok": false
+  }
+]

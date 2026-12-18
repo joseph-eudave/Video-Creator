@@ -1,0 +1,11 @@
+[
+  {
+    "segment": "s03",
+    "claim": "a basket rising from 100 to 103 is 3% inflation",
+    "expr": "(103-100)/100*100",
+    "value": 3,
+    "computed": 3.0,
+    "unit": "%",
+    "ok": true
+  }
+]

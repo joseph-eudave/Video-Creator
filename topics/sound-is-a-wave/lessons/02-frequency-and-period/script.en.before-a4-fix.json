@@ -1,0 +1,920 @@
+{
+  "version": "1.0",
+  "project": "02-frequency-and-period",
+  "title": "Frequency and Period: What Hz Means",
+  "language": "en",
+  "audience": "Curious beginners in music and music production, teens and adults",
+  "objectives": [
+    "Understand what hertz means: how many times a wave repeats each second"
+  ],
+  "anchor": {
+    "type": "keyboard",
+    "notes": [
+      "A3",
+      "A4",
+      "A5"
+    ],
+    "from": "s34",
+    "to": "s36",
+    "place": "bottom"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "What does four hundred forty hertz mean?",
+      "on_screen": [
+        "440 Hz"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 440,
+        "unit": "Hz",
+        "label": "what is being counted?"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "It means something repeats four hundred forty times in every second.",
+      "on_screen": [
+        "440 repeats each second"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(2*pi*440*x)",
+        "x": [
+          0,
+          0.01
+        ],
+        "label": "one hundredth of a second"
+      },
+      "duration_s": 4.5,
+      "cite": "HyperPhysics"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Listen to this steady, clear tone.",
+      "on_screen": [
+        "440 Hz tone"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.2
+        }
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Sound starts with something moving back and forth, like a speaker cone.",
+      "on_screen": [
+        "vibration"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:speaker-high-volume",
+            "at": [
+              -0.55,
+              0
+            ],
+            "size": 0.5,
+            "motion": "pulse",
+            "label": "speaker"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.1,
+                0
+              ],
+              [
+                0.1,
+                0.35
+              ],
+              [
+                0.3,
+                -0.35
+              ],
+              [
+                0.5,
+                0.35
+              ],
+              [
+                0.7,
+                -0.35
+              ],
+              [
+                0.9,
+                0
+              ]
+            ],
+            "color": "mint",
+            "enter": "draw",
+            "label": "air pressure"
+          }
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "That movement pushes the air, and the pressure rises and falls.",
+      "on_screen": [
+        "pressure up, pressure down"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)",
+        "x": [
+          0,
+          12.57
+        ],
+        "label": "air pressure over time"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "One full rise and fall, back to the starting point, is one cycle.",
+      "on_screen": [
+        "1 cycle"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)",
+        "x": [
+          0,
+          6.28
+        ],
+        "label": "one cycle"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Then the pattern starts again, for as long as the tone lasts.",
+      "on_screen": [
+        "repeat"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "rise",
+          "fall",
+          "return",
+          "repeat"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Frequency is the number of those cycles that happen in one second.",
+      "on_screen": [
+        "frequency",
+        "cycles per second"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Frequency: cycles per second"
+      },
+      "sfx": "pop",
+      "duration_s": 4.5
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Hertz, written capital H, small z, is the unit for that count.",
+      "on_screen": [
+        "Hz = hertz"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "1\\ \\mathrm{Hz} = 1\\ \\text{cycle per second}",
+        "note": "the unit"
+      },
+      "duration_s": 4.5,
+      "cite": "BIPM, SI Brochure"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "So one hertz is one complete cycle each second.",
+      "on_screen": [
+        "1 Hz"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(2*pi*x)",
+        "x": [
+          0,
+          1
+        ],
+        "label": "1 Hz, one second"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Two hertz fits two cycles into that same second.",
+      "on_screen": [
+        "2 Hz"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(4*pi*x)",
+        "x": [
+          0,
+          1
+        ],
+        "label": "2 Hz, one second"
+      },
+      "duration_s": 3.5
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "Now flip the question. How long does a single cycle take?",
+      "on_screen": [
+        "time for one cycle?"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:stopwatch",
+        "label": "one cycle"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "That length of time is called the period.",
+      "on_screen": [
+        "period"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "period",
+        "items": [
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.8,
+                0
+              ],
+              [
+                -0.6,
+                0.4
+              ],
+              [
+                -0.4,
+                0.55
+              ],
+              [
+                -0.2,
+                0.4
+              ],
+              [
+                0,
+                0
+              ],
+              [
+                0.2,
+                -0.4
+              ],
+              [
+                0.4,
+                -0.55
+              ],
+              [
+                0.6,
+                -0.4
+              ],
+              [
+                0.8,
+                0
+              ]
+            ],
+            "color": "mint",
+            "enter": "draw"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.8,
+                -0.75
+              ],
+              [
+                0.8,
+                -0.75
+              ]
+            ],
+            "color": "amber",
+            "enter": "draw",
+            "start": 0.45,
+            "label": "one period"
+          }
+        ]
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "Frequency counts cycles per second. Period measures seconds per cycle.",
+      "on_screen": [
+        "two views, one wave"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Frequency",
+          "text": "how many cycles"
+        },
+        "right": {
+          "title": "Period",
+          "text": "how long each takes"
+        }
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "If two cycles fill one second, each one lasts zero point five seconds.",
+      "on_screen": [
+        "2 Hz → 0.5 s"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "cycle 1",
+          "cycle 2"
+        ],
+        "values": [
+          0.5,
+          0.5
+        ],
+        "unit": "s",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "at 2 hertz each cycle lasts 0.5 seconds",
+          "expr": "1/2",
+          "value": 0.5,
+          "unit": "s"
+        }
+      ],
+      "duration_s": 4.5
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "So frequency equals one divided by the period.",
+      "on_screen": [
+        "f = frequency",
+        "T = period"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "f = \\frac{1}{T}",
+        "note": "T in seconds"
+      },
+      "cite": "HyperPhysics",
+      "sfx": "impact",
+      "duration_s": 3.5
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "It works backwards too. Period equals one divided by the frequency.",
+      "on_screen": [
+        "flip it"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "T = \\frac{1}{f}",
+        "note": "f in hertz"
+      },
+      "duration_s": 4.2,
+      "cite": "HyperPhysics"
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "Back to our tone. At four hundred forty hertz, how long is one cycle?",
+      "on_screen": [
+        "T = 1 / 440"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "T = \\frac{1}{440\\ \\mathrm{Hz}}",
+        "note": "our tone"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "About two point two seven milliseconds. A millisecond is a thousandth of a second.",
+      "on_screen": [
+        "≈ 2.27 ms"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 2.27,
+        "unit": "ms",
+        "label": "one cycle at 440 Hz"
+      },
+      "math": [
+        {
+          "claim": "a 440 hertz wave repeats every 2.27 milliseconds",
+          "expr": "1000/440",
+          "value": 2.27,
+          "unit": "ms"
+        }
+      ],
+      "cite": "f = 1/T, HyperPhysics",
+      "duration_s": 5
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "Here are three of those cycles, about six point eight two milliseconds together.",
+      "on_screen": [
+        "3 cycles ≈ 6.82 ms"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(2*pi*x/2.273)",
+        "x": [
+          0,
+          6.818
+        ],
+        "label": "time in milliseconds"
+      },
+      "math": [
+        {
+          "claim": "three cycles at 440 hertz last about 6.82 milliseconds",
+          "expr": "3*1000/440",
+          "value": 6.82,
+          "unit": "ms"
+        }
+      ],
+      "duration_s": 4.8
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "Musicians call this note A four, the A above middle C.",
+      "on_screen": [
+        "A4"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A4"
+        ],
+        "label": "A4",
+        "labels": [
+          "440 Hz"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Now change the speed. At one hundred ten hertz, the cycles come slower.",
+      "on_screen": [
+        "110 Hz"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 110,
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.1,
+          "s": 0.9,
+          "r": 0.2
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "At eight hundred eighty hertz, they come much faster. Hear the difference.",
+      "on_screen": [
+        "880 Hz"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 880,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.1,
+          "s": 0.7,
+          "r": 0.2
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "From four hundred forty to eight hundred eighty hertz, the frequency exactly doubles.",
+      "on_screen": [
+        "× 2"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A4",
+          "A5"
+        ],
+        "label": "A4 to A5",
+        "labels": [
+          "440 Hz",
+          "880 Hz"
+        ]
+      },
+      "duration_s": 5,
+      "cite": "UNSW, J. Wolfe"
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "You hear that doubling as an octave: the same note name, higher up.",
+      "on_screen": [
+        "one octave up"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A4",
+          "A5"
+        ],
+        "label": "octave"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "A4",
+            "A5"
+          ],
+          "play": "sequence",
+          "durations": [
+            1.5,
+            1.5
+          ],
+          "dur": 3
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "Halve four hundred forty to two hundred twenty hertz, and you drop one octave.",
+      "on_screen": [
+        "÷ 2"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A3",
+          "A4"
+        ],
+        "label": "A3 and A4",
+        "labels": [
+          "220 Hz",
+          "440 Hz"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "A4",
+            "A3"
+          ],
+          "play": "sequence",
+          "durations": [
+            1.5,
+            1.5
+          ],
+          "dur": 3
+        }
+      },
+      "duration_s": 5,
+      "cite": "UNSW, J. Wolfe"
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "A higher frequency usually sounds higher in pitch. A longer period sounds lower.",
+      "on_screen": [
+        "faster → higher",
+        "slower → lower"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "110 Hz",
+          "text": "long period, low sound"
+        },
+        "right": {
+          "title": "880 Hz",
+          "text": "short period, high sound"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Still, frequency is something you measure. Pitch is something your brain perceives.",
+      "on_screen": [
+        "measured vs heard"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Frequency",
+          "text": "measured by instruments"
+        },
+        "right": {
+          "title": "Pitch",
+          "text": "perceived by listeners"
+        }
+      },
+      "cite": "UNSW, J. Wolfe",
+      "duration_s": 4.5
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "Human hearing runs from about twenty hertz to twenty thousand hertz.",
+      "on_screen": [
+        "≈ 20 Hz to 20 kHz"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "20 Hz",
+            "label": "low limit"
+          },
+          {
+            "at": "440 Hz",
+            "label": "A4"
+          },
+          {
+            "at": "20 kHz",
+            "label": "high limit"
+          }
+        ]
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 4.5
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Those limits vary between people, and the top one usually drops with age.",
+      "on_screen": [
+        "varies with age"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:ear",
+        "label": "every ear differs"
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 5
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "At very low rates, like eight hertz, a sharp wave sounds like rapid clicks.",
+      "on_screen": [
+        "8 Hz: pulses"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "saw",
+          "freq": 8,
+          "dur": 3
+        }
+      },
+      "duration_s": 5,
+      "cite": "UNSW, J. Wolfe"
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "At sixty hertz, those clicks come so fast that they fuse into a tone.",
+      "on_screen": [
+        "60 Hz: tone"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "saw",
+          "freq": 60,
+          "dur": 3
+        }
+      },
+      "duration_s": 5,
+      "cite": "UNSW, J. Wolfe"
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "Hertz tells you nothing about loudness. Loudness depends largely on the size of the swing.",
+      "on_screen": [
+        "amplitude"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)*(0.3+0.7*(1+sign(x-12.57))/2)",
+        "x": [
+          0,
+          25.13
+        ],
+        "label": "small swing, big swing"
+      },
+      "duration_s": 5.5
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "Make the swing bigger without changing its timing, and the frequency stays the same.",
+      "on_screen": [
+        "same Hz"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Taller wave",
+          "text": "more amplitude"
+        },
+        "right": {
+          "title": "Tighter wave",
+          "text": "more frequency"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s31",
+      "kind": "recap",
+      "narration": "So when you see hertz, read it as cycles per second.",
+      "on_screen": [
+        "remember this"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Hertz means cycles per second"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s32",
+      "kind": "recap",
+      "narration": "Four hundred forty of them each second, each lasting about two point two seven milliseconds.",
+      "on_screen": [
+        "440 Hz ↔ 2.27 ms"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "440\\ \\mathrm{Hz} \\leftrightarrow 2.27\\ \\mathrm{ms}",
+        "note": "frequency and period"
+      },
+      "math": [
+        {
+          "claim": "the period at 440 hertz is about 2.27 milliseconds",
+          "expr": "1000/440",
+          "value": 2.27,
+          "unit": "ms"
+        }
+      ],
+      "duration_s": 5.5
+    },
+    {
+      "id": "s33",
+      "kind": "recap",
+      "narration": "More hertz means shorter cycles, and usually a higher sounding note.",
+      "on_screen": [
+        "more Hz, shorter period"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x*x/4)",
+        "x": [
+          0,
+          12.57
+        ],
+        "label": "cycles getting shorter"
+      },
+      "duration_s": 4
+    }
+  ],
+  "ui": {
+    "title": "What Hz Means"
+  },
+  "packaging": {
+    "title": "What Does Hz Mean? Frequency and Period Explained",
+    "description": "Learn what hertz counts and how frequency connects to period. Hear the difference between slow and fast vibrations, starting with A at 440 Hz.",
+    "hashtags": [
+      "#MusicProduction",
+      "#Frequency",
+      "#SoundBasics"
+    ],
+    "thumbnail_text": "What Hz Means",
+    "thumbnail_prompt": "A close-up of a studio speaker cone vibrating, with glowing ripples of air spreading outward on a dark background"
+  },
+  "sources": [
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/earsens.html",
+    "https://newt.phys.unsw.edu.au/jw/notes.html",
+    "https://xiph.org/video/vid2.shtml",
+    "https://www.britannica.com/biography/Heinrich-Hertz",
+    "https://www.bipm.org/en/publications/si-brochure"
+  ],
+  "hooks": [
+    "What does four hundred forty hertz mean?",
+    "What is a hertz, really?",
+    "Can you count what you hear?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "youtube_mid: ~180s estimated, under the 180s minimum"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

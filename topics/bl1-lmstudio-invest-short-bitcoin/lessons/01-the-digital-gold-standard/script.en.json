@@ -1,0 +1,101 @@
+{
+  "title": "The Digital Gold Standard",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Bitcoin is a digital token, not physical cash you can hold.",
+      "visual": {
+        "type": "statement",
+        "text": "Digital Token Only"
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s02",
+      "narration": "It exists only as data entries on a distributed ledger.",
+      "visual": {
+        "type": "icon",
+        "name": "simple-icons:bitcoin"
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s03",
+      "narration": "There are no metal coins to spend in your pocket.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A realistic metal coin dissolving into floating digital pixels above a piggy bank."
+      },
+      "duration_s": 5.0
+    },
+    {
+      "id": "s04",
+      "narration": "The icon hovers over an open jar of savings.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "The digital Bitcoin symbol floating above an empty glass jar."
+      },
+      "duration_s": 5.0
+    },
+    {
+      "id": "s05",
+      "narration": "This is a decentralized digital asset; its function as money depends on local laws.",
+      "visual": {
+        "type": "statement",
+        "text": "Decentralized Digital Asset"
+      },
+      "duration_s": 4.5,
+      "math": []
+    },
+    {
+      "id": "s06",
+      "narration": "It functions like historical gold but without central bank control.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Physical Gold",
+          "text": "Centralized Control"
+        },
+        "right": {
+          "title": "Bitcoin",
+          "text": "No Central Bank"
+        }
+      },
+      "duration_s": 5.5,
+      "math": []
+    },
+    {
+      "id": "s07",
+      "narration": "Text overlay states it is a digital asset, not cash or stock.",
+      "visual": {
+        "type": "statement",
+        "text": "Digital Asset. Not Cash. Not Stock."
+      },
+      "duration_s": 4.0,
+      "math": []
+    }
+  ],
+  "sources": [
+    "https://bitcoin.org/en/whitepaper",
+    "https://en.wikipedia.org/wiki/Bitcoin",
+    "https://www.coindesk.com/business/2018/04/05/bitcoin-physical-cash/",
+    "https://www.imf.org/en/Publications/FM/Issues/2018/10/17/The-IMF-s-Position-on-Cryptocurrency",
+    "https://www.gold.org/goldhub/education/bitcoin-vs-gold"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~4.1s (11 words); max 3s",
+      "shorts: ~32s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~32s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~32s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 2
+  }
+}

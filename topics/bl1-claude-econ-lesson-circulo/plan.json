@@ -1,0 +1,50 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:39:22",
+  "lessons": [
+    {
+      "id": "01-circulo-de-inversion-reinvertir",
+      "title": "El círculo de inversión",
+      "objective": "Entender que reinvertir las ganancias crea un círculo en el que cada vuelta puede partir de una cantidad mayor.",
+      "search_question": "¿Cómo funciona reinvertir las ganancias de una inversión?",
+      "hook_idea": "Tus ganancias también pueden generar sus propias ganancias.",
+      "key_visual": "Un frasco con monedas rodeado por un círculo de flechas: invertir, ganar, reinvertir. Las monedas ganadas vuelven al frasco y la siguiente vuelta produce un poco más.",
+      "visual_beats": [
+        "Un frasco recibe monedas y aparece el círculo de flechas, con las ganancias volviendo al frasco.",
+        "El frasco muestra 1000, como ejemplo hipotético, junto a una tasa supuesta del 5 % anual.",
+        "Pasa una hoja del calendario: salen 50 monedas de ganancia y el total muestra 1050.",
+        "La flecha 'reinvertir' devuelve las 50 monedas al frasco.",
+        "Segunda vuelta: la ganancia es 52,50 y el total llega a 1102,50.",
+        "Se resalta la diferencia de 2,50: es la ganancia generada por la ganancia anterior.",
+        "Aparece otro camino: las ganancias salen del círculo y se gastan en compras cotidianas.",
+        "Barras a 10 años: cerca de 1629 reinvirtiendo, frente a 1500 en total si retiras las ganancias.",
+        "Barras a 20 años: cerca de 2653 frente a 2000, y la distancia se ensancha.",
+        "Una bola de nieve hecha de monedas crece al rodar.",
+        "Una barra cae por debajo de la anterior: el valor también puede bajar y la tasa no está garantizada.",
+        "El círculo se cierra con las palabras invertir, ganar, reinvertir."
+      ],
+      "facts_to_verify": [
+        "Reinvertir las ganancias permite que las siguientes ganancias se calculen sobre una cantidad mayor (interés o rendimiento compuesto).",
+        "Con 1000 y un rendimiento hipotético constante del 5 % anual reinvertido, hay 1050 tras un año y 1102,50 tras dos.",
+        "La ganancia del segundo año es 52,50, es decir, 2,50 más que la del primero.",
+        "Tras 10 años, 1000 al 5 % compuesto anual son aproximadamente 1628,89; retirando 50 cada año, el capital más lo retirado suma 1500.",
+        "Tras 20 años, 1000 al 5 % compuesto anual son aproximadamente 2653,30; retirando 50 cada año, el total es 2000.",
+        "Los cálculos no incluyen comisiones, impuestos ni inflación, que pueden reducir el resultado; el guion debe decirlo.",
+        "Los rendimientos de las inversiones no están garantizados, pueden ser negativos y se puede perder dinero.",
+        "Interpretación por confirmar con el dueño: 'El círculo de inversión' se entiende como el ciclo invertir, ganar y reinvertir, no como el 'círculo de competencia' del inversor."
+      ],
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

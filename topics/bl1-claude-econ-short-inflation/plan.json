@@ -1,0 +1,45 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:36:11",
+  "lessons": [
+    {
+      "id": "01-how-inflation-is-measured",
+      "title": "How inflation is measured",
+      "objective": "The viewer can explain that inflation is the percentage change in the price of a typical basket of goods and services, which is why prices can rise across the economy and be tracked with one number.",
+      "search_question": "how is inflation calculated",
+      "hook_idea": "Inflation is measured by going shopping for the same basket, again and again.",
+      "key_visual": "A shopping basket with bread, a bus ticket, a house and a light bulb. Its total price tag changes from 100 to 103, and a large 3% appears.",
+      "visual_beats": [
+        "A shopping basket fills with everyday goods and services, with a price tag of 100.",
+        "Icons of shops, rent and bills show statisticians collecting many prices each month.",
+        "Basket items change size to show weights: housing and food take more space than cinema tickets.",
+        "A year passes on a timeline and the same basket's tag moves from 100 to 103.",
+        "The difference highlights as 3% inflation.",
+        "One item gets cheaper while the total still rises, showing that inflation is an average.",
+        "Two households with different baskets show that personal inflation can differ from the official number."
+      ],
+      "facts_to_verify": [
+        "Inflation is commonly measured as the percentage change in a consumer price index over a period, often twelve months.",
+        "A consumer price index tracks the price of a representative basket of goods and services bought by households.",
+        "Items in the basket are weighted by their share of household spending.",
+        "National statistics offices typically collect prices regularly, usually monthly.",
+        "A basket going from 100 to 103 over a year means 3 percent annual inflation.",
+        "Some prices can fall while the overall index rises.",
+        "An individual household's experienced inflation can differ from the headline figure because its spending mix differs.",
+        "Statistics offices update the basket and weights periodically as spending habits change."
+      ],
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

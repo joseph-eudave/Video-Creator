@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "econ-lesson-circulo",
+  "seconds": 1587.3,
+  "error": null,
+  "quota": false,
+  "calls": 20,
+  "chars_in": 367360,
+  "chars_out": 48305,
+  "plan_lessons": 1
+}

@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "audio-short-compressor",
+  "seconds": 222.3,
+  "error": null,
+  "quota": false,
+  "calls": 6,
+  "chars_in": 104606,
+  "chars_out": 34426,
+  "plan_lessons": 1
+}

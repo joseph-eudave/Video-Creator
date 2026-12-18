@@ -1,0 +1,165 @@
+{
+  "title": "Why 44.1 kHz Was Chosen",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Forty-four thousand one hundred isn't random math.",
+      "visual": {
+        "type": "number",
+        "value": 44100
+      },
+      "duration_s": 3.5
+    },
+    {
+      "id": "s02",
+      "narration": "It fits exactly into the space on a LaserDisc.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:cd"
+      },
+      "duration_s": 4.0
+    },
+    {
+      "id": "s03",
+      "narration": "By 1978, engineers needed to fit music on a LaserDisc.",
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "1978",
+            "label": "LaserDisc released"
+          }
+        ]
+      },
+      "duration_s": 4.0
+    },
+    {
+      "id": "s04",
+      "narration": "The disc could hold 128,000 frames per second.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Video",
+          "Audio"
+        ],
+        "values": [
+          97500,
+          31250
+        ]
+      },
+      "duration_s": 4.0
+    },
+    {
+      "id": "s05",
+      "narration": "They needed a sample rate that fit the remaining space.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "LaserDisc",
+          "VideoData",
+          "AudioSlots"
+        ]
+      },
+      "duration_s": 4.0
+    },
+    {
+      "id": "s06",
+      "narration": "Forty-four point one thousand fits perfectly into the gap.",
+      "visual": {
+        "type": "statement",
+        "text": "Forty-four point one thousand fits perfectly"
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s07",
+      "narration": "Standard rates like forty-eight thousand did not fit.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "48 kHz",
+          "text": "Too much data"
+        },
+        "right": {
+          "title": "44.1 kHz",
+          "text": "Perfect fit"
+        }
+      },
+      "duration_s": 5.0
+    },
+    {
+      "id": "s08",
+      "narration": "This standard became the foundation for all digital audio.",
+      "visual": {
+        "type": "illustration",
+        "prompt": "A glowing golden CD base transforming into a network of digital cables connecting to microphones and speakers"
+      },
+      "duration_s": 5.0
+    },
+    {
+      "id": "s09",
+      "narration": "You hear this same rate in your phone, car, and headphones.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:mobile-phone",
+          "simple-icons:spotify",
+          "mdi:speaker"
+        ]
+      },
+      "duration_s": 5.0
+    },
+    {
+      "id": "s10",
+      "narration": "It ensures your music sounds exactly as the engineer intended.",
+      "visual": {
+        "type": "title",
+        "text": "The Audio Standard"
+      },
+      "duration_s": 4.5
+    }
+  ],
+  "ui": {
+    "title": "Why Is The Sample Rate 44 Khz",
+    "description": "This lesson explains exactly why audio engineers chose forty four thousand one hundred samples per second.",
+    "hashtags": [
+      "AudioEngineering",
+      "CDFormat",
+      "SamplingRate"
+    ],
+    "thumbnail_text": "The CD Storage Limit",
+    "thumbnail_prompt": "A glowing digital tape counter showing zero and a stack of compact discs rising to fill the screen"
+  },
+  "packaging": {
+    "title": "Why 44.1 kHz Was Chosen",
+    "description": "This lesson explains exactly why audio engineers chose forty four thousand one hundred samples per second.",
+    "hashtags": [
+      "AudioEngineering",
+      "CDFormat",
+      "SamplingRate"
+    ],
+    "thumbnail_text": "The CD Storage Limit",
+    "thumbnail_prompt": "A glowing digital tape counter showing zero and a stack of compact discs rising to fill the screen"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Red_book_(optical_disc_format)",
+    "https://en.wikipedia.org/wiki/Laserdisc",
+    "https://en.wikipedia.org/wiki/Compact_Disc"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~39s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s03: digits in narration; spell numbers as they should be said",
+      "s04: digits in narration; spell numbers as they should be said"
+    ],
+    "review_flags": 4,
+    "review_flags_first": 4
+  }
+}

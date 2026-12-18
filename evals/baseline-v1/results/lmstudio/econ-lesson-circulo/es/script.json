@@ -1,0 +1,154 @@
+{
+  "title": "El Ciclo de Inversión Explicado",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Tu dinero deja de crecer cuando se queda quieto.",
+      "visual": {
+        "type": "statement",
+        "text": "Riqueza Estancada"
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "Investopedia: Interés Compuesto - https://es.investopedia.com"
+    },
+    {
+      "id": "s02",
+      "narration": "Si detienes la rueda de la inversión, tu riqueza se para.",
+      "visual": {
+        "type": "statement",
+        "text": "El Dinero Deja de Moverse"
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "SEC Investor.gov - https://www.sec.gov/investor/espanol"
+    },
+    {
+      "id": "s03",
+      "narration": "Imagina una sola moneda sentada en el centro.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:coin"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "Investopedia: Interés Compuesto - https://es.investopedia.com"
+    },
+    {
+      "id": "s04",
+      "narration": "Esa moneda entra en un canal y comienza a girar.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:coin",
+          "mdi:arrow-right"
+        ]
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Investopedia: Interés Compuesto - https://es.investopedia.com"
+    },
+    {
+      "id": "s05",
+      "narration": "Este giro representa el mecanismo que convierte efectivo en activos.",
+      "visual": {
+        "type": "statement",
+        "text": "Círculo de Inversión Definido"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "SEC Investor.gov - https://www.sec.gov/investor/espanol"
+    },
+    {
+      "id": "s06",
+      "narration": "Dentro de este anillo giran tus activos como casas o acciones.",
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:house",
+          "simple-icons:bitcoin"
+        ]
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Investopedia: Interés Compuesto - https://es.investopedia.com"
+    },
+    {
+      "id": "s07",
+      "narration": "El círculo gira más rápido mientras reinviertes tus ganancias.",
+      "visual": {
+        "type": "statement",
+        "text": "Reinversión de Ganancias"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "Investopedia: Interés Compuesto - https://es.investopedia.com"
+    },
+    {
+      "id": "s08",
+      "narration": "Mira la parte superior donde tu dinero sale del ciclo.",
+      "visual": {
+        "type": "statement",
+        "text": "El Dinero Sale por Arriba"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "SEC Investor.gov - https://www.sec.gov/investor/espanol"
+    },
+    {
+      "id": "s09",
+      "narration": "Esa única moneda se ha convertido en varias monedas nuevas.",
+      "visual": {
+        "type": "statement",
+        "text": "Una Moneda Vuelve a Ser Muchas"
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Investopedia: Interés Compuesto - https://es.investopedia.com"
+    },
+    {
+      "id": "s10",
+      "narration": "Este ciclo continuo transforma un inicio pequeño en riqueza duradera.",
+      "visual": {
+        "type": "statement",
+        "text": "Efecto Multiplicador de la Riqueza"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "Investopedia: Interés Compuesto - https://es.investopedia.com"
+    }
+  ],
+  "ui": {
+    "title": "El Ciclo de Inversión",
+    "description": "Este video explica el ciclo continuo de convertir efectivo en activos. Aprende cómo la reinversión transforma una sola moneda en muchas."
+  },
+  "packaging": {
+    "title": "Cómo Hacer que el Dinero Crezca Automáticamente",
+    "description": "Este video explica el ciclo continuo de convertir efectivo en activos. Aprende cómo la reinversión transforma una sola moneda en muchas.",
+    "hashtags": [
+      "#InversionBasica",
+      "#InteresCompuesto"
+    ],
+    "thumbnail_text": "El Círculo de Inversión",
+    "thumbnail_prompt": "Una ilustración plana 2d de una gran moneda dorada brillante girando dentro de un círculo discontinuo ámbar, con pequeños iconos de casa y acciones orbitándola."
+  },
+  "sources": [
+    "Investopedia: Interés Compuesto - https://es.investopedia.com",
+    "SEC Investor.gov - https://www.sec.gov/investor/espanol",
+    "Investor.gov: Introducción a la inversión - https://www.investor.gov/es"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~41s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "hook takes ~3.3s; aim for ≤ 3s"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

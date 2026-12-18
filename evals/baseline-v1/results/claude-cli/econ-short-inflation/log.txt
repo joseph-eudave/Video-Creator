@@ -1,0 +1,19 @@
+planning 'Why prices rise over time (inflation)' (1-1 lessons, ~60s each)
+  search demand: 3 related questions
+  topic guide: economy
+  brain: planner -> claude-cli (sonnet), 8364 chars
+  brain: planner answered in 6s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-claude-econ-short-inflation\plan.json (by claude-cli)
+01-how-inflation-is-measured en: writing (~155 words)
+  brain: writer -> claude-cli (sonnet), 23169 chars
+  brain: writer answered in 36s
+  en: 1 problems, revision 1
+  brain: writer -> claude-cli (sonnet), 24777 chars
+  brain: writer answered in 17s
+  brain: reviewer -> claude-cli (opus), 7412 chars
+  brain: reviewer answered in 21s
+  en: reviewer flagged 7 items
+  brain: writer -> claude-cli (sonnet), 25130 chars
+  brain: writer answered in 17s
+  brain: reviewer -> claude-cli (opus), 7400 chars
+  brain: reviewer answered in 22s

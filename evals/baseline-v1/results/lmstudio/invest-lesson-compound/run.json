@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "invest-lesson-compound",
+  "seconds": 925.2,
+  "error": "every backend failed:\n  lmstudio: LM Studio: model qwen3.5-9b ran past 4000 tokens twice (a loop in its reply); try another model or raise brain.lmstudio_max_tokens",
+  "quota": false,
+  "calls": 3,
+  "chars_in": 60005,
+  "chars_out": 13343,
+  "plan_lessons": 3
+}

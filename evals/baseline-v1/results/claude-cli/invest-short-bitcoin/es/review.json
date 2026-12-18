@@ -1,0 +1,110 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Ningún banco lleva el registro de bitcoin; lo hace una red",
+      "verdict": "correct",
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "segment": "s02",
+      "claim": "Bitcoin es dinero digital sin moneda física",
+      "verdict": "correct",
+      "cite": "bitcoin.org, How it works"
+    },
+    {
+      "segment": "s03",
+      "claim": "Un libro contable registra montos que pasan de una dirección a otra",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s04",
+      "claim": "Muchas computadoras en todo el mundo guardan su propia copia del libro",
+      "verdict": "correct",
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "segment": "s05",
+      "claim": "Las computadoras verifican el libro con las mismas reglas, sin banco central",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s06",
+      "claim": "Para gastar bitcoin se firma la operación con una clave privada",
+      "verdict": "correct",
+      "fix": "Para gastar bitcoin, firmas la transacción con una clave privada secreta.",
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "segment": "s07",
+      "claim": "Perder la clave sin respaldo puede significar perder el acceso para siempre",
+      "verdict": "correct",
+      "cite": "U.S. SEC, Investor.gov"
+    },
+    {
+      "segment": "s08",
+      "claim": "Las transacciones nuevas se agrupan en bloques",
+      "verdict": "correct",
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "segment": "s08",
+      "claim": "El ancla visual captions[].at se tradujo de \"blocks\" a \"bloques\"",
+      "verdict": "uncertain",
+      "fix": "Deja \"at\": \"blocks\" como en el guion en inglés (es una clave de anclaje del renderizador, no texto visible). Traduce solo \"text\": \"BLOQUE\"."
+    },
+    {
+      "segment": "s09",
+      "claim": "Los mineros usan poder de cómputo para añadir bloques nuevos; los nodos los verifican",
+      "verdict": "correct",
+      "cite": "bitcoin.org, Developer Guide"
+    },
+    {
+      "segment": "s10",
+      "claim": "Cada bloque lleva una huella digital (hash) del anterior, y así se forma la cadena de bloques",
+      "verdict": "correct",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s11",
+      "claim": "La cadena y el trabajo de minería hacen muy difícil reescribir registros antiguos",
+      "verdict": "correct",
+      "fix": "Esa cadena, junto con el trabajo de minería, hace extremadamente difícil reescribir registros antiguos.",
+      "cite": "Bitcoin white paper, 2008"
+    },
+    {
+      "segment": "s13",
+      "claim": "Bitcoin es dinero digital anotado en un libro que comparte una red, sin banco al mando",
+      "verdict": "correct"
+    },
+    {
+      "segment": "packaging",
+      "claim": "Término 'cadena de bloques' / hashtag #cadenadebloques",
+      "verdict": "correct",
+      "fix": "Opcional: agrega #blockchain, que es el término que más usan los hispanohablantes en redes."
+    }
+  ],
+  "tone": [
+    "s02: 'No hay moneda física.' suena cortado y se pierde 'to hold'. Mejor: 'No hay ninguna moneda física que puedas tocar.'",
+    "s05: en 'Todas la verifican', 'la' tiene un antecedente ambiguo (en s04 'libro' es masculino y 'copia' femenino), y 'Todas' agrega un 'all' que el inglés no dice. Mejor: 'Lo verifican con reglas compartidas, sin un banco central al mando.'",
+    "s06: se omitió 'secret'. Además, en el sector se dice 'transacción' y no 'transferencia'.",
+    "s09: 'Unas computadoras llamadas mineros' suena a traducción literal. Mejor: 'Los mineros, computadoras con gran poder de cómputo, añaden cada bloque nuevo.'",
+    "s11: 'muy difícil' suaviza el 'extremely hard' del inglés. Usa 'extremadamente difícil'."
+  ],
+  "removable": [
+    "s05: 'Todas'",
+    "s09: 'Unas'"
+  ],
+  "sources": [
+    "https://bitcoin.org/bitcoin.pdf",
+    "https://developer.bitcoin.org/devguide/block_chain.html",
+    "https://developer.bitcoin.org/devguide/transactions.html",
+    "https://bitcoin.org/en/how-it-works",
+    "https://www.investor.gov/additional-resources/spotlight/crypto-assets"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "flags_first": 2
+}

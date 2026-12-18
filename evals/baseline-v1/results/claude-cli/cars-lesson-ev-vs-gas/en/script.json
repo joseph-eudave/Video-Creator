@@ -1,0 +1,1204 @@
+{
+  "title": "Why electric motors pull hard from zero",
+  "language": "en",
+  "objectives": [
+    "Explain that a motor's torque comes from controlled electric current, available at rest, while a gas engine must already be spinning to breathe and burn fuel."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "At zero speed, only one can push. Watch the two torque bars.",
+      "on_screen": [
+        "Motor and engine bars at standstill"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Electric motor",
+          "Gas engine"
+        ],
+        "values": [
+          100,
+          0
+        ],
+        "unit": "%",
+        "colors": [
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 4.5,
+      "sfx": "impact"
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "The electric motor can offer its strongest twist the moment you ask.",
+      "on_screen": [
+        "Motor: ready at rest"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "standing still",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "ring",
+            "color": "amber",
+            "at": [
+              -0.45,
+              0
+            ],
+            "size": 0.45,
+            "label": "motor",
+            "enter": "pop"
+          },
+          {
+            "kind": "shape",
+            "shape": "ring",
+            "color": "muted",
+            "at": [
+              0.45,
+              0
+            ],
+            "size": 0.45,
+            "label": "engine",
+            "enter": "pop"
+          },
+          {
+            "kind": "arrow",
+            "from": 0,
+            "to": 1,
+            "color": "amber",
+            "start": 0.5
+          }
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "That turning force is called torque, and it is what twists the wheels.",
+      "on_screen": [
+        "Torque: a turning force"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:rotate-right",
+          "mdi:arrow-right",
+          "mdi:tire"
+        ],
+        "labels": [
+          "torque",
+          "",
+          "wheel"
+        ]
+      },
+      "duration_s": 4.8,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Open the motor and you find two key parts, one fixed, one spinning.",
+      "on_screen": [
+        "Two main parts"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "toon",
+        "label": "inside the motor",
+        "parts": [
+          {
+            "id": "stator",
+            "shape": "torus",
+            "size": [
+              1.6,
+              1.6,
+              0.4
+            ],
+            "at": [
+              0,
+              0,
+              -0.4
+            ],
+            "color": "steel",
+            "material": "metal",
+            "label": "stator"
+          },
+          {
+            "id": "rotor",
+            "shape": "cylinder",
+            "size": [
+              0.8,
+              0.8,
+              0.7
+            ],
+            "at": [
+              0,
+              0,
+              0.35
+            ],
+            "color": "copper",
+            "material": "metal",
+            "label": "rotor"
+          }
+        ],
+        "moves": [
+          {
+            "part": "all",
+            "do": "explode",
+            "at": "parts",
+            "back": true
+          }
+        ],
+        "shots": [
+          {
+            "camera": "orbit",
+            "target": "all",
+            "at": 0
+          }
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "The fixed outer part is the stator, wrapped with coils of wire.",
+      "on_screen": [
+        "Stator: stays still"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "toon",
+        "label": "the fixed part",
+        "parts": [
+          {
+            "id": "stator",
+            "shape": "torus",
+            "size": [
+              1.6,
+              1.6,
+              0.4
+            ],
+            "at": [
+              0,
+              0,
+              -0.4
+            ],
+            "color": "amber",
+            "material": "metal",
+            "label": "stator coils"
+          },
+          {
+            "id": "rotor",
+            "shape": "cylinder",
+            "size": [
+              0.8,
+              0.8,
+              0.7
+            ],
+            "at": [
+              0,
+              0,
+              0.35
+            ],
+            "color": "steel",
+            "material": "matte"
+          }
+        ],
+        "shots": [
+          {
+            "camera": "macro",
+            "target": "stator",
+            "at": 0
+          }
+        ],
+        "effects": [
+          {
+            "kind": "glow",
+            "part": "stator",
+            "at": "stator"
+          }
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "The spinning centre is the rotor, which drives the wheels through gearing.",
+      "on_screen": [
+        "Rotor: turns the wheels"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Rotor",
+          "Gearing",
+          "Wheels"
+        ],
+        "highlight": 0
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Send current into the stator coils, and they create a magnetic field.",
+      "on_screen": [
+        "Current makes a field"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:lightning-bolt",
+          "mdi:arrow-right",
+          "mdi:magnet"
+        ],
+        "labels": [
+          "current",
+          "",
+          "magnetic field"
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "That field pulls on the rotor across a small gap, without touching it.",
+      "on_screen": [
+        "Force without contact"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "a pull across the gap",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "ring",
+            "color": "amber",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.8
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "color": "blue",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.4,
+            "label": "rotor"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                0,
+                0.6
+              ],
+              [
+                0.2,
+                0.45
+              ],
+              [
+                0.12,
+                0.2
+              ]
+            ],
+            "color": "coral",
+            "enter": "draw",
+            "start": 0.3
+          }
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "The rotor does not need to be moving to feel that pull.",
+      "on_screen": [
+        "Rotor still, force on"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Rotor speed",
+          "text": "Zero"
+        },
+        "right": {
+          "title": "Magnetic pull",
+          "text": "Present"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "A box of fast electronic switches, called the inverter, manages that current.",
+      "on_screen": [
+        "Inverter: fast switches"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Battery",
+          "Inverter",
+          "Stator",
+          "Rotor"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.4,
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "It turns the battery's steady supply into a field that can rotate.",
+      "on_screen": [
+        "Steady supply to rotating field"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Battery",
+          "text": "Direct current"
+        },
+        "right": {
+          "title": "Stator",
+          "text": "Alternating current"
+        }
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Even at a standstill, it can place that field just ahead of the rotor.",
+      "on_screen": [
+        "Field leads, rotor follows"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "field leads the rotor",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "ring",
+            "color": "muted",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.75
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "color": "blue",
+            "at": [
+              0,
+              0
+            ],
+            "size": 0.3,
+            "label": "rotor"
+          },
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "color": "amber",
+            "at": [
+              0.4,
+              0.45
+            ],
+            "size": 0.16,
+            "label": "field",
+            "motion": "pulse"
+          },
+          {
+            "kind": "arrow",
+            "from": 1,
+            "to": 2,
+            "color": "amber",
+            "start": 0.4
+          }
+        ]
+      },
+      "duration_s": 5.2,
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "As the rotor moves, the inverter keeps the field leading it around.",
+      "on_screen": [
+        "Always a step ahead"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "Generally, more current means a stronger pull, and therefore more torque.",
+      "on_screen": [
+        "More current, more torque"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "x",
+        "x": [
+          0,
+          1
+        ],
+        "label": "torque rises with current"
+      },
+      "duration_s": 4.1,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "Press the pedal, and software tells the inverter how much torque you want.",
+      "on_screen": [
+        "Pedal requests torque"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Pedal",
+          "Software",
+          "Inverter",
+          "Motor"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Nothing has to rev up first. The current builds almost immediately.",
+      "on_screen": [
+        "No warm-up spin"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "mdi:flash",
+        "label": "ready at rest"
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "Now look at the gas engine, sitting still beside it.",
+      "on_screen": [
+        "Gas engine at rest"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "mdi:engine",
+        "label": "zero speed"
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Its pistons are not moving, so no fresh air is being drawn in.",
+      "on_screen": [
+        "No motion, no breathing"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Piston",
+          "text": "Still"
+        },
+        "right": {
+          "title": "Air",
+          "text": "Not flowing"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "An engine makes torque by burning fuel and air inside its cylinders.",
+      "on_screen": [
+        "Fuel plus air plus spark"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:gas-station",
+          "mdi:weather-windy",
+          "mdi:fire"
+        ],
+        "labels": [
+          "fuel",
+          "air",
+          "burn"
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "Most car engines repeat four strokes: intake, compression, power and exhaust.",
+      "on_screen": [
+        "The four-stroke cycle"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Intake",
+          "Compression",
+          "Power",
+          "Exhaust"
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "Moving pistons pull air in, then squeeze it before the spark.",
+      "on_screen": [
+        "Breathe, then squeeze"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Draw in",
+          "Squeeze",
+          "Spark"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "Only the power stroke pushes. The other three prepare or clear out.",
+      "on_screen": [
+        "One stroke drives"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Intake",
+          "Compression",
+          "Power",
+          "Exhaust"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Each cylinder delivers one push for every two turns of the crankshaft.",
+      "on_screen": [
+        "Torque arrives in pulses"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "(0.5+0.5*sign(sin(x/2)))*abs(sin(x))*(0.5+0.5*sign(sin(x)))",
+        "x": [
+          0,
+          37.7
+        ],
+        "label": "one cylinder, simplified pulses"
+      },
+      "duration_s": 4.4,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "A heavy flywheel and other cylinders help carry it between those pushes.",
+      "on_screen": [
+        "Flywheel smooths the pulses"
+      ],
+      "visual": {
+        "type": "object",
+        "shape": "coin",
+        "icon": "mdi:cog",
+        "label": "flywheel"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "To begin that cycle, something else has to turn the engine first.",
+      "on_screen": [
+        "It needs a helper"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:help-circle",
+          "mdi:arrow-right",
+          "mdi:engine"
+        ],
+        "labels": [
+          "helper",
+          "",
+          "engine"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "That helper is usually the starter, which is itself an electric motor.",
+      "on_screen": [
+        "Starter: an electric motor"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Battery",
+          "Starter motor",
+          "Engine"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.4,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "Once running, it idles, commonly around six hundred to a thousand revolutions per minute.",
+      "on_screen": [
+        "Typical passenger car idle"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Stopped",
+          "Low idle",
+          "High idle"
+        ],
+        "values": [
+          0,
+          600,
+          1000
+        ],
+        "unit": "rpm",
+        "colors": [
+          "blue",
+          "amber",
+          "amber"
+        ]
+      },
+      "duration_s": 5.6,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Drag it far below that speed, and it shudders and stalls.",
+      "on_screen": [
+        "Too slow: stall"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "mdi:engine-off",
+        "label": "stall"
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "Its torque depends mainly on how well each cylinder fills and burns.",
+      "on_screen": [
+        "Filling and burning"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "a cutaway of a single engine cylinder and piston, air swirling in through an open valve, simple clean drawing",
+        "label": "a breathing cylinder"
+      },
+      "duration_s": 4.4,
+      "cite": "SAE engine fundamentals"
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "In a typical engine, torque climbs from idle to a peak at middle speeds.",
+      "on_screen": [
+        "Peak in the middle"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "0.5*(1+sign(x-0.8))*(0.75-0.04*(x-3.5)**2)",
+        "x": [
+          0,
+          6.5
+        ],
+        "label": "engine torque, illustrative"
+      },
+      "duration_s": 5.2,
+      "cite": "SAE engine fundamentals"
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Spin much faster, and breathing gets harder while friction grows, so torque fades.",
+      "on_screen": [
+        "High speed: torque fades"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "duration_s": 4.8,
+      "cite": "SAE engine fundamentals"
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Yet your wheels start from a stop while the engine is already turning.",
+      "on_screen": [
+        "Engine moving, wheels stopped"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Engine",
+          "text": "Spinning"
+        },
+        "right": {
+          "title": "Wheels",
+          "text": "Stopped"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "A clutch or torque converter lets the two turn at different speeds.",
+      "on_screen": [
+        "The go-between"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "toon",
+        "label": "engine meets gearbox",
+        "parts": [
+          {
+            "id": "crank",
+            "shape": "disc",
+            "size": 0.6,
+            "at": [
+              -0.65,
+              0,
+              0
+            ],
+            "color": "coral",
+            "material": "metal",
+            "label": "engine side"
+          },
+          {
+            "id": "plate",
+            "shape": "disc",
+            "size": 0.6,
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "color": "amber",
+            "material": "matte",
+            "label": "clutch"
+          },
+          {
+            "id": "gear",
+            "shape": "gear",
+            "size": 0.6,
+            "at": [
+              0.65,
+              0,
+              0
+            ],
+            "color": "steel",
+            "material": "metal",
+            "label": "gears"
+          }
+        ],
+        "moves": [
+          {
+            "part": "plate",
+            "do": "slide",
+            "from": [
+              0.3,
+              0,
+              0
+            ],
+            "at": "lets"
+          }
+        ],
+        "shots": [
+          {
+            "camera": "static",
+            "target": "all",
+            "at": 0
+          }
+        ]
+      },
+      "duration_s": 4.4,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "Low gears then multiply the engine's torque to get the car moving.",
+      "on_screen": [
+        "Gears multiply torque"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:engine",
+          "mdi:cogs",
+          "mdi:car"
+        ],
+        "labels": [
+          "engine",
+          "low gear",
+          "car"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Lay a typical motor curve over that engine curve.",
+      "on_screen": [
+        "Curve shapes, not to scale"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "ax = Axes(x_range=[0,6,1], y_range=[0,1.2,0.5], x_length=STAGE_W*0.8, y_length=STAGE_H*0.65)\nm = graph(ax, \"0.5*(1-sign(x-2.5))+0.5*(1+sign(x-2.5))*2.5/x\")\nm.set_color(ACC)\ne = graph(ax, \"0.5*(1+sign(x-0.8))*(0.75-0.04*(x-3.5)**2)\")\ne.set_color(MUTED)\na = Text(\"motor\", color=ACC).scale(0.5).move_to(ax.c2p(1.2,1.13))\nb = Text(\"engine\", color=MUTED).scale(0.5).move_to(ax.c2p(3.5,0.88))\nc = Text(\"torque against speed, shapes only\", color=INK).scale(0.4).next_to(ax, DOWN)\nresult = VGroup(ax, m, e, a, b, c)"
+      },
+      "duration_s": 4.1,
+      "sfx": "rise"
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "The motor's line starts high at zero and stays roughly flat.",
+      "on_screen": [
+        "Flat from zero"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "duration_s": 4.1,
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "That flat stretch ends around a point engineers call base speed.",
+      "on_screen": [
+        "Base speed"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "0.5*(1-sign(x-1))+0.5*(1+sign(x-1))/(x+0.000001)",
+        "x": [
+          0,
+          3
+        ],
+        "label": "motor torque, corner at base speed"
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "A spinning motor also generates its own voltage, pushing back against the battery.",
+      "on_screen": [
+        "Opposing voltage"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Battery voltage",
+          "text": "Pushes current in"
+        },
+        "right": {
+          "title": "Motor voltage",
+          "text": "Pushes back"
+        }
+      },
+      "duration_s": 4.8,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "This is called back electromotive force, and it grows with speed.",
+      "on_screen": [
+        "Back EMF"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "x",
+        "x": [
+          0,
+          1
+        ],
+        "label": "opposing voltage rises with speed"
+      },
+      "duration_s": 4.1,
+      "cite": "Encyclopaedia Britannica"
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "Eventually, too little spare voltage remains to keep driving the same current.",
+      "on_screen": [
+        "Current gets squeezed"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "At rest",
+          "Low speed",
+          "High speed"
+        ],
+        "values": [
+          100,
+          65,
+          15
+        ],
+        "unit": "% spare voltage, illustrative",
+        "colors": [
+          "amber",
+          "amber",
+          "coral"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "Beyond base speed, torque falls, while power can stay roughly level.",
+      "on_screen": [
+        "Torque down, power level"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Torque",
+          "text": "Falling"
+        },
+        "right": {
+          "title": "Power",
+          "text": "Roughly level"
+        }
+      },
+      "duration_s": 4.1,
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "That wide usable speed range lets many electric cars use one fixed gear.",
+      "on_screen": [
+        "Single-speed drive"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "mdi:cog",
+        "label": "one fixed ratio"
+      },
+      "duration_s": 4.8,
+      "cite": "US DOE, AFDC"
+    },
+    {
+      "id": "s43",
+      "kind": "teach",
+      "narration": "The flat part has ceilings too, including inverter current and battery output.",
+      "on_screen": [
+        "Electrical limits"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:chip",
+          "mdi:car-battery"
+        ],
+        "labels": [
+          "inverter",
+          "battery"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s44",
+      "kind": "teach",
+      "narration": "If parts run hot, control software can cut torque to protect them.",
+      "on_screen": [
+        "Heat limit"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "mdi:thermometer-alert",
+        "label": "too hot"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s47",
+      "kind": "recap",
+      "narration": "The key difference appears before either machine has turned at all.",
+      "on_screen": [
+        "Back to standstill"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Electric motor",
+          "Gas engine"
+        ],
+        "values": [
+          100,
+          0
+        ],
+        "unit": "%",
+        "colors": [
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s48",
+      "kind": "recap",
+      "narration": "The motor needs controlled current, which the battery and inverter can supply.",
+      "on_screen": [
+        "Current: ready at rest"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Battery",
+          "Inverter",
+          "Torque"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s49",
+      "kind": "recap",
+      "narration": "The engine needs to be spinning before it can breathe and burn.",
+      "on_screen": [
+        "Spin comes first"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Spin",
+          "Breathe",
+          "Burn",
+          "Torque"
+        ],
+        "highlight": 0
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s50",
+      "kind": "recap",
+      "narration": "An electric motor can pull from rest. A gas engine must turn first.",
+      "on_screen": [
+        "The takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Motor pulls at rest. Engine spins first."
+      },
+      "duration_s": 4.8
+    }
+  ],
+  "ui": {
+    "title": "Torque From Zero"
+  },
+  "packaging": {
+    "title": "Why do electric cars have instant torque?",
+    "description": "Learn how controlled current lets an electric motor twist hard from a standstill. See why a gas engine has to be spinning before it can do the same job.",
+    "hashtags": [
+      "#ElectricCars",
+      "#HowCarsWork",
+      "#Torque"
+    ],
+    "thumbnail_text": "Torque From Zero",
+    "thumbnail_prompt": "An electric motor and a gasoline engine side by side on a dark workshop bench, the motor lit by a warm amber glow"
+  },
+  "sources": [
+    "https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work",
+    "https://www.britannica.com/technology/electric-motor",
+    "https://www.britannica.com/technology/gasoline-engine",
+    "https://www.britannica.com/science/torque",
+    "https://en.wikipedia.org/wiki/Counter-electromotive_force"
+  ],
+  "hooks": [
+    "At zero speed, only one can push.",
+    "This motor can push hard before turning.",
+    "Why can a still motor twist so hard?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 1
+  }
+}

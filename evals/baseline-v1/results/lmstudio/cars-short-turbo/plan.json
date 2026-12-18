@@ -1,0 +1,35 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T19:06:50",
+  "lessons": [
+    {
+      "title": "Why Small Engines Need a Turbo",
+      "objective": "Explain that exhaust heat is wasted energy that can be recycled to spin a turbine.",
+      "search_question": "how does a turbocharger work on small engines",
+      "hook_idea": "Your car's engine wastes most of its power just pushing hot air out the tailpipe.",
+      "key_visual": "A 3D cutaway engine showing exhaust gas rushing out, with an energy meter dropping to show wasted heat.",
+      "visual_beats": [
+        "Exhaust gases exit the cylinder, carrying invisible kinetic energy away.",
+        "The turbocharger sits between the engine and the muffler.",
+        "A turbine wheel inside the turbo spins as exhaust gas hits it."
+      ],
+      "facts_to_verify": [
+        "Turbochargers use exhaust gas pressure to spin a turbine.",
+        "Small engines produce high specific power by utilizing this waste energy."
+      ],
+      "id": "01-why-small-engines-need-a-turbo",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

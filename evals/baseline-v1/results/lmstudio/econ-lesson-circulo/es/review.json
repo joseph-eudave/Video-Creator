@@ -1,0 +1,11 @@
+{
+  "claims": [],
+  "tone": [
+    "s10: 'bucle continuo' -> unnatural phrasing; use 'círculo continuo' or 'ciclo continuo'.",
+    "packaging.title: 'Crecza' -> spelling error, must be 'Crezca'",
+    "sources: Missing the specific Spanish URLs provided in the English reference (Investopedia/SEC/Investor.gov have official ES versions), which violates the guideline to use the reference's sources as proof.",
+    "s04: Visual redundancy. The narration mentions entering a channel, but the visual includes the coin icon again alongside the arrow. While not strictly 'wrong', it is less precise than the English version which separates the states."
+  ],
+  "removable": [],
+  "flags_first": 0
+}

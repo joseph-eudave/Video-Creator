@@ -1,0 +1,58 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "Incoming sound waves create a rising and falling pressure in the air.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "AES Technical Report No. 71"
+    },
+    {
+      "segment": "s03",
+      "claim": "This pressure hits the front of the diaphragm and forces it to vibrate.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Sound on Sound, Microphone Construction"
+    },
+    {
+      "segment": "s06",
+      "claim": "This rigid connection turns air pressure directly into linear motion.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "AES Technical Report No. 71"
+    },
+    {
+      "segment": "s08",
+      "claim": "Sound waves are simply longitudinal variations of pressure in the air.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Wikipedia, Longitudinal wave; AES Technical Report No. 71"
+    },
+    {
+      "segment": "s09",
+      "claim": "The voice coil is rigidly attached to the back of that diaphragm.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Sound on Sound, Microphone Construction"
+    },
+    {
+      "segment": "s10",
+      "claim": "Sound waves physically push and pull the microphone's diaphragm.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "AES Technical Report No. 71"
+    }
+  ],
+  "tone": [],
+  "removable": [
+    "s04: 'actually'",
+    "s05: 'exactly'"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.aes.org/publications/technicalreports/071/",
+    "https://www.soundonsound.com/techniques/microphone-construction"
+  ],
+  "flags_first": 0
+}

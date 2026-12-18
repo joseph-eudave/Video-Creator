@@ -1,0 +1,88 @@
+{
+  "title": "The Release Setting Explained",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Too fast an attack pumps the sound. Too slow a release makes it drag.",
+      "on_screen": [
+        "Meter needle bouncing rapidly vs smooth return"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Meter needle bouncing rapidly vs smooth return",
+        "repaired_from": "meter"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s02",
+      "narration": "A slow release creates a breathing effect on the volume.",
+      "on_screen": [
+        "Visible pumping artifact on volume meter"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Visible pumping artifact on volume meter",
+        "repaired_from": "meter"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s03",
+      "narration": "Set the release time to allow recovery before the next sound.",
+      "on_screen": [
+        "Ideal smooth transition back to full volume"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Ideal smooth transition back to full volume",
+        "repaired_from": "meter"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    },
+    {
+      "id": "s04",
+      "narration": "Slow release keeps the signal suppressed after a loud moment.",
+      "on_screen": [
+        "Waveform showing suppression after peaks"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Waveform showing suppression after peaks",
+        "repaired_from": "waveform"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": ""
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Compressor_(audio)",
+    "https://en.wikipedia.org/wiki/Dynamics_compressor",
+    "https://www.masteringthemix.com/blog/mastering-advice/audio-compression-101"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "tiktok: ~19s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s01: visual was 'meter', now 'statement' (auto-fixed)",
+      "s02: visual was 'meter', now 'statement' (auto-fixed)",
+      "s03: visual was 'meter', now 'statement' (auto-fixed)",
+      "s04: visual was 'waveform', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 1,
+    "review_flags_first": 3
+  }
+}

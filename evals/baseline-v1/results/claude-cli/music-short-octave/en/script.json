@@ -1,0 +1,500 @@
+{
+  "version": "1.0",
+  "project": "01-why-octaves-sound-like-the-same-note",
+  "title": "Why octaves feel like one note",
+  "language": "en",
+  "audience": "Curious beginners in music and music production",
+  "objectives": [
+    "Explain that a note an octave up vibrates twice as fast, so its overtones line up with overtones already in the lower note."
+  ],
+  "anchor": {
+    "type": "keyboard",
+    "notes": [
+      "A3",
+      "A4"
+    ],
+    "from": "s01",
+    "to": "s13",
+    "place": "top"
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Twice as fast, yet still called A. Listen to both.",
+      "on_screen": [
+        "Low A and high A light in turn",
+        "One wave above two waves"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "a = Axes(x_range=[0,6.2832,1], y_range=[-1.2,1.2,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.3, tips=False).set_opacity(0.3)\nb = a.copy()\nlow = VGroup(a, graph(a,\"sin(x)\").set_color(ACC))\nhigh = VGroup(b, graph(b,\"sin(2*x)\").set_color(\"#4aa8ff\"))\nresult = VGroup(low, high).arrange(DOWN, buff=0.4)"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "A3",
+            "A4"
+          ],
+          "play": "sequence",
+          "durations": [
+            1.2,
+            1.2
+          ]
+        }
+      },
+      "duration_s": 6,
+      "math": []
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "This A, just below middle C, vibrates two hundred twenty times a second.",
+      "on_screen": [
+        "A3 lights",
+        "220 per second"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A3"
+        ],
+        "label": "220 per second",
+        "labels": [
+          "A3"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 220,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.2
+        }
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": "Wikipedia, Scientific pitch notation"
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "One octave up, it vibrates four hundred forty times. Exactly double.",
+      "on_screen": [
+        "A4 lights",
+        "440 per second, times two"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A4"
+        ],
+        "label": "440 per second, ×2",
+        "labels": [
+          "A4"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.1,
+          "s": 0.8,
+          "r": 0.2
+        }
+      },
+      "duration_s": 7,
+      "math": [
+        {
+          "claim": "one octave up doubles 220 to 440 vibrations per second",
+          "expr": "220*2",
+          "value": 440,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Two of its waves fit inside one wave of the low A.",
+      "on_screen": [
+        "A3: one cycle",
+        "A4: two cycles"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "a = Axes(x_range=[0,6.2832,1], y_range=[-1.2,1.2,1], x_length=STAGE_W*0.85, y_length=STAGE_H*0.28, tips=False).set_opacity(0.3)\nb = a.copy()\nlow = VGroup(a, graph(a,\"sin(x)\").set_color(ACC))\nhigh = VGroup(b, graph(b,\"sin(2*x)\").set_color(\"#4aa8ff\"))\nt1 = Text(\"A3 · 220\", font_size=28, color=ACC)\nt2 = Text(\"A4 · 440  ×2\", font_size=28, color=\"#4aa8ff\")\nresult = VGroup(t1, low, t2, high).arrange(DOWN, buff=0.25)"
+      },
+      "duration_s": 5,
+      "math": [
+        {
+          "claim": "two cycles of the high A per cycle of the low A",
+          "expr": "440/220",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "But a real string or voice also adds higher tones, called overtones.",
+      "on_screen": [
+        "Overtones appear above the low A"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 220,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.45
+            ],
+            [
+              4,
+              0.35
+            ],
+            [
+              5,
+              0.28
+            ],
+            [
+              6,
+              0.22
+            ]
+          ],
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        }
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Its stack of tones runs from two hundred twenty to one thousand three hundred twenty.",
+      "on_screen": [
+        "Peaks of A3: 220 to 1320"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "g = VGroup()\nfor i in range(6):\n    x = (i-2.5)*STAGE_W*0.15\n    h = STAGE_H*0.6/(1+0.3*i)\n    g.add(Line([x,0,0],[x,h,0], color=ACC, stroke_width=18))\n    g.add(Text(str(220*(i+1)), font_size=24, color=INK).move_to([x,-0.35,0]))\nresult = g"
+      },
+      "duration_s": 6,
+      "math": [
+        {
+          "claim": "third harmonic of 220",
+          "expr": "220*3",
+          "value": 660,
+          "unit": "Hz"
+        },
+        {
+          "claim": "sixth harmonic of 220",
+          "expr": "220*6",
+          "value": 1320,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "The high A's stack starts at four hundred forty, then eight hundred eighty.",
+      "on_screen": [
+        "Peaks of A4 in a second colour"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "g = VGroup()\nfor i in range(6):\n    x = (i-2.5)*STAGE_W*0.15\n    h = STAGE_H*0.6/(1+0.3*i)\n    g.add(Line([x,0,0],[x,h,0], color=ACC, stroke_width=18))\n    g.add(Text(str(220*(i+1)), font_size=24, color=INK).move_to([x,-0.35,0]))\n    if i % 2 == 1:\n        g.add(Line([x,0,0],[x,h,0], color=\"#4aa8ff\", stroke_width=8))\nresult = g"
+      },
+      "demo": {
+        "source": {
+          "type": "additive",
+          "freq": 440,
+          "partials": [
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              0.6
+            ],
+            [
+              3,
+              0.45
+            ]
+          ],
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        }
+      },
+      "duration_s": 7,
+      "math": [
+        {
+          "claim": "second harmonic of 440",
+          "expr": "440*2",
+          "value": 880,
+          "unit": "Hz"
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "In theory, every one, even one thousand three hundred twenty, already sits in the low A.",
+      "on_screen": [
+        "440, 880, 1320 overlap"
+      ],
+      "visual": {
+        "type": "keep"
+      },
+      "sfx": "pop",
+      "duration_s": 6,
+      "math": [
+        {
+          "claim": "third harmonic of 440 equals sixth harmonic of 220",
+          "expr": "440*3",
+          "value": 1320,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Harmonic series (music)"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Listen to the low A on its own.",
+      "on_screen": [
+        "A3 alone"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "A3"
+          ],
+          "wave": "saw",
+          "dur": 2.5
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        },
+        "chain": [
+          {
+            "fx": "lowpass",
+            "cutoff": 2000
+          }
+        ]
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Now add the high A. Peaks change height, but no new places appear.",
+      "on_screen": [
+        "A3 plus A4",
+        "Same peak positions"
+      ],
+      "visual": {
+        "type": "spectrum"
+      },
+      "demo": {
+        "source": {
+          "type": "chord",
+          "notes": [
+            "A3",
+            "A4"
+          ],
+          "wave": "saw",
+          "dur": 3
+        },
+        "envelope": {
+          "a": 0.02,
+          "d": 0.2,
+          "s": 0.7,
+          "r": 0.3
+        },
+        "chain": [
+          {
+            "fx": "lowpass",
+            "cutoff": 2000
+          }
+        ],
+        "mode": "under"
+      },
+      "duration_s": 5,
+      "math": []
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Your brain plays a part too, but this overlap is a main reason.",
+      "on_screen": [
+        "One big reason: overlap"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:ear",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:brain"
+        ],
+        "labels": [
+          "Hearing",
+          "",
+          "Brain"
+        ]
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "id": "s12",
+      "kind": "recap",
+      "narration": "Four hundred forty doubles to eight hundred eighty, and the overtones line up again.",
+      "on_screen": [
+        "Every A lights, low to high"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6"
+        ],
+        "label": "each step ×2"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.8
+          ]
+        },
+        "mode": "under"
+      },
+      "duration_s": 6,
+      "math": [
+        {
+          "claim": "each octave doubles the frequency",
+          "expr": "440*2",
+          "value": 880,
+          "unit": "Hz"
+        }
+      ],
+      "cite": "Wikipedia, Octave"
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "An octave is twice as fast, so its overtones sit inside the lower note's.",
+      "on_screen": [
+        "Takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Twice as fast, same note name"
+      },
+      "sfx": "impact",
+      "duration_s": 5,
+      "math": []
+    }
+  ],
+  "ui": {
+    "title": "Same note, twice as fast"
+  },
+  "packaging": {
+    "title": "Why do octaves sound like the same note?",
+    "description": "Learn why a note one octave up vibrates twice as fast. See and hear how its overtones line up with those in the lower note.",
+    "hashtags": [
+      "#musictheory",
+      "#octaves",
+      "#musicproduction"
+    ],
+    "thumbnail_text": "Same Note, Twice as Fast",
+    "thumbnail_prompt": "Close-up of piano keys with two matching keys an octave apart glowing amber, soft dark background"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Octave",
+    "https://en.wikipedia.org/wiki/Harmonic_series_(music)",
+    "https://en.wikipedia.org/wiki/Scientific_pitch_notation",
+    "https://en.wikipedia.org/wiki/A440_(pitch_standard)"
+  ],
+  "hooks": [
+    "Twice as fast, yet still called A.",
+    "Double the vibrations, and the name stays.",
+    "Two different pitches share one name. Why?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

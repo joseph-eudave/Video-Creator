@@ -1,0 +1,38 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T18:40:27",
+  "lessons": [
+    {
+      "title": "El círculo de inversión explicado",
+      "objective": "Entender que el 'círculo de inversión' es el ciclo continuo de convertir dinero en activos para generar más dinero.",
+      "search_question": "¿Qué es exactamente el círculo de inversión?",
+      "hook_idea": "Tu dinero no se queda quieto; gira. Si te quedas, la rueda se detiene.",
+      "key_visual": "Un gráfico animado donde monedas entran en una rueda que gira lentamente y salen más grandes por otro lado.",
+      "visual_beats": [
+        "Una moneda estática en el centro de un círculo vacío.",
+        "La moneda entra en una flecha que comienza a girar en sentido horario.",
+        "El círculo se llena con iconos pequeños (una casa, una acción) representando activos.",
+        "El círculo gira más rápido y la moneda original sale por la parte superior transformada en varias monedas nuevas.",
+        "El proceso vuelve a empezar con las nuevas monedas entrando al centro del círculo."
+      ],
+      "facts_to_verify": [
+        "Definición estándar de 'círculo de inversión' o ciclo de acumulación y distribución.",
+        "Concepto básico de reinversión de dividendos o ganancias de capital para mantener el ciclo activo.",
+        "Diferencia entre gastar las ganancias (romper el círculo) y reinvertirlas (continuar el círculo)."
+      ],
+      "id": "01-el-circulo-de-inversion-explicado",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

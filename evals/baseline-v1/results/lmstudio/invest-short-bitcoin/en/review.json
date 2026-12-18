@@ -1,0 +1,59 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Bitcoin is a digital token.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Bitcoin"
+    },
+    {
+      "segment": "s02",
+      "claim": "It exists only as data entries on a distributed ledger.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://bitcoin.org/en/whitepaper"
+    },
+    {
+      "segment": "s03",
+      "claim": "There are no metal coins to spend in your pocket.",
+      "verdict": "uncertain",
+      "fix": "Add nuance: 'Physically minted Bitcoin tokens exist but have no monetary value and are not accepted as legal tender anywhere.'",
+      "cite": "https://www.coindesk.com/business/2018/04/05/bitcoin-physical-cash/"
+    },
+    {
+      "segment": "s05",
+      "claim": "Its function as money depends on local laws.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://www.imf.org/en/Publications/FM/Issues/2018/10/17/The-IMF-s-Position-on-Cryptocurrency"
+    },
+    {
+      "segment": "s06",
+      "claim": "It functions like historical gold but without central bank control.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://www.gold.org/goldhub/education/bitcoin-vs-gold"
+    },
+    {
+      "segment": "s07",
+      "claim": "It is a digital asset, not cash or stock.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://www.investopedia.com/terms/b/bitcoin.asp"
+    }
+  ],
+  "tone": [],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://bitcoin.org/en/whitepaper",
+    "https://en.wikipedia.org/wiki/Bitcoin",
+    "https://www.coindesk.com/business/2018/04/05/bitcoin-physical-cash/",
+    "https://www.imf.org/en/Publications/FM/Issues/2018/10/17/The-IMF-s-Position-on-Cryptocurrency",
+    "https://www.gold.org/goldhub/education/bitcoin-vs-gold",
+    "https://www.investopedia.com/terms/b/bitcoin.asp"
+  ],
+  "flags_first": 2
+}

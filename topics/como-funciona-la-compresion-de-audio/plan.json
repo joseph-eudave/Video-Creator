@@ -1,0 +1,101 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-13T13:12:01",
+  "lessons": [
+    {
+      "title": "Audio Compression Explained: The Basics",
+      "objective": "Understand that audio compression reduces the difference between loud and quiet sounds.",
+      "search_question": "como funciona la compresion de audio",
+      "hook_idea": "Your voice sounds like a robot because it's too dynamic. This tool fixes that.",
+      "key_visual": "A waveform with huge peaks and deep valleys flattening into a uniform band.",
+      "visual_beats": [
+        "Waveform showing extreme volume swings (peaks and valleys).",
+        "An arrow pointing to the 'Threshold' line on the graph.",
+        "The waveform being squashed below that threshold line.",
+        "A spectrum analyzer showing reduced dynamic range."
+      ],
+      "facts_to_verify": [
+        "Compression reduces dynamic range.",
+        "Dynamic range is the difference between peak and noise floor.",
+        "Threshold determines where compression starts applying."
+      ],
+      "id": "01-audio-compression-explained-the-basics",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The Attack Setting Explained",
+      "objective": "Learn that the attack setting controls how quickly compression responds to a loud sound.",
+      "search_question": "que es el ataque en un compresor de audio",
+      "hook_idea": "A fast attack kills transients; a slow one lets them through. Timing is everything.",
+      "key_visual": "An oscilloscope showing a sharp spike (transient) being cut off or preserved based on speed.",
+      "visual_beats": [
+        "Visual of a 'fast' attack setting cutting the top of a drum hit immediately.",
+        "Visual of a 'slow' attack allowing the initial transient to pass before squashing.",
+        "Comparison: Fast attack sounds dull; slow attack sounds punchy.",
+        "The release knob appearing, indicating the next topic."
+      ],
+      "facts_to_verify": [
+        "Attack time is measured in milliseconds (ms).",
+        "Fast attack removes transients (the initial 'pop' of a sound).",
+        "Slow attack preserves transients and controls the overall level.",
+        "Standard attack times range from 1ms to 50ms."
+      ],
+      "id": "02-the-attack-setting-explained",
+      "variation": {
+        "hook_style": "question",
+        "layout": "whiteboard",
+        "accent": "mint",
+        "pacing": "calm",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The Release Setting Explained",
+      "objective": "Understand that release determines how quickly compression stops affecting the sound after a loud moment.",
+      "search_question": "que es el release en un compresor de audio",
+      "hook_idea": "If release is too fast, you hear pumping. Too slow, and the music drags. Balance matters.",
+      "key_visual": "A meter needle bouncing rapidly (fast release) versus a smooth return to normal (slow release).",
+      "visual_beats": [
+        "Visual of a 'too fast' release causing a visible 'pumping' effect on the volume meter.",
+        "Visual of a 'too slow' release keeping the signal suppressed during quiet parts.",
+        "Ideal release setting showing smooth transition back to full volume.",
+        "Final waveform showing natural-sounding dynamics."
+      ],
+      "facts_to_verify": [
+        "Release time is also measured in milliseconds (ms).",
+        "Fast release causes 'pumping' or 'breathing' artifacts.",
+        "Slow release can cause distortion if the signal stays compressed too long.",
+        "Ideal release allows the compressor to recover before the next sound."
+      ],
+      "id": "03-the-release-setting-explained",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "center_stage",
+        "accent": "coral",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

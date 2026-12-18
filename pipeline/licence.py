@@ -25,6 +25,9 @@ DENY_PATTERNS = [
     "remarc*",                                                 # BBC Sound Effects free tier
     "research*", "personal-use*", "unknown", "unread", "editorial*",
     "minimax-h3*",                                             # H3 Image: owner must confirm licence first
+    # territory clauses that exclude the EU (the channel works from Spain): reports/3D AI assets and audio tools.md
+    "tencent-hunyuan*", "*hunyuan3d*",                         # Hunyuan3D 2.x / 2mini / Omni: EU, UK, KR excluded
+    "pixal3d*",                                                # HF card: custom licence, EU access disallowed
 ]
 
 REQUIRED_FIELDS = ("path", "licence", "source_url", "commercial_ok")

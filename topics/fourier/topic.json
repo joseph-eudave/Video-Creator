@@ -11,5 +11,9 @@
     "reels",
     "tiktok"
   ],
-  "creator_note": null
+  "creator_note": null,
+  "hidden_videos": [
+    "fourier-30s|es",
+    "fourier-30s|en"
+  ]
 }

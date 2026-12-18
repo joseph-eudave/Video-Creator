@@ -1,0 +1,184 @@
+{
+  "title": "Explicando la Configuración de Ataque",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "¿Qué tan rápido reacciona tu compresor ante un sonido fuerte?",
+      "on_screen": [
+        "Osciloscopio mostrando una picada aguda siendo cortada.",
+        "Demo audio: Golpe de batería seco vs. golpe natural."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Osciloscopio mostrando una picada aguda siendo cortada.",
+        "repaired_from": "scope"
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s02",
+      "narration": "Un ataque rápido corta el pop inicial en un milisegundo.",
+      "on_screen": [
+        "Visual de una configuración de ataque 'rápido' cortando la parte superior de un golpe de batería inmediatamente."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Un ataque rápido corta el pop inicial…"
+      },
+      "duration_s": 4,
+      "math": [
+        {
+          "expr": "1",
+          "claim": "Ataque rápido medido en milisegundos",
+          "unit": "ms"
+        }
+      ],
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "id": "s03",
+      "narration": "Esto elimina el transitorio y hace que el sonido sea más apagado.",
+      "on_screen": [
+        "Visual de una configuración de ataque 'rápido' cortando la parte superior de un golpe de batería inmediatamente."
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Ataque Rápido",
+          "text": "Corte Superior Apagado"
+        },
+        "right": {
+          "title": "Ataque Lento",
+          "text": "Onda Completa con Cuerpo"
+        }
+      },
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s04",
+      "narration": "Un ataque lento deja pasar el transitorio inicial intacto.",
+      "on_screen": [
+        "Visual de un ataque 'lento' permitiendo que el transitorio inicial pase antes de aplastarlo."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Un ataque lento permite que el transitorio…"
+      },
+      "duration_s": 4,
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "id": "s05",
+      "narration": "El compresor controla luego el nivel general del sonido.",
+      "on_screen": [
+        "Visual de un ataque 'lento' permitiendo que el transitorio inicial pase antes de aplastarlo."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "El compresor controla luego el nivel…"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s06",
+      "narration": "Esto preserva el golpe mientras gestionas la sonoridad.",
+      "on_screen": [
+        "Comparación: El ataque rápido suena apagado; el lento, con cuerpo."
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Ataque Rápido",
+          "text": "Transitorio Suprimido"
+        },
+        "right": {
+          "title": "Ataque Lento",
+          "text": "Transitorio Preservado"
+        }
+      },
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "id": "s07",
+      "narration": "Los tiempos estándar de ataque van desde cero punto uno hasta quinientos milisegundos.",
+      "on_screen": [
+        "El knob de release apareciendo, indicando el siguiente tema."
+      ],
+      "visual": {
+        "type": "number",
+        "value": 500
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s08",
+      "narration": "La precisión temporal es vital cuando buscas un sonido con cuerpo.",
+      "on_screen": [
+        "El knob de release apareciendo, indicando el siguiente tema."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "La Precisión Temporal Es Todo"
+      },
+      "duration_s": 4,
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    }
+  ],
+  "ui": {
+    "title": "Explicando la Configuración de Ataque",
+    "packaging": {
+      "title": "Por Qué Tu Compresor Suena Apagado | Tiempo de Ataque",
+      "description": "Aprende a controlar la velocidad de reacción de tu compresor para hacer que los tambores suenen con cuerpo en lugar de apagados. Domina la diferencia entre tiempos de ataque rápido y lento.",
+      "hashtags": [
+        "IngenieríaDeAudio",
+        "ConsejosCompresor",
+        "ProducciónMusical"
+      ],
+      "thumbnail_text": "Ataque Rápido vs Lento",
+      "thumbnail_prompt": "Una onda en osciloscopio mostrando una picada aguda siendo preservada versus cortada."
+    },
+    "sources": [
+      "https://www.izotope.com/en/learn/compression-101.html",
+      "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-settings/",
+      "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    ]
+  },
+  "packaging": {
+    "title": "Explicando la Configuración de Ataque",
+    "description": "Aprende a controlar la velocidad de reacción de tu compresor para hacer que los tambores suenen con cuerpo en lugar de apagados. Domina la diferencia entre tiempos de ataque rápido y lento.",
+    "hashtags": [
+      "IngenieríaDeAudio",
+      "ConsejosCompresor",
+      "ProducciónMusical"
+    ],
+    "thumbnail_text": "Ataque Rápido vs Lento",
+    "thumbnail_prompt": "Una onda en osciloscopio mostrando una picada aguda siendo preservada versus cortada."
+  },
+  "sources": [
+    "https://www.izotope.com/en/learn/compression-101.html",
+    "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-settings/",
+    "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~3.7s (10 words); max 3s",
+      "tiktok: ~34s estimated, under the 60s minimum; add substance, not filler",
+      "s02: 'Ataque rápido medido en milisegundos' states None but 1 = 1 ms; fix the number in the narration and in math.value"
+    ],
+    "warnings": [
+      "s01: visual was 'scope', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 2,
+    "review_flags_first": 1
+  }
+}

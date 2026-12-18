@@ -16,6 +16,7 @@ import mimetypes
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 import threading
@@ -39,6 +40,7 @@ WAKE = threading.Event()
 CLAIM = threading.Lock()                           # held while the worker picks a job, so a reload can't race it
 STOP = threading.Event()                           # set by a reload: the worker picks no new job
 BUSY = {"job": None}                               # the job the worker is running, if any
+PAUSE = {"until": 0.0, "why": ""}                  # the queue waits (Claude plan limit) until this time
 
 
 def store() -> "jobs.Store":
@@ -59,6 +61,13 @@ def enqueue(title: str, args: list[str]) -> str:
 def worker():
     """One job at a time, from the job table. An error in one job is logged on that job; the worker keeps going."""
     while True:
+        wait = PAUSE["until"] - time.time()
+        if wait > 0:                                  # Claude limit: start nothing until it resets
+            WAKE.wait(min(wait, 30))
+            WAKE.clear()
+            if STOP.is_set():
+                return
+            continue
         with CLAIM:
             if STOP.is_set():
                 return
@@ -70,6 +79,7 @@ def worker():
             continue
         try:
             _run_job(job)
+            after_quota(job)
         except Exception as e:                                           # noqa: BLE001 - keep the queue alive
             store().update(job["id"], status="failed", error=str(e)[:500], finished=time.time())
             try:
@@ -79,6 +89,38 @@ def worker():
                 pass
         finally:
             BUSY["job"] = None
+
+
+def after_quota(job: dict, now: float | None = None) -> dict | None:
+    """A job that failed because the Claude plan limit was reached is not lost and doesn't fail the jobs after
+    it: it is queued again first (as a carry-on, so finished steps are kept) and the queue pauses until the
+    reset time the Claude CLI printed. Returns the new job, or None."""
+    from core import quota
+    j = store().get(job["id"])
+    if not j or j["status"] != "failed":
+        return None
+    try:
+        text = "\n".join(Path(j["log"]).read_text(encoding="utf-8", errors="replace").splitlines()[-400:])
+    except OSError:
+        return None
+    if not quota.hit(text):
+        return None
+    now = time.time() if now is None else now
+    until = quota.resume_at(text, now)
+    title, args = carry_on(j) or (j["title"], j["args"])
+    new = store().add_first(f"{title} (after the Claude limit)", args, JOBS_DIR)
+    at = time.strftime("%H:%M", time.localtime(until))
+    store().update(j["id"], error=f"stopped by the Claude plan limit; the queue waits until {at} and then runs it "
+                                  f"again as job {new['id']} (finished steps are kept)")
+    PAUSE.update(until=until, why=f"Claude plan limit reached; the queue starts again at {at}")
+    return new
+
+
+def resume_queue() -> dict:
+    """The owner's "start now" on a paused queue (the limit reset early, or another brain is set up)."""
+    PAUSE.update(until=0.0, why="")
+    WAKE.set()
+    return {"ok": True}
 
 
 def _run_job(job: dict) -> None:
@@ -151,6 +193,8 @@ def topics_state() -> list[dict]:
                     "script_approved": bool(script.get("approved")),
                     "title": (script.get("packaging") or {}).get("title") or script.get("title"),
                     "narration": [s.get("narration") for s in script.get("segments", [])],
+                    "hidden": f"{l['id']}|{lang}" in topic.get("hidden_videos", []),
+                    "shorts": shorts_made(tdir / "out" / "shorts" / l["id"] / lang),
                 }
             lessons.append({"id": l["id"], "title": l.get("title"), "objective": l.get("objective"),
                             "variation": l.get("variation"), "langs": langs})
@@ -159,7 +203,8 @@ def topics_state() -> list[dict]:
                     "script_review": bool(topic.get("script_review")),
                     "profiles": topic.get("profiles"), "note": topic.get("creator_note"), "lessons": lessons,
                     "report": {"ok": report.get("ok"), "finished": report.get("finished"), "minutes": report.get("minutes")},
-                    "spotcheck": spot.read_text(encoding="utf-8") if spot.exists() else None})
+                    "spotcheck": spot.read_text(encoding="utf-8") if spot.exists() else None,
+                    "long": long_videos(tdir, topic.get("languages", ["en"]))})
     return out
 
 
@@ -247,9 +292,18 @@ def _voice_languages(cfg: dict) -> list[dict]:
 def check_new_topic(cfg: dict, b: dict) -> list[str]:
     """`vc new` arguments for the New topic form, or ValueError with what to fix."""
     topic = str(b.get("topic", "")).strip()
-    if not topic or len(topic) > 200:
-        raise ValueError("topic required (max 200 characters)")
-    args = ["new", topic, "--lessons", str(max(1, min(12, int(b.get("lessons", 3)))))]
+    src = str(b.get("source") or "").strip().strip('"')
+    if len(topic) > 200 or not (topic or src):
+        raise ValueError("topic required (max 200 characters), or an article to make it from")
+    args = ["new", *([topic] if topic else []), "--lessons", str(max(1, min(12, int(b.get("lessons", 3)))))]
+    if src:                                        # an article: a web address, or a PDF / text file on this PC
+        if re.fullmatch(r"https?://\S{3,2000}", src):
+            args += ["--from", src]
+        else:
+            f = Path(src).expanduser()
+            if f.suffix.lower() not in (".pdf", ".txt", ".md", ".html", ".htm") or not f.is_file():
+                raise ValueError("article: give a web address (https://...) or the path of a PDF, .txt, .md or .html file")
+            args += ["--from", str(f.resolve())]
     if b.get("note"):
         args += ["--note", str(b["note"])[:500]]
     presets = {p.get("id") for p in cfg.get("formats", {}).get("gui_duration_presets", [])}
@@ -319,7 +373,8 @@ def draft_guide(b: dict) -> dict:
 
 
 BRAIN_ORDERS = {
-    "claude": ["claude-cli", "claude-sdk", "cloud", "lmstudio", "ollama"],   # Claude first, local models if it fails
+    "claude-cli": ["claude-cli", "lmstudio", "ollama"],                     # Claude Code on the owner's plan; never the API
+    "claude": ["claude-cli", "claude-sdk", "cloud", "lmstudio", "ollama"],   # Claude first, then the paid API key
     "cloud": ["claude-sdk", "cloud", "claude-cli", "lmstudio", "ollama"],    # the cloud API key first
     "local": ["lmstudio", "claude-cli", "claude-sdk", "cloud", "ollama"],    # LM Studio first, Claude if it is off
     "local-only": ["lmstudio", "ollama"],                                    # never leaves this PC
@@ -332,7 +387,7 @@ def _brain_order(chain: list) -> str:
     for k, v in (*BRAIN_ORDERS.items(), *_OLD_ORDERS.items()):
         if list(chain) == v:
             return k
-    return "claude" if chain and str(chain[0]).startswith("claude") else ("local" if chain else "claude")
+    return "claude" if chain and str(chain[0]).startswith("claude") else ("local" if chain else "claude-cli")
 
 
 _LMS_HOST = re.compile(r"https?://(127\.0\.0\.1|localhost|\[::1\]|[\w-]+|[\w.-]+\.(local|lan|home)|192\.168\.\d+\.\d+"
@@ -484,6 +539,108 @@ def job_progress(jid: str = "") -> dict:
     return out
 
 
+def gpu_state(lock: Path | None = None, running: dict | None = None) -> dict:
+    """Who holds the GPU lock (.zwork/gpu.lock) now: a GUI job, or a vc command started outside the GUI (a
+    terminal or a .bat), which the GUI queue does not see. Held is tested by taking the lock for an instant
+    (a waiting build retries every 2 s, so this never holds one up)."""
+    lock = lock or ROOT / ".zwork" / "gpu.lock"
+    if not lock.exists():
+        return {"held": False}
+    held = False
+    try:
+        with open(lock, "a+") as fh:
+            fh.seek(0)
+            if os.name == "nt":
+                import msvcrt
+                try:
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    held = True
+            else:
+                import fcntl
+                try:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+                except OSError:
+                    held = True
+    except OSError:                              # its first byte is locked: someone holds it
+        held = True
+    if not held:
+        return {"held": False}
+    from core import gpulock
+    try:
+        text = gpulock.who(lock).read_text(encoding="utf-8")
+    except OSError:
+        text = ""
+    m = re.match(r"pid (\d+) since (.+)", text.strip())
+    if not m:
+        return {"held": True, "who": "a build that started before this GUI version (holder not recorded)"}
+    pid = int(m.group(1))
+    if not proc.pid_alive(pid):                  # a note left by a build that crashed: the holder is someone else
+        return {"held": True, "who": "a build that started before this GUI version (holder not recorded)"}
+    jobs_by_pid = {int(j["pid"]): j for j in (running or {}).values() if j.get("pid")}
+    job = jobs_by_pid.get(pid)
+    return {"held": True, "pid": pid, "since": m.group(2), "job": job and job["id"],
+            "who": f"GUI job: {job['title']}" if job else "a vc command started outside the GUI (terminal, .bat or Claude)"}
+
+
+def _tail(f: Path, n: int = 200, max_bytes: int = 200_000) -> str:
+    """The last n lines of a log, reading only its end (logs of long renders get big)."""
+    if not f.is_file():
+        return ""
+    with open(f, "rb") as fh:
+        fh.seek(max(0, f.stat().st_size - max_bytes))
+        data = fh.read().decode("utf-8", errors="replace")
+    return "\n".join(data.splitlines()[-n:])
+
+
+def queue_view(jobs: list[dict]) -> list[dict]:
+    """The GUI job queue, newest first: running, then waiting (with its place in line), then finished ones."""
+    waiting = sorted((j for j in jobs if j["status"] == "queued"),
+                     key=lambda j: (j.get("pos") if j.get("pos") is not None else j.get("created") or 0, j.get("created") or 0))
+    place = {j["id"]: n for n, j in enumerate(waiting, 1)}
+    order = {"running": 0, "cancelling": 0, "queued": 1}
+    rows = [{"id": j["id"], "title": j.get("title"), "status": j["status"], "place": place.get(j["id"]),
+             "created": j.get("created"), "started": j.get("started"), "finished": j.get("finished"),
+             "error": (j.get("error") or "")[:200]} for j in jobs]
+    return sorted(rows, key=lambda r: (order.get(r["status"], 2), r["place"] or 0,
+                                       -(r["finished"] or r["started"] or r["created"] or 0)))
+
+
+def job_detail(jid: str = "") -> dict:
+    """The progress popup: the job's steps (job_progress), each stage with its time, the console of the stage
+    running now (its stage log: the voice model, Manim or Blender output), the job's own log, the queue and
+    who holds the GPU."""
+    from core import progress
+    base = job_progress(jid)
+    jobs = store().recent(40)
+    out = {**base, "queue": queue_view(jobs), "gpu": gpu_state(running={j["id"]: j for j in jobs
+                                                                       if j["status"] in ("running", "cancelling")}),
+           "timeline": [], "log": "", "stage_log": None,
+           "paused": ({"until": time.strftime("%H:%M", time.localtime(PAUSE["until"])), "why": PAUSE["why"]}
+                      if PAUSE["until"] > time.time() else None)}
+    job = None if base.get("idle") else next((j for j in jobs if j["id"] == base.get("id")), None)
+    if not job:
+        return out
+    f = Path(job["log"])
+    text = f.read_text(encoding="utf-8", errors="replace") if f.exists() else ""
+    now = time.time()
+    clock = CLOCKS.setdefault(job["id"], progress.LineClock())
+    times = clock.stamp(len(text.splitlines()), f.stat().st_mtime if f.exists() else now, now)
+    live = job["status"] in ("running", "cancelling")
+    out["timeline"] = progress.stage_timeline(text, times, now, live)
+    out["log"] = "\n".join(text.splitlines()[-200:])
+    topic = progress._topic_dir([str(a) for a in job["args"]], text)
+    pick = next((r for r in reversed(out["timeline"]) if r["state"] in ("active", "failed", "stopped")), None)
+    if topic and pick:
+        sf = topic / "lessons" / pick["lesson"] / "build" / pick["lang"] / "logs" / f"{pick['stage']}.log"
+        if sf.resolve().is_relative_to((ROOT / "topics").resolve()):
+            out["stage_log"] = {"stage": pick["stage"], "lesson": pick["lesson"], "lang": pick["lang"],
+                                "text": _tail(sf)}
+    return out
+
+
 def save_script(b: dict) -> dict:
     """The owner's edits to the spoken lines and title. The old file is kept in history/ first; approving
     records a hash of exactly this text, so a later rewrite needs a new approval. The visuals are untouched."""
@@ -539,6 +696,495 @@ def retake(b: dict) -> dict:
         raise ValueError("pick a line to voice again")
     return {"job": enqueue(f"Redo voice {lesson} {lang}: {', '.join(ids)}",
                            ["retake", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--line", *ids])}
+
+
+# ----------------------------------------------------------------------------- scene board (one scene at a time)
+_SEG = re.compile(r"[A-Za-z0-9_-]{1,20}")
+
+
+def _url(p: Path) -> str:
+    return f"/files/{p.relative_to(ROOT).as_posix()}?v={int(p.stat().st_mtime)}"
+
+
+def board_state(slug: str, lesson: str, lang: str) -> dict:
+    """Every scene of a lesson x language: its line, words on screen, full visual beat, where it sits in the
+    render (to show its frame), what the renderer would complain about, and its quick preview if one was made."""
+    from visuals import beats
+    f = _script_path(slug, lesson, lang)
+    sc = json.loads(f.read_text(encoding="utf-8-sig"))
+    b = f.parent / "build" / lang
+    timing = {t["id"]: t for t in (_read(b / "timing.json", {}) or {}).get("segments", [])}
+    render = b / "render.mp4"
+    out = []
+    for sg in sc.get("segments", []):
+        prev = b / "board" / f"{sg['id']}.mp4"
+        t = timing.get(sg["id"]) or {}
+        out.append({"id": sg["id"], "narration": sg.get("narration", ""), "on_screen": sg.get("on_screen") or [],
+                    "visual": sg.get("visual") or {}, "start_s": t.get("start_s"), "fit_s": t.get("fit_s"),
+                    "problems": beats.check([sg]),
+                    "preview": _url(prev) if prev.exists() else None,
+                    "preview_stale": prev.exists() and prev.stat().st_mtime < f.stat().st_mtime})
+    return {"slug": slug, "lesson": lesson, "lang": lang, "title": sc.get("title"),
+            "render": _url(render) if render.exists() else None, "segments": out,
+            "types": sorted(beats.REQUIRED), "doc": beats.DSL_DOC}
+
+
+def save_scene(b: dict) -> dict:
+    """The owner's change to one scene (line, words on screen, visual beat), then a quick preview of that scene
+    or a remake of the lesson video. The old script is kept in history/ first. A beat the renderer can't draw is
+    refused unless the owner confirms (it would show plain text). A changed line needs a new approval; choosing
+    "remake" is that approval for this edit."""
+    from core import build
+    from visuals import beats
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    sid = str(b.get("segment", ""))
+    if not _SEG.fullmatch(sid):
+        raise ValueError("bad segment id")
+    action = b.get("action") or "save"
+    if action not in ("save", "preview", "remake"):
+        raise ValueError("action must be save, preview or remake")
+    f = _script_path(slug, lesson, lang)
+    raw = f.read_text(encoding="utf-8-sig")
+    sc = json.loads(raw)
+    seg = next((x for x in sc.get("segments", []) if x.get("id") == sid), None)
+    if seg is None:
+        raise ValueError(f"no segment {sid}")
+    new = json.loads(json.dumps(seg))
+    if "narration" in b:
+        text = re.sub(r"\s+", " ", str(b["narration"])).strip()
+        if not text or len(text) > 1000:
+            raise ValueError("the line needs 1 to 1000 characters")
+        new["narration"] = text
+    if "on_screen" in b:
+        words = b["on_screen"] or []
+        if not isinstance(words, list) or len(words) > 3 or any(len(str(w)) > 120 for w in words):
+            raise ValueError("on screen: up to 3 short lines")
+        words = [str(w).strip() for w in words if str(w).strip()]
+        if words:
+            new["on_screen"] = words
+        else:
+            new.pop("on_screen", None)
+    if "visual" in b:
+        v = b["visual"]
+        if isinstance(v, str):
+            try:
+                v = json.loads(v)
+            except ValueError as e:
+                raise ValueError(f"visual is not valid JSON: {e}") from e
+        if not isinstance(v, dict) or len(json.dumps(v)) > 20000:
+            raise ValueError("visual must be one beat object (see the DSL list)")
+        new["visual"] = v
+        notes = beats.repair([new])
+    else:
+        notes = []
+    problems = beats.check([new])
+    if problems and not b.get("anyway"):
+        return {"error": "this scene can't be drawn as written; it would show plain text instead",
+                "visual_problems": problems, "notes": notes, "needs_confirm": True}
+    changed = new != seg
+    if changed:
+        if (new.get("narration") or "").strip() != (seg.get("narration") or "").strip():
+            sc.pop("approved", None)                   # a new line needs a new approval
+        seg.clear()
+        seg.update(new)
+    if action == "remake" and not (sc.get("approved") or {}).get("hash") == build.script_hash(sc):
+        sc["approved"] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "hash": build.script_hash(sc),
+                          "by": f"owner (scene board, {sid})"}
+        changed = True
+    if changed:
+        hist = f.parent / "history"
+        hist.mkdir(exist_ok=True)
+        (hist / f"script.{lang}.{time.strftime('%Y%m%d-%H%M%S')}.json").write_text(raw, encoding="utf-8")
+        f.write_text(json.dumps(sc, indent=2, ensure_ascii=False), encoding="utf-8")
+    out = board_state(slug, lesson, lang)
+    out["notes"] = notes
+    if action == "preview":
+        out["job"] = enqueue(f"Preview {lesson} {lang} {sid}",
+                             ["scene", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--segment", sid])
+    elif action == "remake":
+        out["job"] = enqueue(f"Remake {lesson} {lang} (scene {sid} changed)",
+                             ["build", f"topics/{slug}", "--lesson", lesson, "--lang", lang])
+    return out
+
+
+# ----------------------------------------------------------------------------- resume a stopped job
+RESUMABLE = ("new", "build", "write", "resume")
+
+
+def resume_topic(job: dict) -> str | None:
+    """The topic slug a failed or cancelled job can be resumed on, or None. A `vc new` job made its topic from
+    its text (or --slug); an article-only new job (no text) can't be told apart here, so it is not offered."""
+    args = [str(x) for x in (job.get("args") or [])]
+    if job.get("status") not in ("failed", "cancelled") or not args or args[0] not in RESUMABLE:
+        return None
+    if args[0] == "new":
+        if "--slug" in args:
+            slug = args[args.index("--slug") + 1]
+        elif len(args) > 1 and not args[1].startswith("--"):
+            from brain import writer
+            slug = writer.slugify(args[1])
+        else:
+            return None
+    else:
+        slug = Path(args[1].replace("\\", "/")).name if len(args) > 1 else ""
+    if not re.fullmatch(r"[a-z0-9-]{1,80}", slug) or not (ROOT / "topics" / slug / "plan.json").is_file():
+        return None
+    return slug
+
+
+def shorts_made(folder: Path) -> list[dict]:
+    """The Shorts already cut into this folder (its shorts.json): title, seconds and a link for each."""
+    made = _read(folder / "shorts.json", {}) or {}
+    out = []
+    for c in made.get("clips", []):
+        f = Path(c.get("file", ""))
+        if f.is_file() and f.resolve().is_relative_to(ROOT.resolve()):
+            out.append({"title": c.get("title"), "seconds": c.get("seconds"),
+                        "url": f"/files/{f.resolve().relative_to(ROOT.resolve()).as_posix()}?v={int(f.stat().st_mtime)}"})
+    return out
+
+
+def long_videos(tdir: Path, langs: list) -> dict:
+    """The topic's compiled long videos (vc compile) per language, with the Shorts cut from them."""
+    out = {}
+    for lang in langs:
+        f = tdir / "out" / "long" / f"{tdir.name}-{lang}.mp4"
+        if f.is_file():
+            out[lang] = {"video": f"/files/topics/{tdir.name}/out/long/{f.name}?v={int(f.stat().st_mtime)}",
+                         "shorts": shorts_made(tdir / "out" / "shorts" / "long" / lang)}
+    return out
+
+
+def shorts_args(b: dict) -> list[str]:
+    """`vc shorts` for one lesson's video, or (no lesson) for the topic's compiled long video."""
+    lesson = b.get("lesson") or None
+    slug, lesson_id, lang = _ids(b.get("slug"), lesson or "long", b.get("lang"))
+    tdir = ROOT / "topics" / slug
+    if not (tdir / "plan.json").is_file():
+        raise ValueError("no such topic")
+    from core import shorts
+    shorts.source_of(tdir, lang, lesson)                      # FileNotFoundError -> the page says what's missing
+    args = ["shorts", f"topics/{slug}", "--lang", lang]
+    if lesson:
+        args += ["--lesson", lesson_id]
+    if b.get("count"):
+        args += ["--count", str(max(1, min(10, int(b["count"]))))]
+    return args
+
+
+def _job_topic(args: list[str]) -> str | None:
+    """The topic slug a vc job works on (new: its --slug or its text; build/write/resume/shorts: its folder)."""
+    if not args:
+        return None
+    if args[0] == "new":
+        if "--slug" in args:
+            return args[args.index("--slug") + 1]
+        if len(args) > 1 and not args[1].startswith("--"):
+            from brain import writer
+            return writer.slugify(args[1])
+        return None
+    if len(args) > 1 and args[0] in ("build", "write", "resume", "shorts"):
+        return Path(args[1].replace("\\", "/")).name or None
+    return None
+
+
+def _flag_values(args: list[str], flag: str) -> list[str]:
+    if flag not in args:
+        return []
+    out = []
+    for a in args[args.index(flag) + 1:]:
+        if a.startswith("--"):
+            break
+        out.append(a)
+    return out
+
+
+def carry_on(job: dict) -> tuple[str, list[str]] | None:
+    """After the GUI was closed mid-job: the job that picks it up again (first in the queue), or None.
+    A build-type job becomes `vc resume` on its topic (scripts and finished stages are kept; the stage that was
+    cut off runs again from its start), limited to the lessons and languages it had. A `vc new` cut off before
+    its plan existed, or a Shorts job, runs again as it was. Anything else (installs, publishing, analytics) is
+    left for the owner to start again."""
+    args = [str(a) for a in job.get("args") or []]
+    if not args:
+        return None
+    if args[0] == "--local":                         # a local-models-only job carries on local-only
+        inner = carry_on({**job, "args": args[1:]})
+        return (inner[0], ["--local", *inner[1]]) if inner else None
+    if args[0] == "shorts":
+        return (job.get("title") or "Shorts") + " (carried on)", args
+    if args[0] not in RESUMABLE:
+        return None
+    slug = _job_topic(args)
+    if slug and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,80}", slug) and (ROOT / "topics" / slug / "plan.json").is_file():
+        new = ["resume", f"topics/{slug}"]
+        for flag in ("--lesson", "--lang"):
+            vals = _flag_values(args, flag)
+            if vals:
+                new += [flag, *vals]
+        return f"Carry on: {slug}" + (f" {' '.join(_flag_values(args, '--lesson'))}" if "--lesson" in args else ""), new
+    if args[0] == "new":
+        return (job.get("title") or "New topic") + " (started again)", args
+    return None
+
+
+# ----------------------------------------------------------------------------- edit and move waiting jobs
+def job_form(jid: str) -> dict:
+    """What a waiting job's edit form shows: its kind and current values (and, for a one-lesson build whose
+    script isn't written yet, that lesson's brief from plan.json)."""
+    job = store().get(str(jid))
+    if not job:
+        raise ValueError("no such job")
+    args = [str(a) for a in job["args"]]
+    kind = args[0] if args else ""
+    out = {"id": job["id"], "title": job["title"], "status": job["status"], "kind": kind, "editable": False,
+           "command": "vc " + " ".join(args)}
+    if job["status"] != "queued":
+        return out
+    if kind == "new":
+        topic = args[1] if len(args) > 1 and not args[1].startswith("--") else ""
+        one = lambda f: (_flag_values(args, f) or [""])[0]                       # noqa: E731
+        out.update(editable=True, fields={
+            "topic": topic, "source": one("--from"), "lessons": int(one("--lessons") or 3), "note": one("--note"),
+            "preset": one("--preset"), "target_s": int(one("--target-s") or 0) or "",
+            "profiles": _flag_values(args, "--profile"), "languages": _flag_values(args, "--lang"),
+            "series": one("--series"), "search_question": one("--search-question"),
+            "review_script": "--review-script" in args, "guide": one("--guide"), "slug": one("--slug")})
+    elif kind in ("build", "resume", "write") and len(args) > 1:
+        slug = _job_topic(args)
+        plan = _read(ROOT / "topics" / str(slug) / "plan.json", {}) or {}
+        topic = _read(ROOT / "topics" / str(slug) / "topic.json", {}) or {}
+        lessons = [x.get("id") for x in plan.get("lessons", [])]
+        out.update(editable=True, fields={"lessons": _flag_values(args, "--lesson"), "languages": _flag_values(args, "--lang")},
+                   choices={"lessons": lessons, "languages": topic.get("languages", [])})
+        picked = _flag_values(args, "--lesson")
+        if len(picked) == 1 and picked[0] in lessons:
+            L = next(x for x in plan["lessons"] if x.get("id") == picked[0])
+            written = any((ROOT / "topics" / str(slug) / "lessons" / picked[0]).glob("script.*.json"))
+            out["brief"] = {"lesson": picked[0], "written": written, "objective": L.get("objective", ""),
+                            "target_s": L.get("target_s") or "", "facts": "\n".join(L.get("facts_to_verify") or []),
+                            "avoid": "\n".join(L.get("avoid") or []), "sources": "\n".join(L.get("sources") or [])}
+    elif kind == "shorts":
+        one = lambda f: (_flag_values(args, f) or [""])[0]                       # noqa: E731
+        out.update(editable=True, fields={"lang": one("--lang") or "en", "count": int(one("--count") or 0) or "",
+                                          "mode": one("--mode")})
+    return out
+
+
+def edit_job(b: dict) -> dict:
+    """Save the edit form of a waiting job. Re-checked like a new job; refused once the job has started."""
+    form = job_form(str(b.get("id", "")))
+    if not form["editable"]:
+        raise ValueError("only a waiting job can be edited (this one has started, ended, or has nothing to edit)")
+    job = store().get(form["id"])
+    args, f = [str(a) for a in job["args"]], {**form.get("fields", {}), **(b.get("fields") or {})}
+    kind, title = form["kind"], job["title"]
+    if kind == "new":
+        new = check_new_topic(config.load(), f)
+        if f.get("slug") and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,80}", str(f["slug"])):
+            new += ["--slug", str(f["slug"])]
+        title = f"New topic: {f.get('topic') or 'from ' + str(f.get('source'))[-80:]}"
+        args = new
+    elif kind in ("build", "resume", "write"):
+        ch = form["choices"]
+        lessons = [x for x in f.get("lessons") or [] if x in ch["lessons"]]
+        langs = [x for x in f.get("languages") or [] if isinstance(x, str) and re.fullmatch(r"[a-z]{2}", x)]
+        args = args[:2] + (["--lesson", *lessons] if lessons else []) + (["--lang", *langs] if langs else []) + \
+            [a for a in args[2:] if a in ("--dry-run",)]
+        if b.get("brief") and form.get("brief"):
+            save_brief(_job_topic(args), form["brief"]["lesson"], b["brief"])
+    elif kind == "shorts":
+        lang = str(f.get("lang") or "en")
+        if not re.fullmatch(r"[a-z]{2}|auto", lang):
+            raise ValueError("language: two letters, e.g. en")
+        keep = args[:2] + (["--lesson", *_flag_values(args, "--lesson")] if "--lesson" in args else [])
+        args = keep + ["--lang", lang] + (["--count", str(max(1, min(10, int(f["count"]))))] if f.get("count") else []) + \
+            (["--mode", f["mode"]] if f.get("mode") in ("fit", "crop") else [])
+    if not store().edit_queued(form["id"], title, args):
+        raise ValueError("this job started while you were editing; nothing was changed")
+    return job_form(form["id"])
+
+
+def save_brief(slug: str | None, lesson: str, brief: dict) -> None:
+    """A lesson's brief in plan.json, edited before its script is written. The old plan is set aside first."""
+    slug, lesson, _ = _ids(slug, lesson, "en")
+    tdir = ROOT / "topics" / slug
+    plan = _read(tdir / "plan.json", {}) or {}
+    L = next((x for x in plan.get("lessons", []) if x.get("id") == lesson), None)
+    if L is None:
+        raise ValueError("no such lesson")
+    if any((tdir / "lessons" / lesson).glob("script.*.json")):
+        raise ValueError("this lesson's script is already written; edit the script instead (Details > Script)")
+    lines = lambda k: [x.strip() for x in str(brief.get(k) or "").splitlines() if x.strip()][:30]   # noqa: E731
+    if brief.get("objective") is not None:
+        L["objective"] = str(brief["objective"]).strip()[:600]
+    if brief.get("target_s"):
+        L["target_s"] = max(15, min(1200, int(brief["target_s"])))
+    for key, field in (("facts", "facts_to_verify"), ("avoid", "avoid"), ("sources", "sources")):
+        if brief.get(key) is not None:
+            L[field] = lines(key)
+    kept = ROOT / ".zwork" / "plan-kept"
+    kept.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(tdir / "plan.json", kept / f"{slug}-{time.strftime('%Y%m%d-%H%M%S')}-plan.json")
+    tmp = tdir / "plan.json.tmp"
+    tmp.write_text(json.dumps(plan, indent=1, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, tdir / "plan.json")
+
+
+def resume_args(b: dict) -> list[str]:
+    """`vc resume` for a failed job (by id) or for one video (slug, lesson, lang): keeps every script and every
+    up-to-date stage, writes only missing scripts, builds the rest."""
+    if b.get("id"):
+        job = next((j for j in store().recent(200) if str(j.get("id")) == str(b["id"])), None)
+        slug = resume_topic(job) if job else None
+        if not slug:
+            raise ValueError("this job can't be resumed (not a failed topic job, or its topic has no plan yet)")
+        return ["resume", f"topics/{slug}"]
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    if not (ROOT / "topics" / slug / "plan.json").is_file():
+        raise ValueError("no such topic")
+    return ["resume", f"topics/{slug}", "--lesson", lesson, "--lang", lang]
+
+
+BRAIN_NAMES = {"claude-cli": "Claude CLI (plan)", "claude-sdk": "Claude API (paid)", "cloud": "cloud API (paid)",
+               "lmstudio": "LM Studio", "ollama": "Ollama"}
+_ASKED = re.compile(r"brain: (\w+) -> ([\w-]+)(?: \(([^)]*)\))?")
+_ANSWERED = re.compile(r"brain: (\w+) answered in")
+_BRAIN_SEEN: dict = {}                                    # log path -> (size, mtime, result): the state route polls
+
+
+def brains_used(log: Path) -> list[str]:
+    """Which brain backends answered in a job, from its log ("brain: writer -> lmstudio (qwen3.5-9b)" followed by
+    "brain: writer answered in 14s"), in order of first use, e.g. ["Claude CLI (plan) sonnet"]. A backend that
+    failed and was passed over does not count."""
+    try:
+        st = log.stat()
+    except OSError:
+        return []
+    hit = _BRAIN_SEEN.get(str(log))
+    if hit and hit[:2] == (st.st_size, st.st_mtime_ns):
+        return hit[2]
+    asked, used = {}, []
+    with open(log, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = _ASKED.search(line)
+            if m:
+                asked[m.group(1)] = (m.group(2), m.group(3))
+                continue
+            m = _ANSWERED.search(line)
+            if m and m.group(1) in asked:
+                be, model = asked[m.group(1)]
+                name = f"{BRAIN_NAMES.get(be, be)} {model or ''}".strip()
+                if name not in used:
+                    used.append(name)
+    _BRAIN_SEEN[str(log)] = (st.st_size, st.st_mtime_ns, used)
+    return used
+
+
+def jobs_view(jobs: list[dict]) -> list[dict]:
+    return [{**j, "resume": bool(resume_topic(j)), "brains": brains_used(Path(j["log"])) if j.get("log") else []}
+            for j in jobs]
+
+
+# ----------------------------------------------------------------------------- delete a video (list or disk)
+def _video_dirs(tdir: Path, lesson: str, lang: str) -> list[tuple[Path, Path]]:
+    """(path, the output folder it must stay inside) for everything one video (lesson x language) made: its
+    build folder, its voice takes, the delivered mp4s, its publish package and the Shorts cut from it. All generated and rebuildable
+    (they are git-ignored); the scripts, plan and topic are not touched."""
+    out, ldir = tdir / "out", tdir / "lessons" / lesson
+    return [(ldir / "build" / lang, ldir / "build"), (ldir / "voice" / lang, ldir / "voice"),
+            (out / f"{lesson}-{lang}.mp4", out), (out / f"{lesson}-{lang}-h.mp4", out),
+            (out / "publish" / f"{lesson}-{lang}", out / "publish"), (out / "shorts" / lesson / lang, out / "shorts")]
+
+
+def _linked(p: Path) -> bool:
+    """A symlink or a Windows junction: never followed by a delete (it could point outside the project)."""
+    return p.is_symlink() or (hasattr(os.path, "isjunction") and os.path.isjunction(p))
+
+
+def _video_target(slug: str, lesson: str, lang: str) -> tuple[Path, list[Path]]:
+    """The topic folder and the existing paths of one video, each checked to sit inside its own output folder
+    of this topic. ValueError for anything else (a link, a path that resolves elsewhere, an unknown video)."""
+    slug, lesson, lang = _ids(slug, lesson, lang)
+    tdir = ROOT / "topics" / slug
+    plan = _read(tdir / "plan.json", {}) or {}
+    if not (tdir / "topic.json").is_file() or lesson not in {x.get("id") for x in plan.get("lessons", [])}:
+        raise ValueError("no such video")
+    top = tdir.resolve()
+    found = []
+    for path, base in _video_dirs(tdir, lesson, lang):
+        if not (path.exists() or _linked(path)):
+            continue
+        real, real_base = path.resolve(), base.resolve()
+        if _linked(path) or _linked(base) or real == real_base or not real.is_relative_to(real_base) \
+                or not real.is_relative_to(top):
+            raise ValueError(f"refused: {path.relative_to(ROOT).as_posix()} is not a plain file or folder inside "
+                             "this video's output folders")
+        if path.is_dir():
+            for sub in path.rglob("*"):
+                if _linked(sub):
+                    raise ValueError(f"refused: {sub.relative_to(ROOT).as_posix()} is a link")
+        found.append(path)
+    return tdir, found
+
+
+def video_files(slug: str, lesson: str, lang: str) -> dict:
+    """What deleting one video from disk would remove, for the confirmation dialog."""
+    tdir, found = _video_target(slug, lesson, lang)
+    files = [f for p in found for f in ([p] if p.is_file() else p.rglob("*")) if f.is_file()]
+    pkg = _read(tdir / "out" / "publish" / f"{lesson}-{lang}" / "package.json", {}) or {}
+    return {"paths": [p.relative_to(ROOT).as_posix() + ("/" if p.is_dir() else "") for p in found],
+            "files": len(files), "bytes": sum(f.stat().st_size for f in files),
+            "hand_edited": [f.relative_to(ROOT).as_posix() for f in files if f.suffix == ".fcproj"],
+            "package_status": pkg.get("status"), "busy": _topic_busy(slug),
+            "keeps": [f"topics/{slug}/lessons/{lesson}/script.{lang}.json", f"topics/{slug}/plan.json"]}
+
+
+def _topic_busy(slug: str) -> bool:
+    """A queued or running job for this topic (it could be writing the very files a delete removes)."""
+    want = {f"topics/{slug}", f"topics\\{slug}"}
+    return any(j["status"] in ("queued", "running", "cancelling") and want & {str(a) for a in j.get("args", [])}
+               for j in store().recent(50))
+
+
+def _set_hidden(slug: str, key: str, hidden: bool) -> None:
+    """Hide or show one video in the list: topic.json "hidden_videos" (read-modify-write, other keys kept)."""
+    f = ROOT / "topics" / slug / "topic.json"
+    topic = json.loads(f.read_text(encoding="utf-8-sig"))
+    have = [k for k in topic.get("hidden_videos", []) if k != key]
+    topic["hidden_videos"] = have + [key] if hidden else have
+    if not topic["hidden_videos"]:
+        topic.pop("hidden_videos")
+    f.write_text(json.dumps(topic, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def delete_video(b: dict) -> dict:
+    """mode "hide": off the list only, nothing on disk changes (undo: mode "show").
+    mode "disk": also delete the video's generated files (see _video_dirs). Needs confirm == "delete <lesson>-<lang>"
+    from the dialog, and no job running for the topic. Scripts, plan and other videos stay."""
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    mode = b.get("mode")
+    if mode not in ("hide", "show", "disk"):
+        raise ValueError("mode must be hide, show or disk")
+    tdir, found = _video_target(slug, lesson, lang)
+    key = f"{lesson}|{lang}"
+    if mode == "show":
+        _set_hidden(slug, key, False)
+        return {"ok": True, "shown": key}
+    removed = []
+    if mode == "disk":
+        if b.get("confirm") != f"delete {lesson}-{lang}":
+            raise ValueError("deleting from disk needs the confirmation from the dialog")
+        if _topic_busy(slug):
+            raise ValueError("a job for this topic is queued or running; wait for it or cancel it first")
+        for p in found:
+            if p.is_dir():
+                shutil.rmtree(p)
+            else:
+                p.unlink()
+            removed.append(p.relative_to(ROOT).as_posix())
+    _set_hidden(slug, key, True)
+    return {"ok": True, "hidden": key, "removed": removed}
 
 
 def project_presets(cfg: dict) -> list[dict]:
@@ -626,7 +1272,17 @@ def settings_state(cfg: dict) -> dict:
         "asr_engine": cfg.get("qa", {}).get("asr_engine") or "faster-whisper",
         "asr_model": cfg.get("audio", {}).get("voice_check", {}).get("model") or "small",
         "spot_check": cfg.get("publishing", {}).get("spot_check", {}),
+        "voice_clean": _voice_clean_state(cfg),
     }
+
+
+def _voice_clean_state(cfg: dict) -> dict:
+    from core.build import voice_clean_cfg
+    c = voice_clean_cfg(cfg)
+    raw = (cfg.get("audio", {}).get("voice_clean", {}) or {}).get("python")
+    py = config.local(raw) if raw else None
+    return {"enabled": c["enabled"], "strength": c["strength"], "device": c["device"],
+            "ready": bool(py and Path(py).exists())}
 
 
 ASR_ENGINES = {"faster-whisper": "faster-whisper (MIT)"}
@@ -662,7 +1318,7 @@ def save_settings(body: dict) -> dict:
     if "profiles_selected" in body:
         known = set(cfg["formats"]["platform_profiles"])
         cfg["formats"]["platform_profiles"]["selected"] = [x for x in body["profiles_selected"] if x in known]
-    if "music" in body and body["music"] in ("ace-step-1.5", "pad", "none"):
+    if "music" in body and body["music"] in ("ace-music-flash", "ace-step-1.5", "pad", "none"):
         cfg["engines"]["music"]["default"] = body["music"]
     if "music_rel_db" in body:
         cfg.setdefault("audio", {})["music_rel_db"] = max(-40.0, min(-6.0, float(body["music_rel_db"])))
@@ -678,6 +1334,22 @@ def save_settings(body: dict) -> dict:
     if "lmstudio_host" in body:
         h = _lmstudio_host(body["lmstudio_host"])
         cfg.setdefault("brain", {})["lmstudio_host"] = h or None
+    if "voice_clean_enabled" in body or "voice_clean_strength" in body or "voice_clean_device" in body:
+        vc = cfg.setdefault("audio", {}).setdefault("voice_clean", {})
+        if "voice_clean_enabled" in body:
+            on = bool(body["voice_clean_enabled"])
+            if on and not _voice_clean_state(cfg)["ready"]:
+                raise ValueError("voice cleanup needs its own python first: see pipeline/engines/voice_clean.py")
+            vc["enabled"] = on
+        if "voice_clean_strength" in body:
+            try:
+                vc["strength"] = round(max(0.0, min(1.0, float(body["voice_clean_strength"]))), 2)
+            except (TypeError, ValueError):
+                raise ValueError("voice cleanup strength: a number from 0 to 1") from None
+        if "voice_clean_device" in body:
+            if body["voice_clean_device"] not in ("cpu", "cuda"):
+                raise ValueError("voice cleanup runs on cpu or cuda")
+            vc["device"] = body["voice_clean_device"]
     cloud = _cloud_fields(body)
     brain = cfg.setdefault("brain", {})
     prov = cloud.get("provider", (brain.get("cloud") or {}).get("provider"))
@@ -702,7 +1374,8 @@ def save_settings(body: dict) -> dict:
                  ("audio", "music_rel_db"), ("audio", "sfx", "transitions"),
                  ("engines", "visuals", "manim", "renderer"), ("brain", "chain"), ("brain", "models", "lmstudio"),
                  ("brain", "lmstudio_host"), ("brain", "cloud"), ("brain", "models", "cloud"),
-                 ("brain", "models", "claude-sdk"), ("qa", "asr_engine"), ("audio", "voice_check", "model")):
+                 ("brain", "models", "claude-sdk"), ("qa", "asr_engine"), ("audio", "voice_check", "model"),
+                 ("audio", "voice_clean", "enabled"), ("audio", "voice_clean", "strength"), ("audio", "voice_clean", "device")):
         new, old = cfg, before
         for k in path:
             new, old = (new or {}).get(k), (old or {}).get(k)
@@ -723,6 +1396,61 @@ def save_settings(body: dict) -> dict:
 
 _ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,80}")
 _LANG = re.compile(r"[a-z]{2}")
+
+
+# ----------------------------------------------------------------------------- brand kit
+BRAND_FILES = {"logo": (".png", ".webp"), "intro": (".mp4", ".mov", ".webm"), "outro": (".mp4", ".mov", ".webm"),
+               "font_title": (".ttf", ".otf"), "font_captions": (".ttf", ".otf")}
+BRAND_MAX_BYTES = 60 * 1024 * 1024
+
+
+def brand_state(root: Path | None = None) -> dict:
+    """The kit for Settings > Brand kit, with its problems and which of its files exist."""
+    from core import brand
+    root = root or ROOT
+    kit = brand.load(root / "config" / "brand" / "brand.json")
+    files = {"logo": kit.get("logo"), "intro": kit["intro"].get("file"), "outro": kit["outro"].get("file"),
+             "font_title": kit["fonts"]["title"].get("file"), "font_captions": kit["fonts"]["captions"].get("file")}
+    return {"kit": kit, "problems": brand.check(kit, root),
+            "files": {k: {"path": v or "", "exists": bool(brand.rel_ok(v, root))} for k, v in files.items()}}
+
+
+def save_brand(b: dict, root: Path | None = None) -> dict:
+    """Save the kit typed in the GUI (checked first; the kit it replaces is set aside in .zwork/brand-kept/)."""
+    from core import brand
+    root = root or ROOT
+    kit = b.get("kit")
+    if not isinstance(kit, dict):
+        raise ValueError("kit required")
+    keep = {k: kit[k] for k in ("name", "colours", "fonts", "logo", "watermark", "intro", "outro") if k in kit}
+    keep["name"] = str(keep.get("name", "")).strip()[:60]
+    brand.save(keep, root / "config" / "brand" / "brand.json", root / ".zwork" / "brand-kept", root)
+    return {"ok": True, **brand_state(root)}
+
+
+def brand_file(b: dict, root: Path | None = None) -> dict:
+    """An uploaded kit file (base64 in the JSON body): saved as library/brand/<kind><ext>, never anywhere else.
+    A file it replaces is set aside in .zwork/brand-kept/. Returns its path for the kit."""
+    import base64
+    root = root or ROOT
+    kind = str(b.get("kind", ""))
+    if kind not in BRAND_FILES:
+        raise ValueError("unknown brand file")
+    ext = Path(str(b.get("name", ""))).suffix.lower()
+    if ext not in BRAND_FILES[kind]:
+        raise ValueError(f"{kind}: use {' or '.join(BRAND_FILES[kind])}")
+    data = base64.b64decode(str(b.get("data", "")).split(",")[-1], validate=True)
+    if not data or len(data) > BRAND_MAX_BYTES:
+        raise ValueError("file empty or over 60 MB")
+    folder = root / "library" / "brand"
+    folder.mkdir(parents=True, exist_ok=True)
+    for old in folder.glob(f"{kind}.*"):
+        kept = root / ".zwork" / "brand-kept"
+        kept.mkdir(parents=True, exist_ok=True)
+        old.replace(kept / f"{time.strftime('%Y%m%d-%H%M%S')}-{old.name}")
+    out = folder / f"{kind}{ext}"
+    out.write_bytes(data)
+    return {"ok": True, "kind": kind, "path": out.relative_to(root).as_posix()}
 
 
 def _ids(slug, lesson, lang) -> tuple[str, str, str]:
@@ -766,16 +1494,38 @@ TOKEN = os.environ.pop("VC_GUI_TOKEN", "") or secrets.token_urlsafe(32)   # a re
 LOCAL_HOSTS = ("127.0.0.1", "localhost", "[::1]")
 
 
-def request_allowed(method: str, headers, port: int, token: str = None) -> tuple[bool, int, str]:
+def remote_hosts() -> tuple[str, ...]:
+    """Hostnames a Cloudflare Tunnel with Cloudflare Access in front may reach the GUI by (gui.remote_hosts in
+    pipeline.local.json, e.g. ["studio.sinwav.es"]). Empty by default: then only this PC can open it."""
+    try:
+        hosts = (config.load().get("gui") or {}).get("remote_hosts") or []
+    except Exception:                                    # noqa: BLE001 - no config: local only
+        return ()
+    return tuple(str(h).strip().lower() for h in hosts if re.fullmatch(r"[a-z0-9.-]{1,253}", str(h).strip().lower()))
+
+
+REMOTE_HOSTS = remote_hosts()
+
+
+def request_allowed(method: str, headers, port: int, token: str = None,
+                    remote: tuple[str, ...] = None) -> tuple[bool, int, str]:
     token = TOKEN if token is None else token
+    remote = REMOTE_HOSTS if remote is None else remote
     host = (headers.get("Host") or "").strip().lower()
     allowed = {f"{h}:{port}" for h in LOCAL_HOSTS} | (set(LOCAL_HOSTS) if port == 80 else set())
+    origins = {f"http://{h}:{port}" for h in LOCAL_HOSTS}
+    if host in remote:
+        # through the tunnel: Cloudflare Access has checked the owner's login and signs every request it lets
+        # through; no signed header means it didn't come through Access, so refuse it
+        if not (headers.get("Cf-Access-Jwt-Assertion") or "").strip():
+            return False, 403, "remote access needs the Cloudflare Access login"
+        allowed, origins = {host}, {f"https://{host}"}
     if host not in allowed:
         return False, 421, "unknown host"
     if method == "GET":
         return True, 200, ""
     origin = (headers.get("Origin") or "").strip().lower()
-    if origin and origin not in {f"http://{h}:{port}" for h in LOCAL_HOSTS}:
+    if origin and origin not in origins:
         return False, 403, "request from another site"
     if (headers.get("Sec-Fetch-Site") or "same-origin").lower() not in ("same-origin", "none"):
         return False, 403, "request from another site"
@@ -834,6 +1584,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def _body(self) -> dict:
         n = int(self.headers.get("Content-Length") or 0)
+        if n > BRAND_MAX_BYTES * 4 // 3 + 4096:             # the largest body is a brand file in base64
+            raise ValueError("request too large")
         return json.loads(self.rfile.read(n) or b"{}") if n else {}
 
     def _file(self, path: Path):
@@ -894,10 +1646,12 @@ class Handler(BaseHTTPRequestHandler):
             return self._index()
         if u.path == "/api/state":
             cfg = config.load()
-            return self._json({"settings": settings_state(cfg), "topics": topics_state(), "jobs": store().recent(20),
+            return self._json({"settings": settings_state(cfg), "topics": topics_state(), "jobs": jobs_view(store().recent(20)),
                                "chat": _read(CHAT_LOG, [])[-30:]})
         if u.path == "/api/backlog":
             return self._json(_read(ROOT / "data" / "backlog.json", {"candidates": []}))
+        if u.path == "/api/brand":
+            return self._json(brand_state())
         if u.path == "/api/guides":
             return self._json(guides_state())
         if u.path == "/api/guide":
@@ -915,6 +1669,18 @@ class Handler(BaseHTTPRequestHandler):
             q = parse_qs(u.query)
             try:
                 return self._json(script_state(q["slug"][0], q["lesson"][0], q["lang"][0]))
+            except (KeyError, ValueError) as e:
+                return self._json({"error": str(e)}, 400)
+        if u.path == "/api/video_files":
+            q = parse_qs(u.query)
+            try:
+                return self._json(video_files(q["slug"][0], q["lesson"][0], q["lang"][0]))
+            except (KeyError, ValueError) as e:
+                return self._json({"error": str(e)}, 400)
+        if u.path == "/api/board":
+            q = parse_qs(u.query)
+            try:
+                return self._json(board_state(*_ids(q["slug"][0], q["lesson"][0], q["lang"][0])))
             except (KeyError, ValueError) as e:
                 return self._json({"error": str(e)}, 400)
         if u.path == "/api/publish_preview":
@@ -948,6 +1714,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"text": f.read_text(encoding="utf-8", errors="replace")[-20000:] if f.exists() else ""})
         if u.path == "/api/progress":
             return self._json(job_progress(parse_qs(u.query).get("id", [""])[0]))
+        if u.path == "/api/job":
+            try:
+                return self._json(job_form(parse_qs(u.query).get("id", [""])[0]))
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+        if u.path == "/api/job_detail":
+            return self._json(job_detail(parse_qs(u.query).get("id", [""])[0]))
         if u.path == "/api/log":
             jid = parse_qs(u.query).get("id", [""])[0]
             job = store().get(jid)
@@ -971,7 +1744,8 @@ class Handler(BaseHTTPRequestHandler):
             b = self._body()
             if u.path == "/api/new":
                 args = check_new_topic(config.load(), b)
-                return self._json({"job": enqueue(f"New topic: {args[1]}", args)})
+                what = args[1] if args[1] != "--lessons" else "from " + args[args.index("--from") + 1][-80:]
+                return self._json({"job": enqueue(f"New topic: {what}", args)})
             if u.path == "/api/backlog":
                 return self._json({"job": enqueue("Refresh topic backlog", ["backlog"])})
             if u.path == "/api/queue":
@@ -1041,6 +1815,30 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(save_script(b))
             if u.path == "/api/retake":
                 return self._json(retake(b))
+            if u.path == "/api/scene":
+                return self._json(save_scene(b))
+            if u.path == "/api/resume":
+                args = resume_args(b)
+                return self._json({"job": enqueue(f"Resume {args[1].split('/')[-1]}"
+                                                  + (f" {args[3]} {args[5]}" if len(args) > 2 else ""), args)})
+            if u.path == "/api/delete_video":
+                return self._json(delete_video(b))
+            if u.path == "/api/brand":
+                return self._json(save_brand(b))
+            if u.path == "/api/queue_resume":
+                return self._json(resume_queue())
+            if u.path == "/api/job_move":
+                ok = store().move(str(b.get("id", "")), str(b.get("to", "")))
+                WAKE.set()
+                return self._json({"ok": ok} if ok else {"error": "only a waiting job can be moved"})
+            if u.path == "/api/job_edit":
+                return self._json(edit_job(b))
+            if u.path == "/api/shorts":
+                args = shorts_args(b)
+                what = args[1].split("/")[-1] + (f" {args[args.index('--lesson') + 1]}" if "--lesson" in args else " long")
+                return self._json({"job": enqueue(f"Shorts: {what} {args[3]}", args)})
+            if u.path == "/api/brand_file":
+                return self._json(brand_file(b))
             if u.path == "/api/preset":
                 return self._json(save_preset(b))
             if u.path == "/api/install":
@@ -1123,9 +1921,10 @@ def main():
             webbrowser.open(f"http://127.0.0.1:{port}")
         return
     config.refresh_windows_path()             # jobs and the health check see installs made after Explorer started
-    lost = store().recover(alive=proc.pid_alive)
+    lost = store().recover(alive=proc.pid_alive, carry_on=carry_on)
     if lost:
-        print(f"{len(lost)} job(s) were running when the GUI last stopped; marked interrupted")
+        print(f"{len(lost)} job(s) were running when the GUI last stopped; they carry on first in the queue "
+              "where they can (the rest are marked interrupted)")
     store().prune()
     threading.Thread(target=worker, daemon=True).start()
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)

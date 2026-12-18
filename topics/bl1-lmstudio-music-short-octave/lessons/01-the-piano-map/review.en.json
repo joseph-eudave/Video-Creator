@@ -1,0 +1,38 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "Start at low C4. Its sound waves move slowly.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Physics of Music; Low pitch corresponds to longer wavelength and lower frequency, perceived as 'slower' wave cycles."
+    },
+    {
+      "segment": "s03",
+      "claim": "Count seven white keys and five black ones to reach the next C.",
+      "verdict": "uncertain",
+      "fix": "Remove this segment or rephrase as 'The interval between C4 and C5 spans 12 semitones, consisting of 7 white keys and 5 black keys within that span.' The current phrasing implies a sequential counting process that is physically impossible on a piano (you cannot count 7 then 5 to get the next note; they are simultaneous components of the octave span).",
+      "cite": "Wikipedia, Semitone"
+    },
+    {
+      "segment": "s06",
+      "claim": "This represents a frequency ratio of exactly two to one.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Physics of Music; Octave definition."
+    }
+  ],
+  "tone": [
+    "s02: 'Start at' (casual filler)",
+    "s03: 'Count seven white keys and five black ones' (confusing instructional language for a static fact)"
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Octave",
+    "https://en.wikipedia.org/wiki/Sine_wave",
+    "https://www.physicsclassroom.com/class/sound/Lesson-1/Frequency-and-Pitch"
+  ],
+  "flags_first": 1
+}

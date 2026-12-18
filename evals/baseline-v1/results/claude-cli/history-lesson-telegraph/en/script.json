@@ -1,0 +1,1355 @@
+{
+  "version": "1.0",
+  "project": "01-how-telegraph-outran-horse",
+  "title": "How the telegraph beat the horse",
+  "language": "en",
+  "audience": "Curious adults and teens with no prior knowledge",
+  "objectives": [
+    "Explain how the telegraph sent news faster than a horse by moving an electrical signal along a wire instead of carrying a message."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "How did news ever outrun a horse? A wire gave the answer.",
+      "on_screen": [
+        "Pulse reaches the far town as the horse sets off"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:horse",
+            "at": [
+              -0.7,
+              -0.45
+            ],
+            "size": 0.3,
+            "label": "Letter",
+            "enter": "slide_right",
+            "start": 0.4
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.8,
+                0.25
+              ],
+              [
+                0,
+                0.2
+              ],
+              [
+                0.75,
+                0.25
+              ]
+            ],
+            "color": "muted",
+            "enter": "none"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.8,
+                0.31
+              ],
+              [
+                0,
+                0.26
+              ],
+              [
+                0.75,
+                0.31
+              ]
+            ],
+            "color": "amber",
+            "enter": "draw",
+            "start": 0.1,
+            "label": "Signal"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:houses",
+            "at": [
+              0.8,
+              0.25
+            ],
+            "size": 0.25,
+            "label": "Far town",
+            "enter": "pop",
+            "start": 0
+          }
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "For ages, long-distance news usually moved only as fast as its carrier.",
+      "on_screen": [
+        "News travels with its carrier"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:newspaper",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:person-walking",
+          "fluent-emoji-flat:sailboat"
+        ],
+        "labels": [
+          "News",
+          "",
+          "On foot",
+          "By sea"
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "A rider takes a sealed letter and sets off down a long road.",
+      "on_screen": [
+        "Rider and sealed letter"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:horse-racing",
+          "fluent-emoji-flat:envelope",
+          "fluent-emoji-flat:motorway"
+        ],
+        "labels": [
+          "Rider",
+          "Letter",
+          "Road"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Every mile of that road takes time.",
+      "on_screen": [
+        "Running clock"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:stopwatch",
+        "label": "Time on the road"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Soon the horse tires, its pace drops, and the letter slows too.",
+      "on_screen": [
+        "Horse pace falls"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "1/(1+exp(x-6))*0.7+0.3",
+        "x": [
+          0,
+          10
+        ],
+        "label": "Horse speed over distance"
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "So at a relay station, the rider leaps onto a fresh horse.",
+      "on_screen": [
+        "Horse swap at a station"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Tired horse",
+          "Relay station",
+          "Fresh horse"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "In eighteen sixty, the Pony Express ran this system across the American West.",
+      "on_screen": [
+        "Pony Express rider"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "Pony Express rider illustration",
+        "label": "Pony Express"
+      },
+      "duration_s": 5,
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Its route from Missouri to California stretched roughly nineteen hundred miles.",
+      "on_screen": [
+        "Route map"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "Pony Express route map",
+        "label": "Missouri to California"
+      },
+      "duration_s": 4.6,
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Even with fresh horses, a letter needed about ten days.",
+      "on_screen": [
+        "Ten days by horse"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 10,
+        "unit": "days",
+        "label": "By Pony Express"
+      },
+      "duration_s": 4,
+      "cite": "US National Park Service, Pony Express National Historic Trail",
+      "sfx": "impact"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "For urgent news, ten days could decide a business deal or a battle.",
+      "on_screen": [
+        "Someone waiting"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "a person in old western clothes waiting at a window, watching an empty dusty road",
+        "label": "Waiting for news"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Now picture poles rising beside the road, carrying a wire between two towns.",
+      "on_screen": [
+        "Poles and wire beside the road"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "historic telegraph poles along road 19th century",
+        "label": "Telegraph line"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "This is the telegraph, and it sends a signal instead of an object.",
+      "on_screen": [
+        "Object versus signal"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Horse",
+          "text": "Carries paper"
+        },
+        "right": {
+          "title": "Telegraph",
+          "text": "Sends a signal"
+        }
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "The paper stays behind, and only an electrical change makes the journey.",
+      "on_screen": [
+        "Letter stays, signal goes"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:envelope",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:high-voltage"
+        ],
+        "labels": [
+          "Stays",
+          "",
+          "Travels"
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "You need four basic things: a battery, a key, a wire and a receiver.",
+      "on_screen": [
+        "The four parts"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Battery",
+          "Key",
+          "Wire",
+          "Receiver"
+        ]
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "The battery supplies the push that drives an electric current.",
+      "on_screen": [
+        "Battery"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:battery",
+        "label": "Power source"
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "The key is a switch you can tap with one finger.",
+      "on_screen": [
+        "Telegraph key"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "Morse telegraph key",
+        "label": "Telegraph key"
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "The current needs a complete loop, and the ground often provides the return path.",
+      "on_screen": [
+        "Wire out, ground back"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Battery",
+          "Key",
+          "Wire",
+          "Receiver",
+          "Ground return"
+        ],
+        "highlight": 4
+      },
+      "duration_s": 5.2,
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Press the key, and the gap closes. Now current can flow.",
+      "on_screen": [
+        "Key closes the circuit"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "toon",
+        "label": "Telegraph key",
+        "parts": [
+          {
+            "id": "base",
+            "shape": "plate",
+            "size": [
+              1.6,
+              0.8,
+              0.1
+            ],
+            "at": [
+              0,
+              0,
+              -0.3
+            ],
+            "color": "steel",
+            "material": "matte"
+          },
+          {
+            "id": "contact",
+            "shape": "cylinder",
+            "size": [
+              0.18,
+              0.18,
+              0.18
+            ],
+            "at": [
+              0.55,
+              0,
+              -0.15
+            ],
+            "color": "copper",
+            "material": "metal",
+            "label": "Contact"
+          },
+          {
+            "id": "pivot",
+            "shape": "block",
+            "size": [
+              0.2,
+              0.3,
+              0.2
+            ],
+            "at": [
+              -0.4,
+              0,
+              -0.15
+            ],
+            "color": "steel",
+            "material": "metal"
+          },
+          {
+            "id": "lever",
+            "shape": "rod",
+            "size": [
+              1.3,
+              0.14,
+              0.12
+            ],
+            "at": [
+              0.1,
+              0,
+              0.02
+            ],
+            "color": "copper",
+            "material": "metal",
+            "label": "Lever"
+          }
+        ],
+        "moves": [
+          {
+            "part": "lever",
+            "do": "snap",
+            "from": [
+              0.1,
+              0,
+              0.45
+            ],
+            "at": "Press"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "spark",
+            "part": "contact",
+            "at": "closes"
+          },
+          {
+            "kind": "current",
+            "part": "contact",
+            "to": "pivot",
+            "at": "current"
+          }
+        ]
+      },
+      "duration_s": 4.2,
+      "sfx": "click"
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "That change travels down the wire, reaching the far town almost instantly.",
+      "on_screen": [
+        "Pulse crosses the wire"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:house",
+            "at": [
+              -0.8,
+              0
+            ],
+            "size": 0.22,
+            "label": "Your town",
+            "enter": "none"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:houses",
+            "at": [
+              0.8,
+              0
+            ],
+            "size": 0.22,
+            "label": "Far town",
+            "enter": "none"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.6,
+                0
+              ],
+              [
+                0.6,
+                0
+              ]
+            ],
+            "color": "amber",
+            "enter": "draw",
+            "start": 0.1
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:high-voltage",
+            "at": [
+              0.5,
+              0.2
+            ],
+            "size": 0.15,
+            "enter": "slide_right",
+            "start": 0.3
+          }
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "Yet no single electron has to make the whole trip.",
+      "on_screen": [
+        "Electrons stay nearby"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "close view inside a copper wire, many small glowing beads spread evenly along it, each shifting slightly",
+        "label": "Inside the wire"
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "An electric field gets electrons moving all along the wire, nearly at once.",
+      "on_screen": [
+        "Field drives electrons along the line"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Circuit closes",
+          "Field spreads",
+          "Electrons drift everywhere"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "At the far end, the wire winds into a coil around iron.",
+      "on_screen": [
+        "Coil around an iron core"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "toon",
+        "label": "Receiver",
+        "parts": [
+          {
+            "id": "core",
+            "shape": "rod",
+            "size": [
+              0.25,
+              0.25,
+              0.35
+            ],
+            "at": [
+              0,
+              0,
+              0.325
+            ],
+            "color": "steel",
+            "material": "metal",
+            "label": "Iron core"
+          },
+          {
+            "id": "core_low",
+            "shape": "rod",
+            "size": [
+              0.25,
+              0.25,
+              0.35
+            ],
+            "at": [
+              0,
+              0,
+              -0.325
+            ],
+            "color": "steel",
+            "material": "metal"
+          },
+          {
+            "id": "coil",
+            "shape": "torus",
+            "size": [
+              0.65,
+              0.65,
+              0.3
+            ],
+            "at": [
+              0,
+              0,
+              0
+            ],
+            "color": "copper",
+            "material": "metal",
+            "label": "Wire coil"
+          }
+        ],
+        "moves": [
+          {
+            "part": "coil",
+            "do": "slide",
+            "from": [
+              0,
+              0,
+              1.2
+            ],
+            "at": "coil"
+          }
+        ],
+        "shots": [
+          {
+            "camera": "orbit",
+            "target": "all",
+            "at": 0
+          }
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "Current in the coil turns that iron into a magnet.",
+      "on_screen": [
+        "Electromagnet switches on"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "electromagnet coil iron core experiment",
+        "label": "Electromagnet"
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "The magnet pulls down a small metal arm, and you hear a click.",
+      "on_screen": [
+        "Arm snaps down"
+      ],
+      "visual": {
+        "type": "assembly",
+        "style": "toon",
+        "label": "Click",
+        "parts": [
+          {
+            "id": "core",
+            "shape": "rod",
+            "size": [
+              0.25,
+              0.25,
+              0.2
+            ],
+            "at": [
+              0,
+              0,
+              -0.1
+            ],
+            "color": "steel",
+            "material": "metal"
+          },
+          {
+            "id": "core_low",
+            "shape": "rod",
+            "size": [
+              0.25,
+              0.25,
+              0.2
+            ],
+            "at": [
+              0,
+              0,
+              -0.6
+            ],
+            "color": "steel",
+            "material": "metal"
+          },
+          {
+            "id": "coil",
+            "shape": "torus",
+            "size": [
+              0.6,
+              0.6,
+              0.3
+            ],
+            "at": [
+              0,
+              0,
+              -0.35
+            ],
+            "color": "copper",
+            "material": "metal"
+          },
+          {
+            "id": "arm",
+            "shape": "plate",
+            "size": [
+              1.3,
+              0.3,
+              0.1
+            ],
+            "at": [
+              0.2,
+              0,
+              0.12
+            ],
+            "color": "steel",
+            "material": "metal",
+            "label": "Metal arm"
+          }
+        ],
+        "moves": [
+          {
+            "part": "arm",
+            "do": "snap",
+            "from": [
+              0.2,
+              0,
+              0.6
+            ],
+            "at": "pulls"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "glow",
+            "part": "coil",
+            "at": "magnet"
+          },
+          {
+            "kind": "spark",
+            "part": "arm",
+            "at": "click"
+          }
+        ]
+      },
+      "duration_s": 4.8,
+      "sfx": "click"
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Lift your finger, and the circuit opens again. The current stops.",
+      "on_screen": [
+        "Circuit open"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Key down",
+          "text": "Current flows"
+        },
+        "right": {
+          "title": "Key up",
+          "text": "Current stops"
+        }
+      },
+      "duration_s": 4.2
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "The magnetism fades, and a spring pulls the arm back.",
+      "on_screen": [
+        "Spring resets the arm"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Current off",
+          "Magnet fades",
+          "Spring pulls back"
+        ]
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "So every press in one town becomes a movement in another.",
+      "on_screen": [
+        "Press here, motion there"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:backhand-index-pointing-down",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:bell"
+        ],
+        "labels": [
+          "Press",
+          "",
+          "Click"
+        ]
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "The receiver copies your rhythm, press for press and pause for pause.",
+      "on_screen": [
+        "Matching rhythms"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Sender",
+          "text": "▮  ▮▮▮  ▮"
+        },
+        "right": {
+          "title": "Receiver",
+          "text": "▮  ▮▮▮  ▮"
+        }
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "But a click alone says little. The two towns need a shared code.",
+      "on_screen": [
+        "A shared code"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:house",
+          "fluent-emoji-flat:open-book",
+          "fluent-emoji-flat:houses"
+        ],
+        "labels": [
+          "Sender",
+          "Same code",
+          "Receiver"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Samuel Morse and Alfred Vail helped build one from short and long signals.",
+      "on_screen": [
+        "Samuel Morse"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "Samuel Morse portrait photograph",
+        "label": "Samuel Morse"
+      },
+      "duration_s": 4.8,
+      "cite": "Library of Congress, Samuel F. B. Morse Papers"
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Hold the key briefly for a dot, or longer for a dash.",
+      "on_screen": [
+        "Dot and dash"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Dot",
+          "text": "•  short press"
+        },
+        "right": {
+          "title": "Dash",
+          "text": "—  long press"
+        }
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Early receivers marked those dots and dashes onto a moving paper strip.",
+      "on_screen": [
+        "Paper tape recorder"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "Morse telegraph register paper tape",
+        "label": "Paper strip"
+      },
+      "duration_s": 4.5,
+      "cite": "Library of Congress, Samuel F. B. Morse Papers"
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "In Morse code, one dot means E, and one dash means T.",
+      "on_screen": [
+        "E and T"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "E",
+          "text": "•"
+        },
+        "right": {
+          "title": "T",
+          "text": "—"
+        }
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "Common letters get short patterns, so everyday words travel quickly.",
+      "on_screen": [
+        "Short codes for common letters"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "E",
+          "T",
+          "Q"
+        ],
+        "values": [
+          1,
+          1,
+          4
+        ],
+        "unit": "symbols",
+        "colors": [
+          "amber",
+          "amber",
+          "blue"
+        ]
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Letter by letter, the marks become words, and the words become news.",
+      "on_screen": [
+        "Marks to message"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Dots and dashes",
+          "Letters",
+          "Words",
+          "News"
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "Skilled operators later learned to read the clicks by ear.",
+      "on_screen": [
+        "Reading by sound"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:ear",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:memo"
+        ],
+        "labels": [
+          "Clicks",
+          "",
+          "Message"
+        ]
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "In eighteen forty four, Morse sent a famous message from Washington to Baltimore.",
+      "on_screen": [
+        "Washington to Baltimore"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "1844",
+            "label": "Washington to Baltimore"
+          }
+        ]
+      },
+      "duration_s": 5,
+      "cite": "Library of Congress, Samuel F. B. Morse Papers"
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "Distance brings a problem: along a very long wire, the current grows weak.",
+      "on_screen": [
+        "Signal fades with distance"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "exp(-0.35*x)",
+        "x": [
+          0,
+          8
+        ],
+        "label": "Current over a long line"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "The fix is a relay, an electromagnet that works as a switch.",
+      "on_screen": [
+        "Relay"
+      ],
+      "visual": {
+        "type": "image",
+        "query": "telegraph relay instrument",
+        "label": "Relay"
+      },
+      "duration_s": 4.5,
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "The weak incoming signal only has to move a tiny arm.",
+      "on_screen": [
+        "Weak signal moves the arm"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Weak signal",
+          "Small magnet",
+          "Tiny arm"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s41",
+      "kind": "teach",
+      "narration": "That arm closes a fresh circuit with its own battery.",
+      "on_screen": [
+        "New circuit closes"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Tiny arm",
+          "Switch closes",
+          "New battery",
+          "Next wire"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s42",
+      "kind": "teach",
+      "narration": "Now a stronger current carries the same dots and dashes onward.",
+      "on_screen": [
+        "Signal restored"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Arriving",
+          "Leaving"
+        ],
+        "values": [
+          1,
+          5
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 4.1
+    },
+    {
+      "id": "s43",
+      "kind": "teach",
+      "narration": "Place relays along the line, and the message can hop great distances.",
+      "on_screen": [
+        "Relay chain"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Town",
+          "Relay",
+          "Relay",
+          "Relay",
+          "Far town"
+        ]
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s45",
+      "kind": "teach",
+      "narration": "In October eighteen sixty one, telegraph lines from east and west joined.",
+      "on_screen": [
+        "Coast to coast line completed"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "1860",
+            "label": "Pony Express starts"
+          },
+          {
+            "at": "1861",
+            "label": "Telegraph lines join"
+          }
+        ]
+      },
+      "duration_s": 4.6,
+      "cite": "US National Park Service, Pony Express National Historic Trail",
+      "sfx": "rise"
+    },
+    {
+      "id": "s46",
+      "kind": "teach",
+      "narration": "News could now cross the country the same day it was sent.",
+      "on_screen": [
+        "Same-day arrival"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Pony Express",
+          "text": "About ten days"
+        },
+        "right": {
+          "title": "Telegraph",
+          "text": "Same day"
+        }
+      },
+      "duration_s": 4.5,
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "id": "s47",
+      "kind": "teach",
+      "narration": "Within days, the Pony Express announced that it was closing.",
+      "on_screen": [
+        "The riders stop"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "a saddled horse standing quietly beside a tall wooden telegraph pole on an open prairie at dusk",
+        "label": "End of the ride"
+      },
+      "duration_s": 3.8,
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "id": "s49",
+      "kind": "recap",
+      "narration": "The horse must haul the letter across every mile of the road.",
+      "on_screen": [
+        "Object makes the trip"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Letter",
+          "Horse",
+          "Every mile",
+          "Far town"
+        ],
+        "highlight": 2
+      },
+      "duration_s": 4.5
+    },
+    {
+      "id": "s50",
+      "kind": "recap",
+      "narration": "The wire only has to pass along an electrical change.",
+      "on_screen": [
+        "Only the signal travels"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Key press",
+          "Electrical change",
+          "Click"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s51",
+      "kind": "recap",
+      "narration": "The signal arrives while the horse is still setting off.",
+      "on_screen": [
+        "Pulse wins the race"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:horse",
+            "at": [
+              -0.65,
+              -0.4
+            ],
+            "size": 0.28,
+            "enter": "slide_right",
+            "start": 0.3
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.8,
+                0.25
+              ],
+              [
+                0,
+                0.2
+              ],
+              [
+                0.7,
+                0.25
+              ]
+            ],
+            "color": "amber",
+            "enter": "draw",
+            "start": 0
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:bell",
+            "at": [
+              0.8,
+              0.25
+            ],
+            "size": 0.2,
+            "label": "Arrived",
+            "enter": "pop",
+            "start": 0.4
+          }
+        ]
+      },
+      "duration_s": 3.8
+    },
+    {
+      "id": "s52",
+      "kind": "recap",
+      "narration": "The telegraph beat the horse by moving the message without moving an object.",
+      "on_screen": [
+        "The takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Send the signal, not the object"
+      },
+      "duration_s": 4.8
+    }
+  ],
+  "ui": {
+    "title": "Telegraph versus horse"
+  },
+  "packaging": {
+    "title": "How did the telegraph send news faster than a horse?",
+    "description": "Learn how a battery, a key, a wire and an electromagnet sent messages between distant towns. See why the message could arrive while no letter ever made the trip.",
+    "hashtags": [
+      "#telegraph",
+      "#historyoftechnology",
+      "#howitworks"
+    ],
+    "thumbnail_text": "Wire Beats Horse",
+    "thumbnail_prompt": "a galloping horse with a rider on a prairie road beside telegraph poles, a bright amber pulse racing ahead along the wire"
+  },
+  "sources": [
+    "https://www.nps.gov/poex/learn/historyculture/index.htm",
+    "https://www.loc.gov/collections/samuel-morse-papers/articles-and-essays/invention-of-the-telegraph/",
+    "https://www.britannica.com/technology/telegraph",
+    "https://www.britannica.com/topic/Morse-Code"
+  ],
+  "hooks": [
+    "How did news ever outrun a horse?",
+    "Can a message travel without a messenger?",
+    "What could beat a horse carrying news?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

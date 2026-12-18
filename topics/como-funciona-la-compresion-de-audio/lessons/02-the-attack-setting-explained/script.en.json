@@ -1,0 +1,188 @@
+{
+  "title": "The Attack Setting Explained",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "How fast does your compressor react to a loud sound?",
+      "on_screen": [
+        "Oscilloscope showing a sharp spike (transient) being cut off or preserved based on speed.",
+        "Visual of a 'fast' attack setting cutting the top of a drum hit immediately."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "How fast does your compressor react to a…",
+        "repaired_from": "scope"
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s02",
+      "narration": "A fast attack cuts the initial pop of a drum instantly. One millisecond.",
+      "on_screen": [
+        "Visual of a 'fast' attack setting cutting the top of a drum hit immediately."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "A fast attack cuts the initial pop of…"
+      },
+      "duration_s": 4,
+      "math": [
+        {
+          "expr": "1",
+          "claim": "Fast attack measured in milliseconds",
+          "unit": "ms"
+        }
+      ],
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "id": "s03",
+      "narration": "This removes the transient and makes the sound duller.",
+      "on_screen": [
+        "Visual of a 'fast' attack setting cutting the top of a drum hit immediately."
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Fast Attack",
+          "text": "Dull Top Cut"
+        },
+        "right": {
+          "title": "Slow Attack",
+          "text": "Punchy Whole Wave"
+        }
+      },
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s04",
+      "narration": "A slow attack lets the initial transient pass untouched.",
+      "on_screen": [
+        "Visual of a 'slow' attack allowing the initial transient to pass before squashing."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "A slow attack lets the initial transient pass…"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "id": "s05",
+      "narration": "The compressor then controls the overall level of the sound.",
+      "on_screen": [
+        "Visual of a 'slow' attack allowing the initial transient to pass before squashing."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "The compressor then controls the overall level of…"
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s06",
+      "narration": "This preserves the punch while managing the loudness.",
+      "on_screen": [
+        "Comparison: Fast attack sounds dull; slow attack sounds punchy."
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Fast Attack",
+          "text": "Transient Suppressed"
+        },
+        "right": {
+          "title": "Slow Attack",
+          "text": "Transient Preserved"
+        }
+      },
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    },
+    {
+      "id": "s07",
+      "narration": "Standard attack times range from zero point one to five hundred milliseconds.",
+      "on_screen": [
+        "The release knob appearing, indicating the next topic."
+      ],
+      "visual": {
+        "type": "number",
+        "value": 500.1
+      },
+      "duration_s": 4,
+      "math": [],
+      "cite": "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    },
+    {
+      "id": "s08",
+      "narration": "Timing is everything when you want a punchy sound.",
+      "on_screen": [
+        "The release knob appearing, indicating the next topic."
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Timing Is Everything"
+      },
+      "duration_s": 4,
+      "cite": "https://izotope.com/en/learn/compression-101.html"
+    }
+  ],
+  "ui": {
+    "title": "Attack Setting Explained",
+    "packaging": {
+      "title": "Why Your Compressor Sounds Dull | Attack Time",
+      "description": "Learn how to control your compressor's reaction speed to make drums punchy instead of dull. Master the difference between fast and slow attack times.",
+      "hashtags": [
+        "AudioEngineering",
+        "CompressorTips",
+        "MusicProduction"
+      ],
+      "thumbnail_text": "Fast vs Slow Attack",
+      "thumbnail_prompt": "An oscilloscope waveform showing a sharp spike being preserved versus cut off"
+    },
+    "sources": [
+      "https://www.izotope.com/en/learn/compression-101.html",
+      "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-settings/",
+      "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/"
+    ]
+  },
+  "packaging": {
+    "title": "Why Your Compressor Sounds Dull | Attack Time",
+    "description": "Learn how to control your compressor's reaction speed to make drums punchy instead of dull. Master the difference between fast and slow attack times.",
+    "hashtags": [
+      "AudioEngineering",
+      "CompressorTips",
+      "MusicProduction"
+    ],
+    "thumbnail_text": "Fast vs Slow Attack",
+    "thumbnail_prompt": "An oscilloscope waveform showing a sharp spike being preserved versus cut off"
+  },
+  "sources": [
+    "https://www.izotope.com/en/learn/compression-101.html",
+    "https://www.soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-settings/",
+    "https://www.soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/",
+    "https://soundonsound.com/tutorials/audio-compressors-a-guide-to-understanding-the-attack-release-ratio-threshold/",
+    "https://izotope.com/en/learn/compression-101.html"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~3.7s (10 words); max 3s",
+      "tiktok: ~34s estimated, under the 60s minimum; add substance, not filler",
+      "s02: 'Fast attack measured in milliseconds' states None but 1 = 1 ms; fix the number in the narration and in math.value"
+    ],
+    "warnings": [
+      "s01: visual was 'scope', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 2,
+    "review_flags_first": 2
+  }
+}

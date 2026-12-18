@@ -1,0 +1,1034 @@
+{
+  "version": "1.0",
+  "project": "01-compound-interest-monthly-savings",
+  "title": "How small monthly savings grow",
+  "language": "en",
+  "audience": "Young adults starting to save and invest, with no finance background",
+  "objectives": [
+    "Explain how compound interest, earning returns on earlier returns, makes steady monthly savings grow faster the longer they stay invested."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Can your last ten years beat thirty? With steady growth, they can.",
+      "on_screen": [
+        "Forty-year chart of deposits and growth",
+        "Assumed rate label"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "dep=[12000,24000,36000,48000]\ntot=[17300,52100,122000,262500]\nnames=['Year 10','Year 20','Year 30','Year 40']\ng=VGroup()\nbase=-STAGE_H*0.32\nfor i in range(4):\n    h=tot[i]/262500*STAGE_H*0.66\n    d=dep[i]/262500*STAGE_H*0.66\n    x=(i-1.5)*STAGE_W*0.2\n    g.add(Rectangle(width=STAGE_W*0.11,height=d,fill_color=INK,fill_opacity=0.8,stroke_width=0).move_to([x,base+d/2,0]))\n    g.add(Rectangle(width=STAGE_W*0.11,height=h-d,fill_color=ACC,fill_opacity=0.9,stroke_width=0).move_to([x,base+d+(h-d)/2,0]))\n    g.add(Text(names[i],font_size=24,color=INK).move_to([x,base-STAGE_H*0.07,0]))\ng.add(Text('assumed 7% a year, not guaranteed',font_size=26,color=MUTED).move_to([0,STAGE_H*0.45,0]))\ng.add(Text('growth',font_size=26,color=ACC).move_to([-STAGE_W*0.3,STAGE_H*0.26,0]))\ng.add(Text('deposits',font_size=26,color=INK).move_to([-STAGE_W*0.3,STAGE_H*0.16,0]))\nresult=g"
+      },
+      "duration_s": 4.5,
+      "sfx": "rise"
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "This chart assumes seven percent a year, as an illustration and not a promise.",
+      "on_screen": [
+        "Assumed rate, not guaranteed"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 7,
+        "unit": "% a year",
+        "label": "assumed, not guaranteed"
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s03",
+      "kind": "intro",
+      "narration": "Before we build it, guess how much of the tallest bar is your own money.",
+      "on_screen": [
+        "Your share of the final bar"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Your deposits",
+          "text": "?"
+        },
+        "right": {
+          "title": "Growth",
+          "text": "?"
+        }
+      },
+      "duration_s": 5.6
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Picture a savings jar where you add one hundred every month.",
+      "on_screen": [
+        "A coin drops into a jar"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "100 per month",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:jar",
+            "at": [
+              0,
+              -0.25
+            ],
+            "size": 0.55
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:coin",
+            "at": [
+              0,
+              0.45
+            ],
+            "size": 0.22,
+            "enter": "drop",
+            "start": 0.3,
+            "motion": "bounce"
+          }
+        ]
+      },
+      "duration_s": 4.6,
+      "sfx": "pop"
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Use whichever currency you like, because the growth pattern stays the same.",
+      "on_screen": [
+        "Any currency"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:dollar-banknote",
+          "fluent-emoji-flat:euro-banknote",
+          "fluent-emoji-flat:pound-banknote"
+        ],
+        "labels": [
+          "Dollars",
+          "Euros",
+          "Pounds"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Once that money is invested, it can earn a return, a little extra.",
+      "on_screen": [
+        "A coin earns a small extra coin"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:coin",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:coin"
+        ],
+        "labels": [
+          "Your coin",
+          "",
+          "Return"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "At our assumed rate, one hundred earns about zero point five eight in a month.",
+      "on_screen": [
+        "First month's return"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "100 \\times \\frac{0.07}{12} \\approx 0.58",
+        "note": "first month of return"
+      },
+      "math": [
+        {
+          "claim": "one hundred earns about zero point five eight in one month",
+          "expr": "100*0.07/12",
+          "value": 0.58,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 5
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "That sounds tiny, but what matters is where that little extra goes next.",
+      "on_screen": [
+        "Where the return goes"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 0.58,
+        "label": "small extra coin"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "You leave it in the jar, right beside the money you put in.",
+      "on_screen": [
+        "The extra coin stays in the jar"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:jar",
+        "label": "return stays inside"
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Next month, the return is calculated on your deposits and on that extra.",
+      "on_screen": [
+        "Return on deposits plus earlier return"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Deposits",
+          "Return",
+          "Bigger balance",
+          "Bigger return"
+        ],
+        "highlight": 3
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Your earnings now earn their own earnings. That is compound interest.",
+      "on_screen": [
+        "Interest on interest"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Compound interest: earnings on earnings"
+      },
+      "cite": "Investor.gov, U.S. SEC",
+      "duration_s": 4.4
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Meanwhile, a fresh hundred arrives every month and begins the same journey.",
+      "on_screen": [
+        "A new coin each month"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Deposit",
+          "Earn",
+          "Keep it in",
+          "Repeat"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "Early coins get decades to grow, while the final coin gets no time at all.",
+      "on_screen": [
+        "Early coin and late coin"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "First coin",
+          "text": "about forty years"
+        },
+        "right": {
+          "title": "Last coin",
+          "text": "no time at all"
+        }
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s14",
+      "kind": "teach",
+      "narration": "For the maths, we add interest monthly, and each deposit lands at month's end.",
+      "on_screen": [
+        "Calculation assumptions"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:calendar",
+        "label": "monthly, end of month"
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "After one year, you have put in twelve hundred, and growth is about thirty-nine.",
+      "on_screen": [
+        "Year one"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Deposits",
+          "Growth"
+        ],
+        "values": [
+          1200,
+          39
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "growth after one year is about thirty-nine",
+          "expr": "100*((1+0.07/12)**12-1)/(0.07/12)-1200",
+          "value": 39.26,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 5.4
+    },
+    {
+      "id": "s17",
+      "kind": "teach",
+      "narration": "Now jump to year ten, when your deposits add up to twelve thousand.",
+      "on_screen": [
+        "Year 10 deposits"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 12000,
+        "label": "deposited by year 10"
+      },
+      "math": [
+        {
+          "claim": "ten years of deposits total twelve thousand",
+          "expr": "100*12*10",
+          "value": 12000,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4.8
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "The balance is about seventeen thousand three hundred, thanks to growth on top.",
+      "on_screen": [
+        "Year 10 total"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Deposits",
+          "Total"
+        ],
+        "values": [
+          12000,
+          17300
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "balance after ten years is about seventeen thousand three hundred",
+          "expr": "100*(((1+0.07/12)**12)**10-1)/(0.07/12)",
+          "value": 17308,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 5
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "After twenty years, your deposits have doubled to twenty-four thousand.",
+      "on_screen": [
+        "Year 20 deposits"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 24000,
+        "label": "deposited by year 20"
+      },
+      "math": [
+        {
+          "claim": "twenty years of deposits total twenty-four thousand",
+          "expr": "100*12*20",
+          "value": 24000,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4.2
+    },
+    {
+      "id": "s20",
+      "kind": "teach",
+      "narration": "Your balance, though, has about tripled, reaching fifty-two thousand one hundred.",
+      "on_screen": [
+        "Year 20 total"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Deposits",
+          "Total"
+        ],
+        "values": [
+          24000,
+          52100
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "balance after twenty years is about fifty-two thousand one hundred",
+          "expr": "100*(((1+0.07/12)**12)**20-1)/(0.07/12)",
+          "value": 52093,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4.6
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "Here, growth has overtaken everything you deposited along the way.",
+      "on_screen": [
+        "Growth passes deposits"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Deposits",
+          "Growth"
+        ],
+        "values": [
+          24000,
+          28100
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "growth after twenty years is about twenty-eight thousand one hundred",
+          "expr": "100*(((1+0.07/12)**12)**20-1)/(0.07/12)-24000",
+          "value": 28093,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "By year thirty, you have deposited thirty-six thousand in total.",
+      "on_screen": [
+        "Year 30 deposits"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 36000,
+        "label": "deposited by year 30"
+      },
+      "math": [
+        {
+          "claim": "thirty years of deposits total thirty-six thousand",
+          "expr": "100*12*30",
+          "value": 36000,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "The balance is about one hundred twenty-two thousand, mostly from growth.",
+      "on_screen": [
+        "Year 30 total"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Deposits",
+          "Total"
+        ],
+        "values": [
+          36000,
+          122000
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "balance after thirty years is about one hundred twenty-two thousand",
+          "expr": "100*(((1+0.07/12)**12)**30-1)/(0.07/12)",
+          "value": 121997,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4.4
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "Keep going to year forty, and your deposits reach forty-eight thousand.",
+      "on_screen": [
+        "Year 40 deposits"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 48000,
+        "label": "deposited by year 40"
+      },
+      "math": [
+        {
+          "claim": "forty years of deposits total forty-eight thousand",
+          "expr": "100*12*40",
+          "value": 48000,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4.4
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "The balance is about two hundred sixty-two thousand five hundred.",
+      "on_screen": [
+        "Year 40 total"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Deposits",
+          "Total"
+        ],
+        "values": [
+          48000,
+          262500
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "balance after forty years is about two hundred sixty-two thousand five hundred",
+          "expr": "100*(((1+0.07/12)**12)**40-1)/(0.07/12)",
+          "value": 262481,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 4.2,
+      "sfx": "pop"
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "Remember your guess? Your own money is less than a fifth of that.",
+      "on_screen": [
+        "Your share of the total"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Your deposits",
+          "Growth"
+        ],
+        "values": [
+          18,
+          82
+        ],
+        "unit": "%",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "deposits are less than a fifth of the final balance",
+          "expr": "48000/262500*100",
+          "value": 18.29,
+          "unit": "%"
+        }
+      ],
+      "duration_s": 4.8
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "Now look closely at what happens between year thirty and year forty.",
+      "on_screen": [
+        "Last decade highlighted"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "Year 0",
+            "label": "start"
+          },
+          {
+            "at": "Year 30",
+            "label": "122,000"
+          },
+          {
+            "at": "Year 40",
+            "label": "262,500"
+          }
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "In those ten years, the balance rises by about one hundred forty thousand.",
+      "on_screen": [
+        "Gain in the last decade"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 140500,
+        "label": "added in years 31 to 40"
+      },
+      "math": [
+        {
+          "claim": "the last decade adds about one hundred forty thousand",
+          "expr": "262500-122000",
+          "value": 140500,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 5.6
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "That one decade adds more than the first thirty years built.",
+      "on_screen": [
+        "Last decade beats first thirty"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Years 1-30",
+          "Years 31-40"
+        ],
+        "values": [
+          122000,
+          140500
+        ],
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "Compare the decades: each one receives the same twelve thousand in deposits.",
+      "on_screen": [
+        "Same deposits every decade"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "1-10",
+          "11-20",
+          "21-30",
+          "31-40"
+        ],
+        "values": [
+          12000,
+          12000,
+          12000,
+          12000
+        ],
+        "colors": [
+          "blue",
+          "blue",
+          "blue",
+          "blue"
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "Yet the gains run roughly seventeen, thirty-five, seventy, then one hundred forty thousand.",
+      "on_screen": [
+        "Balance added each decade"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "1-10",
+          "11-20",
+          "21-30",
+          "31-40"
+        ],
+        "values": [
+          17300,
+          34800,
+          69900,
+          140500
+        ],
+        "colors": [
+          "amber",
+          "amber",
+          "amber",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "second decade adds about thirty-five thousand",
+          "expr": "52100-17300",
+          "value": 34800,
+          "unit": "currency"
+        },
+        {
+          "claim": "third decade adds about seventy thousand",
+          "expr": "122000-52100",
+          "value": 69900,
+          "unit": "currency"
+        }
+      ],
+      "duration_s": 5.2
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Why such a jump? Later returns are working on a far larger balance.",
+      "on_screen": [
+        "Larger balance, larger return"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:money-bag",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:coin"
+        ],
+        "labels": [
+          "Big balance",
+          "",
+          "Big return"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "Like a rolling snowball: the bigger it gets, the more snow it collects.",
+      "on_screen": [
+        "A snowball grows as it rolls"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "a large snowball rolling down a gentle snowy hill, leaving a widening track behind it",
+        "label": "growth builds on itself"
+      },
+      "duration_s": 5.2
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "On a chart, the line starts gently and then bends sharply upward.",
+      "on_screen": [
+        "Balance over forty years"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "100*((1+0.07/12)**(12*x)-1)/(0.07/12)",
+        "x": [
+          0,
+          40
+        ],
+        "label": "assumed 7%, not guaranteed"
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Real investments, however, never promise you a smooth line like this one.",
+      "on_screen": [
+        "Real returns are uneven"
+      ],
+      "visual": {
+        "type": "scene",
+        "style": "2d",
+        "camera": "static",
+        "label": "illustrative path",
+        "items": [
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.85,
+                -0.5
+              ],
+              [
+                -0.6,
+                -0.2
+              ],
+              [
+                -0.4,
+                -0.4
+              ],
+              [
+                -0.15,
+                0.05
+              ],
+              [
+                0.05,
+                -0.25
+              ],
+              [
+                0.3,
+                0.3
+              ],
+              [
+                0.5,
+                0.05
+              ],
+              [
+                0.85,
+                0.4
+              ]
+            ],
+            "color": "coral",
+            "enter": "draw"
+          },
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:warning",
+            "at": [
+              -0.55,
+              0.55
+            ],
+            "size": 0.2
+          }
+        ]
+      },
+      "duration_s": 4.6
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "Returns change from year to year, and some years are negative.",
+      "on_screen": [
+        "Gains and losses"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:chart-decreasing",
+        "label": "losses happen"
+      },
+      "cite": "Investor.gov, U.S. SEC",
+      "duration_s": 4.2
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "That means you can lose money, even ending with less than you put in.",
+      "on_screen": [
+        "Money can be lost"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "You put in",
+          "text": "your deposits"
+        },
+        "right": {
+          "title": "You may get",
+          "text": "less than that"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "Fees take a slice, and money paid out can no longer compound for you.",
+      "on_screen": [
+        "Fees reduce growth"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:receipt",
+        "label": "fees"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s39",
+      "kind": "teach",
+      "narration": "Taxes can also shrink what you keep, depending on where you live.",
+      "on_screen": [
+        "Taxes reduce the result"
+      ],
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:classical-building",
+        "label": "taxes"
+      },
+      "duration_s": 4.4
+    },
+    {
+      "id": "s40",
+      "kind": "teach",
+      "narration": "And when prices rise through inflation, the same money buys less than before.",
+      "on_screen": [
+        "Inflation cuts buying power"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:shopping-cart",
+          "mdi:arrow-up-bold",
+          "fluent-emoji-flat:label"
+        ],
+        "labels": [
+          "Purchases",
+          "",
+          "Prices"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s41",
+      "kind": "recap",
+      "narration": "So read the forty-year chart as a picture of how compounding works, not a forecast.",
+      "on_screen": [
+        "Mechanism, not forecast"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Shows",
+          "text": "how compounding works"
+        },
+        "right": {
+          "title": "Does not show",
+          "text": "what you will get"
+        }
+      },
+      "duration_s": 5.6
+    },
+    {
+      "id": "s42",
+      "kind": "recap",
+      "narration": "Your monthly deposits start the process, and time lets earnings build on earnings.",
+      "on_screen": [
+        "Deposits plus time"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:coin",
+          "fluent-emoji-flat:calendar",
+          "fluent-emoji-flat:money-bag"
+        ],
+        "labels": [
+          "Deposits",
+          "Time",
+          "Balance"
+        ]
+      },
+      "duration_s": 4.8
+    },
+    {
+      "id": "s43",
+      "kind": "recap",
+      "narration": "The longer your money stays invested, the more its earnings can earn.",
+      "on_screen": [
+        "Takeaway"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Time lets earnings earn"
+      },
+      "duration_s": 4.6
+    }
+  ],
+  "ui": {
+    "title": "Small savings, long time"
+  },
+  "packaging": {
+    "title": "Compound interest: can 10 years beat the first 30?",
+    "description": "See how compound interest works when you invest a steady amount every month, and why later years can add so much. The example assumes 7% a year, which is not guaranteed, and real returns can be negative.",
+    "hashtags": [
+      "#CompoundInterest",
+      "#InvestingBasics",
+      "#MonthlySavings"
+    ],
+    "thumbnail_text": "10 years beat 30?",
+    "thumbnail_prompt": "a glass savings jar filled with coins on a wooden desk, with stacks of coins beside it rising steeply in height"
+  },
+  "sources": [
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest",
+    "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+    "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
+    "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated-investor-bulletin-how-fees-and-expenses-affect-your-investment-portfolio",
+    "https://www.bls.gov/cpi/questions-and-answers.htm"
+  ],
+  "hooks": [
+    "Can your last ten years beat thirty?",
+    "Guess how much of this you saved.",
+    "Try beating thirty years of saving in ten."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T18:15:58",
+  "lessons": [
+    {
+      "title": "The Magic of Time in Savings",
+      "objective": "Understand that compound interest is the process where your saved money earns interest, and that new interest is added to your original balance.",
+      "search_question": "How does compound interest actually work?",
+      "hook_idea": "Saving one hundred dollars a month for thirty years could result in over two hundred thousand dollars if you let time do the work.",
+      "key_visual": "A piggy bank sits on a table. A small coin drops in, and a digital label next to it shows 'Balance: $100'.",
+      "visual_beats": [
+        "The piggy bank fills up visually as coins drop in, representing monthly contributions.",
+        "A bar chart appears showing the balance growing slightly faster than the steady line of deposits.",
+        "A split screen shows one side with just your deposits and the other side including a small green area labeled 'Interest added'.",
+        "The final shot zooms into the total number, highlighting how much larger it is compared to the simple sum of deposits."
+      ],
+      "facts_to_verify": [
+        "The definition of compound interest must match Investopedia or SEC resources (interest on principal plus previous interest).",
+        "The specific numbers used in the example (e.g., $100/month, 30 years) must be mathematically accurate for the assumed rate."
+      ],
+      "id": "01-the-magic-of-time-in-savings",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "How Your Savings Grow Faster Over Time",
+      "objective": "Recognize that the growth of your savings accelerates over time because interest is calculated on an ever-increasing total balance.",
+      "search_question": "Why do my savings grow faster as I save more?",
+      "hook_idea": "The longer you leave money in a savings account, the less effort it takes to double that amount each year.",
+      "key_visual": "A snowball rolling down a gentle hill. It starts small and picks up snow along the way, becoming larger without extra pushing.",
+      "visual_beats": [
+        "The snowball is small at the top of the hill; text indicates 'Year 1'.",
+        "As it rolls, it grows visibly larger; text updates to show increasing interest amounts being added automatically.",
+        "The slope steepens slightly as the ball gets heavier, illustrating that the same time now generates more growth than before.",
+        "The snowball reaches the bottom of the hill and transforms into a large pile of coins labeled 'Future Balance'."
+      ],
+      "facts_to_verify": [
+        "The concept that interest compounds exponentially over time must be accurate according to central bank definitions.",
+        "Any visual representation of exponential growth must not imply guaranteed returns, only theoretical potential based on historical rates."
+      ],
+      "id": "02-how-your-savings-grow-faster-over-time",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "Starting Small Is Better Than Waiting",
+      "objective": "Realize that the power of compound interest means starting to save early is more effective than saving a larger amount later.",
+      "search_question": "Is it better to start investing now or wait until I earn more?",
+      "hook_idea": "Starting today with just one hundred dollars a month beats waiting ten years and then saving five hundred a month.",
+      "key_visual": "Two timelines appear side by side. One starts immediately with small steps; the other waits before starting larger steps.",
+      "visual_beats": [
+        "The left timeline shows small monthly coins dropping in from Year 1 to Year 30, accumulating into a large pile.",
+        "The right timeline remains empty for ten years, then begins receiving larger coins for twenty years.",
+        "At the end of thirty years, the left pile is visibly taller than the right pile, despite the smaller monthly amounts.",
+        "A label appears on the final tall pile reading 'Time is the key factor'."
+      ],
+      "facts_to_verify": [
+        "The comparison between starting early with small amounts versus later with larger amounts must be mathematically sound based on standard compound interest formulas.",
+        "No specific investment products are mentioned; only the general concept of time and savings rates is discussed."
+      ],
+      "id": "03-starting-small-is-better-than-waiting",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "focused"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

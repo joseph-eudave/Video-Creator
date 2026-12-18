@@ -1,0 +1,118 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Compression works by lowering the peaks and then raising the whole vocal.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s02",
+      "claim": "An unprocessed vocal changes in level, so some words are much louder than others.",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s03",
+      "claim": "The demo uses an electric piano instead of a voice, with tremolo (0.7 Hz, depth 0.85) to make the level uneven.",
+      "verdict": "correct",
+      "fix": "The narration is honest that a piano stands in for the voice. Tremolo at depth 0.85 gives roughly a 16 dB swing, which makes the unevenness easy to hear."
+    },
+    {
+      "segment": "s04",
+      "claim": "A compressor works like a quick hand on the fader, meaning automatic gain control.",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s05",
+      "claim": "The threshold is the level at which the compressor starts working.",
+      "verdict": "correct",
+      "cite": "FabFilter Pro-C manual"
+    },
+    {
+      "segment": "s06",
+      "claim": "When the signal goes over the threshold, the compressor turns it down.",
+      "verdict": "correct",
+      "fix": "Optional, for precision: 'the compressor turns down the part above it.' The signal is reduced toward the threshold, not all the way down to it, which the on-screen text already shows.",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s06",
+      "claim": "The visual shrinks bars that go over the threshold by v = 0.5·(h/0.5)^0.25.",
+      "verdict": "correct",
+      "fix": "This is a correct 4:1 ratio in dB, expressed as linear amplitude. It matches s09."
+    },
+    {
+      "segment": "s08",
+      "claim": "Anything that stays below the threshold passes through unchanged.",
+      "verdict": "uncertain",
+      "fix": "This is true for a hard-knee compressor once it has recovered. With a soft knee, or during the release time right after a peak, quiet material is still turned down a little. Suggested line: 'Anything that stays below the line is left alone.' Or keep the line and accept it as a simplification.",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s09",
+      "claim": "At a 4:1 ratio, a signal 4 dB over the threshold comes out 1 dB over.",
+      "verdict": "correct",
+      "cite": "FabFilter Pro-C manual"
+    },
+    {
+      "segment": "s09",
+      "claim": "Math: 4/4 = 1 dB.",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s10",
+      "claim": "Makeup gain raises the whole compressed vocal by the same amount.",
+      "verdict": "correct",
+      "cite": "FabFilter Pro-C manual"
+    },
+    {
+      "segment": "s11",
+      "claim": "Makeup gain brings quiet words forward, but breaths and room noise get louder too.",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s12",
+      "claim": "After compression (threshold -24 dB, ratio 4:1, +12 dB makeup), the gap between loud and quiet notes is smaller.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s12",
+      "claim": "Adding 12 dB of makeup gain after the compressor is safe and won't clip.",
+      "verdict": "uncertain",
+      "fix": "This depends on how loud the synth comes out. Measure the peak after compression and set the makeup gain so the peaks land around the same level as the s03 peaks, or a little below. Then the before/after comparison is fair and doesn't clip. Matching the levels also keeps the demo from suggesting that 'louder' means 'better'."
+    },
+    {
+      "segment": "s13",
+      "claim": "The loud parts come down, so everything can come up.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "structure",
+      "claim": "The segment IDs run in order.",
+      "verdict": "wrong",
+      "fix": "s07 is missing (the IDs jump from s06 to s08). Renumber them, or check whether a segment was deleted by accident."
+    }
+  ],
+  "tone": [
+    "s09: 'With ratio four to one' is missing words. Use 'With a ratio of four to one'.",
+    "s04: 'quick hand on the fader' is a fair analogy. Keep it, but don't extend it."
+  ],
+  "removable": [
+    "s02: 'much' (in 'much quieter')",
+    "s10: 'Then' (the order is already clear from the sequence)"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.soundonsound.com/techniques/compression-made-easy",
+    "https://www.fabfilter.com/help/pro-c/using/overview",
+    "https://www.izotope.com/en/learn/audio-dynamics-101-compressors-limiters-expanders-and-gates.html",
+    "https://en.wikipedia.org/wiki/Dynamic_range_compression"
+  ],
+  "flags_first": 4
+}

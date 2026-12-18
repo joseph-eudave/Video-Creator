@@ -1,0 +1,65 @@
+[
+  {
+    "segment": "s07",
+    "claim": "forty-four point one kilohertz is forty-four thousand one hundred hertz",
+    "expr": "44.1*1000",
+    "value": 44100,
+    "computed": 44100.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s15",
+    "claim": "twice twenty thousand hertz is forty thousand",
+    "expr": "2*20000",
+    "value": 40000,
+    "computed": 40000.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s16",
+    "claim": "half of 44100 is 22050",
+    "expr": "44100/2",
+    "value": 22050,
+    "computed": 22050.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s25",
+    "claim": "the gap from 20000 to 22050 hertz is about two thousand hertz",
+    "expr": "22050-20000",
+    "value": 2050,
+    "computed": 2050.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s32",
+    "claim": "three samples, 245 lines, 60 fields give 44100",
+    "expr": "3*245*60",
+    "value": 44100,
+    "computed": 44100.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s34",
+    "claim": "three samples, 294 lines, 50 fields give 44100",
+    "expr": "3*294*50",
+    "value": 44100,
+    "computed": 44100.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s35",
+    "claim": "colour timing at 59.94 fields gives about 44056",
+    "expr": "3*245*59.94",
+    "value": 44056,
+    "computed": 44055.9,
+    "unit": "Hz",
+    "ok": true
+  }
+]

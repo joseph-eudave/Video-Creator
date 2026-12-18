@@ -1,0 +1,952 @@
+{
+  "version": "1.0",
+  "project": "05-amplitude-and-loudness",
+  "title": "Amplitude and Loudness",
+  "language": "en",
+  "audience": "Curious beginners in music and music production",
+  "objectives": [
+    "Understand that a bigger wave is not proportionally louder, because amplitude and perceived loudness are different things."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Does doubling a sound wave double its loudness?",
+      "on_screen": [
+        "Wave height doubles"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "(1.5+0.5*sign(x-6.283))*sin(3*x)",
+        "x": [
+          0,
+          12.566
+        ],
+        "label": "Twice as tall. Twice as loud?"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "intro",
+      "narration": "It sounds like it should, but your ears judge loudness differently.",
+      "on_screen": [
+        "Wave size is not loudness"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "The wave",
+          "text": "Twice as big"
+        },
+        "right": {
+          "title": "Your ears",
+          "text": "Not twice as loud"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Sound is a tiny, rapid change in the pressure of the air.",
+      "on_screen": [
+        "Air pressure"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "A loudspeaker pushing rings of air outward across a quiet room, air shown as dots bunching and spreading",
+        "label": "Pressure ripples"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "Amplitude is how far that pressure swings above and below normal.",
+      "on_screen": [
+        "Amplitude: size of swing"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "sin(x)",
+        "x": [
+          0,
+          12.566
+        ],
+        "label": "Amplitude: the swing from centre"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "Listen to one steady tone, and remember how loud it feels.",
+      "on_screen": [
+        "Reference tone"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 1,
+          "r": 0.1
+        },
+        "chain": [
+          {
+            "fx": "gain",
+            "db": -18
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "Now here is the same tone with twice the amplitude.",
+      "on_screen": [
+        "Amplitude × 2"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 1,
+          "r": 0.1
+        },
+        "chain": [
+          {
+            "fx": "gain",
+            "db": -11.98
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s07",
+      "kind": "teach",
+      "narration": "Clearly louder, yet for most listeners, not twice as loud.",
+      "on_screen": [
+        "Louder, not doubled"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "First tone",
+          "Second tone"
+        ],
+        "values": [
+          1,
+          2
+        ],
+        "unit": "× amplitude",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "To describe jumps like this, audio engineers use a unit called the decibel.",
+      "on_screen": [
+        "dB"
+      ],
+      "visual": {
+        "type": "title",
+        "text": "Meet the decibel"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "Decibels compare sizes by ratio, so they count multiplications, not additions.",
+      "on_screen": [
+        "Ratios, not differences"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "L = 20\\log_{10}\\left(\\frac{p}{p_0}\\right)",
+        "note": "Sound pressure level in dB"
+      },
+      "duration_s": 5,
+      "cite": "HyperPhysics, Decibels"
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Double the pressure, and the level rises by about six decibels.",
+      "on_screen": [
+        "2× pressure = +6 dB"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 6,
+        "unit": "dB",
+        "label": "added by doubling pressure"
+      },
+      "math": [
+        {
+          "claim": "2x pressure = +6.02 dB",
+          "expr": "20*log10(2)",
+          "value": 6.02,
+          "unit": "dB"
+        }
+      ],
+      "cite": "UNSW, J. Wolfe",
+      "sfx": "pop",
+      "duration_s": 5
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Double it again, and you reach about 12 decibels.",
+      "on_screen": [
+        "4× pressure = +12 dB"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "1×",
+          "2×",
+          "4×"
+        ],
+        "values": [
+          0,
+          6,
+          12
+        ],
+        "unit": "dB"
+      },
+      "math": [
+        {
+          "claim": "four times the pressure adds about 12.04 decibels",
+          "expr": "20*log10(4)",
+          "value": 12.04,
+          "unit": "dB"
+        }
+      ],
+      "duration_s": 4
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "The starting size does not matter, because only the ratio counts.",
+      "on_screen": [
+        "Same ratio, same step"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Small wave",
+          "text": "1 → 2: +6 dB"
+        },
+        "right": {
+          "title": "Big wave",
+          "text": "50 → 100: +6 dB"
+        }
+      },
+      "math": [
+        {
+          "claim": "going from fifty to one hundred adds about 6.02 decibels",
+          "expr": "20*log10(100/50)",
+          "value": 6.02,
+          "unit": "dB"
+        }
+      ],
+      "duration_s": 5
+    },
+    {
+      "id": "s13",
+      "kind": "teach",
+      "narration": "Ten times the pressure adds 20 decibels, however small or large you start.",
+      "on_screen": [
+        "10× pressure = +20 dB"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 20,
+        "unit": "dB",
+        "label": "added by ten times pressure"
+      },
+      "math": [
+        {
+          "claim": "ten times the pressure adds 20 decibels",
+          "expr": "20*log10(10)",
+          "value": 20,
+          "unit": "dB"
+        }
+      ],
+      "duration_s": 6
+    },
+    {
+      "id": "s15",
+      "kind": "teach",
+      "narration": "As a rule of thumb, twice as loud takes about ten decibels more, not six.",
+      "on_screen": [
+        "≈ +10 dB"
+      ],
+      "visual": {
+        "type": "number",
+        "value": 10,
+        "unit": "dB",
+        "label": "sounds about 2× as loud"
+      },
+      "cite": "UNSW, J. Wolfe",
+      "sfx": "impact",
+      "duration_s": 6
+    },
+    {
+      "id": "s16",
+      "kind": "teach",
+      "narration": "Ten decibels means a bit more than three times the pressure amplitude.",
+      "on_screen": [
+        "≈ 3.16× amplitude"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Start",
+          "+6 dB",
+          "+10 dB"
+        ],
+        "values": [
+          1,
+          2,
+          3.16
+        ],
+        "unit": "× amplitude",
+        "colors": [
+          "blue",
+          "amber",
+          "coral"
+        ]
+      },
+      "math": [
+        {
+          "claim": "ten decibels is a pressure ratio of about 3.162",
+          "expr": "10**(10/20)",
+          "value": 3.162,
+          "unit": "ratio"
+        }
+      ],
+      "duration_s": 5
+    },
+    {
+      "id": "s18",
+      "kind": "teach",
+      "narration": "Here is the first tone, ten decibels higher. Does it feel twice as loud?",
+      "on_screen": [
+        "+10 dB"
+      ],
+      "visual": {
+        "type": "scope"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 1,
+          "r": 0.1
+        },
+        "chain": [
+          {
+            "fx": "gain",
+            "db": -8
+          }
+        ]
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s19",
+      "kind": "teach",
+      "narration": "That figure is an average, so your own sense of double may differ.",
+      "on_screen": [
+        "Varies between listeners"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:ear",
+          "fluent-emoji-flat:ear",
+          "fluent-emoji-flat:ear"
+        ],
+        "labels": [
+          "You",
+          "Me",
+          "Them"
+        ]
+      },
+      "duration_s": 5,
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "id": "s21",
+      "kind": "teach",
+      "narration": "Zero decibels of sound pressure level does not mean silence.",
+      "on_screen": [
+        "0 dB ≠ silence"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "0 dB SPL",
+          "text": "A reference point"
+        },
+        "right": {
+          "title": "Silence",
+          "text": "No pressure changes"
+        }
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 4
+    },
+    {
+      "id": "s22",
+      "kind": "teach",
+      "narration": "It marks a reference pressure of twenty micropascals, a tiny but real wave.",
+      "on_screen": [
+        "p₀ = 20 µPa"
+      ],
+      "visual": {
+        "type": "equation",
+        "tex": "p_0 = 20\\,\\mu\\mathrm{Pa}",
+        "note": "0 dB SPL"
+      },
+      "math": [
+        {
+          "claim": "the reference pressure itself is 0 decibels",
+          "expr": "20*log10(20/20)",
+          "value": 0,
+          "unit": "dB"
+        }
+      ],
+      "cite": "UNSW, J. Wolfe",
+      "duration_s": 5
+    },
+    {
+      "id": "s23",
+      "kind": "teach",
+      "narration": "That is roughly the quietest mid-pitched tone a healthy young ear can detect.",
+      "on_screen": [
+        "Near the hearing threshold"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "A young listener in a very quiet room, leaning in to catch one faint ripple in the air",
+        "label": "At the edge of hearing"
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 5
+    },
+    {
+      "id": "s24",
+      "kind": "teach",
+      "narration": "Some sounds sit even lower, and they get negative decibel values.",
+      "on_screen": [
+        "Below the reference"
+      ],
+      "visual": {
+        "type": "timeline",
+        "events": [
+          {
+            "at": "−6 dB",
+            "label": "half reference"
+          },
+          {
+            "at": "0 dB",
+            "label": "reference"
+          },
+          {
+            "at": "+6 dB",
+            "label": "double reference"
+          }
+        ]
+      },
+      "math": [
+        {
+          "claim": "half the reference pressure is about -6.02 decibels",
+          "expr": "20*log10(0.5)",
+          "value": -6.02,
+          "unit": "dB"
+        }
+      ],
+      "duration_s": 5
+    },
+    {
+      "id": "s25",
+      "kind": "teach",
+      "narration": "Your recording software uses another zero, usually the loudest level it can hold.",
+      "on_screen": [
+        "dBFS: 0 is the ceiling"
+      ],
+      "visual": {
+        "type": "meter"
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 440,
+          "dur": 2
+        },
+        "chain": [
+          {
+            "fx": "gain",
+            "db": [
+              -30,
+              -6
+            ]
+          }
+        ]
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s26",
+      "kind": "teach",
+      "narration": "There, a peak at half the maximum amplitude reads about minus six decibels.",
+      "on_screen": [
+        "Half scale ≈ −6 dBFS"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Full scale",
+          "Half scale"
+        ],
+        "values": [
+          1,
+          0.5
+        ],
+        "unit": "× amplitude",
+        "colors": [
+          "coral",
+          "blue"
+        ]
+      },
+      "math": [
+        {
+          "claim": "half of full scale is about -6.02 decibels",
+          "expr": "20*log10(0.5)",
+          "value": -6.02,
+          "unit": "dB"
+        }
+      ],
+      "duration_s": 6
+    },
+    {
+      "id": "s27",
+      "kind": "teach",
+      "narration": "So always check which reference a decibel number is measured against.",
+      "on_screen": [
+        "Which zero?"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "dB SPL",
+          "text": "Sound in air"
+        },
+        "right": {
+          "title": "dBFS",
+          "text": "Digital audio"
+        }
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s28",
+      "kind": "teach",
+      "narration": "Loudness also depends on pitch.",
+      "on_screen": [
+        "Frequency matters"
+      ],
+      "visual": {
+        "type": "keyboard",
+        "notes": [
+          "C2",
+          "C7"
+        ],
+        "label": "Low and high",
+        "labels": [
+          "low",
+          "high"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s29",
+      "kind": "teach",
+      "narration": "Here is a low tone, at one hundred hertz.",
+      "on_screen": [
+        "100 Hz"
+      ],
+      "visual": {
+        "type": "live",
+        "panels": [
+          "scope",
+          "spectrum"
+        ],
+        "titles": [
+          "waveform",
+          "spectrum"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 100,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 1,
+          "r": 0.1
+        },
+        "chain": [
+          {
+            "fx": "gain",
+            "db": -15
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s30",
+      "kind": "teach",
+      "narration": "And here is three thousand hertz, with exactly the same amplitude.",
+      "on_screen": [
+        "3,000 Hz"
+      ],
+      "visual": {
+        "type": "live",
+        "panels": [
+          "scope",
+          "spectrum"
+        ],
+        "titles": [
+          "waveform",
+          "spectrum"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "osc",
+          "wave": "sine",
+          "freq": 3000,
+          "dur": 2
+        },
+        "envelope": {
+          "a": 0.05,
+          "d": 0.1,
+          "s": 1,
+          "r": 0.1
+        },
+        "chain": [
+          {
+            "fx": "gain",
+            "db": -15
+          }
+        ]
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s31",
+      "kind": "teach",
+      "narration": "The higher tone probably sounded much louder, though your file gave them equal size.",
+      "on_screen": [
+        "Equal amplitude, unequal loudness"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "100 Hz",
+          "3,000 Hz"
+        ],
+        "values": [
+          1,
+          1
+        ],
+        "unit": "× amplitude",
+        "colors": [
+          "blue",
+          "amber"
+        ]
+      },
+      "duration_s": 6,
+      "cite": "HyperPhysics, Loudness / equal-loudness curves"
+    },
+    {
+      "id": "s32",
+      "kind": "teach",
+      "narration": "Human hearing is especially sensitive from about two to five thousand hertz.",
+      "on_screen": [
+        "2–5 kHz"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "exp(-((log(x)-log(3500))**2)/2)",
+        "x": [
+          100,
+          12000
+        ],
+        "label": "Ear sensitivity, simplified sketch"
+      },
+      "cite": "UNSW, J. Wolfe",
+      "duration_s": 5
+    },
+    {
+      "id": "s33",
+      "kind": "teach",
+      "narration": "Low bass needs far more pressure to seem as loud, especially when quiet.",
+      "on_screen": [
+        "Bass needs more"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "fluent-emoji-flat:guitar",
+          "mdi:arrow-right",
+          "fluent-emoji-flat:speaker-high-volume"
+        ],
+        "labels": [
+          "Bass",
+          "",
+          "More level"
+        ]
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 5
+    },
+    {
+      "id": "s34",
+      "kind": "teach",
+      "narration": "Researchers chart this with equal-loudness contours, which trace levels that sound equally loud.",
+      "on_screen": [
+        "Equal-loudness contours"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "0.3*(log(x)-log(3500))**2",
+        "x": [
+          100,
+          10000
+        ],
+        "label": "Level needed, simplified sketch"
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 6
+    },
+    {
+      "id": "s35",
+      "kind": "teach",
+      "narration": "Turn the level up, and those curves flatten, especially across the low end.",
+      "on_screen": [
+        "Louder: flatter curves"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Quiet",
+          "text": "Bass lags far behind"
+        },
+        "right": {
+          "title": "Loud",
+          "text": "Bass catches up"
+        }
+      },
+      "cite": "HyperPhysics",
+      "duration_s": 6
+    },
+    {
+      "id": "s36",
+      "kind": "teach",
+      "narration": "That is why a mix can seem to lose its bass at low volume.",
+      "on_screen": [
+        "Quiet playback, thin bass"
+      ],
+      "visual": {
+        "type": "illustration",
+        "prompt": "A music producer at a home studio desk turning a large volume knob down, speakers glowing softly",
+        "label": "Turn it down"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s37",
+      "kind": "teach",
+      "narration": "When you mix, check your balance at more than one listening volume.",
+      "on_screen": [
+        "Check quiet and loud"
+      ],
+      "visual": {
+        "type": "steps",
+        "items": [
+          "Mix at moderate level",
+          "Check quietly",
+          "Check a bit louder"
+        ]
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s38",
+      "kind": "teach",
+      "narration": "Also match levels before comparing, because louder often seems better.",
+      "on_screen": [
+        "Level match"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Original",
+          "Match level",
+          "Compare"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s39",
+      "kind": "recap",
+      "narration": "So keep two ideas apart: what the wave does, and what you hear.",
+      "on_screen": [
+        "Physical vs perceived"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Measured",
+          "text": "Amplitude, decibels"
+        },
+        "right": {
+          "title": "Heard",
+          "text": "Loudness"
+        }
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s40",
+      "kind": "recap",
+      "narration": "Double the pressure gives six decibels, while sounding twice as loud takes about ten.",
+      "on_screen": [
+        "+6 dB vs ≈ +10 dB"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "2× pressure",
+          "2× as loud"
+        ],
+        "values": [
+          6,
+          10
+        ],
+        "unit": "dB",
+        "colors": [
+          "blue",
+          "coral"
+        ]
+      },
+      "math": [
+        {
+          "claim": "doubling the pressure gives about 6.02 decibels",
+          "expr": "20*log10(2)",
+          "value": 6.02,
+          "unit": "dB"
+        }
+      ],
+      "duration_s": 6,
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "id": "s41",
+      "kind": "recap",
+      "narration": "A bigger wave is louder, but twice as big is not twice as loud.",
+      "on_screen": [
+        "Remember this"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Twice the wave isn't twice the loudness"
+      },
+      "duration_s": 5
+    }
+  ],
+  "ui": {
+    "title": "Amplitude vs Loudness"
+  },
+  "packaging": {
+    "title": "Is a Sound Wave Twice as Big Twice as Loud?",
+    "description": "Learn why doubling amplitude adds about six decibels, yet sounding twice as loud takes about ten. Hear how pitch changes loudness, and why zero decibels is not silence.",
+    "hashtags": [
+      "#MusicProduction",
+      "#Decibels",
+      "#AudioBasics"
+    ],
+    "thumbnail_text": "Twice as Loud?",
+    "thumbnail_prompt": "Two glowing sound waves, one twice as tall as the other, beside a large human ear on a dark studio background"
+  },
+  "sources": [
+    "https://www.phys.unsw.edu.au/jw/dB.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/db.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/loud.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/earsens.html",
+    "https://en.wikipedia.org/wiki/DBFS"
+  ],
+  "hooks": [
+    "Does doubling a sound wave double its loudness?",
+    "A wave twice as big isn't twice as loud.",
+    "Does zero decibels really mean total silence?"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "s11: digits in narration; spell numbers as they should be said",
+      "s13: digits in narration; spell numbers as they should be said"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

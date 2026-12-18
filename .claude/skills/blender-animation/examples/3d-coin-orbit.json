@@ -1,0 +1,8 @@
+{"type": "scene", "style": "3d", "camera": "orbit",
+ "items": [
+  {"kind": "shape", "shape": "coin", "at": [0, 0.15], "size": 0.45, "color": "gold", "finish": "metal", "enter": "pop", "start": 0.05, "motion": "spin"},
+  {"kind": "shape", "shape": "cube", "at": [-0.6, -0.45], "size": 0.25, "color": "blue", "finish": "toon", "enter": "drop", "start": 0.25},
+  {"kind": "shape", "shape": "torus", "at": [0.6, -0.45], "size": 0.28, "color": "coral", "finish": "toon", "enter": "pop", "start": 0.4, "motion": "float"},
+  {"kind": "arrow", "from": 1, "to": 2, "color": "mint", "finish": "toon", "start": 0.55},
+  {"kind": "text", "text": "Bitcoin", "at": [0, 0.7], "size": 0.13, "color": "ink", "finish": "toon", "enter": "slide_up", "start": 0.6}
+ ]}

@@ -17,9 +17,11 @@ import json
 import os
 import re
 import shutil
+import socket
 import subprocess
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from . import schemas
 
@@ -79,7 +81,8 @@ class QuotaError(LLMError):
     """Claude said its usage limit is reached: stop writing and resume later instead of failing every lesson."""
 
 
-QUOTA_RE = re.compile(r"usage limit|limit reached|rate.?limit|quota|out of (extra )?usage|credit balance|resets? at", re.I)
+QUOTA_RE = re.compile(r"usage limit|limit reached|rate.?limit|quota|out of (extra )?usage|credit balance|resets? at"
+                      r"|hit your [\w\- ]{0,30}limit|resets \d", re.I)
 
 
 # The brain only writes text: it never needs to read files, run commands or browse. Prompts can carry text
@@ -87,6 +90,17 @@ QUOTA_RE = re.compile(r"usage limit|limit reached|rate.?limit|quota|out of (extr
 # and no MCP servers, from an empty temporary folder. Anything a comment says can then only change the
 # reply text, which the owner approves before it is posted.
 CLI_LOCKDOWN = ["--tools", "", "--strict-mcp-config", "--no-session-persistence"]
+
+
+# Variables that would make `claude -p` bill an API key or a cloud account instead of the owner's Claude plan
+# (the claude-cli backend is the plan; the paid API is claude-sdk, which the owner picks on purpose).
+CLI_PAID_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX",
+                "CLAUDE_CODE_USE_FOUNDRY")
+
+
+def cli_env(env: dict | None = None) -> dict:
+    """The environment for `claude -p`: this process's, without the paid-API variables."""
+    return {k: v for k, v in (os.environ if env is None else env).items() if k.upper() not in CLI_PAID_ENV}
 
 
 def _claude_cli(prompt: str, system: str, model: str | None, timeout: int, schema: dict | None = None) -> str:
@@ -101,7 +115,7 @@ def _claude_cli(prompt: str, system: str, model: str | None, timeout: int, schem
     import tempfile
     with tempfile.TemporaryDirectory(prefix="vc-brain-") as cwd:     # no repo CLAUDE.md, hooks or .mcp.json
         r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, encoding="utf-8",
-                           errors="replace", timeout=timeout, cwd=cwd)
+                           errors="replace", timeout=timeout, cwd=cwd, env=cli_env())
     if r.returncode != 0:
         why = (r.stderr or "").strip()
         try:                                        # with --output-format json the reason is in stdout
@@ -160,6 +174,41 @@ LMSTUDIO = {"host": None,                   # set from brain.lmstudio_host by Br
             "thinking": False}               # brain.lmstudio_thinking: off sends reasoning_effort "none"
 
 
+def lms_exe() -> str | None:
+    """LM Studio's command-line tool: on PATH, else in ~/.lmstudio/bin."""
+    found = shutil.which("lms")
+    if found:
+        return found
+    for name in ("lms.exe", "lms"):
+        p = Path.home() / ".lmstudio" / "bin" / name
+        if p.exists():
+            return str(p)
+    return None
+
+
+def release_lmstudio(log=print, run=None) -> list[str]:
+    """Unload the LM Studio models this process used for writing, so the voice model and Blender get the 8 GB
+    GPU (LM Studio keeps a model loaded for an hour; qwen3.5-9b holds ~6.5 GB). Only models this process called:
+    a model the owner opened in LM Studio and this run never used stays loaded. Returns the models unloaded."""
+    used = sorted(LMSTUDIO.get("used") or [])
+    exe = lms_exe() if used else None
+    if not used or not exe:
+        return []
+    run = run or subprocess.run
+    done = []
+    for m in used:
+        try:
+            r = run([exe, "unload", m], capture_output=True, text=True, timeout=60)
+            if r.returncode == 0:
+                done.append(m)
+        except (OSError, subprocess.SubprocessError):
+            pass
+    LMSTUDIO["used"] = set()
+    if done:
+        log(f"LM Studio: unloaded {', '.join(done)} to free the GPU for the build")
+    return done
+
+
 def normalize_lmstudio_host(h: str | None) -> str:
     """The server root as people paste it: 'localhost:1235', 'http://localhost:1235/v1/' -> 'http://localhost:1235'."""
     h = str(h or "").strip().rstrip("/")
@@ -198,6 +247,13 @@ def lmstudio_models(host: str | None = None, timeout: int = 5) -> list[str]:
     return [m["id"] for m in data if isinstance(m, dict) and m.get("id") and "embed" not in m["id"].lower()]
 
 
+def _ran_on(data) -> bool:
+    try:
+        return data["choices"][0].get("finish_reason") == "length"
+    except (KeyError, IndexError, TypeError, AttributeError):
+        return False
+
+
 def _lms_post(host: str, body: dict, timeout: int) -> dict:
     req = urllib.request.Request(host + "/v1/chat/completions", data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
@@ -213,7 +269,10 @@ def _lmstudio(prompt: str, system: str, model: str | None, timeout: int, schema:
         if not found:
             raise LLMError(f"LM Studio at {host} has no model loaded; load one in LM Studio first")
         model = found[0]
-    body = {"model": model, "temperature": 0.6, "stream": False,
+    # a cap on the reply: a small model can fall into a loop inside its JSON and would otherwise run until the
+    # timeout (seen: 10 min, then "unreachable"). Real replies are under ~1,300 tokens.
+    cap = int(LMSTUDIO.get("max_tokens") or 4000)
+    body = {"model": model, "temperature": 0.6, "stream": False, "max_tokens": cap,
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}]}
     if schema:
         body["response_format"] = {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema}}
@@ -234,11 +293,26 @@ def _lmstudio(prompt: str, system: str, model: str | None, timeout: int, schema:
                 raise LLMError(f"LM Studio unreachable at {host}: {e2}") from e2
         else:
             raise LLMError(f"LM Studio at {host} refused the request (model {model}): {why}") from e
+    except (TimeoutError, socket.timeout) as e:
+        raise LLMError(f"LM Studio at {host} did not answer within {timeout}s (model {model} may have run on; "
+                       f"replies are capped at {cap} tokens, brain.lmstudio_max_tokens)") from e
     except OSError as e:
+        if "timed out" in str(e):
+            raise LLMError(f"LM Studio at {host} did not answer within {timeout}s (model {model})") from e
         raise LLMError(f"LM Studio unreachable at {host}: {e}") from e
+    if _ran_on(data):                                   # cut at the cap: once more, cooler, before giving up
+        body["temperature"] = 0.2
+        try:
+            data = _lms_post(host, body, timeout)
+        except OSError as e:
+            raise LLMError(f"LM Studio at {host}: the reply ran past {cap} tokens, and the retry failed ({e})") from e
+        if _ran_on(data):
+            raise LLMError(f"LM Studio: model {model} ran past {cap} tokens twice (a loop in its reply); "
+                           "try another model or raise brain.lmstudio_max_tokens")
     try:
         u = data.get("usage") or {}
         LAST_USAGE.update({k: u[k] for k in ("prompt_tokens", "completion_tokens") if k in u})
+        LMSTUDIO.setdefault("used", set()).add(model)     # release_lmstudio() frees it before GPU stages
         return data["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as e:
         raise LLMError(f"LM Studio: unexpected reply {str(data)[:200]}") from e
@@ -313,6 +387,7 @@ class Brain:
         self.models = {**b.get("models", {}), **r.get("models", {})}
         LMSTUDIO["host"] = normalize_lmstudio_host(b.get("lmstudio_host")) or None
         LMSTUDIO["thinking"] = bool(b.get("lmstudio_thinking", False))
+        LMSTUDIO["max_tokens"] = int(b.get("lmstudio_max_tokens") or 4000)
         cloud = b.get("cloud") or {}
         CLOUD.update(provider=cloud.get("provider") or None, base_url=cloud.get("base_url") or None)
         self.timeout = int(b.get("timeout_s", 600))
@@ -341,6 +416,8 @@ class Brain:
                 _usage_metric(role=self.role, backend=name, model=self.models.get(name), seconds=round(time.time() - t0, 1),
                               prompt_chars=len(prompt), reply_chars=len(text or ""), **LAST_USAGE)
                 data = extract_json(text)
+                for note in schemas.mend(data) if schema else []:
+                    self.log(f"  brain: {self.role} reply mended: {note}")
                 bad = schemas.problems(data, schema) if schema else []
                 if bad:
                     self.log(f"  brain: {self.role} reply doesn't fit ({bad[0]}); asking once more")
@@ -348,6 +425,8 @@ class Brain:
                              + "\nReply again with the complete JSON object.")
                     data = extract_json(fn(retry, system, self.models.get(name), self.timeout,
                                            schema if self.structured else None))
+                    for note in schemas.mend(data):
+                        self.log(f"  brain: {self.role} reply mended: {note}")
                     bad = schemas.problems(data, schema)
                     if bad:
                         raise LLMError("reply still doesn't fit the schema: " + "; ".join(bad[:3]))

@@ -102,7 +102,11 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
                audience: str | None = None, profiles: list[str] | None = None, note: str | None = None,
                languages: list[str] | None = None, target_s: int | None = None, series: str | None = None,
                search_question: str | None = None, preset: str | None = None, guide: str | None = None,
-               log=print) -> Path:
+               source: dict | None = None, scene_style: str | None = None, log=print) -> Path:
+    """source: an article / PDF from brain/sources.load(); kept as source.txt in the topic and taught from."""
+    text = text or (source or {}).get("title") or ""
+    if not text.strip():
+        raise ValueError("give a topic, or a source with a title")
     slug = slug or slugify(text)
     tdir = config.ROOT / "topics" / slug
     if (tdir / "plan.json").exists():
@@ -121,6 +125,11 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
              "languages": languages or ser.get("languages") or cfg.get("languages", ["en"]),
              "profiles": profiles or cfg["formats"]["platform_profiles"].get("selected", []),
              "creator_note": note, "glossary": {}}
+    if scene_style:
+        topic["scene_style"] = scene_style
+    if source:
+        from . import sources
+        topic["source"] = sources.meta(source)
     log = file_log(tdir / "logs" / "write.log", log)
     orientation = "vertical"
     if preset:                                     # GUI length preset: the preset decides, platforms follow
@@ -146,10 +155,17 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
         log(f"  search demand: {len(searches)} related questions")
     topic["searches"] = searches
     log(f"  topic guide: {gid}")
-    res = brain.ask_json(prompts.plan(topic, md, n_min, n_max, target, searches, guide_md), prompts.SYSTEM, schemas.PLAN)
+    if source:
+        log(f"  source: {source['kind']} \"{source['title']}\" ({source['chars']} characters"
+            f"{', shortened to ' + str(len(source['text'])) if source.get('truncated') else ''})")
+    res = brain.ask_json(prompts.plan(topic, md, n_min, n_max, target, searches, guide_md, source), prompts.SYSTEM,
+                         schemas.PLAN)
     items = res.get("lessons", [])
     if not items:
         raise ValueError("planner returned no lessons")
+    if len(items) > n_max:                         # asked for at most n_max (a local model planned 4 for 1)
+        log(f"  planner returned {len(items)} lessons for at most {n_max}; keeping the first {n_max}")
+        items = items[:n_max]
     combos = variation.pick(cfg, config.ROOT / "data" / "variation-history.json", len(items))
     seen = set()
     for i, (l, v) in enumerate(zip(items, combos), start=1):
@@ -162,6 +178,8 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
         l["target_s"] = target
         l["visuals"] = {"engine": "manim-beats", "orientation": orientation}
     tdir.mkdir(parents=True, exist_ok=True)
+    if source:
+        (tdir / "source.txt").write_text(source["text"], encoding="utf-8")
     (tdir / "topic.json").write_text(json.dumps(topic, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     (tdir / "plan.json").write_text(json.dumps({"planned_by": brain.used, "planned_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
                                                 "lessons": items}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -181,6 +199,7 @@ def with_guide(md: str, topic: dict) -> str:
 
 
 PRE = {"fn": None}            # set per lesson by write_lesson: layout pre-check (visuals/preflight.py)
+TOPIC_DEFAULTS = {"scene_style": None}   # set per lesson by write_lesson from topic.json
 
 
 def _checked(script, lang, rules, profs):
@@ -198,9 +217,58 @@ def _checked(script, lang, rules, profs):
     return r
 
 
+def scene_style_default(segments: list, style: str | None) -> list[str]:
+    """topic.json "scene_style" (vc new --scene-style 3d): a scene beat that names no style gets the topic's,
+    instead of Blender's "2d" default. A local model asked for 3D wrote eight scene beats and no style
+    (2026-12-15, local3d-dynamic-mic), so every one rendered flat. A style the writer chose is kept."""
+    if style not in ("2d", "2.5d", "3d"):
+        return []
+    notes = []
+    for x in segments:
+        b = x.get("visual") if isinstance(x, dict) else None
+        if isinstance(b, dict) and b.get("type") == "scene" and not b.get("style"):
+            b["style"] = style
+            notes.append(f"{x.get('id')}: scene style set to the topic's {style}")
+    return notes
+
+
 def _repair(script: dict, lang: str, log, lossy: bool = False) -> None:
+    for note in scene_style_default(script.get("segments", []), TOPIC_DEFAULTS["scene_style"]):
+        log(f"  {lang}: {note}")
     for note in beats.repair(script.get("segments", []), lossy=lossy):
         log(f"  {lang}: {note}")
+
+
+def _words(script: dict) -> int:
+    return sum(len(str(x.get("narration", "")).split()) for x in script.get("segments", []) if isinstance(x, dict))
+
+
+_CUT = re.compile(r"over the \d+s maximum|over the maximum|too long|cut|shorten|remov", re.I)
+
+
+def keep_unasked_cuts(old: dict, new: dict, problems: list[str], log=None) -> dict:
+    """A revision that comes back much shorter although no problem asked for a shorter script is a partial reply
+    (a local model returned only the segments it changed): the segments it left out are put back, in their
+    order. Baseline v1 2026-12-14: with Bionic every revision round shrank the script, ending at 6-40 s."""
+    if not isinstance(new, dict) or not new.get("segments"):
+        return old
+    if any(_CUT.search(str(p)) for p in problems) or _words(new) >= 0.8 * _words(old):
+        return new
+    by_id = {x.get("id"): x for x in new["segments"] if isinstance(x, dict)}
+    old_ids = [x.get("id") for x in old.get("segments", [])]
+    if set(old_ids) <= set(by_id):                   # every segment is there, only shorter: a real edit
+        return new
+    merged = [by_id.get(x.get("id"), x) for x in old.get("segments", [])]
+    merged += [x for x in new["segments"] if isinstance(x, dict) and x.get("id") not in old_ids]
+    if log:
+        log(f"  revision returned {_words(new)} of {_words(old)} words without being asked to cut; "
+            f"kept the {len(old_ids) - len(set(by_id) & set(old_ids))} segment(s) it left out")
+    return {**old, **new, "segments": merged}
+
+
+def _revise(brain: Brain, script: dict, problems: list[str], md: str, log=None) -> dict:
+    new = brain.ask_json(prompts.revise(script, problems, md), prompts.SYSTEM, schemas.REVISE).get("script", script)
+    return keep_unasked_cuts(script, new, problems, log)
 
 
 def _fix_loop(brain: Brain, script: dict, lang: str, rules: dict, md: str, profs: dict, log) -> tuple[dict, dict]:
@@ -212,7 +280,7 @@ def _fix_loop(brain: Brain, script: dict, lang: str, rules: dict, md: str, profs
         if result["ok"]:
             break
         log(f"  {lang}: {len(result['errors'])} problems, revision {n + 1}")
-        script = brain.ask_json(prompts.revise(script, result["errors"], md), prompts.SYSTEM, schemas.REVISE).get("script", script)
+        script = _revise(brain, script, result["errors"], md, log)
         _repair(script, lang, log)
         result = _checked(script, lang, rules, profs)
     if not result["ok"] and (beats.check(script.get("segments", [])) or beats.check_anchor(script)):
@@ -245,7 +313,7 @@ def _fact_check(writer: Brain, reviewer: Brain, script: dict, result: dict, ask,
     fixes = review_fixes(rv)
     if fixes:
         log(f"  {lang}: reviewer flagged {len(fixes)} items")
-        script = writer.ask_json(prompts.revise(script, fixes, md), prompts.SYSTEM, schemas.REVISE).get("script", script)
+        script = _revise(writer, script, fixes, md, log)
         script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
         if first:                                    # wrong or uncertain facts: check the revision itself
             sources = rv.get("sources", [])
@@ -267,8 +335,35 @@ def _good_cite(cite) -> str | None:
     return None if (not c or len(c) > 48 or _BAD_CITE.search(c)) else c
 
 
+def topic_source(tdir: Path, topic: dict) -> dict | None:
+    """The topic's article / PDF (planned with --from): its record in topic.json plus the text in source.txt."""
+    src, f = topic.get("source"), tdir / "source.txt"
+    if not src or not f.is_file():
+        return None
+    return {**src, "text": f.read_text(encoding="utf-8")}
+
+
+def resume_state(tdir: Path, lessons=None, langs=None) -> dict:
+    """Which scripts a resume keeps and which it writes: {"kept": n, "missing": ["<lesson> <lang>", ...]}.
+    English is written first for every lesson (the other languages are written from it)."""
+    topic = json.loads((tdir / "topic.json").read_text(encoding="utf-8-sig"))
+    plan = json.loads((tdir / "plan.json").read_text(encoding="utf-8-sig"))
+    want = langs or topic.get("languages") or ["en"]
+    kept, missing = 0, []
+    for l in plan.get("lessons", []):
+        if lessons and l["id"] not in lessons:
+            continue
+        for lang in dict.fromkeys(["en", *want]):
+            if (tdir / "lessons" / l["id"] / f"script.{lang}.json").exists():
+                kept += 1
+            else:
+                missing.append(f"{l['id']} {lang}")
+    return {"kept": kept, "missing": missing}
+
+
 def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: bool = False, log=print) -> dict:
     topic = json.loads((tdir / "topic.json").read_text(encoding="utf-8-sig"))
+    source = topic_source(tdir, topic)
     ldir = tdir / "lessons" / lesson["id"]
     ldir.mkdir(parents=True, exist_ok=True)
     rules, md = _rules()
@@ -279,6 +374,7 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
     writer, reviewer = Brain(cfg, "writer", log), Brain(cfg, "reviewer", log)
     vis = lesson.get("visuals", {})
     PRE["fn"] = None
+    TOPIC_DEFAULTS["scene_style"] = topic.get("scene_style")
     if cfg.get("engines", {}).get("visuals", {}).get("preflight", True) and not (ldir / "scene.py").exists():
         PRE["fn"] = lambda sc: preflight.run(sc, vis.get("orientation", "vertical"), lesson.get("variation"),
                                              python=config.render_python(cfg))
@@ -289,14 +385,19 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         wps = float(rules.get("narration_rate_wps", {}).get("en", 2.6))
         budget = int((target - 2.5) * wps)
         log(f"{lesson['id']} en: writing (~{budget} words)")
-        res = writer.ask_json(prompts.write_en(lesson, md, budget, wps, f"target {target}s, window {lo}-{hi}s",
-                                               lesson.get("variation", {})), prompts.SYSTEM, schemas.WRITE_EN)
+        brief = {**lesson, "owner_note": topic["creator_note"]} if topic.get("creator_note") else lesson
+        res = writer.ask_json(prompts.write_en(brief, md, budget, wps, f"target {target}s, window {lo}-{hi}s",
+                                               lesson.get("variation", {}), source), prompts.SYSTEM, schemas.WRITE_EN)
         script = res.get("script", res)
         script, result = _fix_loop(writer, script, "en", rules, md, profs, log)
         # owner rule 2026-12-07: every topic is fact-checked; there is no switch
-        script, result, rv = _fact_check(writer, reviewer, script, result, lambda sc: prompts.review(sc, lesson),
+        script, result, rv = _fact_check(writer, reviewer, script, result, lambda sc: prompts.review(sc, lesson, source),
                                          "en", rules, md, profs, log)
         if True:
+            if source:                                     # the owner's article is always credited first
+                from . import sources as src_mod
+                script["sources"] = [src_mod.credit(source)] + [x for x in script.get("sources", [])
+                                                                 if x != src_mod.credit(source)]
             if rv.get("sources"):
                 script["sources"] = list(dict.fromkeys(script.get("sources", []) + rv["sources"]))[:5]
             # on-screen citation for specific facts (numbers, dates) the checker confirmed
@@ -330,7 +431,7 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
         g_warn = glossary.check(script, en, lang, topic)
         if g_warn:                                   # one targeted revision, then keep as warnings
-            script = writer.ask_json(prompts.revise(script, g_warn, md), prompts.SYSTEM, schemas.REVISE).get("script", script)
+            script = _revise(writer, script, g_warn, md, log)
             script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
         prop = {k: v for k, v in (res.get("glossary_proposed") or {}).items()
                 if isinstance(v, str) and k not in glossary.entries(lang, topic)}

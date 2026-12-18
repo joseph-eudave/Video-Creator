@@ -1,0 +1,34 @@
+{
+  "topic": "como funciona la compresion de audio",
+  "guide": "audio-engineering",
+  "audience": "home producers and beginner engineers, teens and adults; no maths beyond arithmetic",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "es"
+  ],
+  "profiles": [
+    "tiktok"
+  ],
+  "creator_note": null,
+  "glossary": {},
+  "length_preset": "short",
+  "searches": [
+    "como funciona la compresion de audio"
+  ],
+  "glossary_proposed": {
+    "es": {
+      "dynamic range": "rango dinámico",
+      "uneven voice": "voz irregular",
+      "boomy": "con graves excesivos"
+    }
+  },
+  "hidden_videos": [
+    "03-the-release-setting-explained|es",
+    "02-the-attack-setting-explained|es",
+    "01-audio-compression-explained-the-basics|es"
+  ]
+}

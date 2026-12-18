@@ -1,0 +1,99 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T19:46:10",
+  "lessons": [
+    {
+      "title": "Why a Horse Can't Keep Up with News",
+      "objective": "Explain why biological speed limits prevented news from crossing continents quickly.",
+      "search_question": "how fast is a horse",
+      "hook_idea": "A single rider could carry news across a continent in days, but the message arrived weeks late because they had to stop for sleep and food.",
+      "key_visual": "An icon of a horse running alongside a timeline that stretches long and unevenly compared to a straight line.",
+      "visual_beats": [
+        "A silhouette of a horse running fast across a map.",
+        "The horse stops at checkpoints labeled 'Sleep', 'Eat', and 'Change Horses'.",
+        "A cumulative delay bar grows longer with each stop.",
+        "A comparison shot: the horse is far behind a straight arrow representing light speed."
+      ],
+      "facts_to_verify": [
+        "Average speed of a riding horse in sustained travel (approx 10-15 mph).",
+        "Distance required for a rider to rest or change horses.",
+        "Time taken to cross the Atlantic Ocean by stagecoach vs. telegraph."
+      ],
+      "id": "01-why-a-horse-can-t-keep-up-with-news",
+      "variation": {
+        "hook_style": "question",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "The Spark Behind the Message",
+      "objective": "Describe how electrical signals travel instantly through wires using simple analogies.",
+      "search_question": "how did the telegraph work",
+      "hook_idea": "You do not need to push a physical object down a wire; electricity moves at nearly the speed of light, arriving before you can blink.",
+      "key_visual": "A battery icon connected by a glowing wire to a receiver, with a lightning bolt symbol moving instantly along the line.",
+      "visual_beats": [
+        "A battery charging up and sending a pulse down a copper wire.",
+        "The pulse reaches the other end in less than one second.",
+        "An animation showing the electrical signal traveling faster than a bullet or car.",
+        "A diagram labeling the circuit components: Battery, Key/Switch, Wire, Receiver."
+      ],
+      "facts_to_verify": [
+        "Speed of electricity in copper wire (approx 50-99% speed of light).",
+        "Basic function of a battery and switch in a telegraph circuit.",
+        "Time difference between electrical signal travel and sound travel over the same distance."
+      ],
+      "id": "02-the-spark-behind-the-message",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "full_bleed",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "none"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "Morse Code: The Secret Language",
+      "objective": "Explain how dots and dashes allowed humans to encode information for instant transmission.",
+      "search_question": "how did the telegraph work",
+      "hook_idea": "To send a message, you do not speak words; you tap a key in specific patterns that any trained person can instantly read.",
+      "key_visual": "A hand tapping a Morse key, with dots and dashes appearing as distinct shapes on a screen next to letters.",
+      "visual_beats": [
+        "A finger pressing down on a telegraph key for a short time (dot).",
+        "The same finger holding the press longer for a dash.",
+        "Dots and dashes combining to form the letter 'S' then 'O'.",
+        "A full message decoding from a stream of signals into readable text."
+      ],
+      "facts_to_verify": [
+        "Duration ratio between a dot (1 unit) and a dash (3 units).",
+        "Standard Morse Code alphabet mapping.",
+        "Speed of human tapping versus electrical transmission speed."
+      ],
+      "id": "03-morse-code-the-secret-language",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "center_stage",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

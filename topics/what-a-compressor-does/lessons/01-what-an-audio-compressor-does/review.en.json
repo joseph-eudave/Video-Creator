@@ -1,0 +1,235 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "A compressor does not boost quiet words",
+      "verdict": "correct",
+      "fix": "True of the standard (downward) compressor. Upward compressors do exist, but the script never claims to cover every type.",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s02",
+      "claim": "A compressor turns loud parts down, and then everything can be raised together",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s05",
+      "claim": "Riding a fader by hand does the same job a compressor automates",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s06",
+      "claim": "A compressor reacts automatically to the level of the signal",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s07",
+      "claim": "Dynamic range is the difference between the loud and quiet parts",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range"
+    },
+    {
+      "segment": "s08",
+      "claim": "Audio compression reduces dynamic range and is different from data compression such as MP3",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s10",
+      "claim": "Above the threshold, the compressor starts reducing the level",
+      "verdict": "correct",
+      "cite": "FabFilter, Pro-C help"
+    },
+    {
+      "segment": "s11",
+      "claim": "Below the threshold, the signal normally passes through without reduction",
+      "verdict": "correct",
+      "fix": "'Normally' is the right hedge, because a soft knee or ongoing release can still reduce the level below the threshold.",
+      "cite": "FabFilter, Pro-C help"
+    },
+    {
+      "segment": "s12",
+      "claim": "The gain reduction meter shows how much level is being removed",
+      "verdict": "correct",
+      "cite": "FabFilter, Pro-C help"
+    },
+    {
+      "segment": "s13",
+      "claim": "The ratio sets how strongly the level is reduced",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s14",
+      "claim": "An input 8 dB over the threshold at 4:1",
+      "verdict": "correct",
+      "fix": "Assumes a hard knee and a steady signal, which the narration already states.",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s15",
+      "claim": "8 dB over at 4:1 comes out 2 dB over, so 6 dB is removed",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s16",
+      "claim": "On a transfer graph, input is on the horizontal axis and output on the vertical, and y = x means no compression",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s17",
+      "claim": "The curve bends at the threshold (-20 dB), and above it the output rises at 1/4 the rate of the input",
+      "verdict": "correct",
+      "fix": "Checked: the expression gives y = x below -20 and y = -20 + (x+20)/4 above it."
+    },
+    {
+      "segment": "s18",
+      "claim": "At 10:1, the part above the bend is flatter",
+      "verdict": "correct",
+      "fix": "Checked: above -20 the expression gives y = -20 + (x+20)/10."
+    },
+    {
+      "segment": "s20",
+      "claim": "Attack sets how quickly gain reduction builds once the level crosses the threshold",
+      "verdict": "correct",
+      "cite": "FabFilter, Pro-C help"
+    },
+    {
+      "segment": "s21",
+      "claim": "Attack is not a waiting period. Reduction starts and then grows.",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s22",
+      "claim": "A drum hit starts with a sharp spike called a transient",
+      "verdict": "correct",
+      "cite": "Wikipedia, Transient (acoustics)"
+    },
+    {
+      "segment": "s23",
+      "claim": "A slow attack lets more of the transient through",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s24",
+      "claim": "A fast attack catches more of the transient",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s25",
+      "claim": "Release sets how quickly the gain recovers after the loud moment passes",
+      "verdict": "correct",
+      "cite": "FabFilter, Pro-C help"
+    },
+    {
+      "segment": "s27",
+      "claim": "A quiet sound right after a loud one may still be reduced while the gain recovers",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s28",
+      "claim": "Some release settings make the level audibly swell, which is called pumping",
+      "verdict": "correct",
+      "fix": "Pumping usually comes from a fast release combined with heavy gain reduction. Consider saying 'Fast release with heavy compression can make the level audibly swell.'",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s29",
+      "claim": "Compression alone only reduces level, with 0 dB of boost",
+      "verdict": "correct",
+      "fix": "True for downward compression without auto makeup gain.",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s30",
+      "claim": "The compressed result often sounds quieter than the original",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s31",
+      "claim": "Makeup gain raises the whole compressed signal",
+      "verdict": "correct",
+      "cite": "FabFilter, Pro-C help"
+    },
+    {
+      "segment": "s34",
+      "claim": "Compressed sound can feel louder even with similar peaks, because its average level is higher",
+      "verdict": "correct",
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "segment": "s36",
+      "claim": "Makeup gain raises hiss, hum and fan noise along with the signal",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s38",
+      "claim": "Heavy compression can flatten a performance",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s39",
+      "claim": "A fast attack can make drums lose their punch",
+      "verdict": "correct",
+      "cite": "Sound On Sound, Compression Made Easy"
+    },
+    {
+      "segment": "s41",
+      "claim": "Louder playback tends to sound better even when nothing else has improved",
+      "verdict": "correct",
+      "cite": "iZotope, loudness guides"
+    },
+    {
+      "segment": "s42",
+      "claim": "Match the loudness of the before and after versions before comparing them",
+      "verdict": "correct",
+      "cite": "iZotope, loudness guides"
+    },
+    {
+      "segment": "s44",
+      "claim": "Threshold decides where the compressor acts, and ratio decides how strongly",
+      "verdict": "correct",
+      "cite": "FabFilter, Pro-C help"
+    },
+    {
+      "segment": "s45",
+      "claim": "Attack and release decide how quickly it clamps down and lets go",
+      "verdict": "correct",
+      "cite": "FabFilter, Pro-C help"
+    }
+  ],
+  "tone": [
+    "s09: 'a line in the sand' is a slightly casual idiom. 'a set level, called the threshold' is plainer.",
+    "s19: 'Level is only half the story' is a stock phrase.",
+    "s29: 'Notice that' is filler.",
+    "s40: this line only builds suspense for the next segment and teaches nothing.",
+    "s44: the opening 'Here' is filler and sounds odd in a recap."
+  ],
+  "removable": [
+    "s29: 'Notice that'",
+    "s44: 'Here'",
+    "s40: whole segment ('To judge your settings fairly, you need one more habit.')",
+    "s13: duplicates s14 and s44 and could be merged into s14",
+    "s19: 'Level is only half the story.'",
+    "s02: 'together' (repeats 'everything')"
+  ],
+  "one_idea": false,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.soundonsound.com/techniques/compression-made-easy",
+    "https://www.fabfilter.com/help/pro-c/using/overview",
+    "https://en.wikipedia.org/wiki/Dynamic_range_compression"
+  ],
+  "flags_first": 0
+}

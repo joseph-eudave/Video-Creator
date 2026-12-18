@@ -1,0 +1,37 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-15T00:11:38",
+  "lessons": [
+    {
+      "title": "The Diaphragm's Job",
+      "objective": "Understand that the diaphragm is a lightweight membrane that physically vibrates to match incoming sound waves.",
+      "search_question": "what part of a dynamic microphone moves with sound?",
+      "hook_idea": "Sound doesn't enter a microphone through wires; it pushes on a thin, moving metal skin first.",
+      "key_visual": "A close-up 3D render of the diaphragm vibrating in sync with a visible sine wave approaching from the left.",
+      "visual_beats": [
+        "The diaphragm sits still while sound waves approach.",
+        "Sound waves hit the front, pushing the diaphragm inward like a drumhead.",
+        "The diaphragm moves outward as pressure drops behind it.",
+        "The diaphragm vibrates rapidly, matching the pitch of the voice."
+      ],
+      "facts_to_verify": [
+        "A dynamic microphone uses a lightweight diaphragm attached to a coil.",
+        "Sound pressure causes physical displacement of the diaphragm.",
+        "The material must be light enough to respond instantly to air pressure changes."
+      ],
+      "id": "01-the-diaphragm-s-job",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "center_stage",
+        "accent": "coral",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

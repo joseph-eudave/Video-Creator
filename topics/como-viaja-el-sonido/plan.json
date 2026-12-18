@@ -1,0 +1,99 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-17T15:03:04",
+  "lessons": [
+    {
+      "title": "Sonido como ondas de presión",
+      "objective": "Entender que el sonido se mueve empujando partículas, no viajando a través del vacío.",
+      "search_question": "como viaja el sonido en el aire",
+      "hook_idea": "El sonido necesita un material para viajar; no puede cruzar el espacio vacío.",
+      "key_visual": "Una fuente sonora vibra y empuja partículas de aire adyacentes, creando una onda comprimida que se desplaza.",
+      "visual_beats": [
+        "Una membrana vibrante empuja un grupo de moléculas de aire.",
+        "Las moléculas empujan a las siguientes, transmitiendo la energía sin moverse lejos.",
+        "La onda de compresión viaja mientras el aire permanece en su lugar.",
+        "El sonido desaparece si no hay partículas para empujar."
+      ],
+      "facts_to_verify": [
+        "El sonido es una perturbación mecánica longitudinal que requiere un medio material.",
+        "En el aire, el sonido viaja a aproximadamente 343 metros por segundo a 20 grados Celsius.",
+        "Las partículas de aire oscilan en la dirección del movimiento de la onda."
+      ],
+      "id": "01-sonido-como-ondas-de-presion",
+      "variation": {
+        "hook_style": "myth",
+        "layout": "full_bleed",
+        "accent": "mint",
+        "pacing": "calm",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "El viaje al oído: entrada y transformación",
+      "objective": "Identificar el camino físico que sigue la energía sonora desde el aire hasta los fluidos internos.",
+      "search_question": "como viaja el sonido al oido",
+      "hook_idea": "La onda entra por un orificio, golpea una membrana y se convierte en vibración interna.",
+      "key_visual": "Diagrama del oído externo e medio mostrando la entrada de ondas planas y su conversión en movimiento rotatorio.",
+      "visual_beats": [
+        "Las ondas sonoras viajan por el canal auditivo hacia el tímpano.",
+        "El tímpano vibra al recibir la onda de presión.",
+        "Los tres huesecillos (martillo, yunque, estribo) transmiten esa vibración.",
+        "La energía se transfiere del aire a los fluidos del oído interno."
+      ],
+      "facts_to_verify": [
+        "El tímpano convierte las ondas de presión en movimiento mecánico.",
+        "Los huesecillos del oído medio amplifican la vibración.",
+        "La ventana ovalada transmite el sonido al fluido coclear, cambiando el medio sólido-líquido."
+      ],
+      "id": "02-el-viaje-al-oido-entrada-y-transformacion",
+      "variation": {
+        "hook_style": "question",
+        "layout": "center_stage",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Código interno: ondas a impulsos eléctricos",
+      "objective": "Explicar cómo las vibraciones mecánicas se traducen en señales eléctricas para el cerebro.",
+      "search_question": "como viaja el sonido al cerebro",
+      "hook_idea": "El oído no envía aire; envía electricidad que recorre tu cráneo a la velocidad de un rayo.",
+      "key_visual": "Representación de las células ciliadas moviéndose, generando impulsos eléctricos que suben por el nervio auditivo.",
+      "visual_beats": [
+        "Las vibraciones del fluido mueven los vellos (células ciliadas).",
+        "El movimiento físico libera iones y genera una señal eléctrica.",
+        "La señal viaja a través del nervio auditivo hacia el tronco cerebral.",
+        "El cerebro recibe la señal y la interpreta como un sonido."
+      ],
+      "facts_to_verify": [
+        "Las células ciliadas convierten las vibraciones mecánicas en impulsos neuronales (transducción).",
+        "La velocidad de conducción del nervio auditivo es muy alta, pero no instantánea.",
+        "El cerebro procesa la información en el lóbulo temporal."
+      ],
+      "id": "03-codigo-interno-ondas-a-impulsos-electricos",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "In 1920, a loaf of bread cost six cents.",
+      "verdict": "wrong",
+      "fix": "Specify that this refers to a standard white bread loaf in the US; prices varied by region and type. Use 'approximately' or provide context.",
+      "cite": "Bureau of Labor Statistics (BLS), Historical CPI Data"
+    },
+    {
+      "segment": "s01",
+      "claim": "Today, a loaf of bread costs three dollars.",
+      "verdict": "uncertain",
+      "fix": "Specify the year and region (e.g., 'In 2023 in the US') as prices fluctuate significantly by brand and location.",
+      "cite": "Bureau of Labor Statistics, Economic Report of the President"
+    },
+    {
+      "segment": "s02",
+      "claim": "Prices rose to eighteen cents in 1950.",
+      "verdict": "wrong",
+      "fix": "Update date and price based on historical CPI data; e.g., a standard white bread loaf was approximately $0.18-$0.25 depending on the specific year within that decade, but exact figures vary by source. Better to use 'approximately'.",
+      "cite": "Bureau of Labor Statistics (BLS), Historical CPI Data"
+    },
+    {
+      "segment": "s02",
+      "claim": "Prices rose to one dollar thirty in 2000.",
+      "verdict": "wrong",
+      "fix": "Update the figure; average prices were generally lower than $1.30 for a basic loaf in 2000, often around $0.89-$0.95 depending on the index used. Use 'approximately' and specify region.",
+      "cite": "Bureau of Labor Statistics (BLS), Historical CPI Data"
+    },
+    {
+      "segment": "s06",
+      "claim": "Economists do not track bread alone; they use a basket of hundreds of goods.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Bureau of Labor Statistics (BLS)"
+    }
+  ],
+  "tone": [
+    "s04: 'Your dollar buys fewer goods' is slightly casual; use precise phrasing like 'The purchasing power of the currency decreases'.",
+    "s05: 'In the past' is vague filler; specify relative time or use 'historically'."
+  ],
+  "removable": [
+    "s01: 'Today'",
+    "s02: 'then'"
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://www.bls.gov/cpi/",
+    "https://www.ers.usda.gov/data-products/food-at-home-price-data.aspx",
+    "https://en.wikipedia.org/wiki/Cost_of_living_index_in_the_United_States",
+    "https://www.irs.gov/publications/p59"
+  ],
+  "flags_first": 5
+}

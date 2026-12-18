@@ -1,0 +1,114 @@
+{
+  "title": "El viaje al oído: entrada y transformación",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Sound waves travel through the air to reach your eardrum.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:head-side-profile-viewing-distance-slightly"
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Sound"
+    },
+    {
+      "id": "s02",
+      "narration": "The eardrum vibrates back and forth to catch the pressure.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Eardrum (Tympanum)",
+          "Air Pressure Wave"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Eardrum"
+    },
+    {
+      "id": "s03",
+      "narration": "Three tiny bones amplify this vibration before it moves inward.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Hammer (Malleus)",
+          "Anvil (Incus)",
+          "Stirrup (Stapes)"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Ossicles"
+    },
+    {
+      "id": "s04",
+      "narration": "The chain of bones pushes against a window separating air from liquid.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Stapes Footplate",
+          "Oval Window"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Oval_window"
+    },
+    {
+      "id": "s05",
+      "narration": "Energy passes through that window and enters the fluid-filled cochlea.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Oval Window",
+          "Cochlear Fluid"
+        ]
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Cochlea_(ear)"
+    },
+    {
+      "id": "s06",
+      "narration": "The medium changes from gas to liquid inside the spiral.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Air",
+          "text": "Gas Medium"
+        },
+        "right": {
+          "title": "Cochlea",
+          "text": "Liquid Medium"
+        }
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://en.wikipedia.org/wiki/Impedance_matching_(acoustics)"
+    }
+  ],
+  "sources": [
+    "https://www.nidcd.nih.gov/health/hearing/how-do-we-hear",
+    "https://en.wikipedia.org/wiki/Sound",
+    "https://en.wikipedia.org/wiki/Eardrum",
+    "https://en.wikipedia.org/wiki/Ossicles",
+    "https://en.wikipedia.org/wiki/Oval_window"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~3.7s (10 words); max 3s",
+      "shorts: ~26s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~26s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~26s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

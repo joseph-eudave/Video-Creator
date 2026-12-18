@@ -1,0 +1,252 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Steel carries sound faster than air (331 vs 5960 m/s)",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound in Various Bulk Media"
+    },
+    {
+      "segment": "s03",
+      "claim": "Sound is a disturbance (push) passed from one bit of material to the next",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.1"
+    },
+    {
+      "segment": "s06",
+      "claim": "Particles oscillate about their positions while the wave travels onward",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.1"
+    },
+    {
+      "segment": "s07",
+      "claim": "Sound needs a material medium and cannot travel through a vacuum",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.1"
+    },
+    {
+      "segment": "s08",
+      "claim": "Stiffer springs make each ball push its neighbor harder and sooner, so the pulse moves faster",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s09",
+      "claim": "Stiffness is how strongly a material resists being squeezed",
+      "verdict": "correct",
+      "fix": "This is the bulk modulus. It is exact for fluids. For solids the relevant elastic modulus also involves shear, which is fine to leave out for beginners.",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s11",
+      "claim": "Heavier masses with the same springs make the pulse travel more slowly",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s12",
+      "claim": "Density is mass per unit volume",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 14.1"
+    },
+    {
+      "segment": "s14",
+      "claim": "Speed of sound = sqrt(stiffness / density)",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2 (v = sqrt(β/ρ))"
+    },
+    {
+      "segment": "s15",
+      "claim": "Raising stiffness raises sound speed",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s16",
+      "claim": "Raising density alone lowers sound speed",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s17",
+      "claim": "Four times the stiffness doubles the speed (sqrt 4 = 2)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "Four times the density halves the speed (1/sqrt 4 = 0.5)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s19",
+      "claim": "Sound in air at 0 °C travels at 331 m/s",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, Table 17.1"
+    },
+    {
+      "segment": "s20",
+      "claim": "Air is easily compressed, as felt in a bicycle pump",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s21",
+      "claim": "Sound in water travels at 1480 m/s",
+      "verdict": "correct",
+      "fix": "OpenStax Table 17.1 lists 1480 m/s for fresh water. HyperPhysics gives a slightly different figure (about 1482–1493 depending on temperature), so cite OpenStax here or round to 'about 1480'.",
+      "cite": "OpenStax University Physics Vol. 1, Table 17.1"
+    },
+    {
+      "segment": "s22",
+      "claim": "Water is about 4.47 times faster than air (1480/331)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s23",
+      "claim": "Water is about 775 times denser than air (1000 vs 1.29 kg/m³)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s24",
+      "claim": "Water is about 15,500 times stiffer than air (bulk modulus ~2.2 GPa vs ~0.14 MPa adiabatic)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s25",
+      "claim": "Water in a sealed syringe barely compresses",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 12.3 (bulk modulus of water)"
+    },
+    {
+      "segment": "s26",
+      "claim": "Sound in steel travels at 5960 m/s",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, Table 17.1; HyperPhysics"
+    },
+    {
+      "segment": "s27",
+      "claim": "Steel is about 18 times faster than air (5960/331 ≈ 18.0)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s28",
+      "claim": "Steel is dense but held together by very stiff interatomic bonds",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s29",
+      "claim": "Denser materials do not carry sound faster because of their density",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s31",
+      "claim": "Brass is about three times denser than aluminum (~8500 vs ~2700 kg/m³)",
+      "verdict": "correct",
+      "fix": "The actual ratio is ~3.1. 'About three times' would be more precise.",
+      "cite": "HyperPhysics, Density table"
+    },
+    {
+      "segment": "s32",
+      "claim": "Sound in brass travels at 4700 m/s",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Speed of Sound in Various Bulk Media"
+    },
+    {
+      "segment": "s33",
+      "claim": "Sound in aluminum travels at 6420 m/s",
+      "verdict": "correct",
+      "fix": "6420 m/s is the bulk longitudinal speed. OpenStax lists 5120 m/s (thin-rod value), so keep the HyperPhysics cite and don't mix the two sources.",
+      "cite": "HyperPhysics, Speed of Sound in Various Bulk Media"
+    },
+    {
+      "segment": "s34",
+      "claim": "Aluminum beats brass by 1720 m/s (6420 − 4700)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s35",
+      "claim": "Brass is stiffer than aluminum",
+      "verdict": "correct",
+      "fix": "This holds for the longitudinal modulus ρv² (~1.9e11 vs ~1.1e11 Pa) and for Young's modulus (~100 vs ~70 GPa)."
+    },
+    {
+      "segment": "s36",
+      "claim": "Brass is about 1.61 times stiffer than aluminum (3 × (4700/6420)²)",
+      "verdict": "correct",
+      "fix": "With real densities the ratio is ~1.69. 1.61 follows from the rounded 3× density, so it is consistent with the script."
+    },
+    {
+      "segment": "s38",
+      "claim": "sqrt(1.6/3) ≈ 0.73, so brass carries sound at ~0.73 of aluminum's speed",
+      "verdict": "correct",
+      "fix": "Use 1.61 in the equation to match s36, or say 'about 1.6' in s36."
+    },
+    {
+      "segment": "s41",
+      "claim": "At the same pressure, air and helium have about equal stiffness",
+      "verdict": "correct",
+      "fix": "The adiabatic bulk modulus is γP. Helium (γ≈1.67) is about 1.2× stiffer than air (γ≈1.4), so 'roughly similar' is accurate.",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s42",
+      "claim": "Molar mass: air ≈ 29 g/mol, helium ≈ 4 g/mol",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s43",
+      "claim": "Sound in helium travels nearly three times as fast as in air (965 vs 331 m/s ≈ 2.9×)",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, Table 17.1; HyperPhysics"
+    },
+    {
+      "segment": "s45",
+      "claim": "In helium, vocal-fold frequency stays nearly the same while vocal-tract resonances (formants) shift higher",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s46",
+      "claim": "Steel's stiffness rises far more than its density relative to air (~2×10⁶ vs ~6×10³)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s47",
+      "claim": "Going from gases to liquids to solids, stiffness usually rises more than density",
+      "verdict": "correct",
+      "fix": "'Usually' is needed because there are exceptions (e.g. rubber is ~54 m/s)."
+    },
+    {
+      "segment": "s48",
+      "claim": "With similar stiffness, the less dense material carries sound faster",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    },
+    {
+      "segment": "s51",
+      "claim": "Stiffness raises speed, density lowers it, and their ratio decides",
+      "verdict": "correct",
+      "cite": "OpenStax University Physics Vol. 1, 17.2"
+    }
+  ],
+  "tone": [
+    "s02: 'it matters more than you might expect' is mild hype and promises without informing",
+    "s35: 'Here is the twist' is a slightly casual hook phrase",
+    "s13: 'stages a tug of war' is a bit theatrical but acceptable as an analogy",
+    "s44–s45: the helium-voice aside drifts from the lesson objective toward a voice-acoustics tangent"
+  ],
+  "removable": [
+    "s02: 'and it matters more than you might expect'",
+    "s35: 'Here is the twist.'",
+    "s44: entire segment (tangent; s45 could be cut with it or kept as a brief application)",
+    "s49: 'Picture the row of balls again.' (repeats the s04 analogy; the second sentence alone carries it)"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://openstax.org/books/university-physics-volume-1/pages/17-2-speed-of-sound",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/Soundv.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Tables/density.html",
+    "https://openstax.org/books/university-physics-volume-1/pages/12-3-stress-strain-and-elastic-modulus"
+  ],
+  "flags_first": 0
+}

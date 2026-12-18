@@ -191,14 +191,14 @@
     },
     "chain": [
       "claude-cli",
-      "claude-sdk",
-      "cloud",
       "lmstudio",
       "ollama"
     ],
-    "_chain_doc": "claude-cli = Claude Code on this PC (its own login); claude-sdk = the Claude API with ANTHROPIC_API_KEY or the key saved in Settings > Brain (data/secrets/api-keys.json, not in git); cloud = another OpenAI-compatible cloud API chosen there (brain.cloud), skipped when none is set; lmstudio = LM Studio's local server (also what Bionic runs on); ollama = local fallback. The GUI (Settings > Brain) can put lmstudio first on this PC.",
+    "_chain_doc": "Default: Claude through the Claude Code CLI on the owner's Claude plan, then local models; the paid API (claude-sdk, cloud) is only used when chosen in Settings > Brain. claude-cli = Claude Code on this PC (its own login; API-key variables are removed from its environment so it never bills an API key); claude-sdk = the Claude API with ANTHROPIC_API_KEY or the key saved in Settings > Brain (data/secrets/api-keys.json, not in git); cloud = another OpenAI-compatible cloud API chosen there (brain.cloud), skipped when none is set; lmstudio = LM Studio's local server (also what Bionic runs on); ollama = local fallback. The GUI (Settings > Brain) can put lmstudio first on this PC.",
     "lmstudio_host": "http://127.0.0.1:1234",
     "lmstudio_thinking": false,
+    "lmstudio_max_tokens": 4000,
+    "_lmstudio_max_tokens_doc": "cap on one LM Studio reply (real ones are under ~1,300 tokens). A reply cut at the cap is asked once more at a lower temperature; without it a model stuck in a loop ran until timeout_s (10 min).",
     "_lmstudio_thinking_doc": "false sends reasoning_effort none: a thinking model (Qwen 3.5) answers in about a minute instead of 6-8; true lets it think first",
     "structured_output": true,
     "_structured_output_doc": "pass each reply's JSON Schema to claude -p (--json-schema) and Ollama; replies are checked against it either way, with one retry",
@@ -221,6 +221,15 @@
       }
     },
     "timeout_s": 600
+  },
+  "shorts": {
+    "_doc": "vc shorts: a long video cut into vertical Shorts (core/shorts.py). mode fit = the whole frame over a blurred fill (diagrams, text); crop = the centre. brand: which brand kit parts each Short gets (watermark, intro, outro).",
+    "count": 3,
+    "min_s": 20,
+    "max_s": 59,
+    "mode": "fit",
+    "captions": "auto",
+    "brand": ["watermark"]
   },
   "review_gates": [],
   "_review_gates_options": [
@@ -305,6 +314,20 @@
     },
     "music": {
       "default": "ace-step-1.5",
+      "ace-music-flash": {
+        "_doc": "ACE Music V1 Flash (huggingface.co/ACE-Music/ACE-Music-V1-Flash, weights 2026-12-12), replaces ACE-Step 1.5. Licence checked 2026-12-14: ACE Music v1 Flash Community License: commercial use allowed while yearly revenue (with affiliates) stays under US$500k, then tell support@acemusic.ai within 30 days and get a written licence; Outputs need no credit; never train other models on its Outputs; a product we give others that runs it must show 'ACE Music' linked to acemusic.ai. Code Apache-2.0. Setup: git clone the code repo to {projects}/ACE-Music-V1-Flash, uv sync --extra vllm (Python 3.13), hf download config.json lm-int4 dit decoder into its models folder. 8 GB RTX 30: INT4 language model + ACEMUSIC_LOW_VRAM + ACEMUSIC_SPLIT_VOCAB (set in build.acemusic_command; env here overrides).",
+        "licence": "ace-music-v1-flash-community",
+        "root": "{projects}/ACE-Music-V1-Flash",
+        "models": "{projects}/ACE-Music-V1-Flash/models",
+        "lm": "lm-int4",
+        "env": {},
+        "captions": {
+          "curious": "light curious instrumental, soft plucked synths and warm pads, 84 bpm, unobtrusive background music, no vocals",
+          "uplifting": "uplifting instrumental, gentle piano and soft strings, 96 bpm, positive background music, no vocals",
+          "focused": "minimal focused ambient instrumental, soft pulses, 76 bpm, background music, no vocals",
+          "calm": "calm ambient instrumental, warm pads, 68 bpm, background music, no vocals"
+        }
+      },
       "ace-step-1.5": {
         "licence": "MIT",
         "mode": "instrumental",
@@ -448,6 +471,17 @@
         720
       ],
       "accent": "#FF9F1C"
+    },
+    "images": {
+      "_doc": "illustration beats and vc image: pictures of ideas drawn through the same local ComfyUI as thumbnails (url, workflows, workflow_values from engines.thumbnails; same licence gate). engine null = the thumbnails' engine. Cached in library/images/generated with a licence sidecar. Without ComfyUI the beat shows its icon or label.",
+      "enabled": true,
+      "engine": "ideogram-4.6",
+      "_engine_doc": "ideogram-4.6: Comfy.org partner node, paid per picture in Comfy credits (about US$0.043 at quality low, 0.086 medium, 0.143 high, 1K). Needs the env var named in api_key_env. null = the thumbnails' local engine.",
+      "workflows": {"ideogram-4.6": "config/comfy/ideogram46_api.json"},
+      "quality": "low",
+      "api_key_env": "COMFY_ORG_API_KEY",
+      "max_paid_per_run": 3,
+      "size": [1024, 1024]
     }
   },
   "tools": {
@@ -523,6 +557,13 @@
       "youtube": -14
     },
     "true_peak_dbfs": -1.5,
+    "voice_clean": {
+      "_doc": "clean stage, after voice: Resemble Enhance's denoiser takes the high TTS hiss off each take (tested 2026-12-14; MIT code and weights). enabled on/off and strength 0-1 (blend with the original) are set in GUI Settings; device cpu (default, never waits for the GPU) or cuda. python = the cleaner's own venv, set per PC in pipeline.local.json (see pipeline/engines/voice_clean.py)",
+      "enabled": false,
+      "engine": "resemble-denoise",
+      "strength": 1.0,
+      "device": "cpu"
+    },
     "pace": {
       "_doc": "each language gets only the time it needs: shorten long pauses inside lines; speed up a slow narrator to the target rate (pitch kept); never slow down",
       "enabled": true,
@@ -737,7 +778,7 @@
     "max_chars": 42,
     "max_lines": 2,
     "word_timing": "asr",
-    "burned": {"max_chars": 26, "max_lines": 1},
-    "_burned_doc": "captions drawn into the picture (vertical copies): a few words at a time, changing with the voice; the .srt/.vtt files keep max_chars/max_lines above"
+    "burned": {"max_chars": 26, "max_lines": 1, "style": "words"},
+    "_burned_doc": "captions drawn into the picture (vertical copies): a few words at a time, changing with the voice; style \"words\" lights up the word being said (timed by the narrator's takes with word_timing asr), \"phrase\" shows the cue plain; the .srt/.vtt files keep max_chars/max_lines above"
   }
 }

@@ -1,0 +1,202 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "The plotted wave doubles in height halfway through (amplitude 1, then 2)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s03",
+      "claim": "Sound is a tiny, rapid change in air pressure",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Sound intensity / decibels"
+    },
+    {
+      "segment": "s04",
+      "claim": "Amplitude is how far the pressure swings above and below its normal value",
+      "verdict": "correct",
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "segment": "s05/s06",
+      "claim": "The second tone (−11.98 dB) has twice the amplitude of the first tone (−18 dB)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s07",
+      "claim": "A doubling of amplitude sounds clearly louder but not twice as loud to most listeners",
+      "verdict": "correct",
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "segment": "s08",
+      "claim": "Audio engineers use the decibel to describe level changes",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s09",
+      "claim": "Decibels express ratios, so equal multiplications give equal dB steps; L = 20 log10(p/p0)",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Decibels"
+    },
+    {
+      "segment": "s10",
+      "claim": "Doubling pressure raises the level by about 6 dB (6.02 dB)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s11",
+      "claim": "Four times the pressure adds about 12 dB (12.04 dB)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s12",
+      "claim": "Going from 50 to 100 adds the same 6.02 dB as going from 1 to 2, because only the ratio counts",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "Ten times the pressure adds 20 dB, whatever the starting level",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s15",
+      "claim": "As a rule of thumb, sounding twice as loud takes about 10 dB more",
+      "verdict": "correct",
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "segment": "s16",
+      "claim": "10 dB is a pressure ratio of about 3.16",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "The demo at −8 dB is the first tone (−18 dB) raised by 10 dB",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s19",
+      "claim": "The 10 dB rule for 'twice as loud' is an average that varies between listeners",
+      "verdict": "correct",
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "segment": "s21",
+      "claim": "0 dB SPL does not mean silence",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Decibels"
+    },
+    {
+      "segment": "s22",
+      "claim": "0 dB SPL corresponds to a reference pressure of 20 µPa",
+      "verdict": "correct",
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "segment": "s23",
+      "claim": "20 µPa is roughly the quietest mid-frequency (about 1 kHz) tone a healthy young ear can detect",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Threshold of hearing"
+    },
+    {
+      "segment": "s24",
+      "claim": "Sounds below the reference get negative dB values; half the reference pressure is about −6.02 dB",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s25",
+      "claim": "In digital audio (dBFS), 0 dB is usually the highest level the system can hold",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s26",
+      "claim": "A peak at half of full scale reads about −6 dBFS (−6.02)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s28",
+      "claim": "Loudness also depends on pitch",
+      "verdict": "correct",
+      "fix": "Optional: say 'frequency' instead of 'pitch'. Pitch is the perception and frequency is the physical quantity. That matches s29–s32."
+    },
+    {
+      "segment": "s29/s30",
+      "claim": "The 100 Hz and 3,000 Hz demo tones have exactly the same amplitude (both −15 dB)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s31",
+      "claim": "At equal amplitude, a 3,000 Hz tone probably sounds much louder than a 100 Hz tone",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Loudness / equal-loudness curves"
+    },
+    {
+      "segment": "s32",
+      "claim": "Human hearing is especially sensitive from about 2 to 5 kHz",
+      "verdict": "correct",
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "segment": "s33",
+      "claim": "Low bass needs much more pressure to sound equally loud, especially at low levels",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Loudness"
+    },
+    {
+      "segment": "s34",
+      "claim": "Equal-loudness contours trace the levels that sound equally loud at different frequencies",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Loudness"
+    },
+    {
+      "segment": "s35",
+      "claim": "At higher levels, equal-loudness contours flatten, especially at low frequencies",
+      "verdict": "correct",
+      "cite": "HyperPhysics, Loudness"
+    },
+    {
+      "segment": "s36",
+      "claim": "This is why a mix can seem to lose bass at low playback volume",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s38",
+      "claim": "A louder version of a sound often seems better, so you should match levels before comparing",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s40",
+      "claim": "Doubling pressure gives about 6 dB, while sounding twice as loud takes about 10 dB",
+      "verdict": "correct",
+      "cite": "UNSW, J. Wolfe, What is a decibel?"
+    },
+    {
+      "segment": "s41",
+      "claim": "A bigger wave is louder, but twice as big is not twice as loud",
+      "verdict": "correct"
+    }
+  ],
+  "tone": [
+    "s07: 'Clearly' is a little emphatic, because some listeners may find a 6 dB step subtle. 'Noticeably louder' is safer.",
+    "s31: 'much louder' depends on playback. On small speakers the 100 Hz tone may be almost inaudible. That supports the point, but 'probably' is doing a lot of work here.",
+    "s34/s32: The sketch plots have no axis units, so viewers may read them as real data. The labels say 'simplified sketch', which is fine, but keep it that way.",
+    "s19: 'You / Me / Them' is slightly casual, but acceptable."
+  ],
+  "removable": [
+    "s07: 'Clearly'",
+    "s30: 'exactly' (s31 already says the file gave them equal size)",
+    "s21–s27: the whole section on 0 dB SPL and dBFS. It is accurate but does not serve the promise that a bigger wave isn't twice as loud.",
+    "s37–s38: the mixing tips are practical but off the core idea. s38 (level matching) is the weaker of the two."
+  ],
+  "one_idea": false,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.phys.unsw.edu.au/jw/dB.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/db.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/loud.html",
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/earsens.html",
+    "https://en.wikipedia.org/wiki/DBFS"
+  ],
+  "flags_first": 1
+}

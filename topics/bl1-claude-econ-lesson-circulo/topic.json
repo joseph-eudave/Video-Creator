@@ -1,0 +1,31 @@
+{
+  "topic": "El círculo de inversión",
+  "guide": "investing",
+  "audience": "adultos sin formación en economía",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "es"
+  ],
+  "profiles": [
+    "youtube_mid"
+  ],
+  "creator_note": null,
+  "glossary": {},
+  "length_preset": "micro",
+  "searches": [],
+  "glossary_proposed": {
+    "es": {
+      "reinvest": "reinvertir",
+      "compounding": "interés compuesto",
+      "returns": "rendimientos",
+      "fees": "comisiones",
+      "inflation": "inflación",
+      "buying power": "poder de compra",
+      "withdraw": "retirar"
+    }
+  }
+}

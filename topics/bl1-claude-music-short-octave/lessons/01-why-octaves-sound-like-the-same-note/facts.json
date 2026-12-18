@@ -1,0 +1,65 @@
+[
+  {
+    "segment": "s03",
+    "claim": "one octave up doubles 220 to 440 vibrations per second",
+    "expr": "220*2",
+    "value": 440,
+    "computed": 440.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s04",
+    "claim": "two cycles of the high A per cycle of the low A",
+    "expr": "440/220",
+    "value": 2,
+    "computed": 2.0,
+    "unit": null,
+    "ok": true
+  },
+  {
+    "segment": "s06",
+    "claim": "third harmonic of 220",
+    "expr": "220*3",
+    "value": 660,
+    "computed": 660.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s06",
+    "claim": "sixth harmonic of 220",
+    "expr": "220*6",
+    "value": 1320,
+    "computed": 1320.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s07",
+    "claim": "second harmonic of 440",
+    "expr": "440*2",
+    "value": 880,
+    "computed": 880.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s08",
+    "claim": "third harmonic of 440 equals sixth harmonic of 220",
+    "expr": "440*3",
+    "value": 1320,
+    "computed": 1320.0,
+    "unit": "Hz",
+    "ok": true
+  },
+  {
+    "segment": "s12",
+    "claim": "each octave doubles the frequency",
+    "expr": "440*2",
+    "value": 880,
+    "computed": 880.0,
+    "unit": "Hz",
+    "ok": true
+  }
+]

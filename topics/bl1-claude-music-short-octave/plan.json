@@ -1,0 +1,44 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T19:54:29",
+  "lessons": [
+    {
+      "id": "01-why-octaves-sound-like-the-same-note",
+      "title": "Why octaves feel like one note",
+      "objective": "The viewer can explain that a note an octave up vibrates twice as fast, so its overtones line up with overtones already in the lower note.",
+      "search_question": "Why does the same note in a different octave sound the same?",
+      "hook_idea": "One of these notes vibrates twice as fast, yet you give both the same name.",
+      "key_visual": "A keyboard with the A below middle C and the A above it lighting up in turn as each plays. Two live waveforms beside it show the higher note fitting two cycles into one cycle of the lower note.",
+      "visual_beats": [
+        "ANCHOR: a keyboard that stays on screen throughout, with A3 and A4 marked. Each lights as it sounds, low then high.",
+        "Keyboard lights A3 and A4 together. Beside it, live waveforms show two cycles of A4 for every one cycle of A3.",
+        "Labels appear beside the waveforms: A3, 220 vibrations per second; A4, 440, with a 'times two' arrow.",
+        "A3 plays on the anchored keyboard. A live spectrum beside it reveals a stack of peaks at 220, 440, 660, 880, 1100 and 1320, heard one by one.",
+        "A4 plays. Its peaks at 440, 880 and 1320 appear in a second colour and land exactly on every other peak of A3.",
+        "A3 sounds alone, then A4 joins it. The spectrum shows no new peak positions, only changes in peak height.",
+        "Every A on the anchored keyboard lights in sequence, low to high, with a live waveform pulsing for each. Takeaway label: 'Twice as fast, same note name'."
+      ],
+      "facts_to_verify": [
+        "Raising a note by one octave doubles its fundamental frequency.",
+        "With A4 tuned to 440 Hz, A3 is 220 Hz.",
+        "A3 is the A below middle C and A4 is the A above it, in scientific pitch notation.",
+        "A typical string or sung note contains a fundamental plus overtones at whole-number multiples of it (harmonic series). Real piano strings are slightly inharmonic.",
+        "Every harmonic of A4 (440, 880, 1320 and so on) coincides with an even-numbered harmonic of A3.",
+        "This overlap is one major explanation for octave equivalence, not the whole story. Hearing and the brain also play a part, so the narration should say 'one big reason'.",
+        "Notes an octave apart share a note name but differ in pitch height, so they are not identical sounds."
+      ],
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

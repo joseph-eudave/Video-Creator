@@ -28,8 +28,8 @@ def test_schema_refuses_invented_types_and_empty_beats():
 
 
 def test_every_beat_type_is_in_the_schema():
-    kinds = [b["properties"]["type"]["enum"][0] for b in beats.beat_schema()["anyOf"]]
-    assert kinds == list(beats.REQUIRED)
+    kinds = [k for b in beats.beat_schema()["anyOf"] for k in b["properties"]["type"]["enum"]]
+    assert sorted(kinds) == sorted(beats.REQUIRED) and len(kinds) == len(set(kinds))
 
 
 def test_claude_cli_still_gets_a_schema_that_fits_the_command_line():

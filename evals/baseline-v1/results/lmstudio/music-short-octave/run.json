@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "music-short-octave",
+  "seconds": 766.6,
+  "error": null,
+  "quota": false,
+  "calls": 20,
+  "chars_in": 350786,
+  "chars_out": 28832,
+  "plan_lessons": 1
+}

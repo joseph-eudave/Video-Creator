@@ -99,10 +99,12 @@ def _hold_last(groups, words, at, until: float, max_chars: int, max_lines: int, 
     return groups
 
 
-def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: float = 0.8) -> list[dict]:
+def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: float = 0.8,
+         word_times: bool = False) -> list[dict]:
     """segments: [{"start": s, "end": s, "text": narration, "words": [(start, end), ...] or None}] in seconds
     of the final video. Returns [{"start", "end", "text"}] in order, never overlapping. The last cue of a
-    line may run into the pause after it, so a short last phrase is still on screen for min_s."""
+    line may run into the pause after it, so a short last phrase is still on screen for min_s.
+    word_times: each cue also gets "words", the start of each of its words (for word-by-word captions)."""
     out = []
     for si, seg in enumerate(segments):
         words = seg["text"].split()
@@ -129,16 +131,23 @@ def cues(segments: list[dict], max_chars: int = 42, max_lines: int = 2, min_s: f
                 g = [g[0][:-1], [g[0][-1], *g[1]]]
             text = "\n".join(" ".join(words[k] for k in ln) for ln in g)
             cap = until if last else t1
-            out.append({"start": start, "end": min(cap, max(end, start + min_s)), "text": text})
+            cue = {"start": start, "end": min(cap, max(end, start + min_s)), "text": text}
+            if word_times:
+                cue["words"] = [max(start, at(k)) for ln in g for k in ln]
+            out.append(cue)
     for a, b in zip(out, out[1:]):                   # a long minimum must not run into the next cue
         a["end"] = min(a["end"], b["start"])
     return out
 
 
-def scene_cues(timing: dict | None, script: dict, max_chars: int = 26, max_lines: int = 1) -> dict[str, list]:
+def scene_cues(timing: dict | None, script: dict, max_chars: int = 26, max_lines: int = 1,
+               words: dict | None = None, with_words: bool = False) -> dict[str, list]:
     """Burned-in captions for the lesson scene: per segment id, [(seconds after the segment starts, text)].
     Same splitter as the caption files, with shorter cues (a few words) because they sit on the picture.
-    Timed by the share of characters over the take (the scene renders before any word timing exists)."""
+    Timed by the narrator's words when `words` has them (segment id -> [(start, end)] inside the take,
+    from words_for), else by the share of characters over the take.
+    with_words: each entry is (at, text, [start of each word, seconds after the segment starts]) so the
+    scene can light up the word being said (captions.burned.style "words")."""
     by_id = {s["id"]: s for s in script.get("segments", [])}
     if timing:
         lead = timing.get("lead_in_s", 0.15)
@@ -149,18 +158,48 @@ def scene_cues(timing: dict | None, script: dict, max_chars: int = 26, max_lines
             d = float(sg.get("fit_s", sg.get("duration_s", 3)))
             slots.append((sg["id"], at, d, d))
             at += d
-    segs = [{"start": st + lead, "end": st + lead + speech + 0.1, "text": str(by_id[sid].get("narration", "")).strip()}
-            for sid, st, _, speech in slots if sid in by_id]
+    segs = []
+    for sid, st, _, speech in slots:
+        if sid not in by_id:
+            continue
+        w = (words or {}).get(sid) if timing else None
+        segs.append({"start": st + lead, "end": st + lead + speech + 0.1,
+                     "text": str(by_id[sid].get("narration", "")).strip(),
+                     "words": [(st + lead + a, st + lead + b) for a, b in w] if w else None})
     out: dict[str, list] = {sid: [] for sid, *_ in slots}
-    for c in cues(segs, max_chars, max_lines):
+    for c in cues(segs, max_chars, max_lines, word_times=with_words):
         for sid, st, fit, _ in slots:
             if st <= c["start"] < st + fit:
-                out[sid].append((max(0.0, c["start"] - st), c["text"]))
+                at = max(0.0, c["start"] - st)
+                out[sid].append((at, c["text"], [round(max(0.0, x - st), 3) for x in c["words"]]) if with_words
+                                else (at, c["text"]))
                 break
     for sid in out:                                 # the first cue shows from the segment's first frame
         if out[sid]:
-            out[sid][0] = (0.0, out[sid][0][1])
+            out[sid][0] = (0.0, *out[sid][0][1:])
     return out
+
+
+def glyph_spans(lines: list[str]) -> list[tuple[int, int, int]]:
+    """Where each word sits in a caption drawn as one Text per line: (line, first glyph, end glyph).
+    Manim's Text has one glyph per character that is not a space (ligatures are off), so the word-by-word
+    highlight colours glyphs without re-laying out the line."""
+    out = []
+    for li, line in enumerate(lines):
+        g = 0
+        for w in line.split():
+            out.append((li, g, g + len(w)))
+            g += len(w)
+    return out
+
+
+def active_word(starts: list[float], t: float) -> int:
+    """Index of the word being said at t (seconds after the segment starts), -1 before the first."""
+    k = -1
+    for i, s in enumerate(starts):
+        if s <= t + 1e-6:
+            k = i
+    return k
 
 
 def _ts(t: float, sep: str) -> str:

@@ -44,7 +44,8 @@ before anything needs installing.
 | A picture no beat covers, a few lines of Manim do it | **A + `manim` beat** (last resort inside the DSL, checked by `visuals/freeform.py`) |
 | A bespoke animation (morphing, many objects, a custom diagram), and you can write and test Python | **B. Custom scene**: the lesson's own `scene.py` |
 | Kinetic titles, lower thirds, logo stings, 3D text, effects | **C. EffectCraft** render (see tools.md) |
-| True 3D: a room, a speaker cone, a 3D waveform | **C. Blender** headless render (see tools.md) |
+| Motion or depth Manim can't do: a spinning coin, parallax layers, a path drawing itself, objects in 3D | **A + `scene` beat** (Blender 2d / 2.5d / 3d from a JSON spec; skill `blender-animation`, try it with `vc blender`) |
+| A one-off 3D shot the scene vocabulary can't describe | **C. Blender** headless render (see tools.md and the `blender-animation` skill) |
 | A painted still: background, thumbnail, illustration | **C. ComfyUI** (`vc thumbs`, or its API) |
 
 Default to A. Go to B or C only when the result would be clearly better, not because it is more impressive.
@@ -102,8 +103,9 @@ Lessons with their own scene stay vertical (no automatic 16:9 copy).
 
 ## 4. Route C: external renders
 
-EffectCraft, Blender and ComfyUI renders are made by their own command lines (tools.md). **There is no
-automatic slot for a finished clip inside a lesson yet.** Use one of these:
+EffectCraft, Blender and ComfyUI renders are made by their own command lines (tools.md). The `scene`, `object`
+and `title` beats already render Blender and EffectCraft clips and lay them over the lesson automatically
+(visuals stage, `visuals/overlays.py`); use them first. For anything else there is no automatic slot. Use one of these:
 - **Stills** (a ComfyUI picture, an EffectCraft or Blender frame): load them in a custom `scene.py` with
   `ImageMobject` and animate them there (pan, zoom, fade, labels on top).
 - **Clips** (a title animation, a 3D shot): render with alpha (ProRes 4444 or PNG sequence), then place them in

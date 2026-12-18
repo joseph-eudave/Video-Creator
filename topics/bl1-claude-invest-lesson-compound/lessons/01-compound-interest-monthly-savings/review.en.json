@@ -1,0 +1,199 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Under steady 7% growth, the last ten years of a forty-year plan add more than the first thirty years",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s01",
+      "claim": "Chart values: deposits 12,000/24,000/36,000/48,000 and totals about 17,300/52,100/122,000/262,500 at years 10/20/30/40",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s02",
+      "claim": "The example assumes 7% a year, as an illustration and not a promise",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s05",
+      "claim": "The growth pattern is the same whatever currency you use",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s06",
+      "claim": "Money that is invested can earn a return",
+      "verdict": "correct",
+      "cite": "Investor.gov, U.S. SEC"
+    },
+    {
+      "segment": "s07",
+      "claim": "At 7% a year, 100 earns about 0.58 in one month (100 × 0.07/12 = 0.583)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s10",
+      "claim": "Next month's return is calculated on deposits plus the earlier return",
+      "verdict": "correct",
+      "cite": "Investor.gov, U.S. SEC, Compound Interest"
+    },
+    {
+      "segment": "s11",
+      "claim": "Compound interest means earning returns on earlier returns (interest on interest)",
+      "verdict": "correct",
+      "cite": "Investor.gov, U.S. SEC, Compound Interest"
+    },
+    {
+      "segment": "s13",
+      "claim": "The first deposit gets about forty years to grow and the last gets no time at all (end-of-month deposits)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s14",
+      "claim": "The calculation uses monthly compounding with deposits at the end of each month",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s15",
+      "claim": "After one year: 1,200 deposited, growth about 39 (39.26)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s17",
+      "claim": "Ten years of deposits total 12,000",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "The balance after ten years is about 17,300 (17,308)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s19",
+      "claim": "Deposits double to 24,000 by year 20",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s20",
+      "claim": "The balance about triples from year 10 and reaches about 52,100 (52,093)",
+      "verdict": "correct",
+      "fix": "Optional for clarity: 'about tripled since year ten'. Without that, listeners may compare it with deposits, which are only 2.2 times larger"
+    },
+    {
+      "segment": "s21",
+      "claim": "By year 20, growth (about 28,100) is larger than total deposits (24,000)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s22",
+      "claim": "Thirty years of deposits total 36,000",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s23",
+      "claim": "The balance after thirty years is about 122,000 (121,997), mostly from growth",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s24",
+      "claim": "Forty years of deposits total 48,000",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s25",
+      "claim": "The balance after forty years is about 262,500 (262,481)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s26",
+      "claim": "Deposits are less than a fifth of the final balance (18.3%), and growth is about 82%",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s28",
+      "claim": "Years 31 to 40 add about 140,000 (140,484)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s29",
+      "claim": "The last decade adds more than the whole balance built in the first thirty years (140,500 vs 122,000)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s30",
+      "claim": "Each decade receives the same 12,000 in deposits",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s31",
+      "claim": "The balance grows by roughly 17,300, 34,800, 69,900 and 140,500 in each decade",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s32",
+      "claim": "Later returns are bigger because they are earned on a larger balance",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s34",
+      "claim": "The balance curve starts gently and then bends sharply upward",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s35",
+      "claim": "Real investments do not promise a smooth growth path",
+      "verdict": "correct",
+      "cite": "Investor.gov, U.S. SEC, What is Risk?"
+    },
+    {
+      "segment": "s36",
+      "claim": "Returns change from year to year, and some years are negative",
+      "verdict": "correct",
+      "cite": "Investor.gov, U.S. SEC, What is Risk?"
+    },
+    {
+      "segment": "s37",
+      "claim": "You can lose money and end up with less than you put in",
+      "verdict": "correct",
+      "cite": "Investor.gov, U.S. SEC, What is Risk?"
+    },
+    {
+      "segment": "s38",
+      "claim": "Fees reduce returns, and money paid out in fees can no longer compound",
+      "verdict": "correct",
+      "cite": "U.S. SEC, Investor Bulletin: How Fees and Expenses Affect Your Investment Portfolio"
+    },
+    {
+      "segment": "s39",
+      "claim": "Taxes can reduce what you keep, depending on where you live",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s40",
+      "claim": "Inflation means the same money buys less",
+      "verdict": "correct",
+      "cite": "U.S. Bureau of Labor Statistics, CPI"
+    }
+  ],
+  "tone": [
+    "s01: 'Can your last ten years beat thirty?' is unclear: it sounds like years of your life, not years of investing. Suggested fix: 'Can the last ten years of saving beat the first thirty?'. 'With steady growth, they can' is a teaser, but it is acceptable because s02 states the assumption right away",
+    "s33: the snowball comparison is fine, but it repeats s32",
+    "Structure: segment id s16 is missing. The ids jump from s15 to s17, so check that no segment was dropped by mistake"
+  ],
+  "removable": [
+    "s27: 'Now look closely at' is filler. Use 'Look at what happens between year thirty and year forty.'",
+    "s29: this mostly repeats the hook from s01 and the number in s28. It could be merged into s28",
+    "s05: this whole segment could go, or be shortened to an on-screen note, because the number visuals have no currency symbol",
+    "s33: could be removed, since s32 already explains why the jump happens"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/compound-interest",
+    "https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator",
+    "https://www.investor.gov/introduction-investing/investing-basics/what-risk",
+    "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins/updated-investor-bulletin-how-fees-and-expenses-affect-your-investment-portfolio",
+    "https://www.bls.gov/cpi/questions-and-answers.htm"
+  ],
+  "flags_first": 1
+}

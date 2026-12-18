@@ -1,0 +1,62 @@
+{
+  "title": "Compresión de Audio Explicada",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Tu voz suena desigual porque el rango dinámico carece de control.",
+      "visual": {
+        "type": "statement",
+        "text": "Tu voz suena desigual porque el rango dinámico…",
+        "repaired_from": "waveform"
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://www.soundonsound.com/techniques/compression-basics"
+    },
+    {
+      "id": "s02",
+      "narration": "Escucha cómo la compresión reduce los picos y controla el rango dinámico.",
+      "visual": {
+        "type": "statement",
+        "text": "Escucha cómo la compresión reduce los picos y…",
+        "repaired_from": "scope"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": "https://www.soundonsound.com/techniques/compression-basics"
+    }
+  ],
+  "ui": {
+    "title": "Fundamentos de Compresión de Audio",
+    "packaging": {
+      "title": "Cómo Funciona la Compresión de Audio",
+      "description": "Aprende cómo la compresión reduce el rango dinámico para corregir voces desiguales. Observa cómo se aplanan las formas de onda en tiempo real.",
+      "hashtags": [
+        "#IngenieríaDeAudio",
+        "#Compresión",
+        "#ConsejosDeMezcla"
+      ],
+      "thumbnail_text": "Corregir Voz de Robot",
+      "thumbnail_prompt": "Primer plano de una forma de onda brillante en una pantalla oscura que se aplanan en una banda uniforme."
+    },
+    "sources": [
+      "https://www.soundonsound.com/techniques/compression-basics"
+    ]
+  },
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~4.1s (11 words); max 3s",
+      "tiktok: ~10s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s01: visual was 'waveform', now 'statement' (auto-fixed)",
+      "s02: visual was 'scope', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

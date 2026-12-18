@@ -1,0 +1,233 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "CD audio is sampled 44,100 times every second",
+      "verdict": "correct",
+      "fix": "Add 'for each channel' so it agrees with s06 and s07.",
+      "cite": "IEC 60908, Audio recording – Compact disc digital audio system"
+    },
+    {
+      "segment": "s03",
+      "claim": "A microphone converts air pressure changes into a continuous electrical signal",
+      "verdict": "correct",
+      "cite": "Wikipedia, Microphone"
+    },
+    {
+      "segment": "s04",
+      "claim": "An analogue-to-digital converter measures the signal at evenly spaced moments",
+      "verdict": "correct",
+      "cite": "Wikipedia, Sampling (signal processing)"
+    },
+    {
+      "segment": "s05",
+      "claim": "A sample is a single value of the signal at one instant",
+      "verdict": "correct",
+      "cite": "Wikipedia, Sampling (signal processing)"
+    },
+    {
+      "segment": "s06",
+      "claim": "Sample rate is the number of samples per second, per channel",
+      "verdict": "correct",
+      "cite": "AES5-2018, AES recommended practice for professional digital audio – Preferred sampling frequencies"
+    },
+    {
+      "segment": "s07",
+      "claim": "44.1 kHz equals 44,100 samples per second",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s09",
+      "claim": "Human hearing spans roughly 20 Hz to 20 kHz",
+      "verdict": "correct",
+      "fix": "Replace the vague cite 'Standard audiometric range' with a named source.",
+      "cite": "Wikipedia, Hearing range"
+    },
+    {
+      "segment": "s10",
+      "claim": "The upper limit of hearing usually falls with age",
+      "verdict": "correct",
+      "fix": "Replace the vague cite with a named source, e.g. presbycusis.",
+      "cite": "Wikipedia, Presbycusis"
+    },
+    {
+      "segment": "s12",
+      "claim": "Capturing a wave needs more than two samples per cycle",
+      "verdict": "correct",
+      "cite": "Wikipedia, Nyquist–Shannon sampling theorem"
+    },
+    {
+      "segment": "s13",
+      "claim": "Sample rate must exceed twice the highest frequency (fs > 2 fmax)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Nyquist–Shannon sampling theorem"
+    },
+    {
+      "segment": "s14",
+      "claim": "If the condition is met, the band-limited signal can in theory be rebuilt exactly",
+      "verdict": "correct",
+      "cite": "Wikipedia, Nyquist–Shannon sampling theorem"
+    },
+    {
+      "segment": "s15",
+      "claim": "For 20,000 Hz you need more than 40,000 samples per second",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s16",
+      "claim": "44,100 / 2 = 22,050 Hz",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s18",
+      "claim": "Frequencies above half the sample rate appear as a false, lower frequency",
+      "verdict": "correct",
+      "cite": "Wikipedia, Aliasing"
+    },
+    {
+      "segment": "s19",
+      "claim": "The demo shows aliasing with a much lower limit",
+      "verdict": "uncertain",
+      "fix": "The demo spec only plays a sine sequence from A4 to E6 and back down. It sets no lowered sample rate and no aliasing process, so nothing in the spec guarantees that aliasing is heard. Either render the demo as a rising sweep sampled at a low rate, or change the narration to 'a simulated illustration'.",
+      "cite": "Wikipedia, Aliasing"
+    },
+    {
+      "segment": "s20",
+      "claim": "The input kept rising, but past the limit the recorded pitch fell",
+      "verdict": "wrong",
+      "fix": "In the s19 demo the input notes themselves rise and then fall (A4→E6→A4), so the narration describes something the audio does not do. Make the input a continuous rising sweep and let the alias fold down, or reword to: 'In a real system, a rising input past the limit would come out as a falling pitch.'",
+      "cite": "Wikipedia, Aliasing"
+    },
+    {
+      "segment": "s21",
+      "claim": "A low-pass (anti-aliasing) filter removes high frequencies before sampling",
+      "verdict": "correct",
+      "cite": "Wikipedia, Anti-aliasing filter"
+    },
+    {
+      "segment": "s22",
+      "claim": "Filtering first makes the false fall disappear",
+      "verdict": "wrong",
+      "fix": "The 'filtered' demo just cuts the note sequence short. It is not a filtered version of the same input. Either really apply a low-pass filter to the s19 sweep before the low-rate sampling, or change the narration so it does not claim that filtering is being demonstrated.",
+      "cite": "Wikipedia, Anti-aliasing filter"
+    },
+    {
+      "segment": "s23",
+      "claim": "Real filters cannot cut instantly and need a transition band",
+      "verdict": "correct",
+      "cite": "Wikipedia, Transition band"
+    },
+    {
+      "segment": "s24",
+      "claim": "CD anti-aliasing filters pass up to 20 kHz and block by 22.05 kHz",
+      "verdict": "correct",
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "segment": "s25",
+      "claim": "The gap from 20,000 to 22,050 Hz is about 2,000 Hz",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s26",
+      "claim": "Modern converters oversample internally, then filter and decimate digitally",
+      "verdict": "correct",
+      "fix": "Replace the vague cite with a named source.",
+      "cite": "Wikipedia, Oversampling"
+    },
+    {
+      "segment": "s28",
+      "claim": "Early digital audio was stored on video tape recorders because they offered enough storage bandwidth",
+      "verdict": "correct",
+      "cite": "Wikipedia, PCM adaptor"
+    },
+    {
+      "segment": "s29",
+      "claim": "A PCM adaptor encoded audio data as a video signal",
+      "verdict": "correct",
+      "cite": "Wikipedia, PCM adaptor"
+    },
+    {
+      "segment": "s30",
+      "claim": "Each usable video line held three samples per channel",
+      "verdict": "correct",
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "segment": "s31",
+      "claim": "Monochrome 525-line video gave 245 usable lines per field at 60 fields per second",
+      "verdict": "correct",
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "segment": "s32",
+      "claim": "3 × 245 × 60 = 44,100",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s33",
+      "claim": "625-line (PAL) video gave 294 usable lines per field at 50 fields per second",
+      "verdict": "correct",
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "segment": "s34",
+      "claim": "3 × 294 × 50 = 44,100",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s35",
+      "claim": "NTSC colour at 59.94 fields per second gives about 44,056 Hz",
+      "verdict": "correct",
+      "fix": "'In America' is too narrow, because NTSC was also used in Japan, where the early Sony gear was made. Say 'NTSC colour television' instead.",
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "segment": "s36",
+      "claim": "44.1 kHz covered hearing, left filter room and fit both video systems",
+      "verdict": "correct",
+      "fix": "Be specific: 'fit both monochrome NTSC and PAL timing'. Colour NTSC needed 44.056 kHz, as s35 says.",
+      "cite": "Wikipedia, 44,100 Hz"
+    },
+    {
+      "segment": "s37",
+      "claim": "Sony and Philips adopted 44.1 kHz for the Compact Disc standard (Red Book), published in 1980",
+      "verdict": "correct",
+      "cite": "Wikipedia, Compact Disc Digital Audio"
+    },
+    {
+      "segment": "s46",
+      "claim": "Hearing needs over 40,000 samples per second",
+      "verdict": "correct",
+      "fix": "The wording is loose, because ears don't take samples. Say: 'Capturing hearing needs over forty thousand samples per second.'",
+      "cite": "Wikipedia, Nyquist–Shannon sampling theorem"
+    }
+  ],
+  "tone": [
+    "s32: the 'impact' sound effect is a mild hype cue for simple arithmetic; consider dropping it",
+    "s07, s21, s36: three segments start with 'So', which reads as a verbal tic",
+    "s46: segment ids jump from s37 to s46, so check whether segments are missing"
+  ],
+  "removable": [
+    "s02: 'your sound' → 'sound'",
+    "s34: 'again'",
+    "s22: 'Same illustration,' (redundant once the demo is fixed)"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/44,100_Hz",
+    "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
+    "https://en.wikipedia.org/wiki/Aliasing",
+    "https://en.wikipedia.org/wiki/Anti-aliasing_filter",
+    "https://en.wikipedia.org/wiki/PCM_adaptor",
+    "https://en.wikipedia.org/wiki/Compact_Disc_Digital_Audio",
+    "https://en.wikipedia.org/wiki/Hearing_range",
+    "https://www.nidcd.nih.gov/health/age-related-hearing-loss",
+    "https://en.wikipedia.org/wiki/Oversampling",
+    "https://www.aes.org/publications/standards/search.cfm?docID=14",
+    "https://en.wikipedia.org/wiki/Sample-rate_conversion",
+    "https://en.wikipedia.org/wiki/Presbycusis"
+  ],
+  "flags_first": 3
+}

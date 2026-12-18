@@ -1,0 +1,43 @@
+planning 'How a turbocharger gives a small engine more power' (1-1 lessons, ~60s each)
+  search demand: 1 related questions
+  topic guide: cars
+  brain: planner -> lmstudio (qwen3.5-9b), 8283 chars
+  brain: planner answered in 13s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-cars-short-turbo\plan.json (by lmstudio)
+01-why-small-engines-need-a-turbo en: writing (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22038 chars
+  brain: writer answered in 42s
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20099 chars
+  brain: writer answered in 36s
+  en: 6 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20132 chars
+  brain: writer answered in 43s
+  en: 6 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20308 chars
+  brain: writer answered in 41s
+  en: s01: visual 'meter' could not be used; replaced by a statement (check it)
+  en: s02: visual 'object' could not be used; replaced by a statement (check it)
+  en: s06: visual 'object' could not be used; replaced by a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3000 chars
+  brain: reviewer answered in 26s
+  en: reviewer flagged 4 items
+  brain: writer -> lmstudio (qwen3.5-9b), 20941 chars
+  brain: writer answered in 50s
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20406 chars
+  brain: writer answered in 43s
+  brain: writer reply doesn't fit ($.script.segments[2].visual.parts[0]: missing 'id'); asking once more
+  en: 5 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20367 chars
+  brain: writer answered in 42s
+  en: 6 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20295 chars
+  brain: writer answered in 50s
+  en: s01: visual 'meter' could not be used; replaced by a statement (check it)
+  en: s02: visual 'object' could not be used; replaced by a statement (check it)
+  en: s04: visual 'object' could not be used; replaced by a statement (check it)
+  en: anchor dropped (anchor icon needs name)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3095 chars
+  brain: reviewer answered in 30s
+  en: 2 claims still flagged after revision; marked for your spot-check

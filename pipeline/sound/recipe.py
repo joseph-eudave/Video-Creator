@@ -10,7 +10,9 @@ A recipe is plain JSON, so the script writer can emit it and the scene can draw 
 
 Sources: osc (sine, square, saw, triangle; freq may be [start, end]), noise (white, pink),
          chord (notes as Hz or names, wave), additive (partials [[ratio, amp], ...]),
-         fm (carrier, ratio, index), file (path under library/).
+         fm (carrier, ratio, index), file (path under library/),
+         synth (a real instrument: Surge XT through Pedalboard, sound/plugins.py; patch, notes, play
+                chord|arp|sequence). Without Surge XT it plays the same notes on saw oscillators.
 Effects (Pedalboard where available, NumPy fallback for the filters):
   lowpass, highpass (cutoff), ladder (cutoff, resonance, mode), gain (db), distortion (drive_db),
   compressor (threshold_db, ratio, attack_ms, release_ms), limiter (threshold_db), chorus (rate, depth, mix),
@@ -95,8 +97,71 @@ def _osc(wave_: str, freq: np.ndarray) -> np.ndarray:
     return out * scale
 
 
+LAST_SYNTH: dict = {}        # what the last synth source used (plugin or fallback): render_to() records it
+SYNTH_CACHE: dict = {}       # plugins.key(src) -> rendered audio, filled by prerender_synths()
+
+
+def _cfg():
+    try:
+        from core import config
+        return config.load()
+    except Exception:                                      # noqa: BLE001 - tests, or no config: install defaults
+        return None
+
+
+def prerender_synths(recipes: list[dict], log=print) -> int:
+    """Render every synth source of a lesson in one plugin process (Surge XT's ~30 s start is paid once).
+    render()/render_to() then take them from SYNTH_CACHE. Returns how many were rendered."""
+    import tempfile
+    from sound import plugins
+    srcs = [r.get("source") for r in recipes if (r.get("source") or {}).get("type") == "synth"]
+    srcs = [s for s in srcs if not plugins.check(s) and plugins.key(s) not in SYNTH_CACHE]
+    if not srcs:
+        return 0
+    with tempfile.TemporaryDirectory(prefix="vc-synth-") as tmp:
+        got = plugins.render_many(srcs, SR, Path(tmp), _cfg(), log=log)
+    SYNTH_CACHE.update(got)
+    return len(got)
+
+
+def _synth(spec: dict) -> np.ndarray:
+    """A synth source: the real plugin (worker process), else the same notes on band-limited saws."""
+    import tempfile
+    from sound import plugins
+    LAST_SYNTH.clear()
+    try:
+        x = SYNTH_CACHE.get(plugins.key(spec))
+        if x is None:
+            with tempfile.TemporaryDirectory(prefix="vc-synth-") as tmp:
+                x = plugins.render(spec, SR, Path(tmp), _cfg())
+            SYNTH_CACHE[plugins.key(spec)] = x
+        LAST_SYNTH.update(plugins.record(spec))
+        return x.mean(axis=0) if x.ndim == 2 else x      # mono like every other source (chain, visualizers)
+    except Exception as e:                                 # noqa: BLE001 - not installed / crashed: still a sound
+        ev, dur = plugins.events(spec)
+        n = int(dur * SR)
+        x = np.zeros(n)
+        on = {}
+        for kind, note, t in sorted(ev, key=lambda e: e[2]):
+            if kind == "on":
+                on[note] = t
+            elif note in on:
+                a, b = int(on.pop(note) * SR), min(n, int(t * SR))
+                if b > a:
+                    seg = _osc("saw", np.full(b - a, 440.0 * 2 ** ((note - 69) / 12)))
+                    fade = min(len(seg) // 4, int(0.01 * SR))
+                    if fade:
+                        seg[:fade] *= np.linspace(0, 1, fade)
+                        seg[-fade:] *= np.linspace(1, 0, fade)
+                    x[a:b] += seg
+        LAST_SYNTH.update({"engine": "fallback-saw", "note": f"synth unavailable ({e}); played on saw oscillators"})
+        return x / max(1.0, float(np.max(np.abs(x))))
+
+
 def source(spec: dict, root: Path | None = None) -> np.ndarray:
     t = spec.get("type", "osc")
+    if t == "synth":
+        return _synth(spec) * float(spec.get("amp", 0.5))
     dur = float(spec.get("dur", 3.0))
     n = int(dur * SR)
     rng = np.random.default_rng(int(spec.get("seed", 7)))
@@ -305,12 +370,54 @@ def read_wav(path: Path) -> tuple[np.ndarray, int]:
     return x.reshape(-1, ch).T, sr
 
 
+def keeps_level(recipe: dict) -> bool:
+    """A demo whose chain sets a gain is about level ("now twice the amplitude", "10 dB higher"): its level must
+    reach the viewer as written, so it is not normalised here, and the mix gives all such demos of a lesson one
+    shared gain (core/audio.mix) instead of matching each to the voice, which made every step sound the same."""
+    return any(isinstance(st, dict) and st.get("fx") == "gain" for st in recipe.get("chain") or [])
+
+
+def display_gain(demo_dir: Path, sid: str) -> float:
+    """How much the on-screen scope and spectrum scale a demo clip. Level demos (written level kept, see
+    keeps_level) share one factor so the loudest of the lesson nearly fills the panel and the others keep their
+    real proportion (twice the amplitude draws twice as tall); a level demo at -24 dBFS drawn raw was a flat line.
+    Every other demo is already normalised: 1.0."""
+    demo_dir = Path(demo_dir)
+
+    def absolute(j):
+        try:
+            return json.loads(j.read_text(encoding="utf-8")).get("level") == "absolute"
+        except (OSError, ValueError):
+            return False
+    if not absolute(demo_dir / f"{sid}.json"):
+        return 1.0
+    peaks = [float(np.max(np.abs(read_wav(j.with_suffix(".wav"))[0]))) for j in demo_dir.glob("*.json")
+             if absolute(j) and j.with_suffix(".wav").exists()]
+    top = max(peaks or [0.0])
+    return 0.95 / top if top > 0 else 1.0
+
+
 def render_to(recipe: dict, out: Path, root: Path | None = None) -> dict:
-    x = normalise_peak(render(recipe, root))
+    x = render(recipe, root)
+    absolute = keeps_level(recipe)
+    if absolute:                                     # keep the written level; only stop it clipping
+        peak = float(np.max(np.abs(x))) or 1.0
+        x = x * min(1.0, 10 ** (-1.0 / 20) / peak)
+    else:
+        x = normalise_peak(x)
     write_wav(out, x)
     meta = {"seconds": round(x.shape[-1] / SR, 3), "channels": int(np.atleast_2d(x).shape[0]), "sr": SR}
+    if absolute:
+        meta["level"] = "absolute"
+    if recipe.get("source", {}).get("type") == "synth" and LAST_SYNTH:
+        meta["synth"] = dict(LAST_SYNTH)
     if recipe.get("compare") == "dry_then_wet":
-        dry_s = float(recipe.get("source", {}).get("dur", 3.0))
+        src = recipe.get("source", {})
+        if src.get("type") == "synth":
+            from sound import plugins
+            dry_s = plugins.events(src)[1]
+        else:
+            dry_s = float(src.get("dur", 3.0))
         meta["wet_start_s"] = round(dry_s + 0.4, 3)
     out.with_suffix(".json").write_text(json.dumps({**meta, "recipe": recipe}, indent=1), encoding="utf-8")
     return meta

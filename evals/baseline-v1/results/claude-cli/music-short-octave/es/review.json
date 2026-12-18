@@ -1,0 +1,98 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Una nota que vibra el doble de rápido sigue llamándose la",
+      "verdict": "correct",
+      "fix": "Vibra el doble de rápido, y sigue siendo un la. Escucha los dos."
+    },
+    {
+      "segment": "s02",
+      "claim": "El la justo debajo del do central (A3) vibra 220 veces por segundo",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s02",
+      "claim": "Término 'do central' para middle C",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s03",
+      "claim": "Una octava arriba vibra 440 veces por segundo, exactamente el doble (220×2=440 Hz)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s04",
+      "claim": "Dos ondas del la agudo caben en una del la grave (440/220=2)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s05",
+      "claim": "Una cuerda o una voz reales añaden tonos más agudos llamados 'armónicos' (overtones)",
+      "verdict": "correct",
+      "fix": "Pero una cuerda o una voz real también añade tonos más agudos: los armónicos."
+    },
+    {
+      "segment": "s06",
+      "claim": "La serie de armónicos del la grave va de 220 a 1320 (220×6=1320; 220×3=660)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s07",
+      "claim": "La serie del la agudo empieza en 440 y sigue con 880 (440×2=880 Hz)",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s08",
+      "claim": "Todos los armónicos del la agudo, incluido 1320 (440×3=220×6), ya están en el la grave",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s10",
+      "claim": "Al añadir el la agudo, los picos cambian de altura pero no aparecen posiciones nuevas",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s11",
+      "claim": "El cerebro también influye, pero la coincidencia es una de las razones principales",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s12",
+      "claim": "440 por dos da 880 y los armónicos vuelven a coincidir",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "Los armónicos de la octava alta 'coinciden con los de la nota grave': suena mutuo, pero solo los del agudo forman parte de los del grave, no al revés (el inglés dice 'sit inside')",
+      "verdict": "uncertain",
+      "fix": "Una octava arriba vibra el doble de rápido, así que sus armónicos ya están dentro de los de la nota grave."
+    },
+    {
+      "segment": "packaging",
+      "claim": "La descripción dice que los armónicos 'coinciden con los de la nota grave': el mismo matiz que en s13",
+      "verdict": "uncertain",
+      "fix": "Mira y escucha cómo sus armónicos ya están entre los de la nota grave."
+    }
+  ],
+  "tone": [
+    "s01: 'sigue llamándose la' se puede confundir con el artículo 'la'; mejor 'sigue siendo un la'. 'Escucha las dos' no concuerda con 'el la' (masculino), así que debe ser 'Escucha los dos'.",
+    "s02/s03/s04/s09/s10: las etiquetas en pantalla escriben 'La' con mayúscula y la narración 'la' con minúscula. En español los nombres de notas van en minúscula: 'la (220 Hz)'.",
+    "s03: 'por dos' en pantalla suena a traducción literal; basta con '440 por segundo, ×2' o 'el doble'.",
+    "s05: 'una cuerda o una voz reales' es correcto pero suena forzado; 'una cuerda o una voz real' es más natural.",
+    "s07: 'La serie del la agudo' choca por la repetición de 'la'; mejor 'Los armónicos del la agudo empiezan en…'.",
+    "s13: 'vibra el doble' a secas queda incompleto frente a la idea clave; mejor 'vibra el doble de rápido'."
+  ],
+  "removable": [
+    "s11: 'también' es prescindible si se acorta a 'Tu cerebro influye, pero…'"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Octave",
+    "https://en.wikipedia.org/wiki/Harmonic_series_(music)",
+    "https://en.wikipedia.org/wiki/Scientific_pitch_notation",
+    "https://es.wikipedia.org/wiki/Armónico"
+  ],
+  "flags_first": 4
+}

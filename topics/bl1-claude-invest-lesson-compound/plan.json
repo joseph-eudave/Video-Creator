@@ -1,0 +1,48 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:28:43",
+  "lessons": [
+    {
+      "id": "01-compound-interest-monthly-savings",
+      "title": "How small monthly savings grow",
+      "objective": "Explain how compound interest, earning returns on earlier returns, makes steady monthly savings grow faster the longer they stay invested.",
+      "search_question": "How does compound interest work with monthly savings?",
+      "hook_idea": "The last ten years can beat the first thirty.",
+      "key_visual": "A forty-year bar chart: a thin layer of deposits under a much taller layer of growth, labelled 'assumed 7% a year, not guaranteed'.",
+      "visual_beats": [
+        "The forty-year bar chart rises, split into deposits and growth, with the assumed-rate label.",
+        "A coin drops into a jar each month: 100 per month.",
+        "A coin in the jar earns a small extra coin, its interest.",
+        "The extra coin stays in the jar and earns its own coin: interest on interest.",
+        "Bar at year 10: deposits 12,000, total about 17,300.",
+        "Bar at year 20: deposits 24,000, total about 52,100.",
+        "Bar at year 30: deposits 36,000, total about 122,000.",
+        "Bar at year 40: deposits 48,000, total about 262,500.",
+        "The last decade is highlighted: it adds about 140,500, more than the whole balance at year 30.",
+        "A calendar and a warning icon: real returns vary and can be negative, and fees, taxes and inflation reduce the result.",
+        "A snowball grows as it rolls, beside the takeaway: the longer your money stays, the more its earnings can earn."
+      ],
+      "facts_to_verify": [
+        "Compound interest is interest earned on the principal and on previously accumulated interest.",
+        "Deposits of 100 per month total 12,000 after 10 years, 24,000 after 20, 36,000 after 30 and 48,000 after 40.",
+        "With a 7% nominal annual rate compounded monthly and end-of-month deposits of 100, the balance is about 17,300 after 10 years, 52,100 after 20, 122,000 after 30 and 262,500 after 40.",
+        "Under those assumptions, the balance rises by about 140,500 in years 31 to 40, more than the 122,000 balance at year 30.",
+        "The 7% rate is an illustrative assumption, not a promised or typical return.",
+        "Investment returns vary and can be negative, so money can be lost.",
+        "Fees, taxes and inflation reduce the final result or its purchasing power."
+      ],
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

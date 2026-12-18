@@ -1,0 +1,35 @@
+planning 'Why prices rise over time (inflation)' (1-1 lessons, ~60s each)
+  search demand: 3 related questions
+  topic guide: economy
+  brain: planner -> lmstudio (qwen3.5-9b), 8364 chars
+  brain: planner answered in 37s
+3 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-econ-short-inflation\plan.json (by lmstudio)
+01-the-cost-of-bread en: writing (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 21998 chars
+  brain: writer answered in 59s
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 21028 chars
+  brain: writer answered in 61s
+  en: 3 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21028 chars
+  brain: writer answered in 59s
+  en: 3 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 21028 chars
+  brain: writer answered in 54s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3549 chars
+  brain: reviewer answered in 38s
+  en: reviewer flagged 8 items
+  brain: writer -> lmstudio (qwen3.5-9b), 22480 chars
+  brain: writer answered in 60s
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20992 chars
+  brain: writer answered in 59s
+  en: 3 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20985 chars
+  brain: writer answered in 59s
+  en: 3 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20985 chars
+  brain: writer answered in 55s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3506 chars
+  brain: reviewer answered in 33s
+  en: 4 claims still flagged after revision; marked for your spot-check

@@ -1,0 +1,53 @@
+{
+  "title": "Audio Compression Explained",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Uncontrolled dynamic range makes your voice sound uneven and boomy.",
+      "visual": {
+        "type": "statement",
+        "text": "Uncontrolled dynamic range makes your voice sound uneven…",
+        "repaired_from": "waveform"
+      },
+      "duration_s": 3,
+      "math": [],
+      "cite": "https://www.soundonsound.com/techniques/compression-basics"
+    }
+  ],
+  "ui": {
+    "title": "Audio Compression Basics",
+    "packaging": {
+      "title": "How Audio Compression Works",
+      "description": "Learn how audio compression reduces dynamic range to fix uneven voices. See the waveform flatten in real time.",
+      "hashtags": [
+        "#AudioEngineering",
+        "#Compression",
+        "#MixingTips"
+      ],
+      "thumbnail_text": "Fix Robot Voice",
+      "thumbnail_prompt": "A close up of a glowing waveform on a dark screen flattening into a uniform band."
+    },
+    "sources": [
+      "https://www.soundonsound.com/techniques/compression-basics"
+    ]
+  },
+  "sources": [
+    "https://www.soundonsound.com/techniques/compression-basics"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~3.7s (10 words); max 3s",
+      "tiktok: ~4s estimated, under the 60s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s01: visual was 'waveform', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 1
+  }
+}

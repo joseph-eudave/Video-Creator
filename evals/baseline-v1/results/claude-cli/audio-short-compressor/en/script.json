@@ -1,0 +1,324 @@
+{
+  "version": "1.0",
+  "project": "01-what-a-compressor-does-to-vocals",
+  "title": "What a compressor does to a vocal",
+  "language": "en",
+  "audience": "Home producers and beginner engineers",
+  "objectives": [
+    "The viewer can explain that a compressor turns down the loud parts of a vocal, so the level stays more even once you raise it."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Lower the peaks, then raise the whole vocal.",
+      "on_screen": [
+        "Uneven waveform with tall peaks marked for turning down"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "h=[0.25,0.9,0.3,0.2,1.0,0.35,0.15,0.8,0.3,0.25]\ng=VGroup()\nfor i in range(10):\n    x=(i-4.5)*STAGE_W*0.085\n    c=ACC if h[i]>0.5 else MUTED\n    b=Rectangle(width=STAGE_W*0.06,height=STAGE_H*0.6*h[i],stroke_width=0,fill_color=c,fill_opacity=1).move_to([x,0,0])\n    g.add(b)\n    if h[i]>0.5:\n        g.add(Arrow([x,STAGE_H*0.42,0],[x,STAGE_H*0.3*h[i],0],buff=0.05,color=INK))\nresult=g"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Raw singing varies in level. Some words tower, while others are much quieter.",
+      "on_screen": [
+        "Tall words and tiny words labeled"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "h=[0.25,0.9,0.3,0.2,1.0,0.35,0.15,0.8,0.3,0.25]\ng=VGroup()\nfor i in range(10):\n    c=ACC if h[i]>0.5 else MUTED\n    g.add(Rectangle(width=STAGE_W*0.06,height=STAGE_H*0.6*h[i],stroke_width=0,fill_color=c,fill_opacity=1).move_to([(i-4.5)*STAGE_W*0.085,0,0]))\ng.add(Text('loud',color=ACC).scale(0.6).move_to([-STAGE_W*0.05,STAGE_H*0.38,0]))\ng.add(Text('quiet',color=INK).scale(0.6).move_to([STAGE_W*0.13,-STAGE_H*0.15,0]))\nresult=g"
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s03",
+      "kind": "teach",
+      "narration": "Hear that unevenness, with a piano in place of a voice.",
+      "on_screen": [
+        "Before compression"
+      ],
+      "visual": {
+        "type": "waveform"
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "C4",
+            "E4",
+            "D4",
+            "G4",
+            "E4",
+            "C4"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "chain": [
+          {
+            "fx": "tremolo",
+            "rate": 0.7,
+            "depth": 0.85
+          }
+        ]
+      },
+      "duration_s": 7
+    },
+    {
+      "id": "s04",
+      "kind": "teach",
+      "narration": "A compressor acts like a quick hand on the fader.",
+      "on_screen": [
+        "Mic to compressor to speaker"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Mic",
+          "Compressor",
+          "Speaker"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 5
+    },
+    {
+      "id": "s05",
+      "kind": "teach",
+      "narration": "You set a threshold, the level where it starts working.",
+      "on_screen": [
+        "Threshold line across the waveform, peaks above it lit"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "h=[0.25,0.9,0.3,0.2,1.0,0.35,0.15,0.8,0.3,0.25]\ng=VGroup()\nfor i in range(10):\n    x=(i-4.5)*STAGE_W*0.085\n    g.add(Rectangle(width=STAGE_W*0.06,height=STAGE_H*0.6*min(h[i],0.5),stroke_width=0,fill_color=MUTED,fill_opacity=1).move_to([x,0,0]))\n    if h[i]>0.5:\n        e=STAGE_H*0.3*(h[i]-0.5)\n        for s in range(2):\n            g.add(Rectangle(width=STAGE_W*0.06,height=e,stroke_width=0,fill_color=ACC,fill_opacity=1).move_to([x,(2*s-1)*(STAGE_H*0.15+e/2),0]))\nfor s in range(2):\n    y=(2*s-1)*STAGE_H*0.15\n    g.add(DashedLine([-STAGE_W*0.45,y,0],[STAGE_W*0.45,y,0],color=INK))\ng.add(Text('threshold',color=INK).scale(0.6).move_to([STAGE_W*0.25,STAGE_H*0.36,0]))\nresult=g"
+      },
+      "sfx": "pop",
+      "duration_s": 4
+    },
+    {
+      "id": "s06",
+      "kind": "teach",
+      "narration": "When the signal crosses that line, the compressor turns it down.",
+      "on_screen": [
+        "Peaks shrink toward the threshold"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "h=[0.25,0.9,0.3,0.2,1.0,0.35,0.15,0.8,0.3,0.25]\ng=VGroup()\nfor i in range(10):\n    x=(i-4.5)*STAGE_W*0.085\n    if h[i]>0.5:\n        g.add(Rectangle(width=STAGE_W*0.06,height=STAGE_H*0.6*h[i],stroke_color=MUTED,stroke_width=2).move_to([x,0,0]))\n        v=0.5*(h[i]/0.5)**0.25\n        c=ACC\n    else:\n        v=h[i]\n        c=MUTED\n    g.add(Rectangle(width=STAGE_W*0.06,height=STAGE_H*0.6*v,stroke_width=0,fill_color=c,fill_opacity=1).move_to([x,0,0]))\nfor s in range(2):\n    y=(2*s-1)*STAGE_H*0.15\n    g.add(DashedLine([-STAGE_W*0.45,y,0],[STAGE_W*0.45,y,0],color=INK))\nresult=g"
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s08",
+      "kind": "teach",
+      "narration": "Anything that stays below the line passes through unchanged.",
+      "on_screen": [
+        "Quiet words untouched"
+      ],
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Above threshold",
+          "text": "Turned down"
+        },
+        "right": {
+          "title": "Below threshold",
+          "text": "Untouched"
+        }
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s09",
+      "kind": "teach",
+      "narration": "With ratio four to one, four decibels over the threshold comes out one decibel over.",
+      "on_screen": [
+        "Ratio four to one, amount over threshold"
+      ],
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Over, going in",
+          "Over, coming out"
+        ],
+        "values": [
+          4,
+          1
+        ],
+        "unit": " dB",
+        "colors": [
+          "#888888",
+          "amber"
+        ]
+      },
+      "math": [
+        {
+          "claim": "at a four to one ratio, four decibels over the threshold becomes one decibel over",
+          "expr": "4/4",
+          "value": 1,
+          "unit": "dB"
+        }
+      ],
+      "cite": "FabFilter Pro-C manual",
+      "duration_s": 6
+    },
+    {
+      "id": "s10",
+      "kind": "teach",
+      "narration": "Then add makeup gain, which raises the whole compressed vocal by the same amount.",
+      "on_screen": [
+        "Whole compressed waveform grows"
+      ],
+      "visual": {
+        "type": "manim",
+        "code": "h=[0.25,0.9,0.3,0.2,1.0,0.35,0.15,0.8,0.3,0.25]\ng=VGroup()\nfor i in range(10):\n    x=(i-4.5)*STAGE_W*0.085\n    v=h[i]\n    if h[i]>0.5:\n        v=0.5*(h[i]/0.5)**0.25\n    g.add(Rectangle(width=STAGE_W*0.06,height=STAGE_H*0.6*v*1.6,stroke_width=0,fill_color=ACC,fill_opacity=1).move_to([x,0,0]))\n    g.add(Rectangle(width=STAGE_W*0.06,height=STAGE_H*0.6*v,stroke_color=INK,stroke_width=2).move_to([x,0,0]))\ng.add(Text('makeup gain',color=INK).scale(0.7).move_to([0,STAGE_H*0.55,0]))\nresult=g"
+      },
+      "sfx": "rise",
+      "duration_s": 5
+    },
+    {
+      "id": "s11",
+      "kind": "teach",
+      "narration": "Quiet words come forward, though breaths and room noise rise too.",
+      "on_screen": [
+        "Quiet words, breaths and room noise rise together"
+      ],
+      "visual": {
+        "type": "icons",
+        "names": [
+          "mdi:microphone",
+          "mdi:weather-windy",
+          "mdi:home-sound-in"
+        ],
+        "labels": [
+          "Quiet words",
+          "Breaths",
+          "Room noise"
+        ]
+      },
+      "duration_s": 4
+    },
+    {
+      "id": "s12",
+      "kind": "teach",
+      "narration": "Listen again. Compressed, the gap between loud and quiet notes is smaller.",
+      "on_screen": [
+        "After compression"
+      ],
+      "visual": {
+        "type": "live",
+        "panels": [
+          "waveform",
+          "meter"
+        ],
+        "titles": [
+          "after",
+          "level"
+        ]
+      },
+      "demo": {
+        "source": {
+          "type": "synth",
+          "patch": "electric piano",
+          "notes": [
+            "C4",
+            "E4",
+            "D4",
+            "G4",
+            "E4",
+            "C4"
+          ],
+          "play": "sequence",
+          "durations": [
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ]
+        },
+        "chain": [
+          {
+            "fx": "tremolo",
+            "rate": 0.7,
+            "depth": 0.85
+          },
+          {
+            "fx": "compressor",
+            "threshold": -24,
+            "ratio": 4
+          },
+          {
+            "fx": "gain",
+            "db": 12
+          }
+        ]
+      },
+      "duration_s": 7,
+      "cite": "Wikipedia, Dynamic range compression"
+    },
+    {
+      "id": "s13",
+      "kind": "recap",
+      "narration": "Loud parts come down, so everything can come up.",
+      "on_screen": [
+        "The one line to remember"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Peaks down, then everything up"
+      },
+      "duration_s": 4
+    }
+  ],
+  "ui": {
+    "title": "Compression on Vocals"
+  },
+  "packaging": {
+    "title": "What does a compressor do to vocals?",
+    "description": "See how a compressor turns down the loud parts of a vocal, and why that lets you raise the level. You will learn what threshold, ratio and makeup gain do.",
+    "hashtags": [
+      "#vocalcompression",
+      "#homestudio",
+      "#mixingtips"
+    ],
+    "thumbnail_text": "Louder by turning down",
+    "thumbnail_prompt": "A studio microphone in front of a large glowing amber sound waveform with flattened peaks, dark home studio background"
+  },
+  "sources": [
+    "https://www.soundonsound.com/techniques/compression-made-easy",
+    "https://www.fabfilter.com/help/pro-c/using/overview",
+    "https://www.izotope.com/en/learn/audio-dynamics-101-compressors-limiters-expanders-and-gates.html",
+    "https://en.wikipedia.org/wiki/Dynamic_range_compression"
+  ],
+  "hooks": [
+    "To make a vocal louder, turn parts down.",
+    "Your quiet words are hiding behind loud ones.",
+    "A louder vocal starts with turning it down."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "tiktok: ~55s estimated, under the 60s minimum"
+    ],
+    "review_flags": 3,
+    "review_flags_first": 4
+  }
+}

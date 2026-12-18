@@ -1,0 +1,137 @@
+[
+  {
+    "segment": "s07",
+    "claim": "one hundred earns about zero point five eight in one month",
+    "expr": "100*0.07/12",
+    "value": 0.58,
+    "computed": 0.583333,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s15",
+    "claim": "growth after one year is about thirty-nine",
+    "expr": "100*((1+0.07/12)**12-1)/(0.07/12)-1200",
+    "value": 39.26,
+    "computed": 39.258529,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s17",
+    "claim": "ten years of deposits total twelve thousand",
+    "expr": "100*12*10",
+    "value": 12000,
+    "computed": 12000.0,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s18",
+    "claim": "balance after ten years is about seventeen thousand three hundred",
+    "expr": "100*(((1+0.07/12)**12)**10-1)/(0.07/12)",
+    "value": 17308,
+    "computed": 17308.480743,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s19",
+    "claim": "twenty years of deposits total twenty-four thousand",
+    "expr": "100*12*20",
+    "value": 24000,
+    "computed": 24000.0,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s20",
+    "claim": "balance after twenty years is about fifty-two thousand one hundred",
+    "expr": "100*(((1+0.07/12)**12)**20-1)/(0.07/12)",
+    "value": 52093,
+    "computed": 52092.665983,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s21",
+    "claim": "growth after twenty years is about twenty-eight thousand one hundred",
+    "expr": "100*(((1+0.07/12)**12)**20-1)/(0.07/12)-24000",
+    "value": 28093,
+    "computed": 28092.665983,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s22",
+    "claim": "thirty years of deposits total thirty-six thousand",
+    "expr": "100*12*30",
+    "value": 36000,
+    "computed": 36000.0,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s23",
+    "claim": "balance after thirty years is about one hundred twenty-two thousand",
+    "expr": "100*(((1+0.07/12)**12)**30-1)/(0.07/12)",
+    "value": 121997,
+    "computed": 121997.099578,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s24",
+    "claim": "forty years of deposits total forty-eight thousand",
+    "expr": "100*12*40",
+    "value": 48000,
+    "computed": 48000.0,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s25",
+    "claim": "balance after forty years is about two hundred sixty-two thousand five hundred",
+    "expr": "100*(((1+0.07/12)**12)**40-1)/(0.07/12)",
+    "value": 262481,
+    "computed": 262481.339833,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s26",
+    "claim": "deposits are less than a fifth of the final balance",
+    "expr": "48000/262500*100",
+    "value": 18.29,
+    "computed": 18.285714,
+    "unit": "%",
+    "ok": true
+  },
+  {
+    "segment": "s28",
+    "claim": "the last decade adds about one hundred forty thousand",
+    "expr": "262500-122000",
+    "value": 140500,
+    "computed": 140500.0,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s31",
+    "claim": "second decade adds about thirty-five thousand",
+    "expr": "52100-17300",
+    "value": 34800,
+    "computed": 34800.0,
+    "unit": "currency",
+    "ok": true
+  },
+  {
+    "segment": "s31",
+    "claim": "third decade adds about seventy thousand",
+    "expr": "122000-52100",
+    "value": 69900,
+    "computed": 69900.0,
+    "unit": "currency",
+    "ok": true
+  }
+]

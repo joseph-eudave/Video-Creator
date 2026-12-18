@@ -3,7 +3,8 @@
 The planner and writer read the topic's guide instead of a fixed "this channel is about music" rule, so a video
 about bitcoin is planned as money and technology, not as a waveform. The owner edits guides in the GUI (Topic
 guides) or by hand; the brain can draft a new one from a few words ("Roman history"), which is only saved when
-the owner clicks Save. A guide is plain Markdown; the only line the pipeline reads on its own is "Audience: ...".
+the owner clicks Save. A guide is plain Markdown; the lines the pipeline reads on its own are "Audience: ..." and
+"3D style: toon|flat" (the look of 3D assembly beats, engines/assembly_spec.py).
 """
 
 from __future__ import annotations
@@ -64,6 +65,12 @@ def name_of(text: str, gid: str) -> str:
 def audience(text: str) -> str | None:
     m = re.search(r"^Audience:\s*(.+)$", text or "", re.M | re.I)
     return m.group(1).strip() if m else None
+
+
+def assembly_style(text: str) -> str | None:
+    """"3D style: toon" or "flat" from a guide (toon: cel bands and black outlines; flat: soft, thin grey lines)."""
+    m = re.search(r"^3D style:\s*(toon|flat)\b", text or "", re.M | re.I)
+    return m.group(1).lower() if m else None
 
 
 def list_guides(folder: Path | None = None) -> list[dict]:

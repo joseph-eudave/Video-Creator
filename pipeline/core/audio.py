@@ -8,6 +8,8 @@ mix:    each line laid at the start of its slot, EBU R128 to the target LUFS wit
 
 from __future__ import annotations
 
+import json
+
 import math
 import re
 import subprocess
@@ -44,6 +46,18 @@ def speech_end(ffmpeg: str, wav: Path) -> tuple[float, float]:
 DEMO_GAP = 0.3      # silence between the narration and an audio demo that follows it
 
 
+def absolute_demos(demo_dir: Path, ids: list[str]) -> list[str]:
+    """Demos rendered at their written level (sound/recipe.keeps_level): their <id>.json says level absolute."""
+    out = []
+    for i in ids:
+        try:
+            if json.loads((Path(demo_dir) / f"{i}.json").read_text(encoding="utf-8")).get("level") == "absolute":
+                out.append(i)
+        except (OSError, ValueError):
+            pass
+    return out
+
+
 def fit(ffmpeg: str, segments: list[dict], voice_dir: Path, demos: dict | None = None) -> dict:
     """demos: segment id -> {"seconds": clip length, "mode": "after" | "under"}.
     after: the demo plays alone once the line is spoken; under: it plays beneath the line."""
@@ -74,6 +88,19 @@ def fit(ffmpeg: str, segments: list[dict], voice_dir: Path, demos: dict | None =
 def _secs(p: Path) -> float:
     with wave.open(str(p)) as w:
         return w.getnframes() / w.getframerate()
+
+
+def true_peak_of(ffmpeg: str, media: Path) -> float:
+    """True peak (dBTP) of a file's audio as ebur128 measures it, the same number QA checks."""
+    err = _run([ffmpeg, "-hide_banner", "-nostats", "-i", str(media), "-af", "ebur128=peak=true", "-f", "null", "-"])
+    found = re.findall(r"Peak:\s+(-?[\d.]+|-inf) dBFS", err)
+    return float(found[-1]) if found and found[-1] != "-inf" else -70.0
+
+
+def limiter_chain(ceiling_db: float) -> str:
+    """Peak limiter run at 4x the sample rate, so it also catches most peaks between samples (true peak)."""
+    return (f"aresample=192000,alimiter=limit={10 ** (ceiling_db / 20):.4f}:attack=2:release=60:level=false,"
+            "aresample=48000")
 
 
 def loudness(ffmpeg: str, wav: Path) -> float:
@@ -116,10 +143,14 @@ def mix(ffmpeg: str, video: Path, voice_dir: Path, timing: dict, out: Path,
         inputs.extend(["-i", str(path)])
         return idx
 
+    keep = set(absolute_demos(demo_dir, [s["id"] for s in demos])) if demos else set()
+    shared = None
+    if keep:                                               # level demos: one gain for all, loudest matches the voice
+        shared = v_lufs - 1.0 - max(loudness(ffmpeg, demo_dir / f"{i}.wav") for i in keep)
     for s in demos:                                        # demos: level-matched to the voice
         wav = demo_dir / f"{s['id']}.wav"
         rel = -12.0 if s.get("demo_mode") == "under" else -1.0
-        g = v_lufs + rel - loudness(ffmpeg, wav)
+        g = shared + (rel + 1.0) if s["id"] in keep else v_lufs + rel - loudness(ffmpeg, wav)
         idx = add_input(wav)
         start_ms = int((s["start_s"] + s["demo_start_s"]) * 1000)
         filters.append(f"[{idx}:a]aresample=48000,aformat=channel_layouts=stereo,volume={g:.2f}dB,"
@@ -144,7 +175,7 @@ def mix(ffmpeg: str, video: Path, voice_dir: Path, timing: dict, out: Path,
                 "[mus][vkey]sidechaincompress=threshold=0.015:ratio=6:attack=20:release=400:knee=4[mduck]"]
         bus.append("[mduck]")
     amix = ";".join(pre) + f";{''.join(bus)}amix=inputs={len(bus)}:normalize=0,apad,atrim=0:{total}"
-    limiter = f"alimiter=limit={10 ** (true_peak / 20):.4f}:attack=2:release=60:level=false"
+    limiter = limiter_chain(true_peak)
 
     def measure(chain: str) -> float:
         # the whole programme (voice + demos) is measured; the video input is simply not used
@@ -164,16 +195,25 @@ def mix(ffmpeg: str, video: Path, voice_dir: Path, timing: dict, out: Path,
             break
         gain += lufs - got
     stems = _stems(ffmpeg, inputs, filters, pre, bus, total, gain, stems_dir) if stems_dir else {}
-    filters.append(f"{amix},volume={gain:.2f}dB,{limiter},aresample=48000[aout]")
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_name(out.stem + ".part.mp4")
-    cmd = [ffmpeg, "-y", "-v", "error", *inputs, "-filter_complex", ";".join(filters),
-           "-map", "0:v", "-map", "[aout]", *encode.video_args(cfg, ffmpeg, log, x264_preset="veryfast"),
-           "-c:a", "aac", "-b:a", "192k", "-ac", "2",
-           "-movflags", "+faststart", "-t", f"{total}", str(tmp)]
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        raise RuntimeError("ffmpeg mux failed:\n" + r.stderr[-1500:])
+    ceiling = true_peak
+    for attempt in range(3):
+        # AAC can push a sudden onset (a demo starting after a gap) past the limiter: the compressor lesson came
+        # out at +0.1 dBTP (2026-12-15). Measure the encoded file and lower the ceiling by the overshoot.
+        chain = filters + [f"{amix},volume={gain:.2f}dB,{limiter_chain(ceiling)}[aout]"]
+        cmd = [ffmpeg, "-y", "-v", "error", *inputs, "-filter_complex", ";".join(chain),
+               "-map", "0:v", "-map", "[aout]", *encode.video_args(cfg, ffmpeg, log, x264_preset="veryfast"),
+               "-c:a", "aac", "-b:a", "192k", "-ac", "2",
+               "-movflags", "+faststart", "-t", f"{total}", str(tmp)]
+        r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if r.returncode != 0:
+            raise RuntimeError("ffmpeg mux failed:\n" + r.stderr[-1500:])
+        over = true_peak_of(ffmpeg, tmp) - true_peak
+        if over <= 0 or attempt == 2:
+            break
+        ceiling -= over + 0.2
+        log(f"mix: encoded true peak {over:+.1f} dB over {true_peak} dBTP; limiting at {ceiling:.1f} and encoding again")
     tmp.replace(out)
     log(f"mix: gain {gain:+.1f} dB -> {got:.1f} LUFS, {total:.1f}s" + (f", stems: {', '.join(stems)}" if stems else ""))
     return {"lufs": got, "gain_db": round(gain, 2), "seconds": total, "stems": stems}

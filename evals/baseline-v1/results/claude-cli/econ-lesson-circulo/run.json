@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "econ-lesson-circulo",
+  "seconds": 813.3,
+  "error": null,
+  "quota": false,
+  "calls": 10,
+  "chars_in": 295245,
+  "chars_out": 113011,
+  "plan_lessons": 1
+}

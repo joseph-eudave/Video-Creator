@@ -1,0 +1,128 @@
+[
+  {
+    "segment": "s07",
+    "claim": "first year gain is fifty dollars",
+    "expr": "1000*0.05",
+    "value": 50,
+    "computed": 50.0,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s08",
+    "claim": "total after one year",
+    "expr": "1000*1.05",
+    "value": 1050,
+    "computed": 1050.0,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s13",
+    "claim": "second year gain",
+    "expr": "1050*0.05",
+    "value": 52.5,
+    "computed": 52.5,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s14",
+    "claim": "total after two years",
+    "expr": "1000*1.05**2",
+    "value": 1102.5,
+    "computed": 1102.5,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s15",
+    "claim": "second gain exceeds the first",
+    "expr": "52.5-50",
+    "value": 2.5,
+    "computed": 2.5,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s16",
+    "claim": "five percent of the first gain",
+    "expr": "50*0.05",
+    "value": 2.5,
+    "computed": 2.5,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s26",
+    "claim": "ten years reinvested",
+    "expr": "1000*1.05**10",
+    "value": 1629,
+    "computed": 1628.894627,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s27",
+    "claim": "total withdrawn over ten years",
+    "expr": "50*10",
+    "value": 500,
+    "computed": 500.0,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s28",
+    "claim": "starting money plus withdrawals",
+    "expr": "1000+50*10",
+    "value": 1500,
+    "computed": 1500.0,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s30",
+    "claim": "ten year gap",
+    "expr": "1000*1.05**10-1500",
+    "value": 128.9,
+    "computed": 128.894627,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s32",
+    "claim": "twenty years reinvested",
+    "expr": "1000*1.05**20",
+    "value": 2653,
+    "computed": 2653.297705,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s33",
+    "claim": "starting money plus twenty withdrawals",
+    "expr": "1000+50*20",
+    "value": 2000,
+    "computed": 2000.0,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s34",
+    "claim": "twenty year gap",
+    "expr": "1000*1.05**20-2000",
+    "value": 653.3,
+    "computed": 653.297705,
+    "unit": "dollars",
+    "ok": true
+  },
+  {
+    "segment": "s35",
+    "claim": "the gap grows about five times",
+    "expr": "(1000*1.05**20-2000)/(1000*1.05**10-1500)",
+    "value": 5.07,
+    "computed": 5.068463,
+    "unit": null,
+    "ok": true
+  }
+]

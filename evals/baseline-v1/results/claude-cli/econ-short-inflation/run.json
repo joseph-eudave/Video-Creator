@@ -1,0 +1,11 @@
+{
+  "model": "claude-cli",
+  "brief": "econ-short-inflation",
+  "seconds": 176.7,
+  "error": null,
+  "quota": false,
+  "calls": 6,
+  "chars_in": 97428,
+  "chars_out": 28774,
+  "plan_lessons": 1
+}

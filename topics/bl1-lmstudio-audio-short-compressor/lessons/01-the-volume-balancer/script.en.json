@@ -1,0 +1,92 @@
+{
+  "title": "The Volume Balancer",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Your vocal sounds like shouting in a library because loud peaks sit far from quiet moments.",
+      "visual": {
+        "type": "statement",
+        "text": "Dynamic imbalance causes issues."
+      },
+      "duration_s": 3,
+      "math": []
+    },
+    {
+      "id": "s02",
+      "narration": "This unevenness is called dynamic range, and it causes listener fatigue over time.",
+      "visual": {
+        "type": "statement",
+        "text": "Dynamic range creates fatigue."
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s03",
+      "narration": "A compressor fixes this by automatically lowering the volume whenever a sound gets too loud.",
+      "visual": {
+        "type": "icon",
+        "name": "fluent-emoji-flat:volume-up"
+      },
+      "duration_s": 3,
+      "math": [
+        {
+          "expr": "gain_reduction = max(0, signal - threshold)",
+          "claim": "compression logic"
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "narration": "The device monitors the signal and reduces gain only when peaks cross a specific threshold.",
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Mic",
+          "Compressor",
+          "Speaker"
+        ]
+      },
+      "duration_s": 3,
+      "math": [
+        {
+          "expr": "threshold = -24 dBFS",
+          "claim": "example setting"
+        }
+      ]
+    }
+  ],
+  "anchor": {
+    "type": "icon",
+    "from": "s01",
+    "to": "s04",
+    "name": "fluent-emoji-flat:headphones"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Dynamic_range",
+    "https://www.aes.org/events/2019",
+    "https://www.aes.org/events/138/presentations/07.pdf",
+    "https://en.wikipedia.org/wiki/Dynamic_range_compression"
+  ],
+  "language": "en",
+  "hooks": [
+    "Your voice sounds like shouting in a library.",
+    "Why does your vocal sound so inconsistent?",
+    "Shouting and whispering are too far apart."
+  ],
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~5.9s (16 words); max 3s",
+      "shorts: ~24s estimated, under the 40s minimum; add substance, not filler",
+      "reels: ~24s estimated, under the 45s minimum; add substance, not filler",
+      "tiktok: ~24s estimated, under the 60s minimum; add substance, not filler",
+      "s03: math expr for 'compression logic' does not compute (invalid syntax (<unknown>, line 1)); give a plain formula",
+      "s04: math expr for 'example setting' does not compute (invalid syntax (<unknown>, line 1)); give a plain formula"
+    ],
+    "warnings": [],
+    "review_flags": 2,
+    "review_flags_first": 1
+  }
+}

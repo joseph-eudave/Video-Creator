@@ -3,7 +3,11 @@
 Before this, GUI jobs lived in a Python dict: closing the window lost the list, and a job that was
 running when the GUI died stayed "running" forever. Now every job is a row in .zwork/jobs/jobs.db.
 At start-up `recover()` marks jobs that were running as "interrupted" (their child processes died with
-the GUI's job object) and leaves queued jobs queued, so the worker picks them up again.
+the GUI's job object), puts a job that carries on from there at the front of the queue when the GUI says how
+(`vc resume`: finished stages are kept by the build cache), and leaves queued jobs queued.
+
+Order: the worker takes the queued job with the lowest `pos` (its creation time unless moved), so waiting
+jobs can be moved up and down (`move`) and edited (`edit_queued`) until they start.
 
 Why not Huey or Celery: they need a separate consumer process, cannot cancel a task that is already
 running, and add an install on both PCs; the GUI runs one job at a time, which a table does well.
@@ -18,7 +22,7 @@ import time
 import uuid
 from pathlib import Path
 
-FIELDS = ("id", "title", "args", "status", "created", "started", "finished", "code", "pid", "log", "error")
+FIELDS = ("id", "title", "args", "status", "created", "started", "finished", "code", "pid", "log", "error", "pos")
 ACTIVE = ("running", "cancelling")
 FINAL = ("done", "failed", "cancelled", "interrupted")
 SURVIVE_CLOSE = ("publish",)        # vc commands that keep running if the GUI closes (half a schedule is worse)
@@ -37,6 +41,9 @@ class Store:
                 id TEXT PRIMARY KEY, title TEXT, args TEXT, status TEXT, created REAL, started REAL,
                 finished REAL, code INTEGER, pid INTEGER, log TEXT, error TEXT)""")
             self.db.execute("CREATE INDEX IF NOT EXISTS jobs_status ON jobs(status, created)")
+            cols = {r[1] for r in self.db.execute("PRAGMA table_info(jobs)")}
+            if "pos" not in cols:                        # a job table made before queue order existed
+                self.db.execute("ALTER TABLE jobs ADD COLUMN pos REAL")
 
     @staticmethod
     def _row(r: sqlite3.Row | None) -> dict | None:
@@ -48,8 +55,9 @@ class Store:
 
     def add(self, title: str, args: list[str], log_dir: Path) -> dict:
         jid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
-        job = {"id": jid, "title": title, "args": json.dumps(args), "status": "queued", "created": time.time(),
-               "log": str(Path(log_dir) / f"{jid}.log")}
+        now = time.time()
+        job = {"id": jid, "title": title, "args": json.dumps(args), "status": "queued", "created": now,
+               "log": str(Path(log_dir) / f"{jid}.log"), "pos": now}
         with self.lock, self.db:
             self.db.execute(f"INSERT INTO jobs ({','.join(job)}) VALUES ({','.join('?' * len(job))})", list(job.values()))
         return self.get(jid)
@@ -84,7 +92,8 @@ class Store:
         job cancelled in between, or claimed by another process using the same file, is never run twice."""
         while True:
             with self.lock, self.db:
-                r = self.db.execute("SELECT id FROM jobs WHERE status='queued' ORDER BY created LIMIT 1").fetchone()
+                r = self.db.execute("SELECT id FROM jobs WHERE status='queued' "
+                                    "ORDER BY COALESCE(pos, created), created LIMIT 1").fetchone()
                 if not r:
                     return None
                 cur = self.db.execute("UPDATE jobs SET status='running', started=? WHERE id=? AND status='queued'",
@@ -93,12 +102,57 @@ class Store:
                     continue                                     # someone else changed it first: take the next
             return self.get(r["id"])
 
-    def recover(self, alive=None) -> list[str]:
+    def queued(self) -> list[dict]:
+        """The waiting jobs in the order they will run."""
+        with self.lock:
+            rows = self.db.execute("SELECT * FROM jobs WHERE status='queued' "
+                                   "ORDER BY COALESCE(pos, created), created").fetchall()
+        return [self._row(r) for r in rows]
+
+    def move(self, jid: str, where: str) -> bool:
+        """Move a waiting job: up, down, top or bottom of the queue. False if it is not waiting (any more)."""
+        with self.lock, self.db:
+            rows = [dict(r) for r in self.db.execute("SELECT id, COALESCE(pos, created) AS p FROM jobs WHERE "
+                                                     "status='queued' ORDER BY p, created")]
+            ids = [r["id"] for r in rows]
+            if jid not in ids:
+                return False
+            i = ids.index(jid)
+            j = {"up": i - 1, "down": i + 1, "top": 0, "bottom": len(ids) - 1}.get(where)
+            if j is None:
+                raise ValueError("move: up, down, top or bottom")
+            j = max(0, min(len(ids) - 1, j))
+            ids.insert(j, ids.pop(i))
+            base = rows[0]["p"] if rows else time.time()
+            for n, x in enumerate(ids):                     # renumber: the order is exactly the list
+                self.db.execute("UPDATE jobs SET pos=? WHERE id=? AND status='queued'", (base + n * 0.001, x))
+            return True
+
+    def edit_queued(self, jid: str, title: str, args: list[str]) -> bool:
+        """New title and command for a job that has not started. False if it started (or ended) meanwhile."""
+        with self.lock, self.db:
+            cur = self.db.execute("UPDATE jobs SET title=?, args=? WHERE id=? AND status='queued'",
+                                  (title, json.dumps(args), jid))
+            return cur.rowcount == 1
+
+    def add_first(self, title: str, args: list[str], log_dir: Path) -> dict:
+        """A job that runs before every waiting one (a build carrying on after the GUI was closed)."""
+        job = self.add(title, args, log_dir)
+        with self.lock, self.db:
+            r = self.db.execute("SELECT MIN(COALESCE(pos, created)) AS p FROM jobs WHERE status='queued' AND id<>?",
+                                (job["id"],)).fetchone()
+            if r and r["p"] is not None:
+                self.db.execute("UPDATE jobs SET pos=? WHERE id=?", (r["p"] - 1, job["id"]))
+        return self.get(job["id"])
+
+    def recover(self, alive=None, carry_on=None) -> list[str]:
         """After a restart: jobs still marked running belonged to the old GUI. Returns their ids.
 
         Call it only while holding the GUI's single-instance lock, or it would mark the jobs of a GUI that
         is still running. Jobs started with survive_close (publishing) may still be going; `alive(pid)`
-        tells which, and those get a message that says so instead of "start it again"."""
+        tells which, and those get a message that says so instead of "start it again".
+        carry_on(job) -> (title, args) or None: the job that picks up where an interrupted one stopped; it is
+        queued first, and the interrupted job says which job carries on."""
         now = time.time()
         with self.lock, self.db:
             rows = list(self.db.execute(
@@ -118,6 +172,13 @@ class Store:
                     why = "the GUI stopped while this job was running; start it again"
                 self.db.execute("UPDATE jobs SET status='interrupted', finished=?, error=? WHERE id=?",
                                 (now, why, r["id"]))
+        for r in reversed(rows):                             # the first one interrupted ends up first in line
+            job = self.get(r["id"])
+            nxt = carry_on(job) if carry_on and job and (job["args"] or [""])[0] not in SURVIVE_CLOSE else None
+            if nxt:
+                new = self.add_first(nxt[0], nxt[1], Path(job["log"]).parent)
+                self.update(r["id"], error=f"the GUI stopped while this job was running; it carries on as job "
+                                           f"{new['id']} (first in the queue; finished steps are kept)")
         return [r["id"] for r in rows]
 
     def prune(self, keep: int = 500) -> int:

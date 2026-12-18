@@ -1,0 +1,104 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "To measure inflation, statisticians keep pricing the same basket of goods and services over time",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "US Bureau of Labor Statistics, CPI Questions and Answers"
+    },
+    {
+      "segment": "s02",
+      "claim": "Illustrative example: the basket's total price goes from 100 to 103 in a year",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "(103 - 100) / 100 × 100 = 3%, and this percentage rise in the basket's price is the yearly inflation rate",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s04",
+      "claim": "The basket holds what households typically buy, including food, transport, housing (rent) and energy",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "US Bureau of Labor Statistics, CPI Questions and Answers"
+    },
+    {
+      "segment": "s05",
+      "claim": "Statistics offices collect many prices, usually every month, in shops and online",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "UK Office for National Statistics, Inflation and price indices"
+    },
+    {
+      "segment": "s06",
+      "claim": "The basket's cost, tracked over time, becomes the consumer price index",
+      "verdict": "correct",
+      "fix": "This is a simplification. Strictly, the CPI expresses the basket's cost relative to a base period, so the index is set to 100 in that period.",
+      "cite": "IMF, Finance and Development, Back to Basics: Inflation"
+    },
+    {
+      "segment": "s07",
+      "claim": "Items are weighted by their share of household spending, so things that take more of household spending weigh more",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "US Bureau of Labor Statistics, CPI Questions and Answers"
+    },
+    {
+      "segment": "s08",
+      "claim": "A 10% rise in rent affects the index far more than a 10% rise in cinema tickets",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "US Bureau of Labor Statistics, CPI relative importance"
+    },
+    {
+      "segment": "s09",
+      "claim": "Some prices can fall while the total rises, because the index is an average",
+      "verdict": "correct",
+      "fix": "Say 'weighted average' to match s07: '...because it's a weighted average.'",
+      "cite": "IMF, Finance and Development, Back to Basics: Inflation"
+    },
+    {
+      "segment": "s10",
+      "claim": "A household's own inflation rate can differ from the official rate depending on what it spends on, such as fuel for frequent drivers",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "UK Office for National Statistics, Personal inflation calculator"
+    },
+    {
+      "segment": "s11",
+      "claim": "Statisticians regularly update which items are in the basket and their weights as spending habits change",
+      "verdict": "correct",
+      "fix": "You could add that the ONS reviews the basket every year. This also clears up the apparent conflict with 'keep pricing the same basket' in s01.",
+      "cite": "UK Office for National Statistics, Shopping prices basket review"
+    },
+    {
+      "segment": "s12",
+      "claim": "Inflation is the percentage change in the price of a typical basket",
+      "verdict": "correct",
+      "fix": "To match the objective exactly, say '...a typical basket of goods and services.'"
+    }
+  ],
+  "tone": [
+    "s01: 'keep pricing the same basket' seems to clash with s11, where the basket changes. Consider 'keep pricing the same basket from one period to the next.'",
+    "s02: 'Say' as an opener is slightly casual. 'Suppose' reads better.",
+    "s08: 'jump' is mildly informal. 'rise' is more neutral."
+  ],
+  "removable": [
+    "s05: 'many' adds little.",
+    "s07: 'Not everything counts equally.' repeats what the next sentence says. Cut it or merge the two.",
+    "s03: 'Compare the two totals, and' could be cut, since the equation on screen already shows the comparison."
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.bls.gov/cpi/questions-and-answers.htm",
+    "https://www.bls.gov/cpi/tables/relative-importance/",
+    "https://www.ons.gov.uk/economy/inflationandpriceindices",
+    "https://www.imf.org/en/Publications/fandd/issues/Series/Back-to-Basics/Inflation"
+  ],
+  "flags_first": 1
+}

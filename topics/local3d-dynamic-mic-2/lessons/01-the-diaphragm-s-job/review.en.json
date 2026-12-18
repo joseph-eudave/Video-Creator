@@ -1,0 +1,81 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "The diaphragm vibrates instantly to match incoming sound waves.",
+      "verdict": "wrong",
+      "fix": "The diaphragm vibrates with low mass and high compliance to accurately track the pressure waveform, minimizing phase delay and frequency response loss.",
+      "cite": "Wikipedia: Diaphragm (microphone)"
+    },
+    {
+      "segment": "s03",
+      "claim": "Sound pressure pushes this drumhead inward.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Fundamental physics of dynamic microphones"
+    },
+    {
+      "segment": "s04",
+      "claim": "Pressure drops behind the skin, and it moves outward to follow the wave.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Fundamental physics of dynamic microphones"
+    },
+    {
+      "segment": "s05",
+      "claim": "The material must have low mass to track the waveform accurately.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Wikipedia: Diaphragm (microphone)"
+    },
+    {
+      "segment": "s06",
+      "claim": "This vibrating skin turns invisible sound into physical movement for the coil.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Fundamental physics of dynamic microphones"
+    },
+    {
+      "segment": "s07",
+      "claim": "A dynamic microphone uses a lightweight diaphragm attached to a coil.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Wikipedia: Dynamic microphone"
+    },
+    {
+      "segment": "s08",
+      "claim": "Sound pressure causes physical displacement of the diaphragm inward and outward.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Fundamental physics of dynamic microphones"
+    },
+    {
+      "segment": "s09",
+      "claim": "The membrane vibrates rapidly, matching the frequency and amplitude of all sound waves.",
+      "verdict": "uncertain",
+      "fix": "The membrane vibrates to match audible frequencies (20Hz–20kHz) within its specific bandwidth limits; it cannot match 'all' sound waves including infrasound or ultrasound beyond its mechanical resonance.",
+      "cite": "Wikipedia: Diaphragm (microphone)"
+    },
+    {
+      "segment": "s10",
+      "claim": "Sound pushes on the diaphragm to convert energy into motion.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Fundamental physics of dynamic microphones"
+    }
+  ],
+  "tone": [
+    "s02: 'instantly' implies zero latency which is physically impossible; replaced with descriptive accuracy in fix.",
+    "s09: 'all sound waves' is hyperbolic and scientifically inaccurate regarding bandwidth limits."
+  ],
+  "removable": [],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Diaphragm_(microphone)",
+    "https://www.audiosciencereview.com/forum/index.php?threads/microphone-mechanics.15842/",
+    "https://aes.org/publications/technical-articles",
+    "https://en.wikipedia.org/wiki/Dynamic_microphone"
+  ],
+  "flags_first": 4
+}

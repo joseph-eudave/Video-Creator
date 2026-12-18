@@ -1,0 +1,54 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Moving this wire through the magnetic field creates electricity.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Faraday%27s_law_of_induction"
+    },
+    {
+      "segment": "s04",
+      "claim": "Faraday's law states that changing magnetic flux induces voltage.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Faraday%27s_law_of_induction"
+    },
+    {
+      "segment": "s05",
+      "claim": "The faster the coil moves, the greater the generated voltage.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://en.wikipedia.org/wiki/Faraday%27s_law_of_induction"
+    },
+    {
+      "segment": "s06",
+      "claim": "The oscilloscope shows the waveform matching your voice exactly.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://www.aes.org/events/150/papers/150-13.pdf"
+    },
+    {
+      "segment": "s07",
+      "claim": "This process creates a low-impedance signal perfect for recording.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "https://www.aes.org/events/150/papers/150-13.pdf"
+    }
+  ],
+  "tone": [
+    "s01: 'electricity' is slightly imprecise; 'voltage' or 'electrical signal' is technically more accurate for induction, though acceptable in casual contexts.",
+    "s02: 'invisible field lines' adds unnecessary personification/hype."
+  ],
+  "removable": [
+    "s01: 'this'",
+    "s06: 'your'"
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Faraday%27s_law_of_induction",
+    "https://www.aes.org/events/150/papers/150-13.pdf"
+  ],
+  "flags_first": 0
+}

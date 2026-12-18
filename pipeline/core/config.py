@@ -34,6 +34,30 @@ def load(path: Path | None = None) -> dict:
     loc = p.with_name("pipeline.local.json")
     if path is None and loc.exists():
         cfg = _merge(cfg, json.loads(loc.read_text(encoding="utf-8-sig")))
+    if os.environ.get("VC_LOCAL_ONLY") == "1":
+        cfg = local_only(cfg)
+    return cfg
+
+
+LOCAL_BRAINS = ("lmstudio", "ollama")
+
+
+def local_only(cfg: dict) -> dict:
+    """`vc --local ...` (VC_LOCAL_ONLY=1, passed on to every child process): only models on this PC. The brain
+    chain keeps its local backends (LM Studio, where Bionic runs, then Ollama) for every role, and pictures use the
+    thumbnails' local ComfyUI engine instead of a paid cloud node. Voice, music and effects are local already."""
+    import copy
+    cfg = copy.deepcopy(cfg)
+    b = cfg.setdefault("brain", {})
+    chain = [x for x in b.get("chain") or [] if x in LOCAL_BRAINS] or list(LOCAL_BRAINS)
+    b["chain"] = chain
+    for r in (b.get("roles") or {}).values():
+        if isinstance(r, dict) and r.get("chain"):
+            r["chain"] = [x for x in r["chain"] if x in LOCAL_BRAINS] or chain
+    img = cfg.get("engines", {}).get("images")
+    if isinstance(img, dict):
+        img["engine"] = None
+    cfg["local_only"] = True
     return cfg
 
 

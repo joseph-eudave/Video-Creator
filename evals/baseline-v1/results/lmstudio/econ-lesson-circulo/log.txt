@@ -1,0 +1,62 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'El círculo de inversión' (1-1 lessons, ~240s each)
+  topic guide: investing
+  brain: planner -> lmstudio (qwen3.5-9b), 8329 chars
+  brain: planner answered in 18s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-econ-lesson-circulo\plan.json (by lmstudio)
+01-el-circulo-de-inversion-explicado en: writing (~641 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22635 chars
+  brain: writer answered in 52s
+  en: 2 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20831 chars
+  brain: writer answered in 54s
+  en: 1 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20748 chars
+  brain: writer answered in 54s
+  en: 1 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20748 chars
+  brain: writer answered in 51s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3264 chars
+  brain: reviewer answered in 21s
+  en: reviewer flagged 12 items
+  brain: writer -> lmstudio (qwen3.5-9b), 21455 chars
+  brain: writer answered in 55s
+  en: 1 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20834 chars
+  brain: writer answered in 63s
+  en: 1 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21125 chars
+  brain: writer answered in 63s
+  en: 1 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 21125 chars
+  brain: writer answered in 55s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 3453 chars
+  brain: reviewer answered in 33s
+  en: 3 claims still flagged after revision; marked for your spot-check
+01-el-circulo-de-inversion-explicado es: writing natively (~641 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22177 chars
+  brain: writer answered in 70s
+  es: 1 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 21231 chars
+  brain: writer answered in 66s
+  es: 1 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21231 chars
+  brain: writer answered in 61s
+  es: 1 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 21231 chars
+  brain: writer answered in 62s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 6611 chars
+  brain: reviewer answered in 9s
+  es: reviewer flagged 4 items
+  brain: writer -> lmstudio (qwen3.5-9b), 21801 chars
+  brain: writer answered in 69s
+  es: 1 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 21248 chars
+  brain: writer answered in 324s
+  es: 1 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 21248 chars
+  brain: writer answered in 80s
+  es: 1 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 22115 chars
+  brain: writer answered in 326s

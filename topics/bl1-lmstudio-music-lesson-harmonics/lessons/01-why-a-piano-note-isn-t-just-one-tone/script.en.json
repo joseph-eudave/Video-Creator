@@ -1,0 +1,126 @@
+{
+  "title": "Why a Piano Note Isn't Just One Tone",
+  "segments": [
+    {
+      "id": "s02",
+      "narration": "A single piano note mixes many frequencies.",
+      "visual": {
+        "type": "statement",
+        "text": "A single piano note mixes many frequencies",
+        "repaired_from": "scope"
+      },
+      "duration_s": 3,
+      "cite": "https://en.wikipedia.org/wiki/Harmonic_series_(acoustics)"
+    },
+    {
+      "id": "s03",
+      "narration": "Your brain instantly identifies the pitch.",
+      "visual": {
+        "type": "statement",
+        "text": "Your brain instantly identifies the pitch",
+        "repaired_from": "scope"
+      },
+      "duration_s": 3,
+      "cite": "https://en.wikipedia.org/wiki/Harmonic_series_(acoustics)"
+    },
+    {
+      "id": "s04",
+      "narration": "These harmonics shape the sound.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "Fundamental",
+          "Harmonic"
+        ],
+        "values": [
+          8,
+          3.5
+        ]
+      },
+      "duration_s": 4,
+      "cite": "https://www.soundonsound.com/techniques/harmonicity-in-pianos"
+    },
+    {
+      "id": "s05",
+      "narration": "But the piano decays rapidly.",
+      "visual": {
+        "type": "compare",
+        "left": {
+          "title": "Piano",
+          "text": "Rapid decay"
+        },
+        "right": {
+          "title": "Guitar",
+          "text": "Sustained sustain"
+        }
+      },
+      "duration_s": 5,
+      "cite": "https://music.stackexchange.com/questions/tagged/harmonics"
+    },
+    {
+      "id": "s06",
+      "narration": "This creates the unique piano texture.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:musical-note"
+          },
+          {
+            "kind": "text",
+            "text": "Harmonics"
+          }
+        ],
+        "style": "2d",
+        "camera": "static"
+      },
+      "duration_s": 4,
+      "cite": "https://en.wikipedia.org/wiki/Harmonic_series_(acoustics)"
+    }
+  ],
+  "ui": {
+    "title": "The Hidden Orchestra in Music",
+    "packaging": {
+      "title": "Why Piano Notes Sound Complex",
+      "description": "Learn why a single musical note is actually a mixture of many frequencies, and how the piano differs from the guitar.",
+      "hashtags": [
+        "#MusicTheory",
+        "#SoundDesign",
+        "#Piano"
+      ],
+      "thumbnail_text": "The Hidden Orchestra",
+      "thumbnail_prompt": "A split screen showing a simple glowing sine wave on the left and a complex jagged waveform on the right, with musical notes floating between them."
+    },
+    "sources": [
+      "https://en.wikipedia.org/wiki/Harmonic_series_(acoustics)",
+      "https://www.soundonsound.com/techniques/harmonicity-in-pianos",
+      "https://music.stackexchange.com/questions/tagged/harmonics"
+    ]
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Harmonic_series_(acoustics)",
+    "https://www.soundonsound.com/techniques/harmonicity-in-pianos",
+    "https://music.stackexchange.com/questions/tagged/harmonics"
+  ],
+  "language": "en",
+  "hooks": [
+    "A single musical note is not just one pure tone.",
+    "It is a hidden orchestra playing at once inside your ear.",
+    "Every sound you hear is actually many frequencies."
+  ],
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~13s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s02: visual was 'scope', now 'statement' (auto-fixed)",
+      "s03: visual was 'scope', now 'statement' (auto-fixed)"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 3
+  }
+}

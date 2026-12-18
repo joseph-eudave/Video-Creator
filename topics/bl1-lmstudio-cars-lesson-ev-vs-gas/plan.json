@@ -1,0 +1,66 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T19:14:43",
+  "lessons": [
+    {
+      "title": "The Instant Spin: Why Electric Motors Start Hard",
+      "objective": "Explain that electric motors produce full torque instantly because magnetic fields align without needing to move the rotor first.",
+      "search_question": "Why does an EV accelerate from a stop so hard?",
+      "hook_idea": "Electric cars spin their wheels immediately, while gas cars have to wait for RPMs to build power.",
+      "key_visual": "A split screen: left side shows a battery magnet snapping instantly into alignment with the rotor; right side shows a piston engine sitting still with no movement.",
+      "visual_beats": [
+        "Split screen comparison of an electric motor and a gas engine at zero speed.",
+        "Close-up of the electric motor's stator magnets locking onto the rotor instantly.",
+        "Animation of the magnetic field lines pulling the rotor into motion immediately.",
+        "Visual contrast showing the gas engine's flywheel remaining still despite fuel injection."
+      ],
+      "facts_to_verify": [
+        "Electric motors produce peak torque at 0 RPM due to electromagnetic induction principles.",
+        "Internal combustion engines require a minimum RPM (typically 1500-2000) before producing significant torque."
+      ],
+      "id": "01-the-instant-spin-why-electric-motors-start-hard",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    },
+    {
+      "title": "The Piston Lag: Why Gas Engines Need Revs",
+      "objective": "Clarify that gas engines rely on mechanical inertia and air-fuel mixing, which require the engine to be already turning.",
+      "search_question": "Why can't a gasoline car start moving instantly?",
+      "hook_idea": "A gas engine is like trying to blow out a candle with a tiny straw; it needs momentum to draw in enough air.",
+      "key_visual": "3D model of the four-stroke cycle showing the intake valve failing to open effectively until the crankshaft has significant rotational speed.",
+      "visual_beats": [
+        "Animation of the piston at bottom dead center (BDC) with no airflow entering the cylinder.",
+        "Diagram showing air resistance preventing fuel mixture entry without flywheel momentum.",
+        "Comparison of a gas engine's torque curve starting near zero versus an electric motor's flat torque line.",
+        "Visual metaphor of a bicycle chain needing tension before it can pull the wheel forward."
+      ],
+      "facts_to_verify": [
+        "Internal combustion engines require positive crankcase ventilation and airflow to mix fuel effectively at low speeds.",
+        "Gas engine torque curves typically show zero torque until the engine reaches idle speed (approx. 800 RPM)."
+      ],
+      "id": "02-the-piston-lag-why-gas-engines-need-revs",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "none"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

@@ -5,9 +5,9 @@ The schemas are passed to the model where the backend supports it (claude -p --j
 the exact problem instead of failing later in the build. They list only what the pipeline reads: extra
 keys are allowed, so prompts can grow without breaking old replies.
 """
-
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -70,6 +70,27 @@ WRITE_NATIVE = {
     "properties": {"script": SCRIPT, "glossary_proposed": {"type": "object"}},
 }
 
+SEGMENT_ID = re.compile(r"s\d{2,3}")
+
+
+def mend(data):
+    """Fix, without asking the model again, what can be fixed mechanically. Now: segment ids. A local model may
+    name an extra segment "s01_demo" or repeat an id; ids are only labels within one language's script (voice
+    takes, timing and retakes are per language), so the segments are renumbered s01, s02... in their order.
+    Returns notes for the log (empty when nothing changed)."""
+    script = data.get("script") if isinstance(data, dict) and isinstance(data.get("script"), dict) else data
+    segs = script.get("segments") if isinstance(script, dict) else None
+    if not isinstance(segs, list) or not all(isinstance(x, dict) for x in segs):
+        return []
+    ids = [x.get("id") for x in segs]
+    if all(isinstance(i, str) and SEGMENT_ID.fullmatch(i) for i in ids) and len(set(ids)) == len(ids):
+        return []
+    width = 3 if len(segs) > 99 else 2
+    for n, x in enumerate(segs, 1):
+        x["id"] = f"s{n:0{width}d}"
+    return [f"segment ids {', '.join(repr(i) for i in ids)} renumbered s01..{segs[-1]['id']}"]
+
+
 REVISE = {"type": "object", "required": ["script"], "properties": {"script": SCRIPT}}
 
 REVIEW = {
@@ -92,6 +113,11 @@ INBOX_REPLY = {
 }
 
 GUI_CHAT = {"type": "object", "required": ["reply"], "properties": {"reply": STR}}
+# long video -> Shorts (core/shorts.py): clips as numbered sentence ranges of the transcript
+SHORTS = {"type": "object", "required": ["clips"], "properties": {"clips": {"type": "array", "items": {
+    "type": "object", "required": ["first", "last", "title"],
+    "properties": {"first": {"type": "integer"}, "last": {"type": "integer"}, "title": STR, "hook": STR,
+                   "score": {"type": "integer"}, "why": STR}}}}}
 
 TOPIC_GUIDE = {"type": "object", "required": ["markdown"],
                "properties": {"id": STR, "markdown": {"type": "string", "minLength": 20}}}

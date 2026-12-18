@@ -1,0 +1,230 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-14T18:03:04",
+  "lessons": [
+    {
+      "title": "The Digital Gold Standard",
+      "objective": "Explain that Bitcoin is a digital asset functioning as money, distinct from physical coins or bank deposits.",
+      "search_question": "what actually is bitcoin",
+      "hook_idea": "Bitcoin is not a coin you can hold in your hand; it is a digital token stored only on a computer.",
+      "key_visual": "A glowing digital icon of the Bitcoin symbol appearing inside a standard piggy bank, replacing physical coins.",
+      "visual_beats": [
+        "Close-up of a glowing green Bitcoin symbol floating above a closed metal piggy bank.",
+        "The metal coin inside the piggy bank dissolves into pixels that float upward.",
+        "The pixels reform into the digital Bitcoin icon hovering over an open, empty jar.",
+        "Text overlay: 'Digital Asset. Not Cash. Not Stock.'",
+        "Split screen showing a physical gold bar on one side and the digital Bitcoin icon on the other."
+      ],
+      "facts_to_verify": [
+        "Bitcoin is defined as a decentralized digital currency (asset).",
+        "It exists only electronically; there are no physical coins.",
+        "It functions as money, similar to how gold historically did, but without central bank control."
+      ],
+      "id": "01-the-digital-gold-standard",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The Public Ledger",
+      "objective": "Describe Bitcoin's blockchain as a shared digital record of transactions that everyone can see and verify.",
+      "search_question": "what is bitcoin blockchain",
+      "hook_idea": "Every transaction you make is recorded on a public notebook that thousands of computers update simultaneously.",
+      "key_visual": "A transparent glass sheet appearing where the piggy bank was, with lines connecting multiple computer icons to it.",
+      "visual_beats": [
+        "A single computer icon writes 'Transaction A' onto a clear glass board.",
+        "More computer icons appear around the board, all writing the same entry simultaneously.",
+        "The glass board fills with rows of text entries, representing history.",
+        "Hand icon tries to erase an entry but is blocked by the other computers holding the board steady.",
+        "Zoom out to show the glass board connected globally via lines."
+      ],
+      "facts_to_verify": [
+        "Bitcoin uses a distributed ledger technology (blockchain).",
+        "The ledger is public and maintained by a network of nodes, not a single entity.",
+        "Entries on the ledger cannot be altered without consensus from the network."
+      ],
+      "id": "02-the-public-ledger",
+      "variation": {
+        "hook_style": "visual_first",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "uplifting"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Mining Secures the Network",
+      "objective": "Clarify that Bitcoin mining secures the network and verifies transactions using computational power rather than digging for minerals.",
+      "search_question": "what actually is bitcoin mining",
+      "hook_idea": "Bitcoin mining does not involve shovels or rocks; it involves solving complex math puzzles to protect your money.",
+      "key_visual": "A computer fan spinning rapidly, emitting a shield icon that protects the glass ledger from red 'hack' arrows.",
+      "visual_beats": [
+        "Red arrows labeled 'Hackers' attempt to break into the glass ledger board.",
+        "A computer server rack lights up with intense activity.",
+        "The server emits a golden shield that deflects all red arrows.",
+        "Text appears: 'Computational Work = Network Security.'",
+        "The shield solidifies, turning the ledger into an unbreakable vault."
+      ],
+      "facts_to_verify": [
+        "Mining is the process of validating transactions and adding them to the blockchain.",
+        "It requires significant computational power (hash rate) to solve cryptographic puzzles.",
+        "This process makes altering past records computationally infeasible."
+      ],
+      "id": "03-mining-secures-the-network",
+      "variation": {
+        "hook_style": "myth",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Why Mining Matters",
+      "objective": "Explain that mining prevents double-spending and ensures the network operates without a central authority.",
+      "search_question": "what is mining bitcoin actually doing",
+      "hook_idea": "Without miners, anyone could rewrite your financial history; they do the heavy lifting to keep it honest.",
+      "key_visual": "A 'double spend' attempt (spending the same coin twice) appearing and being rejected by a large server icon.",
+      "visual_beats": [
+        "An animation shows a user trying to send money from their wallet to two different places at once.",
+        "The network lights up, checking the ledger for each request.",
+        "One transaction is accepted; the other is rejected with an 'X' mark.",
+        "Text overlay: 'Preventing Double Spending.'",
+        "The server icon stands tall as a guardian of the system."
+      ],
+      "facts_to_verify": [
+        "Mining solves the double-spending problem inherent in digital currency.",
+        "It ensures that once funds are sent, they cannot be spent again by the sender.",
+        "This mechanism replaces the need for a central bank or trusted intermediary to verify balance."
+      ],
+      "id": "04-why-mining-matters",
+      "variation": {
+        "hook_style": "question",
+        "layout": "whiteboard",
+        "accent": "mint",
+        "pacing": "calm",
+        "music_mood": "none"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "How The System Works",
+      "objective": "Summarize that Bitcoin works through peer-to-peer transactions verified by miners and recorded on an immutable ledger.",
+      "search_question": "how does bitcoin actually work",
+      "hook_idea": "Bitcoin connects you directly to the world using a shared digital book instead of a bank's private vault.",
+      "key_visual": "Two distinct computer icons exchanging a glowing packet, which lands instantly on the global glass ledger.",
+      "visual_beats": [
+        "User A sends a request from their device.",
+        "The request travels as light pulses to User B and the Miners.",
+        "Miners verify the request against the current ledger state.",
+        "The transaction is stamped with a timestamp and added to the glass board.",
+        "User B receives the funds, shown by a new balance updating on their screen."
+      ],
+      "facts_to_verify": [
+        "Transactions are peer-to-peer without intermediaries like banks for settlement.",
+        "Miners compete to solve puzzles to add blocks of transactions to the chain.",
+        "Once added to the blockchain, records are immutable and transparent."
+      ],
+      "id": "05-how-the-system-works",
+      "variation": {
+        "hook_style": "challenge",
+        "layout": "center_stage",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "focused"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "The History of Bitcoin",
+      "objective": "State that Bitcoin was created in 2009 by an anonymous entity known as Satoshi Nakamoto.",
+      "search_question": "what bitcoin did",
+      "hook_idea": "Bitcoin launched in 2009 as a response to the global financial crisis, aiming for digital independence.",
+      "key_visual": "A calendar flipping rapidly from 2008 to 2009, stopping on January 3rd with the Bitcoin logo appearing.",
+      "visual_beats": [
+        "Calendar pages flip quickly through the late 2000s.",
+        "The year 2009 appears in bold text.",
+        "A silhouette of a person labeled 'Satoshi Nakamoto' places the first block on the ledger.",
+        "Text overlay: 'Launched January 3, 2009.'",
+        "The calendar continues to flip forward into the present day."
+      ],
+      "facts_to_verify": [
+        "Bitcoin's genesis block was mined in January 2009.",
+        "It was created by an individual or group using the pseudonym Satoshi Nakamoto.",
+        "It emerged during a period of financial instability to offer a decentralized alternative."
+      ],
+      "id": "06-the-history-of-bitcoin",
+      "variation": {
+        "hook_style": "myth",
+        "layout": "full_bleed",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "none"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    },
+    {
+      "title": "Understanding The Ledger",
+      "objective": "Define the blockchain as a chain of records where each block contains verified transactions from the past.",
+      "search_question": "what is the blockchain",
+      "hook_idea": "The blockchain is not one giant file; it is a series of locked boxes, each containing history and linked to the next.",
+      "key_visual": "A series of digital blocks appearing sequentially, with a chain linking them back to an anchor block.",
+      "visual_beats": [
+        "Block 1 appears labeled 'Genesis Block' and sits on the ground.",
+        "Block 2 floats above, containing transaction data, and locks into Block 1.",
+        "Block 3 appears and links to Block 2.",
+        "The chain grows longer as time passes.",
+        "A lock icon secures the link between every two blocks."
+      ],
+      "facts_to_verify": [
+        "A blockchain is a chain of data blocks containing transaction records.",
+        "Each block is cryptographically linked to the previous one, forming a chronological history.",
+        "The structure ensures that altering one block requires changing all subsequent blocks."
+      ],
+      "id": "07-understanding-the-ledger",
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "mint",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 60,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "vertical"
+      }
+    }
+  ]
+}

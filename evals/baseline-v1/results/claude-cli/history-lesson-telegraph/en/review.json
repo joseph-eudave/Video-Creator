@@ -1,0 +1,254 @@
+{
+  "claims": [
+    {
+      "segment": "s02",
+      "claim": "For ages, long-distance news usually moved only as fast as its carrier",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s05",
+      "claim": "A horse tires over distance and its pace drops",
+      "verdict": "correct",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "segment": "s06",
+      "claim": "Riders swapped to fresh horses at relay stations",
+      "verdict": "correct",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "segment": "s07",
+      "claim": "The Pony Express ran a relay system across the American West in 1860",
+      "verdict": "correct",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "segment": "s08",
+      "claim": "Route ran from Missouri to California, roughly 1,900 miles",
+      "verdict": "correct",
+      "fix": "Acceptable. NPS gives about 1,966 miles (St. Joseph, Missouri to Sacramento, California), so 'nearly two thousand miles' is slightly more exact.",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "segment": "s09",
+      "claim": "A Pony Express letter took about ten days",
+      "verdict": "correct",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "segment": "s12",
+      "claim": "The telegraph sends a signal, not an object",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s14",
+      "claim": "A basic telegraph needs a battery, a key, a wire and a receiver",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s15",
+      "claim": "The battery supplies the push (voltage) that drives current",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s16",
+      "claim": "The telegraph key is a finger-operated switch",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s17",
+      "claim": "Current needs a complete loop, and the earth often served as the return path",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s18",
+      "claim": "Pressing the key closes the gap so current can flow",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s19",
+      "claim": "The electrical change reaches the far town almost instantly",
+      "verdict": "correct",
+      "fix": "Correct for overland lines. Very long lines and especially undersea cables caused noticeable delay and smearing of the signal, but that does not change the point here.",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s20",
+      "claim": "No single electron travels the whole length of the wire",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, electric current"
+    },
+    {
+      "segment": "s21",
+      "claim": "An electric field sets electrons drifting all along the wire nearly at once",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, electric current"
+    },
+    {
+      "segment": "s22",
+      "claim": "At the receiver the wire is wound into a coil around iron",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s23",
+      "claim": "Current in the coil turns the iron into a magnet",
+      "verdict": "correct",
+      "fix": "Optional: say 'a temporary magnet' to set up s26.",
+      "cite": "Encyclopaedia Britannica, electromagnet"
+    },
+    {
+      "segment": "s24",
+      "claim": "The electromagnet pulls down a metal arm (armature), making a click",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s25",
+      "claim": "Releasing the key opens the circuit and current stops",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s26",
+      "claim": "Magnetism fades and a spring returns the arm",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s28",
+      "claim": "The receiver reproduces the sender's timing of presses and pauses",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s30",
+      "claim": "Samuel Morse and Alfred Vail developed a code of short and long signals",
+      "verdict": "correct",
+      "cite": "Library of Congress, Samuel F. B. Morse Papers"
+    },
+    {
+      "segment": "s31",
+      "claim": "A short press makes a dot and a longer press makes a dash",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Morse Code"
+    },
+    {
+      "segment": "s32",
+      "claim": "Early receivers marked dots and dashes on a moving paper strip",
+      "verdict": "correct",
+      "cite": "Library of Congress, Samuel F. B. Morse Papers"
+    },
+    {
+      "segment": "s33",
+      "claim": "In Morse code E is one dot and T is one dash",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Morse Code"
+    },
+    {
+      "segment": "s34",
+      "claim": "Common letters get shorter codes; E and T use 1 symbol and Q uses 4",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, Morse Code"
+    },
+    {
+      "segment": "s36",
+      "claim": "Skilled operators later read the clicks by ear",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s37",
+      "claim": "In 1844 Morse sent a famous message from Washington to Baltimore",
+      "verdict": "correct",
+      "fix": "Optional: name it, 'What hath God wrought', 24 May 1844.",
+      "cite": "Library of Congress, Samuel F. B. Morse Papers"
+    },
+    {
+      "segment": "s38",
+      "claim": "Current weakens along a very long wire",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s39",
+      "claim": "A relay is an electromagnet that works as a switch",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s40",
+      "claim": "A weak incoming signal only needs to move a light armature",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s41",
+      "claim": "The relay arm closes a new circuit powered by its own battery",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s42",
+      "claim": "A stronger current carries the same pattern onward",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s43",
+      "claim": "Relays placed along a line let messages cover great distances",
+      "verdict": "correct",
+      "cite": "Encyclopaedia Britannica, telegraph"
+    },
+    {
+      "segment": "s45",
+      "claim": "In October 1861 the eastern and western telegraph lines joined",
+      "verdict": "correct",
+      "fix": "Optional: they joined at Salt Lake City on 24 October 1861.",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "segment": "s46",
+      "claim": "News could then cross the country the same day it was sent",
+      "verdict": "correct",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    },
+    {
+      "segment": "s47",
+      "claim": "Within days the Pony Express announced it was closing",
+      "verdict": "correct",
+      "fix": "Optional: say 'Two days later' (26 October 1861). Mail already in transit was still delivered into November.",
+      "cite": "US National Park Service, Pony Express National Historic Trail"
+    }
+  ],
+  "tone": [
+    "s04: 'and the clock keeps running' is filler that repeats 'takes time'",
+    "s10: 'a very long time' is vague and sounds casual; try 'ten days could decide a business deal or a battle'",
+    "s19: 'races' borders on hype; it's fine, but 'travels' is plainer",
+    "s48: the visual uses mdi:transmission-tower, a modern power pylon, which doesn't fit an 1860s telegraph line; use a wooden pole icon",
+    "s44: the visual is a general 1860 US map, not the Pony Express route; reuse the s08 route map"
+  ],
+  "removable": [
+    "s04: 'and the clock keeps running'",
+    "s10: 'very'",
+    "s48: 'So picture the race again,' (the recap can open on s49)",
+    "s44: the whole segment repeats s08/s09 and could be merged into s45"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.nps.gov/poex/learn/historyculture/index.htm",
+    "https://www.loc.gov/collections/samuel-morse-papers/articles-and-essays/invention-of-the-telegraph/",
+    "https://www.britannica.com/technology/telegraph",
+    "https://www.britannica.com/topic/Morse-Code"
+  ],
+  "flags_first": 0
+}

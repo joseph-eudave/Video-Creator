@@ -1,0 +1,11 @@
+{
+  "model": "lmstudio",
+  "brief": "invest-short-bitcoin",
+  "seconds": 826.9,
+  "error": null,
+  "quota": false,
+  "calls": 20,
+  "chars_in": 352553,
+  "chars_out": 38001,
+  "plan_lessons": 7
+}

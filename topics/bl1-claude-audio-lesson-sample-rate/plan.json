@@ -1,0 +1,55 @@
+{
+  "planned_by": "claude-cli",
+  "planned_at": "2026-12-14T20:09:56",
+  "lessons": [
+    {
+      "id": "01-sample-rate-why-44-1-khz",
+      "title": "Sample Rate: Why 44.1 kHz, and What About 48?",
+      "objective": "The viewer can explain what sample rate measures and why human hearing and early digital recording gear led to 44.1 kHz as the CD standard.",
+      "search_question": "sample rate 44.1 vs 48",
+      "hook_idea": "CD audio measures sound 44,100 times every second, and that odd number comes from video tape.",
+      "key_visual": "A smooth waveform breaks into evenly spaced dots while a counter races to 44,100 in one second. A video tape icon appears beside the number.",
+      "visual_beats": [
+        "A smooth waveform from a microphone turns into evenly spaced sample dots, and a counter reaches 44,100 per second.",
+        "A one-second time ruler labels the dots per second as the sample rate, measured in hertz.",
+        "A spectrum shows the approximate range of human hearing, from 20 hertz to 20 kilohertz.",
+        "A wave gets more than two dots per cycle, then a simple division turns 44,100 into 22,050.",
+        "The single audio demo: a rising tone is sampled without a filter, and a false falling tone appears on the spectrum, labelled aliasing.",
+        "The same demo with a filter before the sampler removes the false tone, shown as a microphone, filter and converter chain.",
+        "A spectrum zooms in on the gap between 20 and 22.05 kilohertz, where the filter slopes from passing to blocking.",
+        "A video tape recorder icon stores digital audio as picture lines, three samples per line.",
+        "The arithmetic builds on screen: 3 times 245 times 60 equals 44,100, then 3 times 294 times 50 gives the same result.",
+        "A compact disc icon is stamped with 44.1 kilohertz.",
+        "A split screen shows CD at 44.1 and video production at 48, both covering the range of hearing.",
+        "A project settings diagram matches the rate to the destination: 48 for video, 44.1 for CD or music-only work."
+      ],
+      "facts_to_verify": [
+        "Sample rate is the number of samples taken per second, per channel, and is expressed in hertz.",
+        "Human hearing spans roughly 20 Hz to 20 kHz, and the upper limit usually falls with age.",
+        "Sampling theorem: a signal can be reconstructed exactly if the sample rate is more than twice its highest frequency.",
+        "Half of 44,100 Hz is 22,050 Hz.",
+        "Frequencies above half the sample rate that are not filtered out alias, appearing as false lower frequencies.",
+        "A tone rising above half the sample rate produces an alias that falls in pitch.",
+        "Anti-aliasing filters need a transition band, and 44.1 kHz leaves about 2 kHz between 20 kHz and 22.05 kHz. Modern converters typically use oversampling with digital filters, so the single analog filter diagram is a simplification.",
+        "Early digital audio was recorded on video tape recorders using PCM adaptors.",
+        "The video-based format stored 3 samples per line: 245 active lines per field at 60 fields per second, or 294 lines at 50 fields per second, both giving 44,100 samples per second per channel.",
+        "Colour NTSC runs at about 59.94 fields per second, giving about 44,056 Hz, so the 60-field figure refers to monochrome timing.",
+        "Sony and Philips adopted 44.1 kHz for the Compact Disc Red Book standard, published in 1980.",
+        "48 kHz is the common standard for video, film and broadcast audio, and AES5 recommends it for professional use.",
+        "Sample rate conversion with a good modern converter is usually very clean, so avoiding needless conversion is good practice and not a strict rule."
+      ],
+      "variation": {
+        "hook_style": "question",
+        "layout": "full_bleed",
+        "accent": "amber",
+        "pacing": "brisk",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal"
+      }
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+planning 'Why notes an octave apart sound like the same note' (1-1 lessons, ~60s each)
+  search demand: 3 related questions
+  topic guide: music
+  brain: planner -> lmstudio (qwen3.5-9b), 8673 chars
+  brain: planner answered in 17s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-music-short-octave\plan.json (by lmstudio)
+01-the-piano-map en: writing (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 22557 chars
+  brain: writer answered in 38s
+  en: 4 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20023 chars
+  brain: writer answered in 44s
+  en: 5 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20367 chars
+  brain: writer answered in 45s
+  en: 5 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20367 chars
+  brain: writer answered in 38s
+  en: anchor dropped (anchor keyboard needs notes)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2430 chars
+  brain: reviewer answered in 24s
+  en: reviewer flagged 4 items
+  brain: writer -> lmstudio (qwen3.5-9b), 20244 chars
+  brain: writer answered in 42s
+  en: 4 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20216 chars
+  brain: writer answered in 41s
+  en: 4 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20216 chars
+  brain: writer answered in 38s
+  en: 3 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20162 chars
+  brain: writer answered in 39s
+  brain: reviewer -> lmstudio (qwen3.5-9b), 2354 chars
+  brain: reviewer answered in 22s
+  en: 1 claims still flagged after revision; marked for your spot-check
+01-the-piano-map es: writing natively (~155 words)
+  brain: writer -> lmstudio (qwen3.5-9b), 21574 chars
+  brain: writer answered in 46s
+  es: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20297 chars
+  brain: writer answered in 44s
+  es: 3 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20297 chars
+  brain: writer answered in 40s
+  es: 4 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20313 chars
+  brain: writer answered in 43s
+  es: s02: visual 'waveform' could not be used; replaced by a statement (check it)
+  brain: reviewer -> lmstudio (qwen3.5-9b), 4642 chars
+  brain: reviewer answered in 22s
+  es: reviewer flagged 4 items
+  brain: writer -> lmstudio (qwen3.5-9b), 21026 chars
+  brain: writer answered in 44s
+  es: 3 problems, revision 1
+  brain: writer -> lmstudio (qwen3.5-9b), 20290 chars
+  brain: writer answered in 47s
+  es: 4 problems, revision 2
+  brain: writer -> lmstudio (qwen3.5-9b), 20418 chars
+  brain: writer answered in 47s
+  es: 4 problems, revision 3
+  brain: writer -> lmstudio (qwen3.5-9b), 20400 chars
+  brain: writer answered in 46s
+  es: anchor dropped (anchor keyboard needs notes)
