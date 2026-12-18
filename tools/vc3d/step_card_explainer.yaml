@@ -1,0 +1,36 @@
+# Machine-readable step card for the Video-Creator step engine (same content as STEP_CARD_EXPLAINER.md).
+id: explainer_3d_clip
+version: 1
+title: 3D explainer clip from a plan
+needs_step: model_3d_from_references   # the object must pass verify first
+inputs:
+  object: lower_snake_case name of a built object, e.g. woofer_6in5
+  brief: what the clip explains, in plain words
+  audio: optional WAV/MP3 of the scene's narration or music (plan sound "file")
+outputs:
+  - examples/<object>/plans/<plan>.json
+  - examples/<object>/out/explain/<plan>/sheet.png
+  - examples/<object>/out/explain/<plan>/<object>_<plan>.mp4
+mcp_server: "python -I -m vc3d.mcp_server"
+steps:
+  - id: parts
+    tool: list_parts
+  - id: write
+    tool: plan_prompt        # or plan_template; local models get plan-schema as structured output
+    kb: explainer-plans
+  - id: check
+    tool: check_plan
+    gate: ok == true
+    loop: fix each problem (where / fix) and check again (max 3 rounds, then report the problems)
+    also: read every warning; remove moves the real object does not make
+  - id: test
+    tool: render_explainer
+    args: {test: true}
+    gate: look at sheet.png; titles readable, labels on their parts, moving parts in view
+  - id: render
+    tool: render_explainer
+    args: {test: false}
+rules:
+  - move only parts that really move that way; keep the enlarged-and-slowed note
+  - labels name parts; facts and sizes go in the narration, from refsheet.md
+  - never render a plan whose check is not ok

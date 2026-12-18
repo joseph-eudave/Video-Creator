@@ -1,0 +1,11 @@
+# Renders and builds: made on the PC, not kept in git
+out/
+__pycache__/
+.pytest_cache/
+evals/runs/
+# Private modelling references (unknown licence): kept off the public repo, see README.md
+examples/dynamic_mic/refs/sm58_parts_laid_out.jpg
+examples/dynamic_mic/refs/sm58_cartridge_front.jpg
+examples/dynamic_mic/refs/sm58_cartridge_tail.jpg
+examples/dynamic_mic/refs/ws19_capsule_parts.png
+examples/dynamic_mic/refs/ws19_magnet_side.png

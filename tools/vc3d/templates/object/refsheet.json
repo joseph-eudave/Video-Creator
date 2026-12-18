@@ -1,0 +1,23 @@
+{
+ "schema": "vc3d.refsheet/1",
+ "object": "__OBJECT__",
+ "title": "Generic __OBJECT__ (replace with a plain-words title)",
+ "archetype": "Which real product(s) the sizes come from, and that the model is generic.",
+ "units": "mm",
+ "axis": "Z up; say which end sits on Z = 0",
+ "brand_policy": "Generic object: no logos, model names or printed text.",
+ "sources": [
+  {"id": "maker_spec", "kind": "spec_sheet", "title": "Maker's datasheet (PDF)",
+   "url": "https://example.com/replace-me.pdf", "publisher": "Maker", "read_on": "2026-01-01"}
+ ],
+ "images": [],
+ "facts": [
+  {"id": "overall_length", "label": "overall length", "value": 100, "unit": "mm", "kind": "stated",
+   "confidence": "high", "source": "maker_spec", "quote": "copy the words from the source here",
+   "check": {"type": "extent", "of": "*", "axis": "z", "tolerance": 0.02}}
+ ],
+ "estimates": [],
+ "parts": [
+  {"name": "body", "label": "Body", "driven_by": ["overall_length"]}
+ ]
+}

@@ -1,0 +1,8 @@
+{"id": "mic_inside", "object": "dynamic_mic", "brief": "Show what is inside a dynamic microphone.", "expect": {"shows_include": ["whole", "apart"]}}
+{"id": "mic_coil_sings", "object": "dynamic_mic", "brief": "Show how the voice coil moves inside the magnet's gap when someone sings into the mic.", "expect": {"sound_move_parts_any": ["voice_coil", "diaphragm"], "close_parts_any": ["voice_coil", "magnet", "pole_piece"]}}
+{"id": "mic_grille_foam", "object": "dynamic_mic", "brief": "Explain what the grille and the foam windscreen are, with labels.", "expect": {"labels_any": ["grille", "windscreen"]}}
+{"id": "mic_sweep", "object": "dynamic_mic", "brief": "Show the diaphragm reacting to a tone that rises from low to high.", "expect": {"sound": "sweep", "sound_move_parts_any": ["diaphragm"]}}
+{"id": "woofer_bass", "object": "woofer_6in5", "brief": "Explain why a woofer's cone moves when bass plays.", "expect": {"sound_move_parts_any": ["cone"], "sound": "bass_beat"}}
+{"id": "woofer_motor", "object": "woofer_6in5", "brief": "Name the motor parts of a woofer: the magnet, the top plate and the back plate.", "expect": {"labels_any": ["magnet", "top_plate", "back_plate"]}}
+{"id": "woofer_apart_together", "object": "woofer_6in5", "brief": "Show the woofer coming apart and going back together, for a wide YouTube video, no sound.", "expect": {"format": "wide", "shows_include": ["apart", "together"], "sound": "none"}}
+{"id": "woofer_suspension", "object": "woofer_6in5", "brief": "Show the spider and the surround, the two parts that hold the cone in place.", "expect": {"close_parts_any": ["spider", "surround"], "labels_any": ["spider", "surround"]}}
