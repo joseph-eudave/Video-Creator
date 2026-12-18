@@ -17,7 +17,17 @@ vc new "topic" --lessons 3             # plan + write + build
 vc compile topics\fourier --lang en   # long-form video with YouTube chapters from the horizontal copies
 vc eval --lang en                      # golden-set eval of the brain (uses Claude); compare before/after a prompt change
 python pipeline\gui\server.py          # local GUI on http://127.0.0.1:8765
+vc facts topics\fourier\lessons\01 --draft   # fact list to source (brain/FACTLIST_STEP_CARD.md)
+vc words topics\fourier\lessons\01   # word times and on_word cue times of a built lesson
+vc review prepare <master.mp4>         # contact sheet, phone sheet, action strips, automatic checks
+vc review score <review dir> scores.json   # record a round; pass = every criterion >= 8 (review/REVIEW_STEP_CARD.md)
+vc styles                              # animation styles (3d default, 2d, manim) and which this PC can render
+vc visuals-report topics\fourier       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
 ```
+
+Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules and animation style are served to any
+agent by the MCP server `pipeline/review/mcp_server.py`
+(`claude mcp add vc-review -- tools\.venv\Scripts\python.exe pipeline\review\mcp_server.py`).
 
 `vc` is `vc.bat`: it runs `pipeline\vc.py` with the render environment `tools\.venv` (Python 3.12, Manim 0.22.1,
 made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint and brain-free code paths run.
@@ -34,10 +44,11 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
   for the content-hash cache in `.stamps`) and `run()`. GPU stages take `.zwork/gpu.lock`.
 - Audio engines: voice uses `engines.voice.default` (Drama 3); if it fails and `engines.voice.fallback` is set
   (Qwen3-TTS), that engine re-voices the whole lesson, so a video never mixes two voices, and retakes stay on it.
-  Heavy models (Qwen3-TTS, ACE-Step, MOSS-SoundEffect) run in their own venvs through a script in
-  `pipeline/engines/`; the stage only builds the command. SFX: library first, then a generated sound (when
-  `engines.fx.generate` is enabled; cached in `library/sfx/generated` with a `.licence.json` sidecar), then the
-  procedural one-shots in `sound/sfx.py`.
+  Heavy models (Qwen3-TTS, ACE-Step, Stable Audio 3) run in their own venvs through a script in
+  `pipeline/engines/`; the stage only builds the command. SFX (`pipeline/sound/SFX_GUIDE.md`): a pool per tag of
+  library files and generated takes (`engines.fx.generate`: Stable Audio 3 Small-SFX; fresh seeds
+  per lesson, cached in `library/sfx/generated` with a `.licence.json` sidecar), else the procedural one-shots in
+  `sound/sfx.py`; every occurrence its own file (`sound/variety.py` adds small variations when the pool runs out).
 - Edit stage: `timeline.json` -> `edit/lesson.otio` (`core/otio_export.py`, plain OTIO JSON, opens in Kdenlive
   25.04+) and FilmCraft `.fcproj` (`engines/filmcraft.py`; command ids in `config/filmcraft-commands.json`).
 - Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in

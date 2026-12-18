@@ -654,130 +654,315 @@ def acemusic_command(a: dict, params: dict, seconds: float, out: Path) -> tuple[
 
 class Sfx(Stage):
     """Sound effects: a transition at each beat change (audio.sfx.transitions) plus cues the script asks for
-    (segment "sfx": "impact" | ["pop", "rise"] | {"tag": "rise", "at": "end"}). Library first (the per-PC library index,
-    by tag), then a generated one (fx.generate, MOSS-SoundEffect, when enabled; kept in library/sfx/generated
-    and reused), else own procedural one-shots (whoosh, rise, click, pop, impact); an unknown tag with none of
-    these is skipped and logged."""
+    (segment "sfx": "impact" | ["pop", "rise"] | {"tag": "rise", "at": "end"}).
+
+    Every occurrence gets its OWN file (audio.sfx.variety, on by default): for each tag the stage gathers a
+    small pool - library files (library/sfx, by tag) and takes from the sound-effect generator
+    (engines.fx.generate: Stable Audio 3 Small-SFX; fresh seeds per lesson, kept in library/sfx/generated with a licence sidecar) - and when the video needs
+    more than the pool holds it adds small variations (pipeline/sound/variety.py). With no library file and
+    no generator, the own procedural one-shots (whoosh, rise, click, pop, impact) are the pool. An unknown tag
+    with none of these is skipped and logged. audio.sfx.sources picks the pool: "both" (default), "library"
+    (library first, generator only when it has none) or "generated" (generator first). Guide and step card:
+    pipeline/sound/SFX_GUIDE.md and pipeline/sound/SFX_STEP_CARD.md."""
     name = "sfx"
+    SCRIPTS = {"stable-audio-3-small-sfx": "sa3_sfx.py"}
 
     @staticmethod
-    def _generator(ctx) -> tuple[str, dict] | None:
-        g = (ctx.cfg.get("engines", {}).get("fx") or ctx.cfg.get("fx") or {}).get("generate") or {}
-        name = g.get("default")
-        e = g.get(name) if name else None
-        return (name, e) if isinstance(e, dict) and e.get("enabled") else None
+    def _gen_cfg(ctx) -> dict:
+        return (ctx.cfg.get("engines", {}).get("fx") or ctx.cfg.get("fx") or {}).get("generate") or {}
+
+    @classmethod
+    def _generators(cls, ctx) -> list[tuple[str, dict]]:
+        """The enabled generators in the order to try them: the default, then the fallback(s)."""
+        g = cls._gen_cfg(ctx)
+        fb = g.get("fallback")
+        names = [g.get("default")] + (fb if isinstance(fb, list) else [fb])
+        out = []
+        for n in dict.fromkeys(x for x in names if x):
+            e = g.get(n)
+            if isinstance(e, dict) and e.get("enabled") and (e.get("script") or n in cls.SCRIPTS):
+                out.append((n, e))
+        return out
+
+    @classmethod
+    def _generator(cls, ctx) -> tuple[str, dict] | None:
+        gens = cls._generators(ctx)
+        return gens[0] if gens else None
+
+    @staticmethod
+    def _sfx_cfg(ctx) -> dict:
+        sc = {"transitions": "whoosh", "rel_db": -14, "variety": True, "sources": "both"}
+        sc.update({k: v for k, v in (ctx.cfg.get("audio", {}).get("sfx") or {}).items() if not k.startswith("_")})
+        return sc
 
     def plan(self, ctx, L, lang):
         b = L.build_dir(lang)
-        sc = ctx.cfg.get("audio", {}).get("sfx", {"transitions": "whoosh", "rel_db": -14})
         cues = [[s["id"], s["sfx"]] for s in L.script(lang)["segments"] if s.get("sfx")]
         from sound import sfxlib
         idx = sfxlib.INDEX
-        gen = self._generator(ctx)
-        return {"sfx": sc, "cues": cues, "library": idx.stat().st_mtime if idx.exists() else 0,
-                "generate": [gen[0], gen[1].get("prompts", {}), gen[1].get("seconds", {})] if gen else None}, \
-            [b / "timing.json"], [b / "sfx.json"]
+        gens = [[n, {k: v for k, v in e.items() if not k.startswith("_")}] for n, e in self._generators(ctx)]
+        return {"sfx": self._sfx_cfg(ctx), "cues": cues, "library": idx.stat().st_mtime if idx.exists() else 0,
+                "generate": gens or None}, [b / "timing.json", *_sfx_timing_inputs(L, lang, cues)], [b / "sfx.json"]
 
     @staticmethod
-    def generated_path(engine: str, tag: str, prompt: str, seconds: float) -> Path:
-        h = hashlib.sha256(f"{engine}|{prompt}|{seconds}".encode()).hexdigest()[:8]
+    def generated_path(engine: str, tag: str, prompt: str, seconds: float, seed: int | None = None) -> Path:
+        key = f"{engine}|{prompt}|{seconds}" + (f"|{seed}" if seed is not None else "")
+        h = hashlib.sha256(key.encode()).hexdigest()[:8]
         safe = re.sub(r"[^a-z0-9]+", "-", tag.lower()).strip("-") or "sfx"
         return config.ROOT / "library" / "sfx" / "generated" / f"{safe}-{h}.wav"
 
-    def _generate(self, ctx, tag, log) -> str | None:
-        """One sound for the tag from the enabled generator, cached in library/sfx/generated with a licence
-        sidecar; None when there is no generator, no prompt for the tag, or it fails (procedural takes over)."""
-        gen = self._generator(ctx)
-        if not gen:
-            return None
-        name, e = gen
-        prompt = (e.get("prompts") or {}).get(tag)
-        if not prompt:
-            return None
-        secs = (e.get("seconds") or {})
-        seconds = float(secs.get(tag, secs.get("default", 1.5)))
-        out = self.generated_path(name, tag, prompt, seconds)
-        side = out.with_name(out.name + ".licence.json")
-        if out.exists() and side.exists():
-            return str(out)
-        py = config.local(e.get("python")) if e.get("python") else None
-        if not (py and py.exists()):
-            log(f"sfx: {name} python not found at {py}; using the built-in sound")
-            return None
-        cmd = [str(py), str(config.ROOT / "pipeline" / "engines" / "moss_sfx.py"), "--prompt", prompt,
-               "--seconds", f"{seconds:g}", "--seed", str(int(e.get("seed", 7))), "--model", _model_ref(e.get("model", "")),
-               "--steps", str(int(e.get("steps", 100))), "--cfg-scale", str(e.get("cfg_scale", 4.0)), "--out", str(out)]
-        out.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            with gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log):
-                _stream(cmd, log)
-        except Exception as ex:                                         # noqa: BLE001
-            log(f"sfx: {name} failed for '{tag}' ({str(ex).splitlines()[0][:160]}); using the built-in sound")
-            return None
-        if not out.exists():
-            return None
-        side.write_text(json.dumps({
-            "licence": e.get("licence", "unknown"), "commercial_ok": True, "source_url": e.get("source_url", ""),
-            "engine": name, "prompt": prompt, "tags": [tag, "generated"]}, indent=1), encoding="utf-8")
-        log(f"sfx: generated '{tag}' with {name} ({seconds:g}s)")
-        return str(out)
+    @staticmethod
+    def _prompts(e: dict, tag: str) -> list[str]:
+        p = (e.get("prompts") or {}).get(tag)
+        return [str(x) for x in (p if isinstance(p, list) else [p]) if x]
 
-    def _resolve(self, tag, L, lang, idx, cache, log, ctx=None):
-        if tag in cache:
-            return cache[tag]
+    def _takes_for(self, name, e, tag, n, salt):
+        """[(prompt, seconds, seed, out)] for n takes of a tag: prompts rotate, seeds are fresh per lesson
+        (fresh_seeds false = the fixed seed of old, one take)."""
+        prompts = self._prompts(e, tag)
+        if not prompts or n <= 0:
+            return []
+        from sound import variety
+        secs = e.get("seconds") or {}
+        seconds = float(secs.get(tag, secs.get("default", 1.5)))
+        fresh = e.get("fresh_seeds", True) and salt is not None
+        n = max(1, min(int(n), int(e.get("takes", 4)))) if fresh else 1
+        out = []
+        for k in range(n):
+            prompt = prompts[k % len(prompts)]
+            seed = variety.take_seed(salt, tag, k) if fresh else int(e.get("seed", 7))
+            out.append((prompt, seconds, seed, self.generated_path(name, tag, prompt, seconds, seed if fresh else None)))
+        return out
+
+    def _sidecar(self, name, e, tag, prompt, seed) -> dict:
+        side = {"licence": e.get("licence", "unknown"), "commercial_ok": bool(e.get("commercial_ok", True)),
+                "source_url": e.get("source_url", ""), "engine": name, "model": e.get("model", ""),
+                "prompt": prompt, "seed": seed, "tags": [tag, "generated"]}
+        for k in ("conditions", "credit_line", "credit_note"):
+            if e.get(k):
+                side[k] = e[k]
+        if e.get("credit_line"):
+            side["attribution_required"] = bool(e.get("credit_in_description", False))
+        return side
+
+    def generate_takes(self, ctx, wants: dict, log, salt: str | None = None, workdir: Path | None = None) -> dict:
+        """{tag: [paths]} of generated takes for {tag: how many}. One batch per generator (the model loads once);
+        a tag the default generator could not make goes to the fallback; a tag no generator makes is left out
+        (the library or the built-in sound takes over). Takes are kept in library/sfx/generated with a licence
+        sidecar and reused when the same lesson is built again."""
+        got: dict[str, list[str]] = {}
+        for name, e in self._generators(ctx):
+            todo = {t: n for t, n in wants.items() if t not in got and self._prompts(e, t)}
+            if not todo:
+                continue
+            plan = {t: self._takes_for(name, e, t, n, salt) for t, n in todo.items()}
+            jobs = [{"prompt": p, "seconds": s, "seed": sd, "out": str(o), "tag": t}
+                    for t, takes in plan.items() for p, s, sd, o in takes
+                    if not (o.exists() and o.with_name(o.name + ".licence.json").exists())]
+            if jobs:
+                py = config.local(e.get("python")) if e.get("python") else None
+                if not (py and py.exists()):
+                    log(f"sfx: {name} python not found at {py}; trying the next sound source")
+                    continue
+                wd = workdir or (config.ROOT / ".zwork" / "sfx")
+                wd.mkdir(parents=True, exist_ok=True)
+                jf = wd / f"jobs-{name}.json"
+                jf.write_text(json.dumps(jobs, indent=1), encoding="utf-8")
+                script = e.get("script") or self.SCRIPTS[name]
+                cmd = [str(py), str(config.ROOT / "pipeline" / "engines" / script), "--jobs", str(jf)]
+                if e.get("model"):
+                    cmd += ["--model", _model_ref(e["model"])]
+                if e.get("steps"):
+                    cmd += ["--steps", str(int(e["steps"]))]
+                if e.get("cfg_scale") is not None:
+                    cmd += ["--cfg-scale", str(e["cfg_scale"])]
+                if e.get("negative"):
+                    cmd += ["--negative", str(e["negative"])]
+                (config.ROOT / "library" / "sfx" / "generated").mkdir(parents=True, exist_ok=True)
+                try:
+                    with gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log):
+                        _stream(cmd, log)
+                except Exception as ex:                                     # noqa: BLE001
+                    log(f"sfx: {name} failed ({str(ex).splitlines()[0][:160]}); keeping the takes it made")
+            made = 0
+            for t, takes in plan.items():
+                paths = []
+                for p, _s, sd, o in takes:
+                    if not o.exists():
+                        continue
+                    side = o.with_name(o.name + ".licence.json")
+                    if not side.exists():
+                        side.write_text(json.dumps(self._sidecar(name, e, t, p, sd), indent=1), encoding="utf-8")
+                        made += 1
+                    paths.append(str(o))
+                if paths:
+                    got[t] = paths
+            if made:
+                log(f"sfx: generated {made} take(s) with {name} for {', '.join(sorted(t for t in plan if t in got))}")
+        return got
+
+    def _generate(self, ctx, tag, log, salt=None) -> str | None:
+        """One generated take for a tag (the first), or None. Kept for callers that want a single sound."""
+        takes = self.generate_takes(ctx, {tag: 1}, log, salt=salt).get(tag)
+        if not takes and self._generators(ctx):
+            log(f"sfx: no generated sound for '{tag}'; using the built-in sound")
+        return takes[0] if takes else None
+
+    def _pools(self, ctx, L, lang, counts, idx, sc, log) -> dict:
+        """{tag: [(path, licence hint or None)]}: the different sounds each tag can use in this video."""
         sys.path.insert(0, str(config.ROOT / "pipeline"))
-        from sound import sfx as proc, sfxlib
-        hit = sfxlib.pick(tag, L.id, idx=idx)
-        gen = None if hit or ctx is None else self._generate(ctx, tag, log)
-        if hit:
-            path = str(config.ROOT / "library" / hit["path"])
-        elif gen:
-            path = gen
-        elif tag in proc.KINDS:
-            out = L.build_dir(lang) / "sfx" / f"{tag}.wav"
-            proc.render_to(tag, out)
-            path = str(out)
-        else:
-            log(f"sfx: no library sound tagged '{tag}' and no built-in one; skipped (add one to library/sfx)")
-            path = None
-        cache[tag] = path
-        return path
+        from sound import sfx as proc, sfxlib, variety
+        vary_on = bool(sc.get("variety", True))
+        want = {t: (n if vary_on else 1) for t, n in counts.items()}
+        gens = self._generators(ctx)
+        mode = str(sc.get("sources", "both")).lower()
+        lib: dict[str, list] = {}
+        for t, n in want.items():
+            hits = [h for h in sfxlib.find(t, idx=idx)
+                    if not (gens and h["path"].startswith("sfx/generated/"))][:6]
+            if hits:
+                hits.sort(key=lambda h: hashlib.sha256((L.id + t + h["path"]).encode()).hexdigest())
+                lib[t] = [(str(config.ROOT / "library" / h["path"]),
+                           {k: h.get(k) for k in ("licence", "commercial_ok", "source_url", "credit_line") if h.get(k)})
+                          for h in hits[:max(1, n)]]
+        gen_wants = {t: n for t, n in want.items() if mode != "library" or t not in lib}
+        gen = self.generate_takes(ctx, gen_wants, log, salt=L.id, workdir=L.build_dir(lang) / "sfx") if gens else {}
+        pools = {}
+        for t, n in want.items():
+            g = [(p, None) for p in gen.get(t, [])]
+            li = lib.get(t, [])
+            pool = (li + g) if mode == "library" else (g + li) if mode == "generated" else \
+                [x for pair in zip(g, li) for x in pair] + g[len(li):] + li[len(g):]
+            if not pool and t in proc.KINDS:
+                d = L.build_dir(lang) / "sfx"
+                seeds = range(max(1, min(n, 4))) if t in ("whoosh", "rise") and vary_on else [0]
+                for k in seeds:
+                    out = d / (f"{t}.wav" if k == 0 else f"{t}-{k}.wav")
+                    proc.render_to(t, out, seed=3 if k == 0 else variety.take_seed(L.id, t, k) % 10000)
+                    pool.append((str(out), None))
+            if pool:
+                pools[t] = pool[:max(1, n)] if mode != "both" else pool
+            else:
+                log(f"sfx: no library sound tagged '{t}' and no built-in one; skipped (add one to library/sfx)")
+        return pools
 
     def run(self, ctx, L, lang, log):
         params, ins, outs = self.plan(ctx, L, lang)
         sys.path.insert(0, str(config.ROOT / "pipeline"))
-        from sound import sfxlib
+        from sound import sfxlib, variety
+        sc = params["sfx"]
         idx = sfxlib.load()
-        kind = params["sfx"].get("transitions")
-        rel = float(params["sfx"].get("rel_db", -14))
+        kind = sc.get("transitions")
+        rel = float(sc.get("rel_db", -14))
         timing = {s["id"]: s for s in json.loads(ins[0].read_text(encoding="utf-8"))["segments"]}
         order = list(timing)
-        items, cache = [], {}
+        occ = []                                               # what plays when, before picking the files
         if kind and kind != "none":
-            path = self._resolve(kind, L, lang, idx, cache, log, ctx)
-            if path:
-                for sid in order[1:]:
-                    items.append({"path": path, "at_s": round(max(0.0, timing[sid]["start_s"] - 0.25), 3),
-                                  "rel_db": rel, "tag": kind, "why": "transition"})
+            for sid in order[1:]:
+                occ.append({"tag": kind, "at_s": round(max(0.0, timing[sid]["start_s"] - 0.25), 3),
+                            "rel_db": rel, "why": "transition"})
         for sid, cue in params["cues"]:
             if sid not in timing:
                 continue
             for c in (cue if isinstance(cue, list) else [cue]):
                 c = c if isinstance(c, dict) else {"tag": str(c)}
-                path = self._resolve(str(c.get("tag", "")).strip().lower(), L, lang, idx, cache, log, ctx)
-                if not path:
+                tag = str(c.get("tag", "")).strip().lower()
+                if not tag:
                     continue
                 t = timing[sid]
                 at = t["start_s"] + 0.05 if c.get("at", "start") == "start" else \
                     (t["start_s"] + t.get("fit_s", 0) * 0.5 if c.get("at") == "middle" else t["start_s"] + t.get("fit_s", 0) - 0.4)
-                items.append({"path": path, "at_s": round(max(0.0, at), 3), "rel_db": float(c.get("rel_db", rel + 3)),
-                              "tag": c.get("tag"), "why": f"cue {sid}"})
-        cue_t = [i["at_s"] for i in items if i["why"] != "transition"]
-        items = [i for i in items if i["why"] != "transition" or all(abs(i["at_s"] - t) > 0.5 for t in cue_t)]
-        items.sort(key=lambda x: x["at_s"])
+                if c.get("on_word"):                             # on the spoken word (core/wordline.py)
+                    w = _word_time(ctx, L, lang, sid, c, log)
+                    at = at if w is None else w - 0.03
+                occ.append({"tag": tag, "at_s": round(max(0.0, at), 3), "rel_db": float(c.get("rel_db", rel + 3)),
+                            "why": f"cue {sid}", "on_word": c.get("on_word")})
+        counts: dict[str, int] = {}
+        for o in occ:
+            counts[o["tag"]] = counts.get(o["tag"], 0) + 1
+        pools = self._pools(ctx, L, lang, counts, idx, sc, log)
+        occ = [o for o in occ if o["tag"] in pools]
+        cue_t = [o["at_s"] for o in occ if o["why"] != "transition"]
+        occ = [o for o in occ if o["why"] != "transition" or all(abs(o["at_s"] - t) > 0.5 for t in cue_t)]
+        occ.sort(key=lambda x: x["at_s"])
+        occ = _beat_snap(sc, L, lang, occ, timing, log)                 # onto the music's beats (sound/beatgrid.py)
+        vary_on = bool(sc.get("variety", True))
+        by_tag: dict[str, list] = {}
+        for o in occ:
+            by_tag.setdefault(o["tag"], []).append(o)
+        vdir = L.build_dir(lang) / "sfx"
+        try:
+            ff = ctx.ffmpeg()                                  # only needed to read non-WAV library files
+        except FileNotFoundError:
+            ff = None
+        for tag, group in by_tag.items():
+            pool = pools[tag]
+            hints = dict(pool)
+            if not vary_on:
+                for o in group:
+                    o["path"] = pool[0][0]
+                continue
+            for i, (o, (src, seed)) in enumerate(zip(group, variety.plan_occurrences([p for p, _ in pool], len(group), L.id, tag))):
+                if seed is None:
+                    o["path"] = src
+                    continue
+                safe = re.sub(r"[^a-z0-9]+", "-", tag).strip("-") or "sfx"
+                out = vdir / f"{safe}-v{i:02d}-{seed % 100000:05d}.wav"
+                try:
+                    variety.vary(Path(src), out, seed, ffmpeg=ff, licence=hints.get(src))
+                    o["path"] = str(out)
+                except Exception as ex:                                      # noqa: BLE001
+                    log(f"sfx: could not vary {Path(src).name} ({str(ex)[:120]}); using it as is")
+                    o["path"] = src
+        items = [{"path": o["path"], "at_s": o["at_s"], "rel_db": o["rel_db"], "tag": o["tag"], "why": o["why"]}
+                 for o in occ if o.get("path")]
         outs[0].write_text(json.dumps(items, indent=1), encoding="utf-8")
-        log(f"sfx: {len(items)} ({', '.join(sorted({i['tag'] for i in items})) or 'none'})")
-        return {"count": len(items)}
+        uniq = len({i["path"] for i in items})
+        log(f"sfx: {len(items)} ({', '.join(sorted({i['tag'] for i in items})) or 'none'}), {uniq} different files")
+        return {"count": len(items), "different": uniq}
+
+
+def _sfx_timing_inputs(L: Lesson, lang: str, cues: list) -> list[Path]:
+    """Extra cache inputs of the sfx stage: the music bed (beat grid) and, when a cue names a word, the takes."""
+    b = L.build_dir(lang)
+    ins = [b / "music.wav"] if (b / "music.wav").exists() else []
+    if any(isinstance(c, dict) and c.get("on_word") for _, cue in cues for c in (cue if isinstance(cue, list) else [cue])):
+        ins += [w for w in _paced_wavs(L, lang) if w.exists()]
+    return ins
+
+
+def _word_time(ctx, L: Lesson, lang: str, sid: str, cue: dict, log) -> float | None:
+    """Video time at which the cue's word starts, from words.json (made here when missing or out of date)."""
+    from . import wordline
+    b = L.build_dir(lang)
+    script = L.script(lang)
+    timing = json.loads((b / "timing.json").read_text(encoding="utf-8"))
+    wavs = {s["id"]: w for s, w in zip(script["segments"], _paced_wavs(L, lang))}
+    tl = wordline.ensure(b, script, timing, wavs, lang, use_asr=ctx.cfg.get("qa", {}).get("asr", True))
+    hit = wordline.find(tl, sid, str(cue["on_word"]), int(cue.get("nth", 1)))
+    if not hit:
+        log(f"sfx: {sid} on_word '{cue['on_word']}' is not in the line; using 'at' instead")
+        return None
+    if tl["engine"] == "estimate":
+        log(f"sfx: {sid} '{cue['on_word']}' placed by line length (install faster-whisper for word timing)")
+    return float(hit["start_s"])
+
+
+def _beat_snap(sc: dict, L: Lesson, lang: str, occ: list[dict], timing: dict, log) -> list[dict]:
+    """audio.sfx.beat_snap: effects within window_s of a music beat move onto it; on_word cues stay on the word."""
+    bs = sc.get("beat_snap") or {}
+    music = L.build_dir(lang) / "music.wav"
+    if not bs.get("enabled") or not music.exists():
+        return occ
+    from sound import beatgrid
+    g = beatgrid.grid(music)
+    if not g:
+        log("sfx: no beat grid (install Beat This! or librosa); effects stay where they are")
+        return occ
+    floors = {f"cue {sid}": t["start_s"] for sid, t in timing.items()}
+    occ, moved = beatgrid.snap(occ, g, float(bs.get("window_s", 0.12)), str(bs.get("transitions", "downbeat")), floors)
+    log(f"sfx: {moved} of {len(occ)} moved onto the music's beats ({g['engine']}, {len(g['beats'])} beats)")
+    return sorted(occ, key=lambda x: x["at_s"])
 
 
 def _bed_and_sfx(ctx, L: Lesson, lang: str) -> dict:
@@ -884,16 +1069,29 @@ class Visuals(Stage):
         return params, inputs, [L.build_dir(lang) / "render.mp4", L.build_dir(lang) / "assets.json"]
 
     def run(self, ctx, L, lang, log):
+        from visuals import visual_report as vr
         f, cls, orient = self._spec(L)
         b = L.build_dir(lang)
-        if f == self.GENERIC:
+        if f == self.GENERIC:                       # beat-DSL lessons: never render a script that is mostly text
+            errs = vr.before_render(ctx.cfg, L.script(lang), L.spec, ctx.topic)
+            if errs:
+                raise vr.VisualsBlocked("visuals stopped before rendering, the script's pictures break its animation "
+                                        "style: " + "; ".join(errs[:6]) + f". Rewrite the lesson (vc write "
+                                        f"{ctx.topic_dir.name} --force) or see vc visuals-report {ctx.topic_dir.name}")
             man = prepare_assets(ctx, L, lang, log)
             (b / "assets.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
         else:
             (b / "assets.json").write_text(json.dumps({"records": []}), encoding="utf-8")
         found = self.render(ctx, L, lang, log, orient, b / "media", f"{cls}_{lang}")
         shutil.copy2(found, b / "render.mp4")
-        return {"render": str(found)}
+        fb, blocked = vr.after_render(ctx.cfg, b, f"{cls}_{lang}")
+        for x in fb:
+            log(f"fallback: {x['id']} {x.get('type') or 'no visual'} became text ({x.get('why', '')[:160]})")
+        if blocked:
+            raise vr.VisualsBlocked(f"{len(fb)} beat(s) could not be drawn and became text: {vr.explain(fb)}. "
+                                    f"Fix them or raise engines.visuals.max_fallbacks; details in vc visuals-report "
+                                    f"{ctx.topic_dir.name}")
+        return {"render": str(found), "fallbacks": len(fb)}
 
     def render(self, ctx, L, lang, log, orientation: str, media: Path, name: str, only: str | None = None,
                quality: str = "h", assets: Path | None = None) -> Path:
@@ -918,7 +1116,8 @@ class Visuals(Stage):
                    VC_ASSETS=str(assets) if assets.exists() else "", VC_ONLY=only or "",
                    VC_OVERLAYS=str(b / f"overlays-{name}.json"),
                    VC_CAPTION_CHARS=str(_burned_cues(ctx)["max_chars"]), VC_CAPTION_LINES=str(_burned_cues(ctx)["max_lines"]),
-                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"])
+                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"],
+                   VC_FALLBACKS=str(b / "logs" / f"fallbacks-{name}.json"))
         words = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orientation) else None
         env["VC_WORDS"] = str(words) if words else ""
         look = brand.scene_look(brand.load())
@@ -1310,6 +1509,7 @@ class Qa(Stage):
         res = qa.run(ctx.ffmpeg(), ins[0], params["lufs"], params["tp"],
                      voice_wavs=_paced_wavs(L, lang) if params["asr"] else None, lines=lines, lang=lang,
                      visuals_log=b / "logs" / "visuals.log", asr_min=params["asr_min"])
+        _qa_extras(ctx, L, lang, res, log)                 # fact list, word cues, review sheets (never blocks)
         outs[0].write_text(json.dumps(res, indent=2, ensure_ascii=False), encoding="utf-8")
         for e in res["errors"]:
             log(f"QA: {e}")
@@ -1318,6 +1518,49 @@ class Qa(Stage):
         if not res["asr_checked"] and params["asr"]:
             log(f"QA: narration not checked against the script ({qa.asr_missing()})")
         return {"ok": res["ok"], "errors": len(res["errors"])}
+
+
+def _qa_extras(ctx, L: Lesson, lang: str, res: dict, log) -> None:
+    """Adds to the QA result: the fact list gate (brain/factlist.py), the word cue check (core/wordline.py) and
+    the review round's sheets and automatic checks (review/). Each part failing to run is a note, never a crash."""
+    rv = ctx.cfg.get("review", {})
+    b = L.build_dir(lang)
+    script = L.script(lang)
+    mode = rv.get("facts_gate", "warn")
+    if mode != "off":
+        try:
+            from brain import factlist
+            fg = factlist.gate(L.dir, lang)
+            res["facts"] = fg
+            if not fg["has_factlist"]:
+                res["warnings"].append("no factlist.json: numbers and names on screen are not tied to sources")
+            (res["errors"] if mode == "block" else res["warnings"]).extend(f"facts: {e}" for e in fg["errors"])
+        except Exception as ex:                                             # noqa: BLE001
+            res["warnings"].append(f"fact list check did not run ({str(ex)[:160]})")
+    from . import wordline
+    if wordline.cues(script) and (b / "timing.json").exists():
+        try:
+            timing = json.loads((b / "timing.json").read_text(encoding="utf-8"))
+            wavs = {s["id"]: w for s, w in zip(script["segments"], _paced_wavs(L, lang))}
+            tl = wordline.ensure(b, script, timing, wavs, lang, use_asr=ctx.cfg.get("qa", {}).get("asr", True))
+            errs, placed = wordline.check_built(script, tl)
+            res["cues"] = {"engine": tl["engine"], "placed": placed, "errors": errs}
+            res["errors"].extend(f"cue: {e}" for e in errs)
+        except Exception as ex:                                             # noqa: BLE001
+            res["warnings"].append(f"word cue check did not run ({str(ex)[:160]})")
+    if rv.get("prepare_after_qa", True):
+        try:
+            from review import loop
+            r = loop.prepare(ctx.ffmpeg(), b / "master.mp4", b / "review", b / "logs" / "visuals.log", rv)
+            res["review"] = r
+            auto = json.loads((Path(r["round_dir"]) / "auto.json").read_text(encoding="utf-8"))
+            res["warnings"].extend(f"review: {i['check']} at {i['at_s']} s: {i['what']}" for i in auto["issues"]
+                                   if i["check"] in ("flicker", "hook", "still"))
+            log(f"review: sheets and TASK.md in {r['round_dir']} ({r['issues']} automatic issue(s)); "
+                f"score with: vc review score {b / 'review'} scores.json")
+        except Exception as ex:                                             # noqa: BLE001
+            res["warnings"].append(f"review sheets not made ({str(ex)[:160]})")
+    res["ok"] = not res["errors"]
 
 
 class Licence(Stage):
@@ -1359,21 +1602,26 @@ class Licence(Stage):
             lib_idx = {r["path"]: r for r in sfxlib.load().get("files", [])}
         for p_ in sorted({x["path"] for x in (json.loads(sj.read_text(encoding="utf-8")) if sj.exists() else [])}):
             norm = p_.replace(chr(92), "/")
-            own = "/library/" not in norm
-            if own:
-                recs.append({"path": p_, "commercial_ok": True, "licence": "own-synthesis", "source_url": "pipeline/sound/sfx.py"})
-                continue
-            rel = norm.split("/library/", 1)[1]
             side = _read_json(Path(p_ + ".licence.json"))
-            if rel.startswith("sfx/generated/"):          # made by a model: only its own licence file counts
-                r = side or {"licence": "unknown", "commercial_ok": False, "source_url": "",
-                             "note": "generated sound without its .licence.json"}
+            if "/library/" not in norm:
+                if not side:                              # the built-in procedural sounds (or a variation of one)
+                    recs.append({"path": p_, "commercial_ok": True, "licence": "own-synthesis",
+                                 "source_url": "pipeline/sound/sfx.py"})
+                    continue
+                r = side                                  # a variation of a library or generated sound: its sidecar
             else:
-                r = lib_idx.get(rel) or side
+                rel = norm.split("/library/", 1)[1]
+                if rel.startswith("sfx/generated/"):      # made by a model: only its own licence file counts
+                    r = side or {"licence": "unknown", "commercial_ok": False, "source_url": "",
+                                 "note": "generated sound without its .licence.json"}
+                else:
+                    r = lib_idx.get(rel) or side
+            credit = r.get("credit_line") if r.get("attribution_required", True) is not False else None
             recs.append({"path": p_, "commercial_ok": r.get("commercial_ok", True),
                          "licence": r.get("licence") or "royalty-free-library",
                          "source_url": r.get("source_url") or "library/LICENCE.json",
-                         **({"credit_line": r["credit_line"]} if r.get("credit_line") else {})})
+                         **({"engine": r["engine"]} if r.get("engine") else {}),
+                         **({"credit_line": credit, "attribution_required": True} if credit else {})})
         for a in _read_json(b / "assets.json").get("records", []):      # icons, photos, models, overlay clips
             recs.append({k: v for k, v in a.items() if k in ("path", "licence", "source_url", "commercial_ok", "engine",
                                                              "note", "attribution_required", "credit_line")})

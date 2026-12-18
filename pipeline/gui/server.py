@@ -326,6 +326,14 @@ def check_new_topic(cfg: dict, b: dict) -> list[str]:
         args += ["--lang", *langs]
     if b.get("series") and re.fullmatch(r"[a-z0-9_-]{1,40}", str(b["series"])):
         args += ["--series", str(b["series"])]
+    if b.get("style"):                                    # animation style: only one this PC can render
+        from visuals import styles
+        st = {c["id"]: c for c in styles.choices(cfg)}
+        if b["style"] not in st:
+            raise ValueError(f"unknown animation style '{b['style']}'")
+        if not st[b["style"]]["ready"]:
+            raise ValueError(st[b["style"]]["why"])
+        args += ["--style", str(b["style"])]
     if b.get("search_question"):
         args += ["--search-question", str(b["search_question"])[:200]]
     if b.get("review_script"):
@@ -1247,6 +1255,9 @@ def open_folder(slug: str, lesson: str | None = None, lang: str | None = None, w
     if os.name == "nt":
         os.startfile(str(target))                                # noqa: S606 - a folder under topics/, checked above
     return {"ok": True, "opened": str(target)}
+def _styles(cfg: dict) -> list[dict]:
+    from visuals import styles
+    return styles.choices(cfg)
 
 
 def settings_state(cfg: dict) -> dict:
@@ -1259,6 +1270,7 @@ def settings_state(cfg: dict) -> dict:
         "profiles_selected": pp.get("selected", []),
         "presets": f.get("gui_duration_presets", []),
         "project_presets": project_presets(cfg),
+        "styles": _styles(cfg),
         "music": cfg.get("engines", {}).get("music", {}).get("default"),
         "renderer": cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo"),
         "music_rel_db": cfg.get("audio", {}).get("music_rel_db", -20),

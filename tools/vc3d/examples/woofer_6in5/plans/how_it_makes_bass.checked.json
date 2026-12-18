@@ -1,0 +1,59 @@
+{
+ "object": "woofer_6in5",
+ "format": "vertical",
+ "sound": "bass_beat",
+ "beats": [
+  {
+   "show": "whole",
+   "seconds": 2.0,
+   "title": "How a woofer makes bass"
+  },
+  {
+   "show": "apart",
+   "seconds": 4.0,
+   "title": "What's inside",
+   "labels": {
+    "magnet": "Magnet",
+    "voice_coil": "Voice coil",
+    "cone": "Cone"
+   }
+  },
+  {
+   "show": "close",
+   "seconds": 6.5,
+   "title": "The coil pushes the cone",
+   "parts": [
+    "cone",
+    "dust_cap",
+    "voice_coil",
+    "spider"
+   ],
+   "labels": {
+    "cone": "Cone",
+    "voice_coil": "Voice coil",
+    "spider": "Spider"
+   },
+   "glow": [
+    "voice_coil"
+   ],
+   "move": {
+    "parts": [
+     "cone",
+     "dust_cap",
+     "voice_coil"
+    ],
+    "how": "vibrate",
+    "with": "sound",
+    "axis": "up",
+    "amount": 2.475,
+    "speed": 4.0
+   },
+   "note": "Movement enlarged and slowed so you can see it"
+  },
+  {
+   "show": "together",
+   "seconds": 2.5,
+   "title": "Back in one piece"
+  }
+ ]
+}

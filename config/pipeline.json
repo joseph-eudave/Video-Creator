@@ -360,6 +360,13 @@
     },
     "visuals": {
       "default": "manim",
+      "default_style": "3d",
+      "_default_style_doc": "Animation style for new topics when the GUI or --style does not pick one: 3d, 2d, manim, or a style added under styles. See pipeline/visuals/STYLE_GUIDE.md.",
+      "max_fallbacks": 0,
+      "_max_fallbacks_doc": "How many beats may fail to draw and become text before the visuals stage stops the build. 0 = any fallback stops it, so a text-only video is never delivered silently.",
+      "styles": {
+        "_doc": "Add or change animation styles here. Keys: label, description, renderer, main (beat types that carry the style), support (other beats allowed), min_main (share of segments that must use a main beat), max_text (share that may be text only), guide (one or two sentences for the writer), example (one visual beat), enabled. A built-in style (3d, 2d, manim) is changed key by key."
+      },
       "manim": {
         "version": "0.22.1",
         "venv": "tools/.venv",
@@ -386,42 +393,72 @@
       ],
       "_doc": "library first (all royalty-free), then one-shot generation, then web with licence provenance",
       "generate": {
-        "default": "moss-soundeffect-v2",
-        "_doc": "used by the sfx stage when the library has no sound for a tag and the default engine is enabled; the result is kept in library/sfx/generated with a licence sidecar and reused",
-        "moss-soundeffect-v2": {
-          "_doc": "MOSS-SoundEffect v2.0 (checked 2026-12-10: weights Apache-2.0 on huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0, code Apache-2.0 in github.com/OpenMOSS/MOSS-TTS). 48 kHz, up to 30 s. Runs in its own venv: see pipeline/engines/moss_sfx.py, then set python and enabled true.",
-          "enabled": false,
-          "python": "{projects}/MOSS-TTS/moss_soundeffect_v2/.venv/Scripts/python.exe",
-          "model": "OpenMOSS-Team/MOSS-SoundEffect-v2.0",
-          "licence": "apache-2.0",
-          "source_url": "https://huggingface.co/OpenMOSS-Team/MOSS-SoundEffect-v2.0",
-          "steps": 100,
-          "cfg_scale": 4.0,
-          "seconds": {
-            "default": 1.5,
-            "rise": 2.5,
-            "impact": 2.0
-          },
-          "prompts": {
-            "whoosh": "a short soft airy whoosh passing by, clean, no music",
-            "rise": "a smooth rising synth swell building tension, clean, no music",
-            "click": "a single crisp soft user interface click",
-            "pop": "a single soft bubbly pop",
-            "impact": "a single deep cinematic impact hit with a short tail",
-            "chime": "a single bright gentle chime"
-          }
-        },
+        "default": "stable-audio-3-small-sfx",
+        "_doc": "used by the sfx stage (see pipeline/sound/SFX_GUIDE.md): the default engine makes a few takes per tag with fresh seeds for each lesson, in one batch; a tag it cannot make uses the library or the built-in sound; takes are kept in library/sfx/generated with a licence sidecar and reused when the same lesson is rebuilt. Stable Audio 3 Small-SFX since 2026-12-15 (owner's pick; MOSS-SoundEffect removed on 2026-12-16, comparison in video-creator-sfx-test/COMPARISON.md).",
         "stable-audio-3-small-sfx": {
+          "_doc": "DEFAULT. Stable Audio 3 Small-SFX (433M, 44.1 kHz stereo, up to 120 s, 8 steps, about 2-3 GB VRAM, well under a second per take). Code: github.com/Stability-AI/stable-audio-3; weights GATED on Hugging Face (the owner accepts the terms and logs in with his own token once). Licence: Stability AI Community License, opted in 2026-12-06 in pipeline/licence.py. Setup: pipeline/sound/SFX_GUIDE.md. Missing venv = the library or the built-in sounds are used.",
           "enabled": true,
           "use": "one-shot SFX (whooshes, clicks, risers, impacts)",
           "package": "stable-audio-3",
-          "params_b": 0.6,
+          "params_b": 0.433,
+          "script": "sa3_sfx.py",
+          "python": "{projects}/stable-audio-3/.venv/Scripts/python.exe",
+          "model": "small-sfx",
+          "steps": 8,
+          "cfg_scale": 1.0,
+          "negative": "music, speech, voice, distortion, clipping",
+          "takes": 4,
+          "fresh_seeds": true,
           "licence": "stable-audio-community",
+          "commercial_ok": true,
+          "source_url": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
           "conditions": [
             "revenue < US$1M incl. affiliates",
             "register with Stability for commercial use",
+            "show 'Powered by Stability AI' on a related public page (sinwav.es about page)",
+            "outputs may not be used to train other foundation models",
             "Gemma Terms of Use for the bundled T5Gemma encoder"
-          ]
+          ],
+          "credit_line": "Powered by Stability AI",
+          "credit_note": "Shown on the sinwav.es about page (see pipeline/sound/SINWAVES_CREDIT.md); set credit_in_description true to also add it to every video description.",
+          "credit_in_description": false,
+          "seconds": {
+            "default": 1.5,
+            "whoosh": 1.2,
+            "rise": 2.5,
+            "impact": 2.0,
+            "click": 0.5,
+            "pop": 0.6,
+            "chime": 1.8
+          },
+          "prompts": {
+            "whoosh": [
+              "a short soft airy whoosh passing quickly from left to right, clean, no music",
+              "a fast cloth swish whoosh, close and dry",
+              "a smooth wind gust whoosh with a gentle tail"
+            ],
+            "rise": [
+              "a smooth rising synth swell building tension, clean, no music",
+              "a rising airy noise sweep that ends abruptly",
+              "a reversed cymbal swell rising into a hit"
+            ],
+            "click": [
+              "a single crisp soft user interface click",
+              "a light wooden tick, very short and dry"
+            ],
+            "pop": [
+              "a single soft bubbly pop",
+              "a small cork pop, close and clean"
+            ],
+            "impact": [
+              "a single deep cinematic impact hit with a short tail",
+              "a soft low thud of a padded drum, short room tail"
+            ],
+            "chime": [
+              "a single bright gentle chime",
+              "a soft glass bell ding that rings out"
+            ]
+          }
         },
         "daw": {
           "use": "designed FX in FL Studio / SoundCraft, see tools.daw"
@@ -578,7 +615,15 @@
     "sfx": {
       "transitions": "whoosh",
       "rel_db": -14,
-      "_doc": "whoosh | rise | click | pop | impact | none; library/sfx/<kind>*.wav first"
+      "variety": true,
+      "sources": "both",
+      "beat_snap": {
+        "enabled": true,
+        "window_s": 0.12,
+        "transitions": "downbeat",
+        "_doc": "an effect within window_s of a music beat moves onto it (Beat This!, else librosa; none installed: nothing moves). transitions: downbeat | beat | off. Cues with on_word stay on their word. Guide: pipeline/sound/BEAT_GRID_GUIDE.md"
+      },
+      "_doc": "transitions: whoosh | rise | click | pop | impact | none. variety: every occurrence its own file (takes, then small variations). sources: both (library + generated mixed, default) | library (library first) | generated (generator first). A cue can name a word: {\"tag\": \"pop\", \"on_word\": \"helium\"} (core/wordline.py). Guide: pipeline/sound/SFX_GUIDE.md"
     },
     "voice_check": {
       "enabled": true,
@@ -766,6 +811,18 @@
     "asr_min": 0.8,
     "asr_engine": "faster-whisper",
     "_doc": "ASR runs only if faster-whisper is installed; its model size is audio.voice_check.model. CrisperWhisper is not an option: its weights licence is non-commercial"
+  },
+  "review": {
+    "prepare_after_qa": true,
+    "contact_frames": 24,
+    "strips": 3,
+    "max_still_s": 6.0,
+    "hook_s": 3.0,
+    "flicker_jump": 10,
+    "pass_score": 8,
+    "max_rounds": 3,
+    "facts_gate": "warn",
+    "_doc": "scored review loop (pipeline/review/REVIEW_GUIDE.md): after qa, the build makes contact/phone sheets, action strips, automatic checks and TASK.md in build/<lang>/review/round-NN; a reviewer scores it with vc review score. facts_gate: warn (qa notes) | block (vc check fails and qa errors) | off; fact list guide: pipeline/brain/FACTLIST_GUIDE.md"
   },
   "channel": {
     "name": "Sinwave",

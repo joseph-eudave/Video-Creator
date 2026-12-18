@@ -1,0 +1,7 @@
+# made when the kit runs: never commit them
+out/
+clips/
+code/
+weights/
+.venv*/
+__pycache__/

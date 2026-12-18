@@ -13,6 +13,7 @@
     python pipeline/vc.py build topics/fourier --dry-run           show what would run
     python pipeline/vc.py narrator --lang es --candidates 5        native narrator takes to pick from
     python pipeline/vc.py narrator --lang es --pick 3              make take 3 the channel narrator
+    python pipeline/vc.py sfx whoosh --takes 4                    try the sound-effect generator on one tag
 
 Exit codes: 0 ok · 1 a lesson failed · 2 usage.
 """
@@ -107,7 +108,8 @@ def cmd_plan(a) -> int:
         print("give a topic, or --from <url|pdf>")
         return 2
     tdir = writer.plan_topic(config.load(), a.topic or "", slug=a.slug, lessons=a.lessons, audience=a.audience,
-                             profiles=a.profile, note=a.note, guide=a.guide, source=source)
+                             profiles=a.profile, note=a.note, guide=a.guide, source=source,
+                             style=getattr(a, "style", None))
     print(f"\nnext: vc write {tdir.relative_to(config.ROOT)}")
     return 0
 
@@ -320,7 +322,7 @@ def cmd_new(a) -> int:
     if not (tdir / "plan.json").exists():
         writer.plan_topic(cfg, a.topic, slug=slug, lessons=a.lessons, note=a.note or None,
                           profiles=a.profile, languages=a.lang, target_s=a.target_s,
-                          preset=getattr(a, "preset", None),
+                          preset=getattr(a, "preset", None), style=getattr(a, "style", None),
                           series=pick["pillar"] if pick else getattr(a, "series", None),
                           search_question=pick["question"] if pick else getattr(a, "search_question", None),
                           guide=getattr(a, "guide", None), source=source,
@@ -432,6 +434,28 @@ def cmd_install(a) -> int:
         return 0
     r = installers.run(ids, dry_run=a.dry_run, log=lambda m: print(m, flush=True))
     return 1 if r["failed"] else 0
+def cmd_styles(a) -> int:
+    """Animation styles this PC can render, and the default (visuals/STYLE_GUIDE.md)."""
+    from visuals import styles
+    for c in styles.choices(config.load()):
+        state = "ready" if c["ready"] else f"not ready: {c['why']}"
+        print(f"{c['id']:<8}{' (default)' if c['default'] else '':<11}{c['label']}: {c['description']}\n          {state}"
+              + (f"; beats not installed here: {', '.join(c['missing'])}" if c["ready"] and c["missing"] else ""))
+    return 0
+
+
+def cmd_visuals_report(a) -> int:
+    """Per segment: the planned beat, whether it is text only, and whether the render fell back to text."""
+    from visuals import visual_report as vr
+    tdir = Path(a.topic)
+    if not tdir.exists():
+        tdir = config.ROOT / "topics" / a.topic
+    reps = vr.topic_report(config.load(), tdir.resolve(), a.lesson, a.lang)
+    if a.json:
+        print(json.dumps(reps, indent=2, ensure_ascii=False))
+    else:
+        print(vr.render_text(reps) or "no lessons found")
+    return 1 if any(r.get("gate") or any(x["fell_back"] for x in r.get("segments", [])) for r in reps) else 0
 
 
 def cmd_backlog(a) -> int:
@@ -453,6 +477,28 @@ def cmd_library(a) -> int:
         print(f"{r['path']}  [{', '.join(r['tags'][:6])}]  {r.get('seconds')}s  {r['licence']}")
     print(f"{len(hits)} match(es) for '{a.tag}'")
     return 0
+
+
+def cmd_sfx(a) -> int:
+    """Make a few takes of one tag with the enabled generator (Stable Audio 3, else the fallback) and print
+    where they are: for the quality check on a new PC and for trying new prompts. Same files the build uses."""
+    cfg = config.load()
+    if a.prompt:
+        g = cfg.setdefault("engines", {}).setdefault("fx", {}).setdefault("generate", {})
+        for name in [g.get("default"), g.get("fallback")]:
+            if isinstance(g.get(name), dict):
+                g[name] = {**g[name], "prompts": {**(g[name].get("prompts") or {}), a.tag: [a.prompt]}}
+    c = build.Ctx(cfg, Path("."), {}, [])
+    if not build.Sfx._generators(c):
+        print("no sound-effect generator is enabled (engines.fx.generate); see pipeline/sound/SFX_GUIDE.md")
+        return 1
+    got = build.Sfx().generate_takes(c, {a.tag: a.takes}, print, salt=a.salt)
+    paths = got.get(a.tag, [])
+    for p in paths:
+        side = json.loads(Path(p + ".licence.json").read_text(encoding="utf-8"))
+        print(f"{p}  seed {side.get('seed')}  {side.get('engine')}  \"{side.get('prompt')}\"")
+    print(json.dumps({"ok": bool(paths), "tag": a.tag, "takes": paths}))
+    return 0 if paths else 1
 
 
 def cmd_batch(a) -> int:
@@ -530,6 +576,72 @@ def cmd_thumbs(a) -> int:
     return thumbs.run(a.topic, a.force, a.engine)
 
 
+def cmd_review(a) -> int:
+    """Scored review loop (pipeline/review/REVIEW_GUIDE.md)."""
+    from review import loop, rubric
+    rv = config.load().get("review", {})
+    if a.action == "prepare":
+        cfg = config.load()
+        res = loop.prepare(config.ffmpeg(cfg), Path(a.path), Path(a.out) if a.out else None,
+                           Path(a.visuals_log) if a.visuals_log else None, rv)
+    else:
+        if not a.scores:
+            print("vc review score <review dir> <scores.json>")
+            return 2
+        rubric.PASS_SCORE = int(rv.get("pass_score", rubric.PASS_SCORE))
+        res = loop.score(Path(a.path), json.loads(Path(a.scores).read_text(encoding="utf-8-sig")), a.reviewer,
+                         int(rv.get("max_rounds", rubric.MAX_ROUNDS)))
+    print(json.dumps(res, indent=1, ensure_ascii=False))
+    return 0 if a.action == "prepare" or res.get("passed") else 1
+
+
+def cmd_facts(a) -> int:
+    """Fact list gate for one lesson (pipeline/brain/FACTLIST_GUIDE.md)."""
+    from brain import factlist
+    d = Path(a.lesson)
+    if a.draft:
+        script = json.loads((d / f"script.{a.lang}.json").read_text(encoding="utf-8-sig"))
+        out = d / "factlist.json"
+        if out.exists():
+            print(f"{out} already exists; not overwritten. Draft printed below.")
+            print(json.dumps(factlist.draft(script, a.lang), indent=1, ensure_ascii=False))
+            return 0
+        out.write_text(json.dumps(factlist.draft(script, a.lang), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {out}: fill source, quote and read_on for each fact, then run vc facts {d} --lang {a.lang}")
+        return 0
+    res = factlist.gate(d, a.lang)
+    for e in res["errors"]:
+        print(f"error: {e}")
+    print(f"{'OK' if res['ok'] else 'FAIL'}: {len(res['used'])} facts used" +
+          (f"; sources in {d / f'sources.{a.lang}.md'}" if res["has_factlist"] else "; no factlist.json (vc facts --draft)"))
+    return 0 if res["ok"] else 1
+
+
+def cmd_words(a) -> int:
+    """Word timeline of a built lesson and the time of every on_word cue (core/wordline.py)."""
+    from core import wordline
+    d = Path(a.lesson)
+    b = d / "build" / a.lang
+    script = json.loads((d / f"script.{a.lang}.json").read_text(encoding="utf-8-sig"))
+    errs = wordline.check_script(script)
+    timing_f = b / "timing.json"
+    if not timing_f.exists():
+        for e in errs:
+            print(f"error: {e}")
+        print("no timing.json yet: build the voice, pace and timing stages first")
+        return 1 if errs else 0
+    timing = json.loads(timing_f.read_text(encoding="utf-8"))
+    wavs = {s["id"]: b / "voice" / f"{s['id']}.wav" for s in script["segments"]}     # the paced takes
+    tl = wordline.ensure(b, script, timing, wavs, a.lang, use_asr=not a.no_asr)
+    e2, placed = wordline.check_built(script, tl)
+    for c in placed:
+        print(f"{c['segment']} {c['kind']:6s} '{c['word']}' at {c['at_s']:.2f} s ({'/'.join(c['sources'])})")
+    for e in errs + e2:
+        print(f"error: {e}")
+    print(f"words.json: {len(tl['words'])} words ({tl['engine']}) in {b / 'words.json'}")
+    return 0 if not (errs or e2) else 1
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="vc", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--local", action="store_true",
@@ -562,6 +674,7 @@ def main(argv=None) -> int:
     p.add_argument("--profile", nargs="+", help="platform profiles, default from config")
     p.add_argument("--note", help="your own angle or insight for this topic")
     p.add_argument("--guide", help="topic guide id from config/topic-guides (default: picked from the topic's words)")
+    p.add_argument("--style", help="animation style: 3d (default), 2d, manim, or one from engines.visuals.styles")
     w = sub.add_parser("write", help="write, check and fact-check every lesson script (brain)")
     w.add_argument("topic")
     w.add_argument("--lesson", nargs="+")
@@ -627,10 +740,22 @@ def main(argv=None) -> int:
     p.add_argument("--missing", action="store_true", help="everything the health check finds missing")
     p.add_argument("--list", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="print the commands, install nothing")
+    nw.add_argument("--style", help="animation style: 3d (default), 2d, manim, or one from engines.visuals.styles")
+    sub.add_parser("styles", help="list animation styles and which ones this PC can render")
+    vrp = sub.add_parser("visuals-report", help="why a video shows text: planned beats, text-only beats, render fallbacks")
+    vrp.add_argument("topic", help="topic folder or slug")
+    vrp.add_argument("--lesson", help="part of a lesson id")
+    vrp.add_argument("--lang", nargs="+")
+    vrp.add_argument("--json", action="store_true")
     lb = sub.add_parser("library", help="index or search library/ (sound effects, music, impulse responses)")
     lb.add_argument("action", choices=["index", "find"])
     lb.add_argument("tag", nargs="?")
     lb.add_argument("--kind", default="sfx")
+    sx = sub.add_parser("sfx", help="try the sound-effect generator: a few takes of one tag (pipeline/sound/SFX_GUIDE.md)")
+    sx.add_argument("tag", help="whoosh, rise, click, pop, impact, chime or any tag with a prompt")
+    sx.add_argument("--takes", type=int, default=4)
+    sx.add_argument("--prompt", help="try this prompt instead of the one in config/pipeline.json")
+    sx.add_argument("--salt", default="sfx-try", help="another word gives other seeds (each lesson uses its id)")
     ib = sub.add_parser("inbox", help="YouTube comments with drafted replies; posts only what you approved (M8)")
     ib.add_argument("action", choices=["fetch", "list", "send"])
     an = sub.add_parser("analytics", help="stats from Postiz/YouTube, weekly report, planner weights (M9)")
@@ -676,12 +801,29 @@ def main(argv=None) -> int:
     ev.add_argument("--lesson", nargs="+", help="golden lesson ids, e.g. g01-octave")
     c = sub.add_parser("check", help="run the script rules on every lesson")
     c.add_argument("topic")
+    rv = sub.add_parser("review", help="scored review loop: sheets + checks, then record scores (review/REVIEW_GUIDE.md)")
+    rv.add_argument("action", choices=["prepare", "score"])
+    rv.add_argument("path", help="prepare: the video (master.mp4); score: its review folder")
+    rv.add_argument("scores", nargs="?", help="score: the reviewer's JSON score card")
+    rv.add_argument("--out")
+    rv.add_argument("--visuals-log")
+    rv.add_argument("--reviewer", default="")
+    fc = sub.add_parser("facts", help="fact list gate for one lesson (brain/FACTLIST_GUIDE.md)")
+    fc.add_argument("lesson", help="the lesson folder (topics/<topic>/lessons/<id>)")
+    fc.add_argument("--lang", default="en")
+    fc.add_argument("--draft", action="store_true", help="write factlist.json with every number to source")
+    wd = sub.add_parser("words", help="word timeline and on_word cue times of a built lesson")
+    wd.add_argument("lesson")
+    wd.add_argument("--lang", default="en")
+    wd.add_argument("--no-asr", action="store_true", help="place words by line length only")
     a = ap.parse_args(argv)
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "publish": cmd_publish, "thumbs": cmd_thumbs,
-            "retake": cmd_retake, "health": cmd_health, "install": cmd_install}[a.cmd](a)
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
+            "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
+            "visuals-report": cmd_visuals_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

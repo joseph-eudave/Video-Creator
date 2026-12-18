@@ -1,0 +1,498 @@
+{
+ "schema": "vc3d.refsheet/1",
+ "object": "woofer_6in5",
+ "title": "6.5-inch woofer (generic)",
+ "archetype": "Typical 6.5-inch cone woofer with a stamped steel basket and a ferrite magnet. Frame sizes come from the Ciare NDI6.50W-8 datasheet; motor, coil and cone sizes from the MCM 55-5665 datasheet, a 6.5-inch woofer of the same class. The model is generic, not a copy of either.",
+ "units": "mm",
+ "axis": "Z up, front of the driver facing +Z, back of the magnet on Z = 0",
+ "brand_policy": "Generic object: no logos, labels or printed text. The reference photo shows a sticker on the basket; the model leaves it off.",
+ "sources": [
+  {
+   "id": "ciare_spec",
+   "kind": "spec_sheet",
+   "title": "Ciare NDI6.50W-8 datasheet (PDF)",
+   "url": "https://en.toutlehautparleur.com/media/catalog/product/datasheet/ciare/NDI6.50W-8.pdf",
+   "publisher": "Ciare via Tout le haut-parleur",
+   "read_on": "2026-12-15"
+  },
+  {
+   "id": "mcm_spec",
+   "kind": "spec_sheet",
+   "title": "MCM 55-5665 6.5 in. woofer datasheet (PDF)",
+   "url": "https://www.farnell.com/datasheets/2364870.pdf",
+   "publisher": "MCM via Farnell",
+   "read_on": "2026-12-15"
+  },
+  {
+   "id": "commons_rear",
+   "kind": "image_page",
+   "title": "File:12zollhinten.jpg (Wikimedia Commons)",
+   "url": "https://commons.wikimedia.org/wiki/File:12zollhinten.jpg",
+   "publisher": "Wikimedia Commons",
+   "read_on": "2026-12-15"
+  },
+  {
+   "id": "commons_diagram",
+   "kind": "image_page",
+   "title": "File:Speaker-cross-section.svg (Wikimedia Commons)",
+   "url": "https://commons.wikimedia.org/wiki/File:Speaker-cross-section.svg",
+   "publisher": "Wikimedia Commons",
+   "read_on": "2026-12-15"
+  }
+ ],
+ "images": [
+  {
+   "id": "rear_photo",
+   "file": "refs/rear34_photo_commons_12in.png",
+   "page_url": "https://commons.wikimedia.org/wiki/File:12zollhinten.jpg",
+   "licence": "Public domain",
+   "author": "Günther Nubert",
+   "view": "rear three-quarter, magnet up",
+   "shows": "stamped black basket with legs and windows, ferrite magnet, flange with gasket and mounting holes, terminals",
+   "use": "modelling_only",
+   "sha256": "8b678d2c5a6fcd8aeee9c848027766b3076a763701527177da766ef001aff680",
+   "captured": "cloud-browser screenshot of the Commons file, 906 x 797 px",
+   "note": "This is a 12-inch driver: used for the look of the parts only, never for sizes."
+  },
+  {
+   "id": "diagram",
+   "file": "refs/diagram_cross_section.png",
+   "page_url": "https://commons.wikimedia.org/wiki/File:Speaker-cross-section.svg",
+   "licence": "CC BY-SA 3.0 (also GFDL)",
+   "author": "Iain (en.wikipedia User:Iain)",
+   "view": "schematic cross-section",
+   "shows": "part order: surround, cone, dust cap, spider, voice coil and former, top plate, magnet, pole piece, basket",
+   "use": "modelling_only",
+   "sha256": "0d41fbab7588e8f88acfd180858c1723cf32a0b53c5ab1852e58c3113a98a04c",
+   "captured": "cloud-browser screenshot of the SVG, cropped to the drawing"
+  }
+ ],
+ "facts": [
+  {
+   "id": "outer_diameter",
+   "label": "outer diameter of the frame",
+   "value": 165,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "ciare_spec",
+   "quote": "paraphrase: outside diameter 165 mm",
+   "check": {
+    "type": "width",
+    "of": "basket",
+    "tolerance": 0.02
+   }
+  },
+  {
+   "id": "cutout_diameter",
+   "label": "baffle cut-out diameter",
+   "value": 145,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "ciare_spec",
+   "quote": "paraphrase: baffle cut-out diameter 145 mm",
+   "note": "Everything behind the flange must pass through this hole.",
+   "check": {
+    "type": "width_at",
+    "of": [
+     "basket",
+     "back_plate",
+     "magnet",
+     "top_plate"
+    ],
+    "z": [
+     0,
+     71.9
+    ],
+    "compare": "le",
+    "tolerance": 0.0
+   }
+  },
+  {
+   "id": "overall_depth",
+   "label": "overall depth, front of gasket to back of magnet",
+   "value": 74.5,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "medium",
+   "source": "ciare_spec",
+   "quote": "paraphrase: overall depth 74.5 mm",
+   "note": "Read as the mounting face (gasket) to the back plate; the surround roll is not counted.",
+   "check": {
+    "type": "extent",
+    "of": [
+     "basket",
+     "gasket",
+     "back_plate"
+    ],
+    "axis": "z",
+    "tolerance": 0.02
+   }
+  },
+  {
+   "id": "flange_thickness",
+   "label": "flange plus gasket thickness",
+   "value": 2.5,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "medium",
+   "source": "ciare_spec",
+   "quote": "paraphrase: flange and gasket thickness 2.5 mm",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "bolt_circle",
+   "label": "mounting hole circle diameter",
+   "value": 154.5,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "ciare_spec",
+   "quote": "paraphrase: mounting holes on a 154.5 mm circle",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "bolt_holes",
+   "label": "number of mounting holes",
+   "value": 4,
+   "unit": "count",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "ciare_spec",
+   "quote": "paraphrase: 4 mounting holes",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "bolt_hole_d",
+   "label": "mounting hole diameter",
+   "value": 5,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "ciare_spec",
+   "quote": "paraphrase: mounting holes 5 mm",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "magnet_diameter",
+   "label": "ferrite magnet diameter",
+   "value": 100,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "mcm_spec",
+   "quote": "paraphrase: magnet ferrite Y35, 100 x 20 mm, 503 g",
+   "check": {
+    "type": "width",
+    "of": "magnet",
+    "tolerance": 0.02
+   }
+  },
+  {
+   "id": "magnet_height",
+   "label": "ferrite magnet height",
+   "value": 20,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "mcm_spec",
+   "quote": "paraphrase: magnet ferrite Y35, 100 x 20 mm, 503 g",
+   "check": {
+    "type": "extent",
+    "of": "magnet",
+    "axis": "z",
+    "tolerance": 0.02
+   }
+  },
+  {
+   "id": "gap_height",
+   "label": "magnetic gap height",
+   "value": 6,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "mcm_spec",
+   "quote": "paraphrase: gap height 6 mm",
+   "note": "The gap is as tall as the top plate is thick.",
+   "check": {
+    "type": "extent",
+    "of": "top_plate",
+    "axis": "z",
+    "tolerance": 0.03
+   }
+  },
+  {
+   "id": "coil_diameter",
+   "label": "voice coil diameter",
+   "value": 38.5,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "mcm_spec",
+   "quote": "paraphrase: voice coil diameter 38.5 mm",
+   "check": {
+    "type": "width",
+    "of": "voice_coil",
+    "tolerance": 0.03
+   }
+  },
+  {
+   "id": "winding_length",
+   "label": "voice coil winding height",
+   "value": 21,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "mcm_spec",
+   "quote": "paraphrase: voice coil winding length 21 mm, 2 layers",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "piston_diameter",
+   "label": "effective piston diameter",
+   "value": 127,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "medium",
+   "source": "mcm_spec",
+   "quote": "paraphrase: effective piston diameter 127 mm",
+   "note": "Cone plus about a third of the surround on each side (the usual rule).",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "xmax",
+   "label": "one-way linear excursion (Xmax)",
+   "value": 7.5,
+   "unit": "mm",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "mcm_spec",
+   "quote": "paraphrase: Xmax 7.5 mm",
+   "note": "Overhang: (winding 21 - gap 6) / 2 = 7.5, which agrees.",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "materials",
+   "label": "materials",
+   "value": "die-cast aluminium basket, paper and Kevlar cone, rubber surround, paper dust cap",
+   "unit": "text",
+   "kind": "stated",
+   "confidence": "high",
+   "source": "mcm_spec",
+   "quote": "paraphrase: basket die-cast aluminium; cone paper + Kevlar; surround rubber; dust cap paper with copper ring",
+   "note": "The model keeps a stamped steel basket like the reference photo; cone, surround and cap follow this.",
+   "check": {
+    "type": "none"
+   }
+  },
+  {
+   "id": "cone_diameter",
+   "label": "cone outer diameter",
+   "value": 117.5,
+   "unit": "mm",
+   "kind": "derived",
+   "confidence": "medium",
+   "source": "piston_diameter",
+   "method": "Piston = cone + 2 x (surround width / 3); surround outer edge at the estimate surround_clamp_d 146: w = 1.5 x (146 - 127) / 2 = 14.25, cone = 146 - 2w = 117.5",
+   "check": {
+    "type": "width",
+    "of": "cone",
+    "tolerance": 0.02
+   }
+  }
+ ],
+ "estimates": [
+  {
+   "id": "surround_clamp_d",
+   "value": 146,
+   "unit": "mm",
+   "why": "Surround glued just outside the 145 mm cut-out, under the gasket."
+  },
+  {
+   "id": "basket_t",
+   "value": 1.2,
+   "unit": "mm",
+   "why": "Stamped steel sheet, as in the reference photo."
+  },
+  {
+   "id": "spoke_count",
+   "value": 6,
+   "unit": "count",
+   "why": "6.5-inch stamped baskets usually have 4 to 6 legs; the 12-inch photo shows about 8."
+  },
+  {
+   "id": "flange_t",
+   "value": 1.5,
+   "unit": "mm",
+   "why": "Part of the stated 2.5 mm flange plus gasket."
+  },
+  {
+   "id": "back_plate_t",
+   "value": 6,
+   "unit": "mm",
+   "why": "Same steel thickness as the top plate (gap height)."
+  },
+  {
+   "id": "pole_d",
+   "value": 36.5,
+   "unit": "mm",
+   "why": "Leaves room for the 38.5 mm coil and its former in the gap."
+  },
+  {
+   "id": "pole_vent_d",
+   "value": 10,
+   "unit": "mm",
+   "why": "Common vent size; the photo shows a vented pole."
+  },
+  {
+   "id": "magnet_id",
+   "value": 50,
+   "unit": "mm",
+   "why": "Ring magnets this size usually have about half the outside diameter as the hole."
+  },
+  {
+   "id": "top_plate_id",
+   "value": 40,
+   "unit": "mm",
+   "why": "Coil 38.5 mm plus a small gap."
+  },
+  {
+   "id": "spider_od",
+   "value": 120,
+   "unit": "mm",
+   "why": "Must sit on the basket shelf inside the cone."
+  },
+  {
+   "id": "dust_cap_d",
+   "value": 48,
+   "unit": "mm",
+   "why": "A little wider than the coil, as in the diagram."
+  },
+  {
+   "id": "cone_neck_z",
+   "value": 47.5,
+   "unit": "mm",
+   "why": "Just above the spider, so the coil stays centred in the gap at rest."
+  }
+ ],
+ "parts": [
+  {
+   "name": "basket",
+   "label": "Basket (frame)",
+   "driven_by": [
+    "outer_diameter",
+    "cutout_diameter",
+    "overall_depth",
+    "flange_thickness",
+    "bolt_circle",
+    "bolt_holes",
+    "bolt_hole_d",
+    "basket_t",
+    "spoke_count",
+    "flange_t"
+   ]
+  },
+  {
+   "name": "gasket",
+   "label": "Gasket",
+   "driven_by": [
+    "outer_diameter",
+    "flange_thickness",
+    "flange_t",
+    "surround_clamp_d"
+   ]
+  },
+  {
+   "name": "back_plate",
+   "label": "Back plate and pole piece",
+   "driven_by": [
+    "magnet_diameter",
+    "back_plate_t",
+    "pole_d",
+    "pole_vent_d",
+    "gap_height"
+   ]
+  },
+  {
+   "name": "magnet",
+   "label": "Ferrite magnet",
+   "driven_by": [
+    "magnet_diameter",
+    "magnet_height",
+    "magnet_id"
+   ]
+  },
+  {
+   "name": "top_plate",
+   "label": "Top plate",
+   "driven_by": [
+    "magnet_diameter",
+    "gap_height",
+    "top_plate_id"
+   ]
+  },
+  {
+   "name": "voice_coil",
+   "label": "Voice coil",
+   "driven_by": [
+    "coil_diameter",
+    "winding_length",
+    "gap_height",
+    "xmax"
+   ]
+  },
+  {
+   "name": "spider",
+   "label": "Spider",
+   "driven_by": [
+    "spider_od",
+    "coil_diameter"
+   ]
+  },
+  {
+   "name": "cone",
+   "label": "Cone",
+   "driven_by": [
+    "cone_diameter",
+    "piston_diameter",
+    "cone_neck_z",
+    "materials"
+   ]
+  },
+  {
+   "name": "surround",
+   "label": "Rubber surround",
+   "driven_by": [
+    "cone_diameter",
+    "surround_clamp_d"
+   ]
+  },
+  {
+   "name": "dust_cap",
+   "label": "Dust cap",
+   "driven_by": [
+    "dust_cap_d"
+   ]
+  },
+  {
+   "name": "terminals",
+   "label": "Terminals",
+   "driven_by": []
+  }
+ ]
+}

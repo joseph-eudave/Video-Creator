@@ -1,0 +1,52 @@
+# Machine-readable step card for the Video-Creator step engine (same content as STEP_CARD.md).
+id: model_3d_from_references
+version: 1
+title: Reference-grounded 3D model
+inputs:
+  object: plain-words name of the object, e.g. "6.5-inch woofer"
+  needs: [hero, exploded, cutaway]
+outputs:
+  - examples/<name>/refsheet.json
+  - examples/<name>/refsheet.md
+  - examples/<name>/model.py
+  - examples/<name>/out/verify/report.md
+  - examples/<name>/out/verify/compare_*.png
+  - examples/<name>/out/<view>_labelled.png
+  - examples/<name>/out/<name>.glb
+  - examples/<name>/out/<name>.usda
+mcp_server: "python -I -m vc3d.mcp_server"
+steps:
+  - id: start
+    tool: new_object
+  - id: facts
+    do: find datasheet/maker/encyclopedia sizes; add stated facts with source, quote, read_on
+    kb: reference-search-and-licences
+  - id: pictures
+    do: save side photo + diagram in refs/ with page_url, author, licence, sha256
+    kb: reference-search-and-licences
+  - id: measure
+    tool: measure_image
+    kb: measuring-photos
+    when: a side-view photo exists
+  - id: gaps
+    do: list unsourced sizes as estimates with why; derived facts with method
+  - id: checks
+    do: add a check to every stated size the model shows; list parts and driven_by
+  - id: validate
+    tool: validate_refsheet
+    gate: problems == []
+  - id: model
+    do: write model.py from the template; sizes only via D.fact/D.est
+    kb: sand3d-gotchas
+  - id: verify
+    tool: verify
+    gate: report.pass == true
+    loop: fix model.py and verify again (max 6 rounds, then report what fails)
+  - id: finish
+    tool: run_all
+    gate: look at every picture; labels on their parts, none cut off
+rules:
+  - every size is a cited fact, a measured fact, a derived fact or a listed estimate
+  - never edit a fact to make a check pass
+  - generic object, no logos or printed text
+  - reference images guide the model only unless use is kept and the licence allows it
