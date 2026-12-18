@@ -631,7 +631,7 @@ async function pollDetail() {
 const FIELD_LABEL = {topic: 'Topic', source: 'Article (web address or file)', lessons: 'Lessons', note: 'Brief / note to the writer',
   preset: 'Length preset (short, hook, micro, long)', target_s: 'Or target seconds per lesson', profiles: 'Platforms (comma separated)',
   languages: 'Languages (comma separated, e.g. en, es)', series: 'Series', search_question: 'Search question', guide: 'Topic guide',
-  slug: 'Folder name', review_script: 'Stop for my script review first', lang: 'Language', count: 'How many Shorts', mode: 'fit or crop'};
+  slug: 'Folder name', style: 'Animation style (3d, 2d, manim)', review_script: 'Stop for my script review first', lang: 'Language', count: 'How many Shorts', mode: 'fit or crop'};
 async function editJob(id) {
   const f = await api('/api/job?id=' + encodeURIComponent(id));
   const box = $('#editBox');

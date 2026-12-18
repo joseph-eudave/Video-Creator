@@ -248,8 +248,13 @@ def scene_style_default(segments: list, style: str | None) -> list[str]:
 def _repair(script: dict, lang: str, log, lossy: bool = False) -> None:
     for note in scene_style_default(script.get("segments", []), TOPIC_DEFAULTS["scene_style"]):
         log(f"  {lang}: {note}")
-    for note in beats.repair(script.get("segments", []), lossy=lossy):
+    st = STYLE["style"]
+    scene_ok = not st or "scene" in st.get("allowed", [])
+    for note in beats.repair(script.get("segments", []), lossy=lossy, scene_ok=scene_ok):
         log(f"  {lang}: {note}")
+    if lossy:
+        for note in visual_gate.promote(script, st):
+            log(f"  {lang}: {note}")
 
 
 def _words(script: dict) -> int:
@@ -300,7 +305,8 @@ def _fix_loop(brain: Brain, script: dict, lang: str, rules: dict, md: str, profs
         _repair(script, lang, log)
         visual_gate.repair(script, STYLE["style"])
         result = _checked(script, lang, rules, profs)
-    if not result["ok"] and (beats.check(script.get("segments", [])) or beats.check_anchor(script)):
+    if not result["ok"] and (beats.check(script.get("segments", [])) or beats.check_anchor(script)
+                             or visual_gate.check(script, STYLE["style"])):
         _repair(script, lang, log, lossy=True)
         if beats.check_anchor(script):
             log(f"  {lang}: anchor dropped ({'; '.join(beats.check_anchor(script))})")

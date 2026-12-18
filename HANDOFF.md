@@ -1,5 +1,20 @@
 # HANDOFF — video creator pipeline
 
+## Local-model 3D videos, Stable Audio 3 on Firebat, voice cleaners (2026-12-18, branch fix/local-model-3d-visuals)
+- Yesterday's LM Studio runs (job logs `.zwork/jobs/20261217-150057-d9a3.log`, `20261218-005553-31b6.log`): the
+  model DID pick animated beats (assembly, scene, waveform, spectrum, scope); they failed small checks (one-part
+  assembly, live beat with no demo, plot expr with Python if/else or with its x range inside, wrong scene words),
+  three revisions did not fix them, and the lossy repair turned each into a statement. The Dec 17 topic rendered as
+  text slides; the Dec 18 one stopped at the new visuals gate. Fix: deterministic repairs in `visuals/beats.py`
+  (`assembly_as_scene`, `fix_expr`, `tidy_scene`, `tidy_assembly`, `parts_as_scene`, `live_as_scene`) and
+  `visual_gate.promote`; errors tell the writer the fix; the fallback note says why. Guide: STYLE_GUIDE.md.
+  Tests: `tests/test_local_model_visuals.py`.
+- Stable Audio 3 Small-SFX installed on Firebat (`D:/projects/stable-audio-3`, venv `.venv`, torch 2.7.1+cu128),
+  HF was already logged in; the sfx stage generated takes in a real build. No MOSS-SoundEffect files were on
+  Firebat (only ComfyUI MOSS image nodes, unrelated).
+- Voice cleaner comparison: kit copied to `D:/voice-cleaners`, set up with `setup_shared.ps1` (Python 3.12, one
+  shared torch from the Stable Audio venv; see tools/voice-cleaners/README.md).
+
 ## Animation styles and the text-slide guard (2026-12-18)
 - New topics pick an animation style: 3D (default), 2D or Manim (GUI select next to Length, `--style` on `vc new`
   and `vc plan`, more styles in `engines.visuals.styles`). Guide: `pipeline/visuals/STYLE_GUIDE.md`.

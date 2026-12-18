@@ -146,4 +146,7 @@ def prompt_block(style: dict) -> str:
             f"{', '.join(style['main'])}\n"
             f"OTHER BEATS ALLOWED: {', '.join(style['support']) or 'none'}\n"
             f"TEXT-ONLY BEATS ({', '.join(TEXT_ONLY)}): {n_text}. Never use any other type.\n"
-            f"Example visual for this style: {json.dumps(style['example'], ensure_ascii=False)}")
+            f"Example visual for this style (its shape only; build your objects from THIS lesson, never copy the "
+            f"example's object): {json.dumps(style['example'], ensure_ascii=False)}\n"
+            "A sound visualizer (waveform, scope, spectrum, live...) needs a \"demo\" in the same segment; for an "
+            "object on its own use a scene beat, for two or more parts an assembly.")

@@ -16,6 +16,30 @@ Four things let that happen, and each now has a guard:
 | A script that still broke its rules after three revisions was built anyway | The visuals stage stops before rendering when the pictures break the style |
 | Any missing, unknown or crashing beat became a text slide with one line in visuals.log | The scene records every fallback in `build/<lang>/logs/fallbacks-*.json`; the stage stops when there is more than `engines.visuals.max_fallbacks` (default 0) |
 
+### What the job logs showed on 2026-12-18 (and the repairs since)
+
+The first runs with these guards (LM Studio qwen3.5-9b, "filter resonance explained", 3D) still stopped. The
+model did pick animated beats (assembly, scene, waveform, spectrum, scope), but got small details wrong and did not
+fix them in three revisions. The old last-resort repair then replaced each of them with a statement, and the
+visuals stage stopped on the text share. The details it got wrong:
+
+| Model wrote | Now (`visuals/beats.py repair`, every round) |
+|---|---|
+| an assembly with one part | a 3D scene of that object (`assembly_as_scene`) |
+| a plot expression in Python: `A if x>=6 else 0`, `max(0, x)` | `A`, `maximum(0, x)` (`fix_expr`); still unsafe = unchanged |
+| a wrong optional word in a scene (camera, light, colour, enter, motion, an unknown shape or item kind) | dropped or read as the nearest kind; an unknown shape becomes a model search (`tidy_scene`) |
+| an assembly with bad ids, unknown shapes, moves/shots/effects naming nothing, an "at" word never said | ids made into words, unknown shape -> model part, the bad move/shot dropped, the word -> 0.3 (`tidy_assembly`) |
+| icons with labels but no names | names searched from the labels |
+
+When the revision loop gives up (`repair(lossy=True)` and `visual_gate.promote`), in a style with scene beats:
+an assembly that still breaks a rule shows its parts side by side in a 3D scene; a waveform, scope, live or envelope
+beat with no demo draws its shape as a 3D line; and when the style still has too few main beats, icons beats
+become a 3D scene of the same icons. Only what is left after that becomes a statement, and the visuals gate still
+stops a video that ends up mostly text. The error messages the writer sees now carry the fix (the demo recipe to
+add, the scene beat to use, which segments to turn into a main beat), and the style block tells the writer not to
+copy the example's object (it drew the example's dynamic microphone into a filter lesson).
+Tests: `tests/test_local_model_visuals.py` (built from the beats the model really wrote).
+
 ## The built-in styles
 
 | Style | Main beats (most segments) | Also allowed | Limits |

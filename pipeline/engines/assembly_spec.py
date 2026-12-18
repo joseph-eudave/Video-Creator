@@ -130,7 +130,8 @@ def check(beat: dict, narration: str | None = None) -> list[str]:
     if not parts:
         errs.append("assembly needs parts")
     elif len(parts) < 2:                    # a local model wrote a one-disc "assembly" (2026-12-15): nothing to build
-        errs.append("an assembly builds something from at least two named parts; for one object use a scene beat")
+        errs.append("an assembly builds something from at least two named parts; for one object use a scene beat: "
+                    '{"type": "scene", "style": "3d", "items": [{"kind": "model", "model": "<the object>"}]}')
     ids = _ids(beat)
     for p in parts:
         if not ID.match(str(p.get("id", ""))):
