@@ -63,6 +63,16 @@ DUR = ({s["id"]: s["fit_s"] for s in TIMING["segments"]} if TIMING
        else {s["id"]: float(s.get("fit_s", s.get("duration_s", 5))) for s in SEGS})
 CAPTIONS = os.environ.get("VC_CAPTIONS", "1") != "0"
 ONLY = os.environ.get("VC_ONLY") or None          # scene board preview: render this one segment alone
+FALLBACK_FILE = Path(os.environ["VC_FALLBACKS"]) if os.environ.get("VC_FALLBACKS") else None
+FALLBACKS: list[dict] = []        # beats that could not be drawn and became text; the build stage reads this file
+
+
+def note_fallback(sid, kind, why):
+    FALLBACKS.append({"id": sid, "type": kind, "why": str(why)[:300]})
+    print(f"[lesson_scene] {sid}: beat {kind} failed ({why}); showing a statement instead")
+    if FALLBACK_FILE is not None:
+        FALLBACK_FILE.parent.mkdir(parents=True, exist_ok=True)
+        FALLBACK_FILE.write_text(json.dumps(FALLBACKS, indent=1, ensure_ascii=False), encoding="utf-8")
 DEMO_DIR = Path(os.environ["VC_DEMO_DIR"]) if os.environ.get("VC_DEMO_DIR") else None
 DEMO_T = ({s["id"]: (s["demo_start_s"], s["demo_s"]) for s in TIMING["segments"] if "demo_start_s" in s}
           if TIMING else {})
@@ -197,6 +207,8 @@ def good_cite(cite) -> str | None:
 
 class Lesson(Scene):
     def construct(self):
+        if FALLBACK_FILE is not None and FALLBACK_FILE.exists():
+            FALLBACK_FILE.unlink()                                # a fresh render starts with a clean record
         title_text = SCRIPT.get("ui", {}).get("title") or SCRIPT.get("title", "")
         self.title = T(title_text, 30, MUTED, BOLD).move_to(UP * TITLE_Y) if title_text else None
         if self.title is not None:
@@ -224,7 +236,10 @@ class Lesson(Scene):
         cite = self.citation(seg.get("cite"), cap)
         if cite is not None:
             self.add(cite)
-        beat = seg.get("visual") or {"type": "statement", "text": (seg.get("on_screen") or [seg["narration"]])[0]}
+        beat = seg.get("visual")
+        if not beat:                                               # recorded: a missing picture is never silent
+            beat = {"type": "statement", "text": (seg.get("on_screen") or [seg["narration"]])[0]}
+            note_fallback(sid, None, "the script has no visual for this segment")
         fixed = dict(seg, visual=dict(beat))                       # comparison -> compare, a diagram's items -> nodes
         repair_beats([fixed])
         beat = fixed["visual"]
@@ -242,6 +257,7 @@ class Lesson(Scene):
             print(f"[lesson_scene] {sid}: beat {beat.get('type')} failed ({e}); showing a statement instead")
             import traceback                                       # where it failed: the message alone hid it
             print("".join(traceback.format_exception(e)[-4:]).rstrip())
+            note_fallback(sid, beat.get("type"), f"{type(e).__name__}: {e}")
             self.swap(fit(T((seg.get("on_screen") or [""])[0] or beat.get("text") or title_text_fallback(seg),
                             40, INK, BOLD)), 0.6)
         self.inspect(sid)

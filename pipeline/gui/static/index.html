@@ -161,6 +161,8 @@
         <div><label for="lessons">Lessons</label><input id="lessons" type="number" min="1" max="12" value="3"></div>
         <div><label for="preset">Length</label><select id="preset"></select></div>
       </div>
+      <label for="style">Animation style</label><select id="style"></select>
+      <div class="sub" id="styleNote"></div>
       <label>Platforms</label><div class="chips" id="profiles"></div>
       <label>Languages</label><div class="chips" id="langs"></div>
       <label for="source">From an article (optional): a web address, or the path of a PDF, .txt or .md file on this PC</label>
@@ -406,6 +408,14 @@ const picked = el => [...el.querySelectorAll('.chip.on')].map(c => c.dataset.v);
 function initForms() {
   const st = S.settings;
   $('#preset').innerHTML = st.presets.map(p => `<option value="${esc(p.id)}">${esc(p.label)}</option>`).join('');
+  // animation styles: the default comes first; a style this PC cannot render yet is shown but cannot be picked
+  const styles = st.styles || [];
+  $('#style').innerHTML = styles.map(x => `<option value="${esc(x.id)}" ${x.ready ? '' : 'disabled'} title="${esc(x.ready ? x.description : x.why)}">`
+    + `${esc(x.label)}${x.default ? ' (default)' : ''}${x.ready ? '' : ' (not installed)'}</option>`).join('');
+  const firstReady = styles.find(x => x.default && x.ready) || styles.find(x => x.ready);
+  if (firstReady) $('#style').value = firstReady.id;
+  const styleNote = () => { const x = styles.find(y => y.id === $('#style').value); $('#styleNote').textContent = x ? x.description : ''; };
+  $('#style').onchange = styleNote; styleNote();
   chips($('#profiles'), Object.keys(st.profiles), st.profiles_selected);
   // only languages with a narrator voice can be picked; the others say how to make one
   const vl = st.voice_languages || st.languages.map(code => ({code, ready: true}));
@@ -1033,7 +1043,7 @@ $('#make').onclick = async () => {
   const topic = $('#topic').value.trim(), source = $('#source').value.trim();
   if (!topic && !source) { $('#makeMsg').textContent = 'Write a topic or give an article first.'; return; }
   const r = await api('/api/new', {topic, source, lessons: +$('#lessons').value, note: $('#note').value.trim(),
-    preset: $('#preset').value, profiles: picked($('#profiles')), languages: picked($('#langs')),
+    preset: $('#preset').value, style: $('#style').value, profiles: picked($('#profiles')), languages: picked($('#langs')),
     series: pickedIdea && pickedIdea.pillar, search_question: pickedIdea && pickedIdea.question,
     review_script: $('#reviewScript').checked, guide: $('#guide').value});
   $('#makeMsg').textContent = r.error || 'Queued.'; if (r.job) { openJob = r.job; $('#topic').value = ''; $('#source').value = ''; guideTouched = false; } refresh();

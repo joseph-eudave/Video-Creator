@@ -185,3 +185,28 @@ def _walk(v, s: dict, path: str, out: list[str]) -> None:
         if "items" in s:
             for i, x in enumerate(v):
                 _walk(x, s["items"], f"{path}[{i}]", out)
+
+
+def for_style(schema: dict, allowed: list[str] | None) -> dict:
+    """A copy of a script schema where every segment must have a visual whose type is one of `allowed`.
+    Backends that constrain decoding (claude --json-schema, Ollama "format", LM Studio response_format)
+    then cannot leave a picture out or invent a type; the checker above enforces it for every backend."""
+    import copy
+    out = copy.deepcopy(schema)
+    if not allowed:
+        return out
+
+    def walk(s):
+        if isinstance(s, dict):
+            props = s.get("properties", {})
+            if "narration" in props and "visual" in props:
+                s["required"] = list(dict.fromkeys(list(s.get("required", [])) + ["visual"]))
+                vis = props["visual"]
+                vis.setdefault("properties", {})["type"] = {"type": "string", "enum": list(allowed)}
+            for v in s.values():
+                walk(v)
+        elif isinstance(s, list):
+            for v in s:
+                walk(v)
+    walk(out)
+    return out

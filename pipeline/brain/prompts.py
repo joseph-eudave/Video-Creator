@@ -76,8 +76,21 @@ Return JSON:
   "facts_to_verify": ["every factual claim the lesson will rely on"]}}]}}"""
 
 
+def _style_text(style: dict | None) -> str:
+    if not style:
+        return ""
+    from visuals import styles
+    return "\n" + styles.prompt_block(style) + "\n"
+
+
+def _example_visual(style: dict | None) -> str:
+    ex = (style or {}).get("example") or {"type": "diagram", "nodes": ["...", "..."]}
+    return json.dumps(ex, ensure_ascii=False)
+
+
 def write_en(lesson: dict, guidelines_md: str, budget_words: int, wps: float, profile_note: str,
-             variation: dict, source: dict | None = None) -> str:
+             variation: dict, source: dict | None = None, style: dict | None = None) -> str:
+    example = _example_visual(style)
     return f"""Write the English narration script for this lesson.
 
 LESSON: {json.dumps(lesson, ensure_ascii=False)}
@@ -88,7 +101,7 @@ First write 3 different hooks (each one sentence, at most 8 words), then pick th
 Then write the script: segment s01 starts with the chosen hook; each segment is one visual beat and 8 to 16 spoken words (about 3 to 6 seconds), so the picture changes often: at least {max(3, -(-budget_words // 16))} segments. Vary the beats; use statement only for the one line the viewer must remember.
 
 VISUALS. {VISUAL_RULE}
-{DSL_DOC}
+{DSL_DOC}{_style_text(style)}
 {RULES_DOC}
 {CUE_DOC}
 Narration is spoken by a voice model: spell symbols and numbers as words, no parentheses, no abbreviations, no exclamation marks.
@@ -105,7 +118,7 @@ Return JSON:
     "audience": "...", "objectives": ["the single objective"],
     "segments": [{{"id": "s01", "kind": "intro|teach|recap", "narration": "...",
                    "on_screen": ["what the animation shows during this line"],
-                   "visual": {{"type": "statement", "text": "..."}}, "duration_s": 6,
+                   "visual": {example}, "duration_s": 6,
                    "math": [],
                    "cite": "only when the line states a specific fact, number or date: short source, e.g. NASA, 2023; else omit"}}],
     "ui": {{"title": "on-screen title, max 5 words"}},
@@ -137,9 +150,9 @@ Return JSON: {{"script": {{...same structure, "language": "{lang}", narration, u
   "glossary_proposed": {{"english technical term": "the {lang} term you used", "...": "only terms missing from the glossary above"}}}}"""
 
 
-def revise(script: dict, problems: list[str], guidelines_md: str) -> str:
+def revise(script: dict, problems: list[str], guidelines_md: str, style: dict | None = None) -> str:
     return f"""Revise this script so it passes every check below. Change as little as possible; keep segment ids and on_screen beats.
-
+{_style_text(style)}
 PROBLEMS:
 - """ + "\n- ".join(problems) + f"""
 

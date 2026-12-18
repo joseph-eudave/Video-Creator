@@ -108,7 +108,8 @@ def cmd_plan(a) -> int:
         print("give a topic, or --from <url|pdf>")
         return 2
     tdir = writer.plan_topic(config.load(), a.topic or "", slug=a.slug, lessons=a.lessons, audience=a.audience,
-                             profiles=a.profile, note=a.note, guide=a.guide, source=source)
+                             profiles=a.profile, note=a.note, guide=a.guide, source=source,
+                             style=getattr(a, "style", None))
     print(f"\nnext: vc write {tdir.relative_to(config.ROOT)}")
     return 0
 
@@ -321,7 +322,7 @@ def cmd_new(a) -> int:
     if not (tdir / "plan.json").exists():
         writer.plan_topic(cfg, a.topic, slug=slug, lessons=a.lessons, note=a.note or None,
                           profiles=a.profile, languages=a.lang, target_s=a.target_s,
-                          preset=getattr(a, "preset", None),
+                          preset=getattr(a, "preset", None), style=getattr(a, "style", None),
                           series=pick["pillar"] if pick else getattr(a, "series", None),
                           search_question=pick["question"] if pick else getattr(a, "search_question", None),
                           guide=getattr(a, "guide", None), source=source,
@@ -433,6 +434,28 @@ def cmd_install(a) -> int:
         return 0
     r = installers.run(ids, dry_run=a.dry_run, log=lambda m: print(m, flush=True))
     return 1 if r["failed"] else 0
+def cmd_styles(a) -> int:
+    """Animation styles this PC can render, and the default (visuals/STYLE_GUIDE.md)."""
+    from visuals import styles
+    for c in styles.choices(config.load()):
+        state = "ready" if c["ready"] else f"not ready: {c['why']}"
+        print(f"{c['id']:<8}{' (default)' if c['default'] else '':<11}{c['label']}: {c['description']}\n          {state}"
+              + (f"; beats not installed here: {', '.join(c['missing'])}" if c["ready"] and c["missing"] else ""))
+    return 0
+
+
+def cmd_visuals_report(a) -> int:
+    """Per segment: the planned beat, whether it is text only, and whether the render fell back to text."""
+    from visuals import visual_report as vr
+    tdir = Path(a.topic)
+    if not tdir.exists():
+        tdir = config.ROOT / "topics" / a.topic
+    reps = vr.topic_report(config.load(), tdir.resolve(), a.lesson, a.lang)
+    if a.json:
+        print(json.dumps(reps, indent=2, ensure_ascii=False))
+    else:
+        print(vr.render_text(reps) or "no lessons found")
+    return 1 if any(r.get("gate") or any(x["fell_back"] for x in r.get("segments", [])) for r in reps) else 0
 
 
 def cmd_backlog(a) -> int:
@@ -651,6 +674,7 @@ def main(argv=None) -> int:
     p.add_argument("--profile", nargs="+", help="platform profiles, default from config")
     p.add_argument("--note", help="your own angle or insight for this topic")
     p.add_argument("--guide", help="topic guide id from config/topic-guides (default: picked from the topic's words)")
+    p.add_argument("--style", help="animation style: 3d (default), 2d, manim, or one from engines.visuals.styles")
     w = sub.add_parser("write", help="write, check and fact-check every lesson script (brain)")
     w.add_argument("topic")
     w.add_argument("--lesson", nargs="+")
@@ -716,6 +740,13 @@ def main(argv=None) -> int:
     p.add_argument("--missing", action="store_true", help="everything the health check finds missing")
     p.add_argument("--list", action="store_true")
     p.add_argument("--dry-run", action="store_true", help="print the commands, install nothing")
+    nw.add_argument("--style", help="animation style: 3d (default), 2d, manim, or one from engines.visuals.styles")
+    sub.add_parser("styles", help="list animation styles and which ones this PC can render")
+    vrp = sub.add_parser("visuals-report", help="why a video shows text: planned beats, text-only beats, render fallbacks")
+    vrp.add_argument("topic", help="topic folder or slug")
+    vrp.add_argument("--lesson", help="part of a lesson id")
+    vrp.add_argument("--lang", nargs="+")
+    vrp.add_argument("--json", action="store_true")
     lb = sub.add_parser("library", help="index or search library/ (sound effects, music, impulse responses)")
     lb.add_argument("action", choices=["index", "find"])
     lb.add_argument("tag", nargs="?")
@@ -791,7 +822,8 @@ def main(argv=None) -> int:
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
             "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
-            "review": cmd_review, "facts": cmd_facts, "words": cmd_words}[a.cmd](a)
+            "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
+            "visuals-report": cmd_visuals_report}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ STEPS = {
     "word_timeline": (PIPE / "core" / "WORD_TIMELINE_STEP_CARD.md", PIPE / "core" / "WORD_TIMELINE_GUIDE.md"),
     "beat_grid": (PIPE / "sound" / "BEAT_GRID_STEP_CARD.md", PIPE / "sound" / "BEAT_GRID_GUIDE.md"),
     "house_rules": (PIPE / "visuals" / "HOUSE_RULES_STEP_CARD.md", PIPE / "visuals" / "HOUSE_RULES.md"),
+    "animation_style": (PIPE / "visuals" / "STYLE_STEP_CARD.md", PIPE / "visuals" / "STYLE_GUIDE.md"),
 }
 
 server = MCPServer(
@@ -35,7 +36,7 @@ server = MCPServer(
     title="Video-Creator review, facts and timing",
     instructions=("Make every video pass the same checks. For a finished video: get_step_card('review_loop') and "
                   "follow it (review_prepare, look at the pictures, review_score, fix the fix list, repeat). For a "
-                  "script: house_rules_check, facts_check (facts_draft first if there is no fact list), words for cue "
+                  "script: style_check (animation style; get_step_card('animation_style')), house_rules_check, facts_check (facts_draft first if there is no fact list), words for cue "
                   "times after voicing. Never invent a source; never raise a score to make a video pass."),
 )
 
@@ -48,7 +49,8 @@ def _safe(path: str) -> Path:
     return p
 
 
-@server.tool(description="Read this first. step: review_loop, fact_list, word_timeline, beat_grid or house_rules.")
+@server.tool(description="Read this first. step: review_loop, fact_list, word_timeline, beat_grid, house_rules or "
+                         "animation_style.")
 def get_step_card(step: str = "review_loop") -> str:
     if step not in STEPS:
         raise ValueError(f"step must be one of {', '.join(STEPS)}")
@@ -122,6 +124,40 @@ def house_rules_check(script_file: str) -> dict:
     sc = json.loads(_safe(script_file).read_text(encoding="utf-8-sig"))
     e, w = house_rules.check(sc)
     return {"errors": e + wordline.check_script(sc), "warnings": w}
+
+
+@server.tool(description="Animation styles (3d, 2d, manim, plus any in config): which beats each uses, whether this "
+                         "PC can render it, and the default.")
+def animation_styles() -> list[dict]:
+    from visuals import styles
+    cfg = config.load()
+    out = []
+    for c in styles.choices(cfg):
+        if c["ready"]:
+            s = styles.resolve(cfg, c["id"])
+            c.update(main=s["main"], allowed=s["allowed"], min_main=s["min_main"], max_text=s["max_text"],
+                     example=s["example"], prompt=styles.prompt_block(s))
+        out.append(c)
+    return out
+
+
+@server.tool(description="Check a script's pictures against an animation style (the script's own style, else the one "
+                         "given, else the default). Returns errors to fix; fix_hints lists the main beats to use.")
+def style_check(script_file: str, style: str = "") -> dict:
+    from visuals import styles, visual_gate
+    cfg = config.load()
+    sc = json.loads(_safe(script_file).read_text(encoding="utf-8-sig"))
+    st = styles.resolve(cfg, sc.get("animation_style") or style or None)
+    notes = visual_gate.repair(sc, st)
+    return {"style": st["id"], "errors": visual_gate.check(sc, st), "type_spellings_fixed": notes,
+            "fix_hints": {"main_beats": st["main"], "allowed": st["allowed"], "example": st["example"]}}
+
+
+@server.tool(description="Why a video shows text instead of animation: per segment the planned beat, whether it is "
+                         "text only, and whether the render fell back to text and why. Also who wrote the script.")
+def visuals_report(topic_dir: str, lesson: str = "", lang: str = "") -> list[dict]:
+    from visuals import visual_report as vr
+    return vr.topic_report(config.load(), _safe(topic_dir), lesson or None, [lang] if lang else None)
 
 
 @server.tool(description="Word timeline of a built lesson (needs the voice, pace and timing stages) and the time of "

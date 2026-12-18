@@ -1,5 +1,13 @@
 # HANDOFF — video creator pipeline
 
+## Animation styles and the text-slide guard (2026-12-18)
+- New topics pick an animation style: 3D (default), 2D or Manim (GUI select next to Length, `--style` on `vc new`
+  and `vc plan`, more styles in `engines.visuals.styles`). Guide: `pipeline/visuals/STYLE_GUIDE.md`.
+- Why: local-model videos were mostly text slides. The writer now gets the style's beats and example, the schema
+  requires a visual of an allowed type, and the visuals stage stops instead of rendering text: before Manim when
+  the script breaks its style, after it when any beat fell back to text (`engines.visuals.max_fallbacks`, 0).
+- `vc visuals-report <topic>` shows per segment what was planned, what fell back to text and who wrote it.
+
 ## Now (2026-12-10)
 - Roadmap v3 is the plan of record: `plan/roadmap-v3.md` (checklist). Older sections below are history.
 - PR #1 `fix/phase0-data-loss-and-safety`: rebuilds keep review/publish state, hand-edited FilmCraft

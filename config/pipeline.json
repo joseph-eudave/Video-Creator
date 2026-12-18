@@ -360,6 +360,13 @@
     },
     "visuals": {
       "default": "manim",
+      "default_style": "3d",
+      "_default_style_doc": "Animation style for new topics when the GUI or --style does not pick one: 3d, 2d, manim, or a style added under styles. See pipeline/visuals/STYLE_GUIDE.md.",
+      "max_fallbacks": 0,
+      "_max_fallbacks_doc": "How many beats may fail to draw and become text before the visuals stage stops the build. 0 = any fallback stops it, so a text-only video is never delivered silently.",
+      "styles": {
+        "_doc": "Add or change animation styles here. Keys: label, description, renderer, main (beat types that carry the style), support (other beats allowed), min_main (share of segments that must use a main beat), max_text (share that may be text only), guide (one or two sentences for the writer), example (one visual beat), enabled. A built-in style (3d, 2d, manim) is changed key by key."
+      },
       "manim": {
         "version": "0.22.1",
         "venv": "tools/.venv",

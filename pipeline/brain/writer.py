@@ -10,7 +10,7 @@ from pathlib import Path
 
 from core import config
 from . import facts, glossary, guidelines, prompts, schemas, topic_guides, validate, variation
-from visuals import beats, house_rules, preflight
+from visuals import beats, house_rules, preflight, styles, visual_gate
 from core import wordline
 from .llm import Brain
 from . import llm as brain_llm
@@ -103,8 +103,11 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
                audience: str | None = None, profiles: list[str] | None = None, note: str | None = None,
                languages: list[str] | None = None, target_s: int | None = None, series: str | None = None,
                search_question: str | None = None, preset: str | None = None, guide: str | None = None,
-               source: dict | None = None, scene_style: str | None = None, log=print) -> Path:
-    """source: an article / PDF from brain/sources.load(); kept as source.txt in the topic and taught from."""
+               source: dict | None = None, scene_style: str | None = None, style: str | None = None,
+               log=print) -> Path:
+    """source: an article / PDF from brain/sources.load(); kept as source.txt in the topic and taught from.
+    style: the animation style id (visuals/styles.py); an unknown one, or one this PC can't render, stops here."""
+    style = styles.resolve(cfg, style)["id"]       # unknown or not installable here: stop before any brain call
     text = text or (source or {}).get("title") or ""
     if not text.strip():
         raise ValueError("give a topic, or a source with a title")
@@ -125,7 +128,7 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
              "search_question": search_question, "channel": ser.get("channel"),
              "languages": languages or ser.get("languages") or cfg.get("languages", ["en"]),
              "profiles": profiles or cfg["formats"]["platform_profiles"].get("selected", []),
-             "creator_note": note, "glossary": {}}
+             "creator_note": note, "glossary": {}, "animation_style": style}
     if scene_style:
         topic["scene_style"] = scene_style
     if source:
@@ -177,7 +180,7 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
         l["id"] = f"{i:02d}-{lid}"
         l["variation"] = v
         l["target_s"] = target
-        l["visuals"] = {"engine": "manim-beats", "orientation": orientation}
+        l["visuals"] = {"engine": "manim-beats", "orientation": orientation, "style": style}
     tdir.mkdir(parents=True, exist_ok=True)
     if source:
         (tdir / "source.txt").write_text(source["text"], encoding="utf-8")
@@ -201,11 +204,18 @@ def with_guide(md: str, topic: dict) -> str:
 
 PRE = {"fn": None}            # set per lesson by write_lesson: layout pre-check (visuals/preflight.py)
 TOPIC_DEFAULTS = {"scene_style": None}   # set per lesson by write_lesson from topic.json
+STYLE = {"style": None}       # set per lesson by write_lesson: animation style (visuals/styles.py)
+
+
+def _schema(base: dict) -> dict:
+    st = STYLE["style"]
+    return schemas.for_style(base, st["allowed"]) if st else base
 
 
 def _checked(script, lang, rules, profs):
     r = validate.check(script, lang, rules, profs, strict_length=True)
-    beat_errors = beats.check(script.get("segments", [])) + beats.check_anchor(script) + wordline.check_script(script)
+    beat_errors = (beats.check(script.get("segments", [])) + beats.check_anchor(script) + wordline.check_script(script)
+                   + visual_gate.check(script, STYLE["style"]))
     r["warnings"] = list(r.get("warnings", [])) + beats.repaired(script.get("segments", []))
     math_errors, _ = facts.check(script)
     look_errors, look_notes = house_rules.check(script)                  # visuals/house_rules.py
@@ -270,7 +280,8 @@ def keep_unasked_cuts(old: dict, new: dict, problems: list[str], log=None) -> di
 
 
 def _revise(brain: Brain, script: dict, problems: list[str], md: str, log=None) -> dict:
-    new = brain.ask_json(prompts.revise(script, problems, md), prompts.SYSTEM, schemas.REVISE).get("script", script)
+    new = brain.ask_json(prompts.revise(script, problems, md, STYLE["style"]), prompts.SYSTEM,
+                         _schema(schemas.REVISE)).get("script", script)
     return keep_unasked_cuts(script, new, problems, log)
 
 
@@ -278,6 +289,8 @@ def _fix_loop(brain: Brain, script: dict, lang: str, rules: dict, md: str, profs
     """Rule checks and up to MAX_REVISIONS rewrites. Beats are fixed here first where that loses nothing
     (comparison -> compare); a beat the writer still can't get right ends as a statement, never as no picture."""
     _repair(script, lang, log)
+    for note in visual_gate.repair(script, STYLE["style"]):
+        log(f"  {lang}: {note}")
     result = _checked(script, lang, rules, profs)
     for n in range(MAX_REVISIONS):
         if result["ok"]:
@@ -285,6 +298,7 @@ def _fix_loop(brain: Brain, script: dict, lang: str, rules: dict, md: str, profs
         log(f"  {lang}: {len(result['errors'])} problems, revision {n + 1}")
         script = _revise(brain, script, result["errors"], md, log)
         _repair(script, lang, log)
+        visual_gate.repair(script, STYLE["style"])
         result = _checked(script, lang, rules, profs)
     if not result["ok"] and (beats.check(script.get("segments", [])) or beats.check_anchor(script)):
         _repair(script, lang, log, lossy=True)
@@ -378,6 +392,12 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
     vis = lesson.get("visuals", {})
     PRE["fn"] = None
     TOPIC_DEFAULTS["scene_style"] = topic.get("scene_style")
+    # animation style: the lesson's own, else the topic's; older plans have none and keep the old menu.
+    # An unknown style, or one this PC cannot render, stops here with the reason (styles.StyleError).
+    style_id = vis.get("style") or topic.get("animation_style")
+    STYLE["style"] = styles.resolve(cfg, style_id) if style_id and not (ldir / "scene.py").exists() else None
+    if STYLE["style"]:
+        log(f"{lesson['id']}: animation style {STYLE['style']['label']} (main beats: {', '.join(STYLE['style']['main'])})")
     if cfg.get("engines", {}).get("visuals", {}).get("preflight", True) and not (ldir / "scene.py").exists():
         PRE["fn"] = lambda sc: preflight.run(sc, vis.get("orientation", "vertical"), lesson.get("variation"),
                                              python=config.render_python(cfg))
@@ -390,7 +410,8 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         log(f"{lesson['id']} en: writing (~{budget} words)")
         brief = {**lesson, "owner_note": topic["creator_note"]} if topic.get("creator_note") else lesson
         res = writer.ask_json(prompts.write_en(brief, md, budget, wps, f"target {target}s, window {lo}-{hi}s",
-                                               lesson.get("variation", {}), source), prompts.SYSTEM, schemas.WRITE_EN)
+                                               lesson.get("variation", {}), source, STYLE["style"]), prompts.SYSTEM,
+                              _schema(schemas.WRITE_EN))
         script = res.get("script", res)
         script, result = _fix_loop(writer, script, "en", rules, md, profs, log)
         # owner rule 2026-12-07: every topic is fact-checked; there is no switch
@@ -411,6 +432,8 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
                     if sg and c.get("verdict") == "correct" and c.get("cite") and any(ch.isdigit() for ch in str(c.get("claim"))):
                         if _good_cite(c.get("cite")):
                             sg.setdefault("cite", _good_cite(c.get("cite")))
+        if STYLE["style"]:
+            script["animation_style"] = STYLE["style"]["id"]
         script.update(language="en", hooks=res.get("hooks"), written_by=writer.used, reviewed_by=reviewer.used,
                       checks={"ok": result["ok"], "errors": result["errors"], "warnings": result["warnings"],
                               "review_flags": len(flagged(rv)), "review_flags_first": rv.get("flags_first", 0)})
@@ -429,7 +452,7 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         budget = int((target - 2.5) * wps)
         log(f"{lesson['id']} {lang}: writing natively (~{budget} words)")
         terms = glossary.for_script(lang, topic, en)
-        res = writer.ask_json(prompts.write_native(en, lang, md, budget, terms), prompts.SYSTEM, schemas.WRITE_NATIVE)
+        res = writer.ask_json(prompts.write_native(en, lang, md, budget, terms), prompts.SYSTEM, _schema(schemas.WRITE_NATIVE))
         script = res.get("script", res)
         script, result = _fix_loop(writer, script, lang, rules, md, profs, log)
         g_warn = glossary.check(script, en, lang, topic)
@@ -450,6 +473,8 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         # glossary warnings last: the fact-check revision makes a fresh result, so earlier ones would be lost
         result["warnings"] = list(dict.fromkeys(result.get("warnings", []) + glossary.check(script, en, lang, topic)))
         (ldir / f"review.{lang}.json").write_text(json.dumps(rv, indent=2, ensure_ascii=False), encoding="utf-8")
+        if STYLE["style"]:
+            script["animation_style"] = STYLE["style"]["id"]
         script.update(language=lang, written_by=writer.used, reviewed_by=reviewer.used,
                       checks={"ok": result["ok"], "errors": result["errors"], "warnings": result["warnings"],
                               "review_flags": len(flagged(rv)), "review_flags_first": rv.get("flags_first", 0)})

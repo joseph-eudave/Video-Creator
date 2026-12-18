@@ -1069,16 +1069,29 @@ class Visuals(Stage):
         return params, inputs, [L.build_dir(lang) / "render.mp4", L.build_dir(lang) / "assets.json"]
 
     def run(self, ctx, L, lang, log):
+        from visuals import visual_report as vr
         f, cls, orient = self._spec(L)
         b = L.build_dir(lang)
-        if f == self.GENERIC:
+        if f == self.GENERIC:                       # beat-DSL lessons: never render a script that is mostly text
+            errs = vr.before_render(ctx.cfg, L.script(lang), L.spec, ctx.topic)
+            if errs:
+                raise vr.VisualsBlocked("visuals stopped before rendering, the script's pictures break its animation "
+                                        "style: " + "; ".join(errs[:6]) + f". Rewrite the lesson (vc write "
+                                        f"{ctx.topic_dir.name} --force) or see vc visuals-report {ctx.topic_dir.name}")
             man = prepare_assets(ctx, L, lang, log)
             (b / "assets.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
         else:
             (b / "assets.json").write_text(json.dumps({"records": []}), encoding="utf-8")
         found = self.render(ctx, L, lang, log, orient, b / "media", f"{cls}_{lang}")
         shutil.copy2(found, b / "render.mp4")
-        return {"render": str(found)}
+        fb, blocked = vr.after_render(ctx.cfg, b, f"{cls}_{lang}")
+        for x in fb:
+            log(f"fallback: {x['id']} {x.get('type') or 'no visual'} became text ({x.get('why', '')[:160]})")
+        if blocked:
+            raise vr.VisualsBlocked(f"{len(fb)} beat(s) could not be drawn and became text: {vr.explain(fb)}. "
+                                    f"Fix them or raise engines.visuals.max_fallbacks; details in vc visuals-report "
+                                    f"{ctx.topic_dir.name}")
+        return {"render": str(found), "fallbacks": len(fb)}
 
     def render(self, ctx, L, lang, log, orientation: str, media: Path, name: str, only: str | None = None,
                quality: str = "h", assets: Path | None = None) -> Path:
@@ -1103,7 +1116,8 @@ class Visuals(Stage):
                    VC_ASSETS=str(assets) if assets.exists() else "", VC_ONLY=only or "",
                    VC_OVERLAYS=str(b / f"overlays-{name}.json"),
                    VC_CAPTION_CHARS=str(_burned_cues(ctx)["max_chars"]), VC_CAPTION_LINES=str(_burned_cues(ctx)["max_lines"]),
-                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"])
+                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"],
+                   VC_FALLBACKS=str(b / "logs" / f"fallbacks-{name}.json"))
         words = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orientation) else None
         env["VC_WORDS"] = str(words) if words else ""
         look = brand.scene_look(brand.load())

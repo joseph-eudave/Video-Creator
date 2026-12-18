@@ -21,9 +21,11 @@ vc facts topics\fourier\lessons\01 --draft   # fact list to source (brain/FACTLI
 vc words topics\fourier\lessons\01   # word times and on_word cue times of a built lesson
 vc review prepare <master.mp4>         # contact sheet, phone sheet, action strips, automatic checks
 vc review score <review dir> scores.json   # record a round; pass = every criterion >= 8 (review/REVIEW_STEP_CARD.md)
+vc styles                              # animation styles (3d default, 2d, manim) and which this PC can render
+vc visuals-report topics\fourier       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
 ```
 
-Step cards and guides for the review loop, fact list, word timeline, beat grid and house rules are served to any
+Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules and animation style are served to any
 agent by the MCP server `pipeline/review/mcp_server.py`
 (`claude mcp add vc-review -- tools\.venv\Scripts\python.exe pipeline\review\mcp_server.py`).
 
