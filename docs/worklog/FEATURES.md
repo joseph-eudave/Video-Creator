@@ -5,8 +5,8 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 ## In progress / on a branch
 
 ### Video editor: scene-by-scene render, redo one scene, FilmCraft clip swap
-- Date: 2026-12-18
-- Status: waiting on review (`feat/video-editor`, PR not opened)
+- Date: 2026-12-18 (opened) / 2026-12-19 (last update)
+- Status: waiting on review (`feat/video-editor`, PR #14)
 - Owner: Claude (built), Joseph (merge)
 - Detail: `core/segclips.py`, `core/editor.py`, `vc edit`, scene board buttons, `engines/filmcraft.update_edited`.
 
