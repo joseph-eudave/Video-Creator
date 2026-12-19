@@ -80,7 +80,7 @@ def prune(clips: Path, ids: list[str]) -> list[str]:
     gone = []
     keep = set(ids)
     for f in clips.glob("*.json"):
-        if f.stem not in keep:
+        if f.stem not in keep and f.stem != "joined":             # joined.json: the record of the last join
             for x in (f, f.with_suffix(".mp4")):
                 x.unlink(missing_ok=True)
             gone.append(f.stem)

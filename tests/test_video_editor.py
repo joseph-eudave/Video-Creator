@@ -69,7 +69,9 @@ def test_stale_record_prune_and_concat_list(tmp_path):
     assert segclips.stale(clips, want) == ["s03"]
     (clips / "s09.mp4").write_bytes(b"x")
     (clips / "s09.json").write_text("{}")
+    (clips / "joined.json").write_text("{}")
     assert segclips.prune(clips, list(want)) == ["s09"] and not (clips / "s09.mp4").exists()
+    assert (clips / "joined.json").exists()
     assert segclips.fallbacks(clips, list(want)) == [{"id": "s02", "type": "plot"}]
     lst = segclips.concat_list(clips, ["s01", "s02"]).splitlines()
     assert lst[0].startswith("file '") and lst[0].endswith("video creator/clips/s01.mp4'")
