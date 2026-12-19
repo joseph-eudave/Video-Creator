@@ -1,0 +1,377 @@
+"""Video editor (core/editor.py, core/segclips.py): scene-by-scene visuals, a voice for the whole video, redo one
+scene (and the other language), and FilmCraft hand edits kept with only the redone clips swapped in."""
+from __future__ import annotations
+
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from core import build, editor, segclips, timeline
+from engines import filmcraft
+from gui import server
+
+SCRIPT = {"title": "Filters", "segments": [
+    {"id": "s01", "narration": "A filter removes some frequencies.", "visual": {"type": "statement", "text": "Filters"}},
+    {"id": "s02", "narration": "A low-pass keeps the lows.", "visual": {"type": "plot", "expr": "sin(x)"}},
+    {"id": "s03", "narration": "A high-pass keeps the highs.", "visual": {"type": "plot", "expr": "cos(x)"}}]}
+TIMING = {"segments": [{"id": "s01", "start_s": 0.0, "fit_s": 3.0}, {"id": "s02", "start_s": 3.0, "fit_s": 2.5},
+                       {"id": "s03", "start_s": 5.5, "fit_s": 2.0}], "total_s": 7.5}
+
+
+def keys(script=SCRIPT, timing=TIMING, words=None, params=None):
+    return segclips.keys(script, timing, words, params or {"fps": 30}, [])
+
+
+# ----------------------------------------------------------------------------- segment keys
+def test_editing_one_scene_changes_only_its_own_key():
+    base = keys()
+    sc = copy.deepcopy(SCRIPT)
+    sc["segments"][1]["narration"] = "A low-pass keeps the bass."
+    assert {k for k, v in keys(sc).items() if v != base[k]} == {"s02"}
+    sc = copy.deepcopy(SCRIPT)
+    sc["segments"][2]["visual"] = {"type": "statement", "text": "Highs"}
+    assert {k for k, v in keys(sc).items() if v != base[k]} == {"s03"}
+
+
+def test_a_longer_take_changes_only_that_scene_and_stage_params_change_all():
+    base = keys()
+    t = copy.deepcopy(TIMING)
+    t["segments"][0]["fit_s"] = 3.4
+    t["segments"][1]["start_s"] = t["segments"][2]["start_s"] = 9.9     # start times are not part of a clip
+    assert {k for k, v in keys(timing=t).items() if v != base[k]} == {"s01"}
+    assert all(v != base[k] for k, v in keys(params={"fps": 60}).items())
+    w = keys(words={"s03": [[0.1, 0.4]]})
+    assert {k for k, v in w.items() if v != base[k]} == {"s03"}
+
+
+def test_anchor_held_from_the_scene_before_is_part_of_the_key():
+    sc = copy.deepcopy(SCRIPT)
+    sc["anchor"] = {"type": "icon", "name": "speaker", "from": "s01", "to": "s02"}
+    k = keys(sc)
+    sc2 = copy.deepcopy(sc)
+    sc2["anchor"]["to"] = "s03"                     # s03 now holds the anchor too
+    k2 = keys(sc2)
+    assert k2["s03"] != k["s03"]
+
+
+def test_stale_record_prune_and_concat_list(tmp_path):
+    clips = tmp_path / "video creator" / "clips"
+    clips.mkdir(parents=True)
+    want = keys()
+    assert segclips.stale(clips, want) == ["s01", "s02", "s03"]
+    for sid in want:
+        (clips / f"{sid}.mp4").write_bytes(sid.encode())
+        segclips.record(clips, sid, want[sid], [{"id": sid, "type": "plot"}] if sid == "s02" else [])
+    assert segclips.stale(clips, want) == []
+    (clips / "s03.mp4").write_bytes(b"changed by hand")
+    assert segclips.stale(clips, want) == ["s03"]
+    (clips / "s09.mp4").write_bytes(b"x")
+    (clips / "s09.json").write_text("{}")
+    assert segclips.prune(clips, list(want)) == ["s09"] and not (clips / "s09.mp4").exists()
+    assert segclips.fallbacks(clips, list(want)) == [{"id": "s02", "type": "plot"}]
+    lst = segclips.concat_list(clips, ["s01", "s02"]).splitlines()
+    assert lst[0].startswith("file '") and lst[0].endswith("video creator/clips/s01.mp4'")
+
+
+# ----------------------------------------------------------------------------- visuals stage, scene by scene
+@pytest.fixture
+def lesson(tmp_path, monkeypatch):
+    ldir = tmp_path / "topics" / "t" / "lessons" / "l1"
+    b = ldir / "build" / "en"
+    (b / "logs").mkdir(parents=True)
+    (ldir / "script.en.json").write_text(json.dumps(SCRIPT), encoding="utf-8")
+    (b / "timing.json").write_text(json.dumps(TIMING), encoding="utf-8")
+    (b / "assets.json").write_text("{}", encoding="utf-8")
+    L = build.Lesson("l1", ldir, {})
+    ctx = build.Ctx({"engines": {"visuals": {"max_fallbacks": 0}}}, tmp_path / "topics" / "t", {}, ["en"])
+    ctx.ffmpeg = lambda: "ffmpeg"
+    rendered = []
+
+    def fake_render(self, ctx, L, lang, log, orient, media, name, only=None, quality="h", assets=None):
+        media.mkdir(parents=True, exist_ok=True)
+        out = media / f"{name}.mp4"
+        out.write_bytes(f"{only}:{L.script(lang)['segments'][int(only[1:]) - 1]['narration']}".encode())
+        if only == "s03" and "fails" in L.script(lang)["segments"][2]["narration"]:
+            (L.build_dir(lang) / "logs" / f"fallbacks-{name}.json").write_text(
+                json.dumps([{"id": "s03", "type": "plot", "why": "bad expr"}]))
+        rendered.append(only)
+        return out
+
+    def fake_join(ffmpeg, clips, ids, out, reencode=None, log=print):
+        out.write_bytes(b"".join((clips / f"{i}.mp4").read_bytes() for i in ids))
+        (clips / "joined.json").write_text(json.dumps({"ids": ids, "render": build.cache.file_hash(out)}))
+        return out
+    monkeypatch.setattr(build.Visuals, "render", fake_render)
+    monkeypatch.setattr(build.Visuals, "plan", lambda self, ctx, L, lang: ({"fps": 30}, [], []))
+    monkeypatch.setattr(build, "_burn_captions", lambda ctx, o: False)
+    monkeypatch.setattr(segclips, "join", fake_join)
+    return ctx, L, rendered
+
+
+def test_a_redo_renders_only_the_changed_scene(lesson):
+    ctx, L, rendered = lesson
+    v = build.Visuals()
+    r = v.run_by_segment(ctx, L, "en", lambda m: None, "vertical", "Lesson")
+    assert rendered == ["s01", "s02", "s03"] and r["reused"] == 0
+    rendered.clear()
+    assert v.run_by_segment(ctx, L, "en", lambda m: None, "vertical", "Lesson")["rendered"] == []
+    sc = L.script("en")
+    sc["segments"][1]["narration"] = "A low-pass keeps the bass."
+    L.script_file("en").write_text(json.dumps(sc), encoding="utf-8")
+    r = v.run_by_segment(ctx, L, "en", lambda m: None, "vertical", "Lesson")
+    assert rendered == ["s02"] and r["reused"] == 2
+    assert b"keeps the bass" in (L.build_dir("en") / "render.mp4").read_bytes()
+    assert not (L.build_dir("en") / "media-seg").exists()                 # Manim's files are not kept
+    assert segclips.joined(L.build_dir("en"), ["s01", "s02", "s03"])
+
+
+def test_a_scene_that_fell_back_to_text_still_counts_when_its_clip_is_reused(lesson):
+    ctx, L, rendered = lesson
+    sc = L.script("en")
+    sc["segments"][2]["narration"] = "This one fails."
+    L.script_file("en").write_text(json.dumps(sc), encoding="utf-8")
+    v = build.Visuals()
+    from visuals import visual_report as vr
+    with pytest.raises(vr.VisualsBlocked):
+        v.run_by_segment(ctx, L, "en", lambda m: None, "vertical", "Lesson")
+    rendered.clear()
+    with pytest.raises(vr.VisualsBlocked):                                 # reused clip, same verdict
+        v.run_by_segment(ctx, L, "en", lambda m: None, "vertical", "Lesson")
+    assert rendered == []
+    assert [x["id"] for x in vr.fallbacks(L.build_dir("en"))] == ["s03"]
+
+
+def test_timeline_puts_one_clip_per_scene_on_v1_when_joined(lesson, monkeypatch):
+    ctx, L, _ = lesson
+    build.Visuals().run_by_segment(ctx, L, "en", lambda m: None, "vertical", "Lesson")
+    b = L.build_dir("en")
+    monkeypatch.setattr(timeline.audio, "_secs", lambda p: 1.0)
+    tl = timeline.build("ffmpeg", b, {**TIMING, "segments": [dict(t, speech_s=1.0) for t in TIMING["segments"]]},
+                        L.voice_dir("en"), None, [], None, {"gain_db": 0}, {}, -1.0, SCRIPT)
+    assert [(v["path"], v["at_s"], v["dur_s"]) for v in tl["video"]] == \
+        [("clips/s01.mp4", 0.0, 3.0), ("clips/s02.mp4", 3.0, 2.5), ("clips/s03.mp4", 5.5, 2.0)]
+    (b / "render.mp4").write_bytes(b"rendered whole since")                # per_segment switched off later
+    tl = timeline.build("ffmpeg", b, {**TIMING, "segments": [dict(t, speech_s=1.0) for t in TIMING["segments"]]},
+                        L.voice_dir("en"), None, [], None, {"gain_db": 0}, {}, -1.0, SCRIPT)
+    assert tl["video"][0]["path"] == "render.mp4"
+
+
+# ----------------------------------------------------------------------------- voice for the whole video
+@pytest.fixture
+def voices(tmp_path, monkeypatch):
+    d = tmp_path / "voices"
+    (d / "es").mkdir(parents=True)
+    for n in ("anchor", "maria"):
+        (d / "es" / f"{n}.wav").write_bytes(b"RIFF")
+        (d / "es" / f"{n}.txt").write_text("hola", encoding="utf-8")
+    (d / "es" / "notext.wav").write_bytes(b"RIFF")                         # no transcript: not offered
+    monkeypatch.setattr(editor, "voices_dir", lambda lang: d / lang)
+    return d
+
+
+def test_voices_and_a_voice_for_the_whole_video(tmp_path, voices):
+    assert [(v["name"], v["default"]) for v in editor.voices("es")] == [("anchor", True), ("maria", False)]
+    ldir = tmp_path / "l1"
+    ldir.mkdir()
+    assert editor.voice_override(ldir, "es") is None
+    assert editor.set_voice(ldir, "es", "maria") == {"lang": "es", "voice": "maria"}
+    assert editor.voice_override(ldir, "es") == voices / "es" / "maria.wav"
+    assert editor.voice_override(ldir, "en") is None
+    ctx = build.Ctx({"engines": {"voice": {"drama3": {}}}}, tmp_path, {}, ["es"])
+    assert build._anchor(ctx, "es", build.Lesson("l1", ldir, {})) == voices / "es" / "maria.wav"
+    with pytest.raises(ValueError):
+        editor.set_voice(ldir, "es", "notext")
+    with pytest.raises(ValueError):
+        editor.set_voice(ldir, "es", "../../secret")
+    editor.set_voice(ldir, "es", "anchor")                                 # back to the channel narrator
+    assert editor.voice_override(ldir, "es") is None and not (ldir / "voice.json").exists()
+
+
+# ----------------------------------------------------------------------------- redo the other language too
+def test_redo_in_spanish_changes_only_that_scene(tmp_path, monkeypatch):
+    ldir = tmp_path / "l1"
+    ldir.mkdir()
+    en = copy.deepcopy(SCRIPT)
+    en["segments"][1]["narration"] = "A low-pass keeps the bass."
+    es = {"title": "Filtros", "language": "es", "segments": [
+        {"id": "s01", "narration": "Un filtro quita frecuencias.", "visual": {"type": "statement", "text": "Filtros"}},
+        {"id": "s02", "narration": "Un pasa bajos deja los graves.", "visual": {"type": "plot", "expr": "sin(x)"}},
+        {"id": "s03", "narration": "Un pasa altos deja los agudos.", "visual": {"type": "plot", "expr": "cos(x)"}}],
+        "approved": {"hash": "old"}}
+    (ldir / "script.en.json").write_text(json.dumps(en), encoding="utf-8")
+    (ldir / "script.es.json").write_text(json.dumps(es), encoding="utf-8")
+    seen = {}
+
+    class FakeBrain:
+        used = "fake"
+
+        def ask_json(self, prompt, system, schema):
+            from brain import schemas
+            assert schema is schemas.NATIVE_SEGMENT and "keeps the bass" in prompt and "deja los graves" in prompt
+            seen["prompt"] = prompt
+            return {"segment": {"id": "s99", "narration": "Un pasa bajos conserva el bajo."}}
+    new = editor.redo_in({}, ldir, "s02", "en", "es", brain=FakeBrain(), log=lambda m: None)
+    assert new["id"] == "s02" and new["visual"] == {"type": "plot", "expr": "sin(x)"}
+    got = json.loads((ldir / "script.es.json").read_text(encoding="utf-8"))
+    assert got["segments"][0] == es["segments"][0] and got["segments"][2] == es["segments"][2]
+    assert got["segments"][1]["narration"] == "Un pasa bajos conserva el bajo."
+    assert got["approved"]["hash"] == build.script_hash(got)
+    assert len(list((ldir / "history").glob("script.es.*.json"))) == 1
+
+
+# ----------------------------------------------------------------------------- FilmCraft: hand edits stay
+S = editor.TICKS
+
+
+def media(i, path, dur_s):
+    return {"id": i, "name": Path(path).name, "kind": {"Media": {"media": {"File": {"path": path}},
+                                                               "info": {"duration": int(dur_s * S)}}}}
+
+
+def clip(cid, item, start_s, dur_s, source_in=0):
+    return {"id": cid, "item": item, "start": int(start_s * S), "duration": int(dur_s * S), "source_in": source_in}
+
+
+def project():
+    items = {"5": {"id": 5, "kind": {"Sequence": {
+        "video_tracks": [{"id": 1, "items": [clip(10, 6, 0, 3), clip(11, 7, 3, 2.5), clip(12, 8, 5.5, 2)]},
+                         {"id": 20, "items": [clip(21, 9, 6.0, 1.0)]}],        # the owner's title over s03
+        "audio_tracks": [{"id": 2, "items": [clip(13, 30, 0, 7.5)]}]}}},
+        "6": media(6, "media/s01-aaaaaaaa.mp4", 3), "7": media(7, "media/s02-bbbbbbbb.mp4", 2.5),
+        "8": media(8, "media/s03-cccccccc.mp4", 2), "9": media(9, "../../title.png", 1),
+        "30": media(30, "media/voice-dddddddd.wav", 7.5)}
+    return {"format": "filmcraft.project", "project": {"items": items}}
+
+
+def test_scene_project_and_what_is_stale():
+    p = project()
+    assert editor.is_scene_project(p) and sorted(editor.scene_clips(p)) == ["s01", "s02", "s03"]
+    assert editor.stale_media(p, {"s01": "aaaaaaaa", "s02": "eeeeeeee", "voice": "ffffffff"}) == \
+        {"s02": "eeeeeeee", "voice": "ffffffff"}
+
+
+def test_swap_a_longer_scene_moves_the_owners_later_clips():
+    p = project()
+    p["project"]["items"]["40"] = media(40, "media/s02-eeeeeeee.mp4", 3.5)
+    r = editor.swap(p, "s02", 40, 3.5)
+    v = p["project"]["items"]["5"]["kind"]["Sequence"]["video_tracks"]
+    assert r["swapped"] == 1 and v[0]["items"][1]["item"] == 40 and v[0]["items"][1]["duration"] == int(3.5 * S)
+    assert v[0]["items"][2]["start"] == int(6.5 * S)                    # s03 moved by +1 s
+    assert v[1]["items"][0]["start"] == int(7.0 * S)                    # the owner's title moved with it
+    assert v[0]["items"][0]["start"] == 0                               # s01 untouched
+
+
+def test_swap_keeps_a_trim_the_owner_made():
+    p = project()
+    seq = p["project"]["items"]["5"]["kind"]["Sequence"]
+    seq["video_tracks"][0]["items"][1].update(duration=int(1.5 * S), source_in=int(0.5 * S))
+    p["project"]["items"]["40"] = media(40, "media/s02-eeeeeeee.mp4", 3.5)
+    editor.swap(p, "s02", 40, 3.5)
+    c = seq["video_tracks"][0]["items"][1]
+    assert c["item"] == 40 and c["duration"] == int(1.5 * S) and seq["video_tracks"][0]["items"][2]["start"] == int(5.5 * S)
+
+
+def test_swap_a_stem_gives_it_the_new_length():
+    p = project()
+    p["project"]["items"]["41"] = media(41, "media/voice-ffffffff.wav", 8.5)
+    editor.swap(p, "voice", 41, 8.5, is_stem=True)
+    a = p["project"]["items"]["5"]["kind"]["Sequence"]["audio_tracks"][0]["items"][0]
+    assert a["item"] == 41 and a["duration"] == int(8.5 * S)
+
+
+def test_filmcraft_keeps_an_edited_scene_project_and_rebuilds_an_untouched_one(tmp_path, monkeypatch):
+    b = tmp_path / "build" / "en"
+    ed = b / "edit"
+    ed.mkdir(parents=True)
+    tl = {"video": [{"segment": "s01", "path": "clips/s01.mp4", "dur_s": 3.0}], "stems": {"voice": "stems/voice.wav"}}
+    (b / "timeline.json").write_text(json.dumps(tl))
+    proj = ed / "lesson.fcproj"
+    proj.write_text(json.dumps(project()))
+    called = []
+    monkeypatch.setattr(filmcraft, "find_cli", lambda cfg: "filmcraft-cli")
+    monkeypatch.setattr(filmcraft, "update_edited", lambda *a, **k: called.append("swap") or {"ok": True, "status": "kept", "steps": []})
+    monkeypatch.setattr(filmcraft, "build_project", lambda *a, **k: called.append("build") or {"ok": True, "status": "new", "steps": []})
+    filmcraft.build({}, b, log=lambda m: None)                          # no .sha256 record: treated as edited
+    proj.with_name("lesson.fcproj.sha256").write_text(filmcraft._digest(proj))
+    filmcraft.build({}, b, log=lambda m: None)                          # untouched: rebuilt from the timeline
+    assert called == ["swap", "build"]
+
+
+def test_update_edited_imports_only_the_redone_clip_and_keeps_a_copy(tmp_path, monkeypatch):
+    b = tmp_path / "build" / "en"
+    (b / "clips").mkdir(parents=True)
+    (b / "stems").mkdir()
+    for sid in ("s01", "s02", "s03"):
+        (b / "clips" / f"{sid}.mp4").write_bytes(sid.encode())
+    (b / "stems" / "voice.wav").write_bytes(b"voice")
+    ed = b / "edit"
+    ed.mkdir()
+    proj = ed / "lesson.fcproj"
+    p = project()
+    for k, sid in (("6", "s01"), ("7", "s02"), ("8", "s03")):            # media named after today's clips...
+        f = editor.versioned(b / "clips" / f"{sid}.mp4", ed / "media", sid)
+        p["project"]["items"][k]["kind"]["Media"]["media"]["File"]["path"] = f"media/{f.name}"
+    f = editor.versioned(b / "stems" / "voice.wav", ed / "media", "voice")
+    p["project"]["items"]["30"]["kind"]["Media"]["media"]["File"]["path"] = f"media/{f.name}"
+    proj.write_text(json.dumps(p))
+    (b / "clips" / "s02.mp4").unlink()
+    (b / "clips" / "s02.mp4").write_bytes(b"s02 redone")                 # ...then s02 is redone
+    tl = {"video": [{"segment": s, "path": f"clips/{s}.mp4", "dur_s": d, "at_s": a}
+                    for s, d, a in (("s01", 3.0, 0), ("s02", 3.5, 3), ("s03", 2.0, 6.5))],
+          "stems": {"voice": "stems/voice.wav"}, "duration_s": 8.5}
+    imported = []
+
+    def fake_call(self, args, label, timeout=600):
+        if "file.import" in args:
+            paths = json.loads(args[-1].split("=", 1)[1])
+            imported.extend(Path(x).name for x in paths)
+            d = json.loads(proj.read_text())
+            d["project"]["items"]["50"] = media(50, Path(paths[0]).as_posix(), 3.5)
+            proj.write_text(json.dumps(d))
+            return {"exit": 0, "result": {"items": [{"id": 50, "path": paths[0]}]}}
+        return {"exit": 0, "result": None}
+    monkeypatch.setattr(filmcraft.Cli, "call", fake_call)
+    r = filmcraft.update_edited("filmcraft-cli", tl, b, proj)
+    assert r["ok"] and [x["key"] for x in r["swapped"]] == ["s02"]
+    assert len(imported) == 1 and imported[0].startswith("s02-")
+    assert Path(r["kept_copy"]).exists()
+    d = json.loads(proj.read_text())
+    assert d["project"]["items"]["5"]["kind"]["Sequence"]["video_tracks"][0]["items"][1]["item"] == 50
+    assert (ed / "media" / f"s01-{build.cache.file_hash(b / 'clips' / 's01.mp4')[:8]}.mp4").read_bytes() == b"s01"
+
+
+# ----------------------------------------------------------------------------- GUI
+@pytest.fixture
+def gui(tmp_path, monkeypatch, voices):
+    jobs = []
+    monkeypatch.setattr(server, "ROOT", tmp_path)
+    monkeypatch.setattr(server, "enqueue", lambda title, args: jobs.append(args) or f"job{len(jobs)}")
+    ldir = tmp_path / "topics" / "filters" / "lessons" / "l1"
+    ldir.mkdir(parents=True)
+    (tmp_path / "topics" / "filters" / "topic.json").write_text(json.dumps({"topic": "Filters"}))
+    for lang in ("en", "es"):
+        (ldir / f"script.{lang}.json").write_text(json.dumps(SCRIPT), encoding="utf-8")
+    return jobs
+
+
+def test_board_offers_voices_and_the_other_language(gui):
+    st = server.board_state("filters", "l1", "es")
+    assert st["voices"] == ["anchor", "maria"] and st["voice"] == "anchor" and st["other_langs"] == ["en"]
+
+
+def test_redo_with_the_other_language_queues_vc_edit(gui):
+    k = {"slug": "filters", "lesson": "l1", "lang": "en", "segment": "s02", "narration": "A low-pass keeps the bass."}
+    server.save_scene({**k, "action": "remake", "also": ["es", "../x", "fr"]})
+    assert gui[-1] == ["edit", "redo", "topics/filters", "--lesson", "l1", "--lang", "en", "--segment", "s02",
+                       "--also", "es"]
+    server.save_scene({**k, "action": "remake"})
+    assert gui[-1][0] == "build"
+
+
+def test_voice_route_checks_the_name(gui):
+    server.set_voice({"slug": "filters", "lesson": "l1", "lang": "es", "voice": "maria"})
+    assert gui[-1] == ["edit", "voice", "topics/filters", "--lesson", "l1", "--lang", "es", "--voice", "maria"]
+    with pytest.raises(ValueError):
+        server.set_voice({"slug": "filters", "lesson": "l1", "lang": "es", "voice": "nobody"})

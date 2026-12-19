@@ -396,6 +396,48 @@ def cmd_retake(a) -> int:
     return cmd_build(argparse.Namespace(topic=a.topic, lang=[a.lang], lesson=[a.lesson], stage=None, force=False, dry_run=False))
 
 
+def cmd_edit(a) -> int:
+    """Video editor (core/editor.py): a narrator for the whole video, or redo one scene (and the other language)."""
+    from core import editor
+    if a.what == "voices":
+        for v in editor.voices(a.lang):
+            print(f"{v['name']}{'  (channel narrator)' if v['default'] else ''}")
+        return 0
+    if not (a.topic and a.lesson and a.lang):
+        print("edit voice/redo need: topic --lesson --lang")
+        return 2
+    tdir = Path(a.topic)
+    ldir = tdir / "lessons" / a.lesson
+    if not ldir.is_dir():
+        print(f"no lesson {a.lesson} in {tdir}")
+        return 1
+    langs = [a.lang]
+    if a.what == "voice":
+        try:
+            r = editor.set_voice(ldir, a.lang, a.voice)
+        except ValueError as e:
+            print(f"voice: {e}")
+            return 1
+        print(f"{a.lang} narrator for this video: {r['voice']} (every line is voiced again)")
+    else:
+        if not a.segment:
+            print("redo needs --segment")
+            return 2
+        for other in a.also or []:
+            if other == a.lang:
+                continue
+            try:
+                editor.redo_in(config.load(), ldir, a.segment, a.lang, other)
+            except (ValueError, FileNotFoundError) as e:
+                print(f"redo {other}: {e}")
+                return 1
+            langs.append(other)
+    if a.no_build:
+        return 0
+    return cmd_build(argparse.Namespace(topic=a.topic, lang=langs, lesson=[a.lesson], stage=None, force=False,
+                                        dry_run=False))
+
+
 def cmd_scene(a) -> int:
     """Scene board preview: one segment rendered alone (low quality, with its voice) into build/<lang>/board/."""
     from core import build
@@ -734,6 +776,15 @@ def main(argv=None) -> int:
     rt.add_argument("--lang", required=True)
     rt.add_argument("--line", nargs="+", required=True, help="segment ids, e.g. s02")
     rt.add_argument("--no-build", action="store_true", help="only the new takes; skip rebuilding the video")
+    ed = sub.add_parser("edit", help="video editor: narrator for the whole video, or redo one scene (core/editor.py)")
+    ed.add_argument("what", choices=["voices", "voice", "redo"])
+    ed.add_argument("topic", nargs="?")
+    ed.add_argument("--lesson")
+    ed.add_argument("--lang", required=True)
+    ed.add_argument("--voice", help="voice: a name from vc edit voices, or anchor for the channel narrator")
+    ed.add_argument("--segment", help="redo: the scene id, e.g. s03 (edit its line or beat first)")
+    ed.add_argument("--also", nargs="+", help="redo: rewrite the same scene in these languages too, e.g. es")
+    ed.add_argument("--no-build", action="store_true", help="change the scripts or voice only; build later")
     sub.add_parser("health", help="check ffmpeg, GPU, Drama 3, the brain, ComfyUI... before a run")
     p = sub.add_parser("install", help="install a missing tool or model (ffmpeg, latex, drama3, whisper, acestep...)")
     p.add_argument("what", nargs="*", help="ids from vc install --list")
@@ -820,7 +871,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)
