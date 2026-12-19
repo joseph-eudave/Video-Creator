@@ -89,3 +89,19 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
 - Skills in `.claude/skills/` cover the common jobs (make an animated video end to end, Blender 2D/2.5D/3D scenes, add a visual beat, add a
   stage, run a topic end to end, licence check, debug a render, update the handoff). `AGENTS.md` points other
   agents to them.
+
+## Output and token use
+
+From [drona23/claude-token-efficient](https://github.com/drona23/claude-token-efficient) (MIT), universal profile,
+added on top of the rules above (the rules above win where they differ):
+
+- Read existing files before writing. Don't re-read unless changed.
+- Thorough in reasoning, concise in output.
+- Skip files over 100KB unless required.
+- No sycophantic openers or closing fluff.
+- No emojis or em-dashes.
+- Do not guess APIs, versions, flags, commit SHAs, or package names. Verify by reading code or docs before asserting.
+
+On PCs with the caveman plugin (moderate level), keep code, commands, paths, numbers and reports to the owner
+clear and complete: full sentences for results, questions and anything irreversible. Files, commits and PRs
+are written in plain prose.
