@@ -1,5 +1,24 @@
 # HANDOFF — video creator pipeline
 
+## Editor, web sources, local-model eval (2026-12-18, evening; branches not merged)
+- PR #13 `chore/token-efficient-rules` opened (CLAUDE.md only).
+- `feat/video-editor` (stacked on `fix/local-model-3d-visuals`): visuals render scene by scene
+  (`core/segclips.py`, clips in `build/<lang>/clips/`, keyed per segment, joined into render.mp4); narrator for the
+  whole video (`voice.json` in the lesson, voices in `library/voices/<lang>/<name>.wav` + `.txt`); redo one scene,
+  with "+ Spanish too" (`core/editor.redo_in`, schema NATIVE_SEGMENT); FilmCraft projects hold one clip per scene and
+  a hand-edited one keeps its edits, only redone clips/stems swapped (`engines/filmcraft.update_edited`). `vc edit`,
+  scene board buttons. Tests: `tests/test_video_editor.py`. Not yet tried: a FilmCraft swap with the real CLI.
+  Landscape (16:9) copies still render whole.
+- `feat/local-web-sources`: `vc research`, `vc new --research` (ddgs MIT, or SearXNG via `research.web.searxng_url`;
+  pages fenced and numbered, quotes checked). LM Studio got a `web-search` MCP server (ddgs) in
+  `~/.lmstudio/mcp.json` (`tools/setup_lmstudio_web.ps1`; switch it on in LM Studio > Integrations). Live check:
+  NeoHorse-1-9B answered the compound-interest formula from 4 pages, 3 citations, all quotes found on their page.
+- `eval/local-models-es`: NeoHorse-1-9B and Nanbeige4.3-3B (Apache-2.0, Q4_K_M, in `~/.lmstudio/models`) next to
+  qwen3.5-9b on one Spanish lesson brief. Results and the ranked plan: `plan/local-models-parity.md`. Biggest gap:
+  whole-script writing/revision (scripts shrink to 9-16 % of target; 9B replies run past 600 s).
+- Disk: C: went to 0 MB while LM Studio held a 9B model and Blender ran; unloading the models brought back 23 GB.
+  Unload LM Studio (`lms unload --all`) before renders. pip cache purged and uv cache pruned this session.
+
 ## Local-model 3D videos, Stable Audio 3 on Firebat, voice cleaners (2026-12-18, branch fix/local-model-3d-visuals)
 - Yesterday's LM Studio runs (job logs `.zwork/jobs/20261217-150057-d9a3.log`, `20261218-005553-31b6.log`): the
   model DID pick animated beats (assembly, scene, waveform, spectrum, scope); they failed small checks (one-part
