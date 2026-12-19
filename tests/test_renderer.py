@@ -41,3 +41,18 @@ def test_the_scene_has_no_opengl_breaking_calls():
     assert not [ln for ln in code if "move_to(" in ln and "aligned_edge" in ln.split("move_to(", 1)[1]], \
         "move_to(aligned_edge=...) fails on OpenGL rectangles in Manim 0.22"
     assert "GrowFromEdge(" not in src, "GrowFromEdge fails under OpenGL: use GrowFromPoint(m, m.get_bottom())"
+
+
+def test_a_lesson_scene_can_pin_its_renderer(tmp_path, monkeypatch):
+    d = tmp_path / "01-x"
+    d.mkdir()
+    (d / "script.en.json").write_text('{"segments": []}', encoding="utf-8")
+    pinned = build.Lesson("01-x", d, {"visuals": {"renderer": "cairo"}})
+    plain = build.Lesson("01-x", d, {})
+    assert build._renderer(_ctx("opengl"), pinned) == "cairo"     # ImageMobject scenes need Cairo
+    assert build._renderer(_ctx("opengl"), plain) == "opengl"
+    assert build._renderer(_ctx(), build.Lesson("01-x", d, {"visuals": {"renderer": "opengl"}})) == "opengl"
+    monkeypatch.setattr(build, "_fps", lambda ctx, L, lang: 30)
+    monkeypatch.setattr(build, "_burn_captions", lambda ctx, o: True)
+    params, _, _ = build.STAGE_OBJS["visuals"].plan(_ctx("opengl"), pinned, "en")
+    assert "renderer" not in params
