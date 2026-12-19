@@ -23,6 +23,8 @@ vc review prepare <master.mp4>         # contact sheet, phone sheet, action stri
 vc review score <review dir> scores.json   # record a round; pass = every criterion >= 8 (review/REVIEW_STEP_CARD.md)
 vc styles                              # animation styles (3d default, 2d, manim) and which this PC can render
 vc visuals-report topics\fourier       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
+vc research "question" --ask "..." --brain lmstudio   # web search + read pages (ddgs/SearXNG), a brain answers with checked quotes
+vc new "topic" --research              # plan and write from the top web pages, credited (brain/websearch.py)
 ```
 
 Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules and animation style are served to any

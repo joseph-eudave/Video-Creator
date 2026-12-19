@@ -837,5 +837,15 @@
     "word_timing": "asr",
     "burned": {"max_chars": 26, "max_lines": 1, "style": "words"},
     "_burned_doc": "captions drawn into the picture (vertical copies): a few words at a time, changing with the voice; style \"words\" lights up the word being said (timed by the narrator's takes with word_timing asr), \"phrase\" shows the cue plain; the .srt/.vtt files keep max_chars/max_lines above"
+  },
+  "research": {
+    "web": {
+      "_doc": "vc research / vc new --research (brain/websearch.py): backend auto = SearXNG when searxng_url is set, else ddgs (MIT, no key). pages = pages read per topic.",
+      "backend": "auto",
+      "searxng_url": "",
+      "pages": 4,
+      "results": 8,
+      "region": "wt-wt"
+    }
   }
 }

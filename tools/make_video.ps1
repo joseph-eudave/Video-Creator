@@ -61,6 +61,8 @@ try {
     if ($have -ne '0.22.1') { Native 'uv' @('pip', 'install', '--python', $py, 'manim==0.22.1') }
     # vc new --from <url|pdf>: trafilatura (Apache-2.0) and pypdf (BSD-3); quick no-op when already there
     Native 'uv' @('pip', 'install', '--python', $py, 'trafilatura>=2.0', 'pypdf>=5')
+    # vc research / vc new --research: ddgs (MIT) web search, no key and no server
+    Native 'uv' @('pip', 'install', '--python', $py, 'ddgs>=9.16')
     $projects = if ($env:VC_PROJECTS) { $env:VC_PROJECTS } else { Split-Path $root -Parent }
     $exe = Join-Path $projects 'audio.cpp\build\windows-cuda-release\bin\audiocpp_cli.exe'
     $model = Join-Path $projects 'models\Drama-3-GGUF\drama-3-backbone-8bit-experts-Q3_K_S.gguf'

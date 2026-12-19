@@ -112,6 +112,11 @@ INBOX_REPLY = {
     "properties": {"action": {"enum": ["reply", "needs_owner", "skip"]}, "reply": STR, "why": STR},
 }
 
+WEB_ANSWER = {"type": "object", "required": ["answer", "citations"], "properties": {        # brain/websearch.ask
+    "answer": STR,
+    "citations": {"type": "array", "minItems": 1, "items": {
+        "type": "object", "required": ["source", "quote"],
+        "properties": {"source": {"type": "string", "pattern": "^S[0-9]{1,2}$"}, "quote": STR}}}}}
 GUI_CHAT = {"type": "object", "required": ["reply"], "properties": {"reply": STR}}
 # long video -> Shorts (core/shorts.py): clips as numbered sentence ranges of the transcript
 SHORTS = {"type": "object", "required": ["clips"], "properties": {"clips": {"type": "array", "items": {
