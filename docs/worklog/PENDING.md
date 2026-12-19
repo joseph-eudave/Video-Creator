@@ -5,16 +5,29 @@ Format and rules: `README.md`. Newest first within a section.
 ## Running now
 
 ### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
-- Date: 2026-12-19
+- Date: 2026-12-19 (opened) / 2026-12-19 17:51 (last update)
 - Status: in progress
-- Owner: Claude (Claude Code)
-- Detail: `topics/sound-is-a-wave`, five lessons, English and Spanish. The brain is Claude only (no local model).
-  ES scripts and reviews are being written into each lesson folder (`script.es.json`, `review.es.json`). The EN
-  videos were built on 2026-12-14 and sent as 720p review copies (`.zwork/review/topic1-0*`). Known open point:
-  lesson 2 still never says A4 = 440 Hz is a convention. Do not start another GPU job on this PC while it runs
-  (`.zwork/gpu.lock`, `.zwork/gpu.who`).
+- Owner: Claude (session "Firebat Topic 1 render recovery")
+- Detail: `topics/sound-is-a-wave`, five lessons, English and Spanish. The brain is Claude only (no local model),
+  Resemble voice clean on, `config/pipeline.local.json` unchanged. Firebat rebooted at 16:00 during the lesson 05
+  ES voice clean; `vc resume topics\sound-is-a-wave --lang en es` was restarted at 16:15 and keeps the finished
+  steps (log `topics/sound-is-a-wave/logs/resume-20261219b-en-es.log`). At 17:51 all ten videos had voice, clean,
+  music and SFX; visuals were done for 01 ES and running for the rest. Thumbnails use the cover frames (ComfyUI has
+  no image model). Known open point: lesson 2 still never says A4 = 440 Hz is a convention. The GPU lock
+  (`.zwork/gpu.lock`) is per stage; text naming a dead pid in it is leftover and blocks nothing.
 
 ## Waiting on the owner (Joseph)
+
+### Watch the Spanish room-acoustics test video
+- Date: 2026-12-19
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: built 2026-12-19 17:51:
+  `topics/test-claude-room-acoustics-es-blender/out/publish/01-por-que-tu-estudio-suena-a-caja-es/01-por-que-tu-estudio-suena-a-caja-es.mp4`
+  (1080x1920, 18.7 s, title "Por qué tu cuarto pequeño retumba"). Claude wrote the script; every shot is the
+  Blender studio room (`room_blender.py` in the lesson folder, frames in `build/es/room-frames`). Known flaws: it is
+  18.7 s, not 15 s; in act 2 one small label ("graves irregulares en el centro del cuarto") is too small to read and
+  the mic stand fills the foreground of the corner shot. Not scheduled anywhere.
 
 ### Spot-check the videos before anything is scheduled
 - Date: 2026-12-19
@@ -59,6 +72,15 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on review / merge (agents never merge to main)
 
+### Own scene can pin the Manim renderer (`fix/own-scene-renderer`)
+- Date: 2026-12-19
+- Status: waiting on review (pushed, no PR)
+- Owner: Joseph merges
+- Detail: commit ceb92a4. `visuals.renderer` in a lesson plan wins over `engines.visuals.manim.renderer`.
+  Test in `tests/test_renderer.py`. The same change is uncommitted in the main checkout on Firebat (needed to
+  build the room test); it matches the branch, so it drops out once the branch is merged.
+
+
 ### Video editor (`feat/video-editor`)
 - Date: 2026-12-18
 - Status: waiting on review (PR not opened yet)
@@ -88,14 +110,6 @@ Format and rules: `README.md`. Newest first within a section.
   publish at a time") and PR #10 `feat/run-monitor` (hardware log per stage). Decide: merge those two, close the rest.
 
 ## Not started
-
-### Spanish room-acoustics test inside a Blender studio room
-- Date: 2026-12-19
-- Status: open
-- Owner: Claude
-- Detail: Spanish test video about room acoustics with the scene set inside a Blender studio room. Earlier
-  attempts: `topics/test-claude-room-acoustics-15s`, `topics/test-claude-room-acoustics-es-blender`. Skill:
-  `.claude/skills/blender-animation/SKILL.md`. A Poly Haven HDRI `studio_small_08` is in `library/hdri/polyhaven/`.
 
 ### 3D models from reference images: apply the module
 - Date: 2026-12-19

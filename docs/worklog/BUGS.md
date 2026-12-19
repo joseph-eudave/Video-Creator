@@ -45,6 +45,27 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Solved
 
+### Own Manim scene with ImageMobject fails under the OpenGL renderer
+- Date: 2026-12-19
+- Status: done (fix on `fix/own-scene-renderer`, not merged)
+- Owner: Claude
+- Symptom: visuals stage of the room test failed with `AttributeError: ImageMobject object has no attribute
+  'should_render'`.
+- Cause: Firebat sets `engines.visuals.manim.renderer` to `opengl` in `pipeline.local.json`; the room scene plays
+  Blender frames through `ImageMobject`, which only works on Cairo.
+- Fix: a lesson plan can set `visuals.renderer` (`"cairo"` in the room test's `plan.json`); `_renderer(ctx, L)` in
+  `pipeline/core/build.py`. Test: `tests/test_renderer.py::test_a_lesson_scene_can_pin_its_renderer`.
+
+### Long Blender renders starve other GPU jobs
+- Date: 2026-12-19
+- Status: done (in the test lesson only)
+- Owner: Claude
+- Symptom: the room render (563 frames, about 5 s each) would hold `.zwork/gpu.lock` for about 45 minutes.
+- Fix: `render_room.py --chunk 30` takes the lock for 30 frames at a time and leaves the GPU free for 6 s between
+  chunks, so a waiting build stage gets it; `room_blender.py --frames A-B` renders one chunk. Empty placeholder
+  frames left by a stopped render are deleted before a chunk. Worth moving into `engines/blender_shot.py` if more
+  Blender scenes come.
+
 ### Local-model 3D videos rendered as text slides
 - Date: 2026-12-18
 - Status: done (PR #12)
