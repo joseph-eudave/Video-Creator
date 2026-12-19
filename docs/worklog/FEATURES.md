@@ -31,10 +31,10 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 - Detail: `plan/local-models-parity.md` on `eval/local-models-es`.
 
 ### Thumbnails with a local image model
-- Date: 2026-12-19
-- Status: waiting on owner (model choice: Ming-Image 0.2 GGUF ~13 GB + ComfyUI-GGUF)
+- Date: 2026-12-19 (last update)
+- Status: dropped for now (owner chose cover-frame thumbnails; see `PROCESS.md`)
 - Owner: Joseph
-- Detail: `publish/thumbs.py`, `engines/comfy_images.py`. Also unlocks the `illustration` beat.
+- Detail: `publish/thumbs.py`, `engines/comfy_images.py`. Would also unlock the `illustration` beat.
 
 ### 3D from reference images in the pipeline
 - Date: 2026-12-19
@@ -51,6 +51,8 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 | Date | Feature | Where |
 |---|---|---|
+| 2026-12-19 | Publishing never sends a post twice after an unclear answer; one `vc publish` at a time (`--clear-pending`) | `bec1e86`, merged 2026-12-19 |
+| 2026-12-19 | Worklog for agents (`docs/worklog/`) | `docs/worklog`, merged 2026-12-19 |
 | 2026-12-19 | Token-efficient output rules in CLAUDE.md | PR #13 |
 | 2026-12-18 | Deterministic beat repairs for local-model 3D videos; GUI style kept through a queue edit | PR #12, `visuals/beats.py`, `visual_gate.py` |
 | 2026-12-18 | Animation style picker (3D default, 2D, Manim); visuals stage stops instead of rendering text slides; `vc visuals-report` | `pipeline/visuals/STYLE_GUIDE.md` |

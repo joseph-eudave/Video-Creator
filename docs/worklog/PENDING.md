@@ -32,14 +32,6 @@ Format and rules: `README.md`. Newest first within a section.
   into `POSTIZ_API_KEY`, and sign in YouTube, TikTok and Instagram in Postiz. Steps: `plan/postiz-cloudflare-setup.md`.
   Also: turn on auto-renew for sinwav.es at Regery (expires 2027-12-01).
 
-### Image model for ComfyUI thumbnails (and the `illustration` beat)
-- Date: 2026-12-19
-- Status: waiting on owner (decision)
-- Owner: Joseph
-- Detail: thumbnails (`publish/thumbs.py`) and `vc image` need an image model in ComfyUI; none is installed. The
-  candidate is Ming-Image 0.2 as GGUF (about 13 GB) plus the ComfyUI-GGUF custom nodes. Joseph has not decided.
-  Disk is tight on both D: and C: (see `BUGS.md`), so check free space before downloading.
-
 ### Local-model parity plan (scene-by-scene writing)
 - Date: 2026-12-18
 - Status: waiting on owner (go-ahead)
@@ -80,12 +72,12 @@ Format and rules: `README.md`. Newest first within a section.
 - Detail: NeoHorse-1-9B and Nanbeige4.3-3B eval, `plan/local-models-parity.md`, HANDOFF entry for 2026-12-18 evening.
 
 ### Old open PRs #2 to #10
-- Date: 2026-12-19
+- Date: 2026-12-19 (opened) / 2026-12-19 (last update)
 - Status: waiting on owner (tidy up)
 - Owner: Joseph
-- Detail: PRs #2-#9 (phases 1-8) are still open on GitHub, but their work reached main through later merges. Not
-  in main yet: `bec1e86` on `feat/phase8-two-pcs` ("never send a post twice after an unclear answer; one vc
-  publish at a time") and PR #10 `feat/run-monitor` (hardware log per stage). Decide: merge those two, close the rest.
+- Detail: PRs #2-#9 (phases 1-8) are still open on GitHub, but their work is now all in main (`bec1e86` was
+  merged on 2026-12-19, see Done). Still not in main: PR #10 `feat/run-monitor` (hardware log per stage).
+  Decide on #10; close #2-#9.
 
 ## Not started
 
@@ -126,4 +118,19 @@ Format and rules: `README.md`. Newest first within a section.
   horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
 
 ## Done
-(none moved here yet)
+
+### Merge the worklog and the publish-once fix into main
+- Date: 2026-12-19
+- Status: done
+- Owner: Claude (Claude Code), on Joseph's word "Merge both, keep frames"
+- Detail: `docs/worklog` (6bb87af) and `bec1e86` from `feat/phase8-two-pcs` merged into main from a separate
+  worktree (the main checkout was busy rendering). No conflicts; `python -m pytest -m "not gpu"`: 712 passed,
+  11 skipped. The local `main` in `D:\projects\Video-Creator` was not moved: run `git pull` there once the
+  renders finish and its uncommitted Topic 1 ES files are dealt with.
+
+### Image model for thumbnails: keep cover frames, no Ming download
+- Date: 2026-12-19
+- Status: done (decided, see `PROCESS.md`)
+- Owner: Joseph
+- Detail: thumbnails stay the cover frame with our title overlay (`publish/thumbs.py` fallback when ComfyUI has
+  no model). Ming-Image 0.2 GGUF (~13 GB) is not downloaded. The `illustration` beat stays without a model.

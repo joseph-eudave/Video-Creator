@@ -85,5 +85,5 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ### Older fixes
 - 2026-12-10/11: captions and long-form compile bugs; OTIO clip never starts before its time; publishing never
-  sends a post twice after an unclear answer (`bec1e86`, on `feat/phase8-two-pcs`, not in main); voice fallback and
+  sends a post twice after an unclear answer (`bec1e86`, merged into main 2026-12-19); voice fallback and
   licence bugs. See `git log` and `HANDOFF.md`.

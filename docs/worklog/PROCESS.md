@@ -17,6 +17,13 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Thumbnails: cover frame + title overlay, no image model
+- Date: 2026-12-19
+- Status: decided
+- Owner: Joseph ("keep frames")
+- Why: no extra download on full disks; the cover frame with our overlay already works without ComfyUI.
+  Rejected for now: Ming-Image 0.2 GGUF (~13 GB) + ComfyUI-GGUF nodes. Re-open only if thumbnails underperform.
+
 ### Claude is the brain for now; local models later
 - Date: 2026-12-19
 - Status: decided
