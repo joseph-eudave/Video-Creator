@@ -568,7 +568,8 @@ def cmd_inbox(a) -> int:
 
 def cmd_publish(a) -> int:
     from publish import postiz
-    return postiz.main((["--integrations"] if a.integrations else []) + (["--dry-run"] if a.dry_run else []))
+    return postiz.main((["--integrations"] if a.integrations else []) + (["--dry-run"] if a.dry_run else []) +
+                       (["--clear-pending"] if a.clear_pending else []))
 
 
 def cmd_thumbs(a) -> int:
@@ -778,6 +779,8 @@ def main(argv=None) -> int:
     pb = sub.add_parser("publish", help="schedule approved videos in Postiz (pipeline/publish/postiz.py)")
     pb.add_argument("--integrations", action="store_true", help="list the channels connected in Postiz")
     pb.add_argument("--dry-run", action="store_true")
+    pb.add_argument("--clear-pending", action="store_true",
+                    help="after checking the Postiz calendar: let posts with an unknown outcome be sent again")
     th = sub.add_parser("thumbs", help="make thumbnails with local ComfyUI (pipeline/publish/thumbs.py)")
     th.add_argument("--topic")
     th.add_argument("--force", action="store_true")
