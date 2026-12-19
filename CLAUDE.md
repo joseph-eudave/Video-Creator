@@ -6,6 +6,13 @@ most of it never touches the internet. The owner works from more than one PC and
 
 Plan of record: `plan/roadmap-v3.md`. Session notes: `HANDOFF.md` (update it at the end of a session).
 
+## Worklog (read first, update last)
+
+Every agent reads `docs/worklog/` before starting work (pending work, features, scheduled tasks, bugs, process and
+decisions) and updates it at the end of every session: statuses, dates and owners of the entries it touched, new
+pending items, bugs it solved and decisions made. Format: `docs/worklog/README.md`. Leave the same note for the
+agents after you: keep the worklog current.
+
 ## Commands
 
 ```
