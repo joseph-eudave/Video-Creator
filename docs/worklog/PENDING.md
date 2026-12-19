@@ -1,0 +1,129 @@
+# Pending work
+
+Format and rules: `README.md`. Newest first within a section.
+
+## Running now
+
+### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
+- Date: 2026-12-19
+- Status: in progress
+- Owner: Claude (Claude Code)
+- Detail: `topics/sound-is-a-wave`, five lessons, English and Spanish. The brain is Claude only (no local model).
+  ES scripts and reviews are being written into each lesson folder (`script.es.json`, `review.es.json`). The EN
+  videos were built on 2026-12-14 and sent as 720p review copies (`.zwork/review/topic1-0*`). Known open point:
+  lesson 2 still never says A4 = 440 Hz is a convention. Do not start another GPU job on this PC while it runs
+  (`.zwork/gpu.lock`, `.zwork/gpu.who`).
+
+## Waiting on the owner (Joseph)
+
+### Spot-check the videos before anything is scheduled
+- Date: 2026-12-19
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: nothing gets scheduled or posted until Joseph has watched the Topic 1 videos (EN and ES). Agents must
+  not call `vc publish` without `--dry-run` until he says yes.
+
+### Postiz: Cloudflare tunnel token, account, API key, platform sign-ins
+- Date: 2026-12-19
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: Postiz already runs in Docker on this PC. Still to do, all by Joseph: paste the Cloudflare tunnel token
+  (`SETUP POSTIZ.bat`, tunnel `postiz` -> `postiz.sinwav.es`), create the Postiz account, copy the Public API key
+  into `POSTIZ_API_KEY`, and sign in YouTube, TikTok and Instagram in Postiz. Steps: `plan/postiz-cloudflare-setup.md`.
+  Also: turn on auto-renew for sinwav.es at Regery (expires 2027-12-01).
+
+### Image model for ComfyUI thumbnails (and the `illustration` beat)
+- Date: 2026-12-19
+- Status: waiting on owner (decision)
+- Owner: Joseph
+- Detail: thumbnails (`publish/thumbs.py`) and `vc image` need an image model in ComfyUI; none is installed. The
+  candidate is Ming-Image 0.2 as GGUF (about 13 GB) plus the ComfyUI-GGUF custom nodes. Joseph has not decided.
+  Disk is tight on both D: and C: (see `BUGS.md`), so check free space before downloading.
+
+### Local-model parity plan (scene-by-scene writing)
+- Date: 2026-12-18
+- Status: waiting on owner (go-ahead)
+- Owner: Joseph to approve, then Claude
+- Detail: ranked plan in `plan/local-models-parity.md` (branch `eval/local-models-es`). Top item: code owns the
+  script structure; the model writes 2-3 segments per call against a word budget, and a revision returns only the
+  failing segments. Then per-model profiles and retrieved examples of good segments. Do not start before he says go.
+
+### Older owner checks from HANDOFF.md "Next"
+- Date: 2026-12-10 / 2026-12-15
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: run `python -m pytest` and one short build on Windows; optional Qwen3-TTS fallback venv; open one
+  `edit/lesson.otio` in Kdenlive; GUI Cancel test (no ffmpeg/Manim left in Task Manager); second-PC setup from
+  `plan/two-pcs.md`; `vc eval --lang en es` baseline (roadmap Phase 2). Set `publishing.privacy` to public only
+  when he wants videos live.
+
+## Waiting on review / merge (agents never merge to main)
+
+### Video editor (`feat/video-editor`)
+- Date: 2026-12-18
+- Status: waiting on review (PR not opened yet)
+- Owner: Claude to open the PR when asked; Joseph merges
+- Detail: scene-by-scene render (`core/segclips.py`), narrator per video, redo one scene (+ the other language),
+  FilmCraft clip swap that keeps hand edits. Tests `tests/test_video_editor.py`. Not tried with the real FilmCraft
+  CLI. Landscape copies still render whole.
+
+### Web sources for local models (`feat/local-web-sources`)
+- Date: 2026-12-18
+- Status: waiting on review (not merged)
+- Owner: Joseph
+- Detail: `vc research`, `vc new --research`, LM Studio `web-search` MCP (`tools/setup_lmstudio_web.ps1`).
+
+### Local-model eval (`eval/local-models-es`)
+- Date: 2026-12-18
+- Status: waiting on review (not merged)
+- Owner: Joseph
+- Detail: NeoHorse-1-9B and Nanbeige4.3-3B eval, `plan/local-models-parity.md`, HANDOFF entry for 2026-12-18 evening.
+
+### Old open PRs #2 to #10
+- Date: 2026-12-19
+- Status: waiting on owner (tidy up)
+- Owner: Joseph
+- Detail: PRs #2-#9 (phases 1-8) are still open on GitHub, but their work reached main through later merges. Not
+  in main yet: `bec1e86` on `feat/phase8-two-pcs` ("never send a post twice after an unclear answer; one vc
+  publish at a time") and PR #10 `feat/run-monitor` (hardware log per stage). Decide: merge those two, close the rest.
+
+## Not started
+
+### Spanish room-acoustics test inside a Blender studio room
+- Date: 2026-12-19
+- Status: open
+- Owner: Claude
+- Detail: Spanish test video about room acoustics with the scene set inside a Blender studio room. Earlier
+  attempts: `topics/test-claude-room-acoustics-15s`, `topics/test-claude-room-acoustics-es-blender`. Skill:
+  `.claude/skills/blender-animation/SKILL.md`. A Poly Haven HDRI `studio_small_08` is in `library/hdri/polyhaven/`.
+
+### 3D models from reference images: apply the module
+- Date: 2026-12-19
+- Status: open
+- Owner: Claude
+- Detail: the vc3d module exists (`tools/vc3d`, commit d60748f) but is not yet applied in the video pipeline.
+
+### Text-only / style-picker fix: apply
+- Date: 2026-12-19
+- Status: open
+- Owner: Claude
+- Detail: the style picker (3D default, 2D, Manim) and the visuals gate that stops text slides are merged
+  (PR #12, `pipeline/visuals/STYLE_GUIDE.md`). The follow-up fix for text-only videos and the style picker,
+  discussed in the main chat on 2026-12-19, is still to apply. Confirm scope with Joseph before starting, then
+  check `vc visuals-report <topic>` on the next build.
+
+### sinwav.es website
+- Date: 2026-12-19
+- Status: open (not a priority; social media first)
+- Owner: unassigned
+- Detail: channel site, also needed for the terms and privacy pages TikTok asks for. Wait until posting works.
+
+### Unfinished roadmap items
+- Date: 2026-12-10
+- Status: open (deferred)
+- Owner: unassigned
+- Detail: free-form Manim scenes in a no-network container (needs Docker); NiceGUI front end; Postiz picks the
+  horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
+
+## Done
+(none moved here yet)

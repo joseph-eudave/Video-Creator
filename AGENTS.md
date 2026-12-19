@@ -3,6 +3,8 @@
 Instructions for any coding agent working in this repo (Claude Code, Codex, Cursor, Gemini CLI, a local model
 with shell access).
 
+- Read `docs/worklog/` first (pending work, features, scheduled tasks, bugs, decisions) and update it at the
+  end of every session; format in `docs/worklog/README.md`.
 - Project rules: `CLAUDE.md` (they apply to every agent, not only Claude).
 - To make, improve or fix an animated video (animation, voice, music, subtitles, external tools such as
   EffectCraft or Blender), follow `.claude/skills/make-animated-video/SKILL.md` and its `references/`.
