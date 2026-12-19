@@ -58,10 +58,12 @@ def briefs() -> list[dict]:
     return out
 
 
-def cfg_for(model: str) -> dict:
+def cfg_for(model: str, lm_model: str | None = None) -> dict:
     cfg = copy.deepcopy(config.load())
     b = cfg.setdefault("brain", {})
     b["chain"] = [model]
+    if lm_model:                                   # another LM Studio model than the one in pipeline.local.json
+        b.setdefault("models", {})["lmstudio"] = lm_model
     for r in b.setdefault("roles", {}).values():
         if isinstance(r, dict):
             r["chain"] = [model]
@@ -93,14 +95,20 @@ def same_variation(brief_id: str):
 variation._pick = variation.pick
 
 
-def write(model: str, only: str | None) -> None:
-    cfg = cfg_for(model)
+def label(model: str, lm_model: str | None = None) -> str:
+    """Results folder name: "lmstudio" for the configured model, "lmstudio@<model>" for another one."""
+    return f"{model}@{lm_model}" if lm_model else model
+
+
+def write(model: str, only: str | None, lm_model: str | None = None, langs_only: list[str] | None = None) -> None:
+    cfg = cfg_for(model, lm_model)
+    name = label(model, lm_model)
     for br in briefs():
         if only and br["id"] != only:
             continue
-        slug = f"bl1-{model.replace('-cli', '')}-{br['id']}"
+        slug = f"bl1-{re.sub(r'[^a-z0-9]+', '-', name.replace('-cli', '').lower()).strip('-')}-{br['id']}"
         tdir = ROOT / "topics" / slug
-        dst = RES / model / br["id"]
+        dst = RES / name / br["id"]
         if (dst / "run.json").exists():
             print(f"{slug}: done already")
             continue
@@ -108,6 +116,8 @@ def write(model: str, only: str | None) -> None:
             shutil.rmtree(tdir)                    # a half run from before (only bl1- topics this runner made)
         dst.mkdir(parents=True, exist_ok=True)
         langs = br["langs"] if isinstance(br["langs"], list) else [br["langs"]]
+        if langs_only:
+            langs = [x for x in langs if x in langs_only] or langs_only
         STATS.update(calls=0, chars_in=0, chars_out=0, plan_lessons=0)
         writer.variation.pick = same_variation(br["id"])
         lines = []
@@ -129,7 +139,7 @@ def write(model: str, only: str | None) -> None:
             err, quota = str(e), True
         except Exception as e:                     # noqa: BLE001 - one failed attempt is recorded, not retried
             err = f"{type(e).__name__}: {e}"
-        run = {"model": model, "brief": br["id"], "seconds": round(time.time() - t0, 1), "error": err,
+        run = {"model": name, "langs": langs, "brief": br["id"], "seconds": round(time.time() - t0, 1), "error": err,
                "quota": quota, **STATS}
         for f in ("topic.json", "plan.json"):
             if (tdir / f).exists():
@@ -225,10 +235,13 @@ def metrics(br: dict, model: str, lang: str) -> dict:
 def score() -> list[dict]:
     rows = []
     for br in briefs():
-        for model in MODELS:
-            if not (RES / model / br["id"] / "run.json").exists():
+        for md in sorted(d for d in RES.iterdir() if d.is_dir()):   # lmstudio, claude-cli, lmstudio@<model>
+            model = md.name
+            run_f = md / br["id"] / "run.json"
+            if not run_f.exists():
                 continue
-            for lang in (br["langs"] if isinstance(br["langs"], list) else [br["langs"]]):
+            langs = json.loads(run_f.read_text(encoding="utf-8")).get("langs") or br["langs"]
+            for lang in (langs if isinstance(langs, list) else [langs]):
                 rows.append(metrics(br, model, lang))
     keys = list(dict.fromkeys(k for r in rows for k in r))
     with open(RES / "grid.csv", "w", newline="", encoding="utf-8") as f:
@@ -258,10 +271,11 @@ def _view(sc: dict) -> str:
                      f"  narration: {s.get('narration', '')}" for s in sc.get("segments", []))
 
 
-def judge() -> None:
+def judge(local: str = "lmstudio") -> None:
+    models = (local, "claude-cli")
     cfg = cfg_for("claude-cli")
     brain = llm.Brain(cfg, "reviewer")
-    out = RES / "pairs.csv"
+    out = RES / ("pairs.csv" if local == "lmstudio" else f"pairs-{local.replace('@', '-')}.csv")
     done = set()
     rows = []
     if out.exists():
@@ -271,12 +285,12 @@ def judge() -> None:
         for lang in (br["langs"] if isinstance(br["langs"], list) else [br["langs"]]):
             if (br["id"], lang) in done:
                 continue
-            f = {m: RES / m / br["id"] / lang / "script.json" for m in MODELS}
+            f = {m: RES / m / br["id"] / lang / "script.json" for m in models}
             if not all(p.exists() for p in f.values()):
                 continue
             sc = {m: json.loads(p.read_text(encoding="utf-8")) for m, p in f.items()}
             rnd = random.Random(br["id"] + lang)
-            first = rnd.choice([list(MODELS), list(MODELS)[::-1]])
+            first = rnd.choice([list(models), list(models)[::-1]])
             verdicts = []
             for order in (first, first[::-1]):
                 prompt = (f"Two scripts for a short narrated, animated video. Topic: {br['topic']}. Audience: "
@@ -316,14 +330,16 @@ def main():
     ap.add_argument("cmd", choices=["write", "score", "judge"])
     ap.add_argument("--model", choices=MODELS)
     ap.add_argument("--brief")
+    ap.add_argument("--lm-model", help="LM Studio model key for --model lmstudio (results go to lmstudio@<key>)")
+    ap.add_argument("--langs", help="comma list, e.g. es: only these languages of the brief")
     a = ap.parse_args()
     RES.mkdir(exist_ok=True)
     if a.cmd == "write":
-        write(a.model, a.brief)
+        write(a.model, a.brief, a.lm_model, a.langs.split(",") if a.langs else None)
     elif a.cmd == "score":
         score()
     else:
-        judge()
+        judge(label("lmstudio", a.lm_model))
 
 
 if __name__ == "__main__":

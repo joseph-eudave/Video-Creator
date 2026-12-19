@@ -1,0 +1,14 @@
+{
+  "model": "lmstudio@qwen3.5-9b",
+  "langs": [
+    "es"
+  ],
+  "brief": "econ-lesson-circulo",
+  "seconds": 896.1,
+  "error": "every backend failed:\n  lmstudio: LM Studio at http://127.0.0.1:1235 did not answer within 600s (model qwen3.5-9b may have run on; replies are capped at 4000 tokens, brain.lmstudio_max_tokens)",
+  "quota": false,
+  "calls": 2,
+  "chars_in": 33644,
+  "chars_out": 943,
+  "plan_lessons": 1
+}

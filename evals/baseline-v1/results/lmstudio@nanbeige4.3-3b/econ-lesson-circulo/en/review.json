@@ -1,0 +1,80 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Cada depósito reinveste recursos para formar capital adicional.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "'La moneda entra como entrada: cada depósito se reinvierde, no solo se conserva.' — Reinvestment of deposits generates additional capital.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "Formula: A + r*n = A*(1+r)^t (unit %) — describes accumulation with rate r over n periods.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "'La inversión crece solo si el retorno efectivo es consistente.' — Growth depends on consistently effective return.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "Formula: A = A*(1+r)^t (unit %) — compounding growth identity.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s04",
+      "claim": "'Cada ciclo amplía el círculo mediante reinversión constante.' — Each cycle expands the circle through steady reinvestment.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s05",
+      "claim": "'Dos pasos de la inversión: depósito y capital.' — Deposits and capitalization are the two core steps.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": ""
+    },
+    {
+      "segment": "s05",
+      "claim": "Bars values [4, 6] represent depósito → inversion and inversion → capital magnitudes.",
+      "verdict": "uncertain",
+      "fix": "Remove numeric bar values or label them explicitly as illustrative only; without defined units/scale they imply unsupported quantitative claims about investment magnitude.",
+      "cite": ""
+    }
+  ],
+  "tone": [
+    "s02: 'La moneda entra como entrada' — slightly informal phrasing ('moneda') that weakens educational precision and could be replaced with 'capital entra como entrada'.",
+    "s03: 'crece solo si...' — acceptable causal framing; minor risk of sounding conditional/hypothetical rather than directive.",
+    "s05: 'Dos pasos de la inversión' — clear but the jump from narrative to bar visualization without verbal bridge creates a pacing gap (minor casualness)."
+  ],
+  "removable": [
+    "s02: 'La moneda entra como entrada:' — restatement of core idea already implied; removable for conciseness.",
+    "s03 & s04: Redundant scene descriptions repeating identical circle/line visual patterns without adding new information beyond what the narration states."
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "Investopedia — inversión y rendimiento",
+    "CNMV — educación financiera",
+    "Mathematics reference on compound interest: A + r*n = A*(1+r)^t; A = A*(1+r)^t (standard financial mathematics)",
+    "Investopedia — inversión y rendimiento (URL: https://www.investopedia.com/terms/i/investment)",
+    "CNMV — educación financiera (URL: https://www.cnmv.mx/)",
+    "Wikipedia — compounding interest / circular investment model reference"
+  ],
+  "flags_first": 4
+}

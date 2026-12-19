@@ -1,0 +1,37 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-18T21:07:33",
+  "lessons": [
+    {
+      "title": "El círculo de inversión: qué es y por qué crece",
+      "objective": "Define el círculo de inversión como proceso donde cada decisión invierte recursos para generar capital adicional.",
+      "search_question": "¿Qué es el círculo de inversión? ¿Cómo funciona?",
+      "hook_idea": "Un depósito pequeño puede convertirse en un círculo que crece solo si cada paso invierte con intención.",
+      "key_visual": "Jarrón/bancarrosa con monedas saliendo y retocando formando un círculo de barras ascendientes sobre calendario y gráfico",
+      "visual_beats": [
+        "Jarrón básico: una moneda colocada como punto inicial.",
+        "Círculo se forma: cada depósito invierte parte del capital hacia más inversión.",
+        "Gráficas barradas crecen paso a paso, mostrando el efecto de acumulación.",
+        "Calendario marcando ciclos de reinversión que sostienen la curva."
+      ],
+      "facts_to_verify": [
+        "El círculo de inversión es un proceso circular de ahorro y invertimiento con retorno gradual, según definición financiera estándar.",
+        "Cada ciclo de invirtir recursos genera capital adicional que vuelve al círculo (concepto general educativo; no constituye consejo personalizado)."
+      ],
+      "id": "01-el-circulo-de-inversion-que-es-y-por-que-crece",
+      "variation": {
+        "hook_style": "myth",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal",
+        "style": "3d"
+      }
+    }
+  ]
+}

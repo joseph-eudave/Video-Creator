@@ -1,0 +1,14 @@
+{
+  "model": "lmstudio@neohorse-1-9b",
+  "langs": [
+    "es"
+  ],
+  "brief": "econ-lesson-circulo",
+  "seconds": 1469.2,
+  "error": "every backend failed:\n  lmstudio: LM Studio at http://127.0.0.1:1235 did not answer within 600s (model neohorse-1-9b may have run on; replies are capped at 4000 tokens, brain.lmstudio_max_tokens)",
+  "quota": false,
+  "calls": 13,
+  "chars_in": 258011,
+  "chars_out": 41034,
+  "plan_lessons": 1
+}

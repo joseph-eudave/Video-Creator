@@ -1,0 +1,70 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'El círculo de inversión' (1-1 lessons, ~240s each)
+  topic guide: investing
+  brain: planner -> lmstudio (nanbeige4.3-3b), 8329 chars
+  brain: planner answered in 23s
+1 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-nanbeige4-3-3b-econ-lesson-circulo\plan.json (by lmstudio)
+01-el-circulo-de-inversion-que-es-y-por-que-crece: animation style 3D (main beats: assembly, scene)
+01-el-circulo-de-inversion-que-es-y-por-que-crece en: writing (~641 words)
+  brain: writer -> lmstudio (nanbeige4.3-3b), 25164 chars
+  brain: writer answered in 9s
+  en: s02: visual type 'object' read as 'scene'
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (nanbeige4.3-3b), 20394 chars
+  brain: writer answered in 15s
+  en: 3 problems, revision 2
+  brain: writer -> lmstudio (nanbeige4.3-3b), 20975 chars
+  brain: writer answered in 15s
+  en: 4 problems, revision 3
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21548 chars
+  brain: writer answered in 16s
+  en: s05: visual 'bars' could not be used (s05: bars has 2 labels but 6 values); replaced by a statement (check it)
+  brain: reviewer -> lmstudio (nanbeige4.3-3b), 2501 chars
+  brain: reviewer answered in 20s
+  en: reviewer flagged 9 items
+  brain: writer -> lmstudio (nanbeige4.3-3b), 23421 chars
+  brain: writer answered in 26s
+  en: 3 problems, revision 1
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21913 chars
+  brain: writer answered in 19s
+  en: 3 problems, revision 2
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21823 chars
+  brain: writer answered in 20s
+  en: 3 problems, revision 3
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21823 chars
+  brain: writer answered in 13s
+  en: s02: visual 'scene' could not be used (s02: scene needs items); replaced by a statement (check it)
+  brain: reviewer -> lmstudio (nanbeige4.3-3b), 2714 chars
+  brain: reviewer answered in 25s
+  en: 1 claims still flagged after revision; marked for your spot-check
+01-el-circulo-de-inversion-que-es-y-por-que-crece es: writing natively (~641 words)
+  brain: writer -> lmstudio (nanbeige4.3-3b), 22084 chars
+  brain: writer answered in 28s
+  es: 4 problems, revision 1
+  brain: writer -> lmstudio (nanbeige4.3-3b), 22007 chars
+  brain: writer answered in 24s
+  es: 3 problems, revision 2
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21807 chars
+  brain: writer answered in 24s
+  es: 2 problems, revision 3
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21749 chars
+  brain: writer answered in 26s
+  brain: reviewer -> lmstudio (nanbeige4.3-3b), 5564 chars
+  brain: reviewer answered in 19s
+  es: reviewer flagged 9 items
+  brain: writer -> lmstudio (nanbeige4.3-3b), 23288 chars
+  brain: writer answered in 26s
+  es: 2 problems, revision 1
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21689 chars
+  brain: writer answered in 25s
+  es: 3 problems, revision 2
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21858 chars
+  brain: writer answered in 41s
+  brain: writer reply mended: segment ids 's01', 's02', 's03a', 's03b', 's04', 's05' renumbered s01..s06
+  es: 1 problems, revision 3
+  brain: writer -> lmstudio (nanbeige4.3-3b), 21870 chars
+  brain: writer answered in 42s
+  brain: reviewer -> lmstudio (nanbeige4.3-3b), 5618 chars
+  brain: reviewer answered in 36s
+  es: 3 claims still flagged after revision; marked for your spot-check

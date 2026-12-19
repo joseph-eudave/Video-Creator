@@ -1,0 +1,172 @@
+{
+  "title": "El círculo de inversión: qué es y por qué crece",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Cada depósito reinveste recursos para formar capital adicional.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "size": 0.8,
+            "color": "#4a9bd6",
+            "label": "inversión"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.35,
+                -1
+              ],
+              [
+                -0.2,
+                -0.7
+              ],
+              [
+                0,
+                -0.4
+              ]
+            ],
+            "at": [
+              0,
+              0
+            ]
+          }
+        ],
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s02",
+      "narration": "La moneda entra como entrada: cada depósito se reinvierde, no solo se conserva.",
+      "visual": {
+        "type": "statement",
+        "text": "La moneda entra como entrada: cada depósito se…",
+        "repaired_from": "scene",
+        "why": "s02: scene needs items"
+      },
+      "duration_s": 12,
+      "math": [
+        {
+          "expr": "A + r*n = A*(1+r)^t",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "narration": "La inversión crece solo si el retorno efectivo es consistente.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                0,
+                -0.7
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio"
+      },
+      "duration_s": 9,
+      "math": [
+        {
+          "expr": "A = A*(1+r)^t",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "narration": "Cada ciclo amplía el círculo mediante reinversión constante.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                0,
+                -0.7
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio"
+      },
+      "duration_s": 9
+    },
+    {
+      "id": "s05",
+      "narration": "Dos pasos de la inversión: depósito y capital.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "depósito → inversion",
+          "inversion → capital"
+        ],
+        "values": [
+          4,
+          6
+        ]
+      },
+      "duration_s": 8
+    }
+  ],
+  "sources": [
+    "Investopedia — inversión y rendimiento; CNMV — educación financiera.",
+    "Investopedia — inversión y rendimiento",
+    "CNMV — educación financiera",
+    "Mathematics reference on compound interest: A + r*n = A*(1+r)^t; A = A*(1+r)^t (standard financial mathematics)",
+    "Investopedia — inversión y rendimiento (URL: https://www.investopedia.com/terms/i/investment)"
+  ],
+  "animation_style": "3d",
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~20s estimated, under the 180s minimum; add substance, not filler",
+      "s02: math expr for '' does not compute (invalid syntax (<unknown>, line 1)); give a plain formula",
+      "s03: math expr for '' does not compute (invalid syntax (<unknown>, line 1)); give a plain formula"
+    ],
+    "warnings": [
+      "s02: visual was 'scene', now 'statement' (auto-fixed)",
+      "s02: on-screen text 'La moneda entra como entrada: cada depós' repeats the narration word for word; make it a label",
+      "s02: about 12 s on one still 'statement' picture; split the line or use a picture that changes every 2-4 s"
+    ],
+    "review_flags": 1,
+    "review_flags_first": 4
+  }
+}

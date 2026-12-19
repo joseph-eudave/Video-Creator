@@ -1,0 +1,171 @@
+{
+  "title": "El círculo de inversión: qué es y por qué crece",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Cada depósito reinvierde recursos para formar capital adicional.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "size": 0.8,
+            "color": "#4a9bd6",
+            "label": "inversión"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.35,
+                -1
+              ],
+              [
+                -0.2,
+                -0.7
+              ],
+              [
+                0,
+                -0.4
+              ]
+            ],
+            "at": [
+              0,
+              0
+            ]
+          }
+        ],
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio"
+      },
+      "duration_s": 6
+    },
+    {
+      "id": "s02",
+      "narration": "Cada depósito se reinvierde de forma continua.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                0,
+                -0.7
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio"
+      },
+      "duration_s": 14
+    },
+    {
+      "id": "s03",
+      "narration": "La inversión crece solo con un retorno efectivo consistente.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "size": 0.7,
+            "color": "#3fa6d9",
+            "label": "retorno"
+          }
+        ],
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio"
+      },
+      "duration_s": 8
+    },
+    {
+      "id": "s04",
+      "narration": "A igual A por uno más r elevado al tiempo t.",
+      "visual": {
+        "type": "equation",
+        "tex": "A = A \\times (1 + r)^{t}"
+      },
+      "duration_s": 8
+    },
+    {
+      "id": "s05",
+      "narration": "Cada ciclo amplía el círculo mediante reinversión constante.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                0,
+                -0.7
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          }
+        ],
+        "style": "3d",
+        "camera": "orbit",
+        "light": "studio"
+      },
+      "duration_s": 9
+    },
+    {
+      "id": "s06",
+      "narration": "Dos pasos de la inversión: depósito y capital creciente.",
+      "visual": {
+        "type": "bars",
+        "labels": [
+          "depósito → inversion",
+          "inversion → capital"
+        ],
+        "values": [
+          4,
+          6
+        ]
+      },
+      "duration_s": 8
+    }
+  ],
+  "sources": [
+    "Investopedia — inversión y rendimiento",
+    "CNMV — educación financiera",
+    "Mathematics reference on compound interest: A*(1+r)^t (standard financial mathematics)"
+  ],
+  "animation_style": "3d",
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~22s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s03: 'scene' 3 segments in a row; change the picture type"
+    ],
+    "review_flags": 3,
+    "review_flags_first": 2
+  }
+}

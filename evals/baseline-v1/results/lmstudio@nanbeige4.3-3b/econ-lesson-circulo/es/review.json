@@ -1,0 +1,76 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Cada depósito reinvierde recursos para formar capital adicional.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "Cada depósito se reinvierde de forma continua.",
+      "verdict": "uncertain",
+      "fix": "La inversión implica que cada depósito se reinvierde de manera constante y periódica."
+    },
+    {
+      "segment": "s02",
+      "claim": "'reinvierre' — technical term usage relative to es speakers.",
+      "verdict": "uncertain",
+      "fix": "Usar 'reinvestir' (es) en lugar de 'reinvierde', término más común y preciso en español financiero."
+    },
+    {
+      "segment": "s02",
+      "claim": "Durational/structural claim implied by segment placement: duration 14 s exceeds the flagged gap context; no factual number is stated.",
+      "verdict": "uncertain",
+      "fix": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "'La inversión crege solo con un retorno efectivo consistente.' — definitional claim about growth condition.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s04",
+      "claim": "Equation narration 'A igual A por uno más r elevado al tiempo t' corresponds to standard compound-interest formula A = A*(1+r)^t.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s04",
+      "claim": "'A \\times (1 + r)^{t}' rendered via equation visual — notation matches English script's standard financial mathematics reference.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s05",
+      "claim": "'Cada ciclo amplía el círculo mediante reinversión constante.' — consistent with lesson objective definition of círculo de inversión.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s06",
+      "claim": "'Dos pasos de la inversión: depósito y capital creciente.' — names two structural steps; 'capital creciente' is a descriptive label, not an error per se.",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s06",
+      "claim": "'depósito → inversion', 'inversion → capital' — labels align with English script s05; terminology is standard in financial education.",
+      "verdict": "correct",
+      "fix": ""
+    }
+  ],
+  "tone": [
+    "s02: literal translation feel — phrase 'de forma continua' reads translated rather than natural es phrasing; register shifts to informal instructional voice.",
+    "s04: unnatural spoken rendering of the mathematical formula ('A igual A por uno más r elevado al tiempo t'); should be narrated as a clear technical statement with proper emphasis, e.g., 'La inversión se expresa así: A = A × (1 + r)^t'.",
+    "s06: mild filler/redundant phrasing — 'dos pasos de la inversión' restates the objective; acceptable but could tighten to sharpen educational impact.",
+    "Overall s-series: register is broadly accessible and appropriate for es education, though mixing sentence styles across segments (scene vs. equation) creates tonal inconsistency between narration granularity."
+  ],
+  "removable": [
+    "s06: 'Dos pasos de la inversión:' — adds nothing beyond restating the lesson's core structure; optional removal for tighter pacing.",
+    "s04: 'A igual A por uno más r elevado al tiempo t.' — formula spoken redundantly alongside visual equation; could be condensed to a single crisp statement if space permits."
+  ],
+  "sources": [],
+  "flags_first": 2
+}
