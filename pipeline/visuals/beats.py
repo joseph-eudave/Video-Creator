@@ -233,11 +233,262 @@ def short_text(seg: dict, words: int = 8) -> str:
     return " ".join(w[:words]).rstrip(",;:.") + ("…" if len(w) > words else "")
 
 
-def repair(segments: list[dict], lossy: bool = False) -> list[str]:
+# Assembly part shapes that a scene beat can draw itself; any other part becomes a model search by its name.
+_PART_TO_SCENE = {"cube": "cube", "block": "block", "plate": "block", "cylinder": "cylinder", "rod": "cylinder",
+                  "disc": "coin", "coin": "coin", "sphere": "sphere", "cone": "cone", "torus": "torus",
+                  "ring": "torus", "capsule": "cylinder"}
+
+
+def fix_expr(expr: str) -> str | None:
+    """A model's expression made safe without changing what it draws much: Python's "A if cond else B" keeps A
+    (seen with qwen3.5-9b, 2026-12-18: the same if/else came back three revisions running), max/min become
+    numpy's maximum/minimum, np./math. prefixes go, ^ becomes **. None when the result is still not allowed."""
+    e = str(expr or "").strip()
+    if not e:
+        return None
+    m = re.match(r"^(.*?)\s+if\s+.+?\s+else\s+.+$", e)
+    if m:
+        e = m.group(1).strip()
+    e = re.sub(r"\b(np|numpy|math)\.", "", e)
+    e = re.sub(r"\bmax\(", "maximum(", e)
+    e = re.sub(r"\bmin\(", "minimum(", e)
+    e = e.replace("^", "**")
+    if e.count("(") != e.count(")") or _expr_ok(e):
+        return None
+    return e
+
+
+def assembly_as_scene(b: dict) -> dict | None:
+    """An assembly with fewer than two parts is one object: the same object as a 3D scene beat (the check's own
+    advice). Its shape stays when a scene can draw it, else the part's name becomes a model search."""
+    parts = [p for p in (b.get("parts") or []) if isinstance(p, dict)]
+    if not parts or len(parts) >= 2:
+        return None
+    p = parts[0]
+    shape = _PART_TO_SCENE.get(str(p.get("shape") or "").lower())
+    name = str(p.get("label") or p.get("name") or b.get("label") or "").strip()
+    if shape:
+        item = {"kind": "shape", "shape": shape, "size": 0.5, "motion": "spin"}
+    elif name:
+        item = {"kind": "model", "model": " ".join(name.split()[:3])}
+    else:
+        return None
+    if p.get("color"):
+        item["color"] = p["color"]
+    if p.get("material") == "metal":
+        item["finish"] = "metal"
+    if name and item["kind"] == "shape":
+        item["label"] = " ".join(name.split()[:4])
+    shots = [x for x in (b.get("shots") or []) if isinstance(x, dict)]
+    cam = shots[0].get("camera") if shots else None
+    out = {"type": "scene", "style": "3d", "camera": cam if cam in blender_spec.CAMERAS else "push_in", "items": [item]}
+    if b.get("label"):
+        out["label"] = b["label"]
+    return out
+
+
+def _slug(x) -> str:
+    s = re.sub(r"[^a-z0-9_]+", "_", str(x or "").lower()).strip("_")
+    s = re.sub(r"^[^a-z]+", "", s)[:24]
+    return s or "part"
+
+
+def _words_only(d: dict, keys) -> None:
+    """A model sometimes writes ["orbit"] where "orbit" belongs: a one-word list becomes the word, any other
+    non-text value for these keys is dropped, so the checks below compare words, not lists."""
+    for k in keys:
+        if k in d and not isinstance(d[k], str):
+            v = d[k]
+            if isinstance(v, list) and len(v) == 1 and isinstance(v[0], str):
+                d[k] = v[0]
+            elif not (k in ("from", "to") and isinstance(v, int)):
+                d.pop(k)
+
+
+def tidy_scene(b: dict) -> list[str]:
+    """Optional words a scene beat got wrong, dropped or set to their default (the renderer's own defaults), so a
+    wrong camera or colour word no longer costs the whole 3D picture. Items keep their content. Returns notes."""
+    notes = []
+    bs = blender_spec
+    _words_only(b, ("style", "camera", "light", "label"))
+    for it in b.get("items") or []:
+        if isinstance(it, dict):
+            _words_only(it, ("kind", "shape", "model", "text", "name", "query", "enter", "motion", "finish",
+                             "color", "label", "from", "to"))
+    if b.get("style") not in (None, *bs.STYLES):
+        notes.append(f"style {b.get('style')!r} -> 3d")
+        b["style"] = "3d"
+    if b.get("camera") is not None and b.get("camera") not in bs.CAMERAS:
+        notes.append(f"camera {b.pop('camera')!r} dropped")
+    if b.get("camera") == "orbit" and b.get("style", "2d") != "3d":
+        b["style"] = "3d"
+    if "light" in b and b["light"] not in bs.LIGHT_WORDS:
+        notes.append(f"light {b.pop('light')!r} dropped")
+    if b.get("light") not in (None, "auto", "none") and b.get("style", "2d") != "3d":
+        b["style"] = "3d"
+    items = b.get("items")
+    if not isinstance(items, list):
+        return notes
+    keep = []
+    for it in items:
+        if not isinstance(it, dict):
+            continue
+        if it.get("kind") not in bs.KINDS:                   # infer the kind from the field it does have
+            guess = next((k for k, need in bs.KINDS.items() if need and all(it.get(f) not in (None, "", []) for f in need)), None)
+            if not guess and it.get("shape") in bs.SHAPES:
+                guess = "shape"
+            if guess:
+                notes.append(f"item kind {it.get('kind')!r} read as {guess!r}")
+                it["kind"] = guess
+        if it.get("kind") == "model" and not it.get("model"):
+            src = next((it[k] for k in ("name", "label", "query", "object") if str(it.get(k) or "").strip()), None)
+            if src:
+                it["model"] = " ".join(str(src).split()[:3])
+        if it.get("kind") == "shape" and it.get("shape") not in bs.SHAPES:
+            nm = str(it.get("shape") or it.get("label") or "").strip()
+            if nm:
+                notes.append(f"shape {nm!r} searched as a model")
+                it.update(kind="model", model=" ".join(nm.split()[:3]))
+                it.pop("shape", None)
+        if it.get("kind") == "text" and len(str(it.get("text", "")).split()) > 8:
+            it["text"] = " ".join(str(it["text"]).split()[:6])
+        for f, allowed in (("enter", bs.ENTERS), ("motion", bs.MOTIONS), ("finish", bs.FINISHES)):
+            if f in it and it[f] not in allowed:
+                notes.append(f"{f} {it.pop(f)!r} dropped")
+        if it.get("color") and not (bs.HEX.match(str(it["color"])) or str(it["color"]).lower() in bs.COLOURS):
+            notes.append(f"color {it.pop('color')!r} dropped")
+        if it.get("kind") in bs.KINDS:
+            keep.append(it)
+    if keep and len(keep) != len(items):
+        notes.append(f"{len(items) - len(keep)} item(s) with no kind dropped")
+    if keep:
+        b["items"] = keep[:bs.MAX_ITEMS]
+    return notes
+
+
+def tidy_assembly(b: dict, narration: str | None) -> list[str]:
+    """The same for an assembly: bad ids made into short words (moves, shots and effects follow), an unknown shape
+    becomes the part's model, and moves, shots, effects and captions that name nothing real are dropped. An "at"
+    word the narration never says becomes a time (a third of the way in). Parts themselves are never dropped."""
+    notes, A = [], assembly_spec
+    _words_only(b, ("style", "label"))
+    for key, ks in (("parts", ("shape", "color", "material", "label", "model")),
+                    ("moves", ("part", "do", "material")), ("shots", ("camera", "target")),
+                    ("effects", ("kind", "part", "to"))):
+        for x in b.get(key) or []:
+            if isinstance(x, dict):
+                _words_only(x, ks)
+    if b.get("style") not in (None, *A.STYLES):
+        b["style"] = "toon"
+    parts = [p for p in (b.get("parts") or []) if isinstance(p, dict)]
+    rename = {}
+    for p in parts:
+        if p.get("id") and not (isinstance(p["id"], str) and A.ID.match(p["id"])):
+            new = _slug(p["id"] if isinstance(p["id"], str) else " ".join(map(str, p["id"])) if isinstance(p["id"], list) else p["id"])
+            if isinstance(p["id"], str):
+                rename[p["id"]] = new
+            notes.append(f"part id {p['id']!r} -> {new!r}")
+            p["id"] = new
+        if p.get("shape") not in A.SHAPES:
+            nm = str(p.get("model") or p.get("label") or p.get("shape") or p.get("id") or "").strip()
+            notes.append(f"part {p.get('id')}: shape {p.get('shape')!r} -> model {nm!r}")
+            p.update(shape="model", model=" ".join(nm.split()[:3]))
+        if p.get("color") and not (A.HEX.match(str(p["color"])) or str(p["color"]).lower() in A.COLOURS):
+            p.pop("color")
+        if p.get("material") and p["material"] not in A.MATERIALS:
+            p.pop("material")
+    models = [p for p in parts if p.get("shape") == "model"]
+    for p in models[1:]:                                   # one model part at most: the rest as plain blocks
+        p["shape"] = "block"
+    ids = [p.get("id") for p in parts]
+
+    def _at(x):
+        a = x.get("at")
+        if isinstance(a, str) and narration is not None and A.word_index(narration, a) is None:
+            x["at"] = 0.3
+            notes.append(f"\"at\" {a!r} is not said; at 0.3 of the segment")
+    for key, ok in (("moves", lambda m: m.get("do") in A.MOVES and (m.get("part") in ids or
+                                                                    (m.get("do") == "explode" and m.get("part") == "all"))),
+                    ("shots", lambda s: s.get("camera") in A.CAMERAS),
+                    ("effects", lambda e: e.get("kind") in A.EFFECTS and e.get("part") in ids and
+                     (e.get("kind") != "current" or e.get("to") in ids)),
+                    ("captions", lambda c: 1 <= len(str(c.get("text", "")).split()) <= 3)):
+        lst = b.get(key)
+        if not isinstance(lst, list):
+            continue
+        out = []
+        for x in lst:
+            if not isinstance(x, dict):
+                continue
+            for f in ("part", "target", "to"):
+                if isinstance(x.get(f), str) and x[f] in rename:
+                    x[f] = rename[x[f]]
+            if key == "moves" and x.get("do") == "swap" and x.get("material") not in A.MATERIALS:
+                x["material"] = "metal"
+            if key == "shots" and x.get("target") not in (None, "all", *ids):
+                x["target"] = "all"
+            if ok(x):
+                _at(x)
+                out.append(x)
+        if len(out) != len(lst):
+            notes.append(f"{len(lst) - len(out)} of the {key} named nothing it can draw; dropped")
+        b[key] = out
+    return notes
+
+
+def parts_as_scene(b: dict) -> dict | None:
+    """Last 3D rung for an assembly that still breaks a rule (parts sinking into each other, say): the same parts
+    side by side in a 3D scene, each popping in with its label. The build-up is lost, the objects are not."""
+    parts = [p for p in (b.get("parts") or []) if isinstance(p, dict)][:6]
+    if len(parts) < 2:
+        return None
+    items = []
+    for i, p in enumerate(parts):
+        shape = _PART_TO_SCENE.get(str(p.get("shape") or "").lower())
+        name = str(p.get("model") or p.get("label") or p.get("id") or "").strip()
+        it = {"kind": "shape", "shape": shape} if shape else {"kind": "model", "model": " ".join(name.split()[:3]) or "object"}
+        x = round(-0.7 + 1.4 * i / (len(parts) - 1), 2)
+        it.update({"at": [x, 0], "size": round(min(0.35, 1.2 / len(parts)), 2), "start": round(0.1 * i, 2)})
+        if str(p.get("label") or "").strip():
+            it["label"] = " ".join(str(p["label"]).split()[:4])
+        if p.get("color") and (blender_spec.HEX.match(str(p["color"])) or str(p["color"]).lower() in blender_spec.COLOURS):
+            it["color"] = p["color"]
+        items.append(it)
+    out = {"type": "scene", "style": "3d", "camera": "push_in", "items": items}
+    if b.get("label"):
+        out["label"] = b["label"]
+    return out
+
+
+def _wave_points(kind: str) -> list[list[float]]:
+    if kind == "envelope":                          # attack, decay, sustain, release: the shape every ADSR has
+        return [[-0.9, -0.6], [-0.55, 0.6], [-0.25, 0.15], [0.45, 0.15], [0.9, -0.6]]
+    return [[round(-0.9 + 1.8 * i / 11, 3), round(0.45 * __import__("math").sin(i * 1.15), 3)] for i in range(12)]
+
+
+def live_as_scene(seg: dict, b: dict) -> dict | None:
+    """A sound visualizer without a sound to show (no demo in the segment) as a 3D scene that draws the shape it
+    meant: a wave for waveform, scope and live; the ADSR shape for envelope. Other visualizers have no shape that
+    is true without the sound, so they are left alone (None)."""
+    t = b.get("type")
+    if t not in ("waveform", "scope", "live", "envelope"):
+        return None
+    label = short_text(seg, 4) if (seg.get("on_screen") or seg.get("narration")) else ""
+    item = {"kind": "line", "points": _wave_points(t), "color": "amber", "enter": "draw"}
+    out = {"type": "scene", "style": "3d", "camera": "push_in", "items": [item]}
+    if label:
+        out["label"] = label
+    return out
+
+
+def repair(segments: list[dict], lossy: bool = False, scene_ok: bool = True) -> list[str]:
     """Fix beats in place without asking the model again. Always: known aliases (comparison -> compare) and
-    misnamed fields (a diagram's "items" -> "nodes"), plus a statement's missing text from its on_screen note.
-    With lossy=True (when the revision loop has given up): any beat still broken becomes a statement with a few
-    words of its line, so the video always animates something; the beat keeps "repaired_from" for the owner.
+    misnamed fields (a diagram's "items" -> "nodes"), plus a statement's missing text from its on_screen note,
+    a one-part assembly as a 3D scene, a plot expression written in Python (if/else, max) made safe, and icon
+    names from their labels.
+    With lossy=True (when the revision loop has given up): a sound visualizer with no demo becomes a 3D scene that
+    draws its shape; any beat still broken becomes a statement with a few words of its line; the beat keeps
+    "repaired_from" for the owner. scene_ok=False (a style without scene beats) skips the scene conversions.
     Returns what was changed."""
     notes = []
     for s in segments:
@@ -278,11 +529,54 @@ def repair(segments: list[dict], lossy: bool = False) -> list[str]:
             if t == "statement" and not str(b.get("text") or "").strip() and short_text(s):
                 b["text"] = short_text(s)
                 notes.append(f"{sid}: statement had no text; used {b['text']!r}")
+            if t == "plot" and isinstance(b.get("expr"), str):     # "expr, [0, 6]": the x range written into it
+                m = re.match(r"^(.*?),\s*\[\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)\s*\]\s*$", b["expr"])
+                if m and not _expr_ok(m.group(1)):
+                    b["expr"], b["x"] = m.group(1).strip(), [float(m.group(2)), float(m.group(3))]
+                    notes.append(f"{sid}: plot range moved out of the expression into x")
+            if t in ("plot", "sum_of"):
+                key, exprs = ("expr", [b.get("expr")]) if t == "plot" else ("terms", list(b.get("terms") or []))
+                fixed = [x if not _expr_ok(str(x)) else fix_expr(x) for x in exprs]
+                if exprs and all(fixed) and fixed != exprs:
+                    b.setdefault("repaired_from", t)
+                    b[key] = fixed[0] if t == "plot" else fixed
+                    notes.append(f"{sid}: {t} expression made safe: {fixed[0] if t == 'plot' else fixed!r}")
+            if t == "icons" and not b.get("names") and isinstance(b.get("labels"), list):
+                names = [str(x).strip() for x in b["labels"] if str(x).strip()][:4]
+                if len(names) >= 2:
+                    b["names"] = names
+                    notes.append(f"{sid}: icons had no names; searched by its labels")
+            if t == "scene" and tidy_scene(b):
+                notes.append(f"{sid}: scene words fixed")
+            if t == "assembly":
+                fixed = tidy_assembly(b, s.get("narration"))
+                if fixed:
+                    notes.append(f"{sid}: assembly: {'; '.join(fixed)[:200]}")
+            if t == "assembly" and scene_ok and assembly_as_scene(b):
+                old = b.get("repaired_from") or "assembly"
+                s["visual"] = b = {**assembly_as_scene(b), "repaired_from": old}
+                t = "scene"
+                notes.append(f"{sid}: assembly with one part shown as a 3D scene of it")
+        if lossy and scene_ok and isinstance(b, dict) and b.get("type") == "assembly" and check([s]):
+            sc = parts_as_scene(b)
+            if sc and not check([{**s, "visual": sc}]):
+                s["visual"] = b = {**sc, "repaired_from": b.get("repaired_from") or "assembly"}
+                t = "scene"
+                notes.append(f"{sid}: assembly still broken; its parts shown side by side in a 3D scene")
+        if lossy and scene_ok and isinstance(b, dict) and b.get("type") in LIVE and not s.get("demo"):
+            sc = live_as_scene(s, b)
+            if sc:
+                s["visual"] = b = {**sc, "repaired_from": b.get("repaired_from") or b.get("type")}
+                t = "scene"
+                notes.append(f"{sid}: {b['repaired_from']} had no demo to show; drawn as a 3D line instead")
         first_keep = s is segments[0] and t == "keep"
-        if lossy and (first_keep or [e for e in check([s]) if "first visual cannot be keep" not in e]):
+        why = [e for e in check([s]) if "first visual cannot be keep" not in e] if lossy else []
+        if lossy and (first_keep or why):
             old = b.get("repaired_from") or b.get("type")
-            s["visual"] = {"type": "statement", "text": short_text(s), "repaired_from": old}
-            notes.append(f"{sid}: visual {old!r} could not be used; replaced by a statement (check it)")
+            s["visual"] = {"type": "statement", "text": short_text(s), "repaired_from": old,
+                           "why": (why[0] if why else "the first visual cannot be keep")[:300]}
+            notes.append(f"{sid}: visual {old!r} could not be used ({s['visual']['why'][:160]}); "
+                         "replaced by a statement (check it)")
     return notes
 
 
@@ -326,11 +620,14 @@ def check(segments: list[dict]) -> list[str]:
         for ex in exprs:
             why = _expr_ok(ex)
             if why:
-                errors.append(f"{sid}: expression {ex!r}: {why}")
+                errors.append(f"{sid}: expression {ex!r}: {why} (one numpy expression in x: no if/else, "
+                              "no max/min - use maximum(0, x) or minimum(1, x))")
         if t == "bars" and len(b["labels"]) != len(b["values"]):
             errors.append(f"{sid}: bars has {len(b['labels'])} labels but {len(b['values'])} values")
         if t in LIVE and not s.get("demo"):
-            errors.append(f"{sid}: {t} needs an audio demo in this segment")
+            errors.append(f"{sid}: {t} needs an audio demo in this segment: add one next to its visual, e.g. "
+                          '"demo": {"source": {"type": "osc", "wave": "saw", "freq": 110, "dur": 3}}, '
+                          "or pick a picture that needs no sound")
         if s.get("demo"):
             d = s["demo"]
             src = d.get("source", {}).get("type", "osc")

@@ -88,8 +88,31 @@ def mono(path: Path):
 
 # ---------------------------------------------------------------- tools that run in this process
 
+def _stub_deepspeed():
+    """resemble-enhance imports deepspeed in modules that inference never runs (training only).
+    deepspeed does not install on Windows, so register an empty stand-in when it is missing."""
+    import importlib.util
+    import sys
+    import types
+    if importlib.util.find_spec("deepspeed") is not None:
+        return
+    def missing(name):
+        if name.startswith("__"):
+            raise AttributeError(name)
+        return type(name, (), {"__init__": lambda self, *a, **k: None})
+    for name in ("deepspeed", "deepspeed.accelerator", "deepspeed.runtime",
+                 "deepspeed.runtime.engine", "deepspeed.runtime.utils"):
+        m = types.ModuleType(name)
+        m.__getattr__ = missing
+        sys.modules[name] = m
+
+
 def load_resemble(a):
     import torch
+    _stub_deepspeed()
+    if os.name == "nt":   # the released checkpoint's hparams were saved on Linux with PosixPath values
+        import pathlib
+        pathlib.PosixPath = pathlib.WindowsPath
     from resemble_enhance.enhancer.inference import denoise, enhance
     dev = "cuda" if torch.cuda.is_available() else "cpu"
 

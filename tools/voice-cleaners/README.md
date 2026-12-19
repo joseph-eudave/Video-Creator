@@ -26,6 +26,11 @@ Setup downloads about 5 GB (four torch installs plus weights). Skip a tool with 
 `run_all.ps1` options: `-Clips 8`, `-Tools resemble_full,unipase` to run a subset, `-Asr ""` to skip the word check,
 `-Utmos` to add UTMOS (downloads its code from GitHub the first time), `-KeepClips` to reuse the same clips.
 
+Short on disk or without Python 3.11? `setup_shared.ps1` makes the same environments on Python 3.12 with ONE
+shared torch 2.7.1+cu128: `torchbase\` holds junctions to an existing torch install (the Stable Audio 3 venv on
+Firebat: torch, torchaudio, torio, functorch, torchgen and their dist-info) and each venv gets a `torchbase.pth`.
+Make the junctions first, then run it instead of setup_firebat.ps1 (used on Firebat, 2026-12-18).
+
 ## What you get in out\
 
 - `report.md`: one table for the plain takes and one for the takes with 30 dB of added hiss, plus speed and VRAM per tool.

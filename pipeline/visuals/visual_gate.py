@@ -6,6 +6,7 @@ fixes only what is certain (a beat type written in capitals or with a known alia
 
 from __future__ import annotations
 
+import json
 import math
 
 try:
@@ -59,8 +60,10 @@ def check(script: dict, style: dict | None) -> list[str]:
         main = sum(1 for t in types if t in style["main"])
         need = max(1, math.ceil(style["min_main"] * n))
         if main < need:
+            others = [f"{x.get('id')} ({t})" for x, t in zip(segs, types) if t not in style["main"]][:need - main + 2]
             errs.append(f"only {main} of {n} segments use a {style['label']} main beat ({', '.join(style['main'])}); "
-                        f"at least {need} must")
+                        f"at least {need} must - turn {need - main} of {', '.join(others)} into one, e.g. "
+                        f"{json.dumps(style['example'])}")
     max_text = (style or {}).get("max_text", 0.34)
     text = [s.get("id") for s, t in zip(segs, types) if t in TEXT_ONLY or t is None]
     allowed_text = max(1, math.floor(max_text * n)) if n > 2 else 1
@@ -73,3 +76,34 @@ def check(script: dict, style: dict | None) -> list[str]:
 def text_share(script: dict) -> float:
     t = kinds(script)
     return (sum(1 for k in t if k in TEXT_ONLY or k is None) / len(t)) if t else 0.0
+
+
+def promote(script: dict, style: dict | None) -> list[str]:
+    """Last step after the revision loop gave up, when a style with scene beats still has too few main beats: an
+    icons beat (2-4 real things in a row) becomes a 3D scene of the same icons floating in depth, until the share
+    is met. Nothing is invented: the scene shows exactly what the icons showed. Returns one note per change."""
+    if not style or "scene" not in style.get("main", []):
+        return []
+    segs, notes = _segs(script), []
+    n = len(segs)
+    need = max(1, math.ceil(style["min_main"] * n))
+    have = sum(1 for t in kinds(script) if t in style["main"])
+    for s in segs:
+        if have >= need:
+            break
+        b = s.get("visual")
+        names = [str(x) for x in (b.get("names") or [])] if isinstance(b, dict) and b.get("type") == "icons" else []
+        if not 2 <= len(names) <= 4:
+            continue
+        labels = list(b.get("labels") or [])
+        xs = [round(-0.6 + 1.2 * i / (len(names) - 1), 2) for i in range(len(names))]
+        items = []
+        for i, (nm, x) in enumerate(zip(names, xs)):
+            it = {"kind": "icon", "name": nm, "at": [x, 0], "size": 0.3, "motion": "float", "start": round(0.12 * i, 2)}
+            if i < len(labels) and str(labels[i]).strip():
+                it["label"] = " ".join(str(labels[i]).split()[:4])
+            items.append(it)
+        s["visual"] = {"type": "scene", "style": "3d", "camera": "push_in", "items": items, "repaired_from": "icons"}
+        have += 1
+        notes.append(f"{s.get('id')}: icons shown as a 3D scene of the same icons (style needs {need} main beats)")
+    return notes

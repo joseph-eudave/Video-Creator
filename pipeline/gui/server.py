@@ -957,7 +957,10 @@ def job_form(jid: str) -> dict:
             "preset": one("--preset"), "target_s": int(one("--target-s") or 0) or "",
             "profiles": _flag_values(args, "--profile"), "languages": _flag_values(args, "--lang"),
             "series": one("--series"), "search_question": one("--search-question"),
-            "review_script": "--review-script" in args, "guide": one("--guide"), "slug": one("--slug")})
+            "review_script": "--review-script" in args, "guide": one("--guide"), "slug": one("--slug"),
+            # the animation style picked in the New topic form: kept through an edit (it was dropped before
+            # 2026-12-18, so an edited job fell back to the config default)
+            "style": one("--style")})
     elif kind in ("build", "resume", "write") and len(args) > 1:
         slug = _job_topic(args)
         plan = _read(ROOT / "topics" / str(slug) / "plan.json", {}) or {}
