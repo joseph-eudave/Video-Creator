@@ -30,6 +30,8 @@ vc review prepare <master.mp4>         # contact sheet, phone sheet, action stri
 vc review score <review dir> scores.json   # record a round; pass = every criterion >= 8 (review/REVIEW_STEP_CARD.md)
 vc styles                              # animation styles (3d default, 2d, manim) and which this PC can render
 vc visuals-report topics\fourier       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
+vc edit voice topics\x --lesson L --lang es --voice NAME   # narrator for the whole video (core/editor.py)
+vc edit redo topics\x --lesson L --lang en --segment s03 --also es   # redo one scene (+ the Spanish), scene-by-scene render
 ```
 
 Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules and animation style are served to any
@@ -58,6 +60,9 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
   `sound/sfx.py`; every occurrence its own file (`sound/variety.py` adds small variations when the pool runs out).
 - Edit stage: `timeline.json` -> `edit/lesson.otio` (`core/otio_export.py`, plain OTIO JSON, opens in Kdenlive
   25.04+) and FilmCraft `.fcproj` (`engines/filmcraft.py`; command ids in `config/filmcraft-commands.json`).
+- Visuals are rendered scene by scene (`core/segclips.py`: one clip per segment in `build/<lang>/clips/`, keyed
+  per segment, joined into render.mp4), so a redo re-renders only the scenes it changed. FilmCraft projects then
+  hold one clip per scene; a hand-edited project keeps its edits and gets only the redone clips swapped in.
 - Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
   `visuals/beats.py`. Math expression strings always go through `visuals/safe_expr.py`.
 - After the build: `publish/thumbs.py` (ComfyUI), `publish/postiz.py` (schedule), `publish/inbox.py` (comment
