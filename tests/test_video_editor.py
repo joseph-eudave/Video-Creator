@@ -87,14 +87,14 @@ def lesson(tmp_path, monkeypatch):
     (b / "timing.json").write_text(json.dumps(TIMING), encoding="utf-8")
     (b / "assets.json").write_text("{}", encoding="utf-8")
     L = build.Lesson("l1", ldir, {})
-    ctx = build.Ctx({"engines": {"visuals": {"max_fallbacks": 0}}}, tmp_path / "topics" / "t", {}, ["en"])
+    ctx = build.Ctx({"engines": {"visuals": {"max_fallbacks": 0, "manim": {}}}}, tmp_path / "topics" / "t", {}, ["en"])
     ctx.ffmpeg = lambda: "ffmpeg"
     rendered = []
 
     def fake_render(self, ctx, L, lang, log, orient, media, name, only=None, quality="h", assets=None):
         media.mkdir(parents=True, exist_ok=True)
         out = media / f"{name}.mp4"
-        out.write_bytes(f"{only}:{L.script(lang)['segments'][int(only[1:]) - 1]['narration']}".encode())
+        out.write_bytes(f"{orient[0]}{only}:{L.script(lang)['segments'][int(only[1:]) - 1]['narration']}".encode())
         if only == "s03" and "fails" in L.script(lang)["segments"][2]["narration"]:
             (L.build_dir(lang) / "logs" / f"fallbacks-{name}.json").write_text(
                 json.dumps([{"id": "s03", "type": "plot", "why": "bad expr"}]))
@@ -127,6 +127,40 @@ def test_a_redo_renders_only_the_changed_scene(lesson):
     assert b"keeps the bass" in (L.build_dir("en") / "render.mp4").read_bytes()
     assert not (L.build_dir("en") / "media-seg").exists()                 # Manim's files are not kept
     assert segclips.joined(L.build_dir("en"), ["s01", "s02", "s03"])
+
+
+def test_the_16x9_copy_is_rendered_scene_by_scene_too(lesson, monkeypatch):
+    ctx, L, rendered = lesson
+    b = L.build_dir("en")
+    (b / "master.mp4").write_bytes(b"mix")
+    muxed = []
+    monkeypatch.setattr(build, "_wants_horizontal", lambda ctx: True)
+    monkeypatch.setattr(build, "mux_audio", lambda ff, v, a, out: muxed.append(v) or out.write_bytes(v.read_bytes()))
+    monkeypatch.setattr(build.audio, "probe_seconds", lambda ff, f: 7.5)
+    monkeypatch.setattr(build, "_fps", lambda ctx, L, lang: 30)
+    land = build.Landscape()
+    params = land.plan(ctx, L, "en")[0]
+    assert params["enabled"] and params["per_segment"]
+    r = land.run(ctx, L, "en", lambda m: None)
+    assert rendered == ["s01", "s02", "s03"] and r["reused"] == 0 and muxed == [b / "render-h.mp4"]
+    assert (b / "master-h.mp4").read_bytes().startswith(b"hs01:")       # horizontal clips, in order
+    assert sorted(x.name for x in (b / "clips-h").glob("*.mp4")) == ["s01.mp4", "s02.mp4", "s03.mp4"]
+    assert not (b / "clips").exists()                                   # the vertical clips are another set
+    rendered.clear()
+    sc = L.script("en")
+    sc["segments"][2]["narration"] = "A high-pass keeps the treble."
+    L.script_file("en").write_text(json.dumps(sc), encoding="utf-8")
+    r = land.run(ctx, L, "en", lambda m: None)
+    assert rendered == ["s03"] and r["reused"] == 2 and b"keeps the treble" in (b / "master-h.mp4").read_bytes()
+    assert not (b / "media-seg-h").exists()
+
+
+def test_16x9_copies_render_whole_when_scene_by_scene_is_off(lesson, monkeypatch):
+    ctx, L, rendered = lesson
+    ctx.cfg["engines"]["visuals"]["per_segment"] = False
+    monkeypatch.setattr(build, "_wants_horizontal", lambda ctx: True)
+    monkeypatch.setattr(build, "_fps", lambda ctx, L, lang: 30)
+    assert "per_segment" not in build.Landscape().plan(ctx, L, "en")[0]       # old caches stay valid
 
 
 def test_a_scene_that_fell_back_to_text_still_counts_when_its_clip_is_reused(lesson):
