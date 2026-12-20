@@ -54,7 +54,7 @@ Format and rules: `README.md`. Newest first within a section.
 
 ### output/ folder for videos ready to upload (`feat/output-folder`)
 - Date: 2026-12-19
-- Status: waiting on review (PR opened, not merged)
+- Status: waiting on review (PR #16, not merged)
 - Owner: Claude (built), Joseph (merge)
 - Detail: `pipeline/core/outbox.py` copies every finished video that passed its checks to
   `output/<topic>/<lesson>-<lang>.mp4` with `-h.mp4` and `-thumb.png`, and writes `READY.md`. Setting `output`

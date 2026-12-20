@@ -6,7 +6,7 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ### output/: videos ready to upload
 - Date: 2026-12-19
-- Status: waiting on review (`feat/output-folder`, PR opened)
+- Status: waiting on review (`feat/output-folder`, PR #16)
 - Owner: Claude (built), Joseph (merge)
 - Detail: `core/outbox.py`, called at the end of `build()`; `vc output`; GUI setting and "Ready to upload"
   button; `vc thumbs` refreshes the thumbnail copy. Tests `tests/test_output_folder.py`.
