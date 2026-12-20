@@ -377,3 +377,29 @@ def test_voice_route_checks_the_name(gui):
     assert gui[-1] == ["edit", "voice", "topics/filters", "--lesson", "l1", "--lang", "es", "--voice", "maria"]
     with pytest.raises(ValueError):
         server.set_voice({"slug": "filters", "lesson": "l1", "lang": "es", "voice": "nobody"})
+
+
+# ----------------------------------------------------------------------------- FilmCraft: a real 0.21.1 project
+REAL = Path(__file__).parent / "fixtures" / "filmcraft" / "scene-project-0.21.1.fcproj"
+
+
+def test_swap_on_a_real_filmcraft_project_moves_later_clips_and_markers():
+    """Fixture: made by filmcraft-cli 0.21.1 from three scene clips (s01 2 s, s02 3 s, s03 2 s) and two stems,
+    then edited through FilmCraft (the owner's marker OWNER at 6.5 s). The redone s02 is 4 s long."""
+    p = json.loads(REAL.read_text(encoding="utf-8"))
+    assert editor.is_scene_project(p) and sorted(editor.scene_clips(p)) == ["s01", "s02", "s03"]
+    seq = editor._seq(p)
+    old = next(v for v in p["project"]["items"].values() if v.get("name", "").startswith("s02-"))
+    new = copy.deepcopy(old)
+    new["id"] = 999
+    m = new["kind"]["Media"]
+    m["media"]["File"]["path"] = "media/s02-ffffffff.mp4"
+    m["info"]["duration"] = 4 * S
+    p["project"]["items"]["999"] = new
+    r = editor.swap(p, "s02", 999, 4.0)
+    clips = editor.scene_clips(p)
+    assert r["swapped"] == 1 and clips["s02"][0]["item"] == 999 and clips["s02"][0]["duration"] == 4 * S
+    assert clips["s03"][0]["start"] == 6 * S                            # was 5 s, the scene grew by 1 s
+    marks = {mk["name"]: mk["start"] for mk in seq["markers"]}
+    assert marks["s01"] == 0 and marks["s02"] == 2 * S                 # before the change: unmoved
+    assert marks["s03"] == 6 * S and marks["OWNER"] == int(7.5 * S)    # after it: moved with the clips

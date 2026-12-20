@@ -220,6 +220,10 @@ def swap(proj: dict, key: str, new_item: int, new_dur_s: float | None, is_stem: 
                 if c is not clip and c.get("start", 0) >= old_end - TICKS // 1000:
                     c["start"] += delta
                     moved += 1
+        for mk in seq.get("markers") or []:       # sequence markers (ours per scene, and the owner's) move too
+            if mk.get("start", 0) >= old_end - TICKS // 1000:
+                mk["start"] += delta
+                moved += 1
     return {"key": key, "swapped": swapped, "moved": moved}
 
 
