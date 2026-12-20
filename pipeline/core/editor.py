@@ -207,6 +207,9 @@ def swap(proj: dict, key: str, new_item: int, new_dur_s: float | None, is_stem: 
                 continue
             old_item_dur = _media_dur(proj, int(c["item"]))
             whole = c.get("source_in", 0) == 0 and old_item_dur and abs(c.get("duration", 0) - old_item_dur) < TICKS // 50
+            old_name = (proj["project"]["items"].get(str(c["item"])) or {}).get("name")
+            if "name" in c and c["name"] == old_name:     # FilmCraft shows the clip's own name; a name the owner
+                c["name"] = (proj["project"]["items"].get(str(new_item)) or {}).get("name", c["name"])   # gave stays
             c["item"] = new_item
             swapped += 1
             if new_dur_s is not None and whole:

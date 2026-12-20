@@ -425,7 +425,7 @@ def test_swap_on_a_real_filmcraft_project_moves_later_clips_and_markers():
     seq = editor._seq(p)
     old = next(v for v in p["project"]["items"].values() if v.get("name", "").startswith("s02-"))
     new = copy.deepcopy(old)
-    new["id"] = 999
+    new["id"], new["name"] = 999, "s02-ffffffff.mp4"
     m = new["kind"]["Media"]
     m["media"]["File"]["path"] = "media/s02-ffffffff.mp4"
     m["info"]["duration"] = 4 * S
@@ -434,6 +434,7 @@ def test_swap_on_a_real_filmcraft_project_moves_later_clips_and_markers():
     clips = editor.scene_clips(p)
     assert r["swapped"] == 1 and clips["s02"][0]["item"] == 999 and clips["s02"][0]["duration"] == 4 * S
     assert clips["s03"][0]["start"] == 6 * S                            # was 5 s, the scene grew by 1 s
+    assert clips["s02"][0]["name"] == "s02-ffffffff.mp4"                # the label FilmCraft shows on the clip
     marks = {mk["name"]: mk["start"] for mk in seq["markers"]}
     assert marks["s01"] == 0 and marks["s02"] == 2 * S                 # before the change: unmoved
     assert marks["s03"] == 6 * S and marks["OWNER"] == int(7.5 * S)    # after it: moved with the clips
