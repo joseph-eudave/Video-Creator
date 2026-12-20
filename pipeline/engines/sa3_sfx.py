@@ -32,6 +32,11 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))     # pipeline/, for sound.sfxcheck (numpy only)
+from sound import sfxcheck  # noqa: E402
+
+TRIES = 3          # a take that comes out as noise is made again with another seed, up to this many times
+
 
 def _jobs(a) -> list[dict]:
     if a.jobs:
@@ -69,15 +74,27 @@ def main(argv=None) -> int:
         secs = max(0.3, min(120.0, float(j.get("seconds", 1.5))))
         seed = int(j.get("seed", 7))
         try:
-            audio = model.generate(prompt=j["prompt"], negative_prompt=j.get("negative", a.negative),
-                                   duration=secs, steps=a.steps, cfg_scale=a.cfg_scale, seed=seed)
-            x = audio[0].detach().to("cpu").float().numpy().T        # (samples, channels)
+            # Ask for whole seconds (what the model was trained on) and trim: at other lengths it returns
+            # full-scale noise (sound/sfxcheck.py). A take that still comes out broken is made again.
+            why = None
+            for k in range(TRIES):
+                s = seed + 7919 * k
+                audio = model.generate(prompt=j["prompt"], negative_prompt=j.get("negative", a.negative),
+                                       duration=sfxcheck.model_seconds(secs), steps=a.steps,
+                                       cfg_scale=a.cfg_scale, seed=s)
+                x = sfxcheck.finish(audio[0].detach().to("cpu").float().numpy(), sr, secs)  # (channels, samples)
+                why = sfxcheck.broken(x, sr)
+                if why is None:
+                    break
+                print(json.dumps({"retry": str(out), "seed": s, "why": why}), flush=True)
+            if why is not None:
+                raise RuntimeError(f"every take was unusable: {why}")
             out.parent.mkdir(parents=True, exist_ok=True)
             tmp = out.with_name(out.stem + ".tmp.wav")
-            sf.write(str(tmp), x, sr, subtype="PCM_16")
+            sf.write(str(tmp), x.T, sr, subtype="PCM_16")
             tmp.replace(out)
             ok += 1
-            print(json.dumps({"ok": True, "path": str(out), "seconds": secs, "seed": seed}), flush=True)
+            print(json.dumps({"ok": True, "path": str(out), "seconds": secs, "seed": s}), flush=True)
         except Exception as ex:                                          # noqa: BLE001 - keep the batch going
             failed += 1
             print(json.dumps({"ok": False, "path": str(out), "seed": seed, "error": str(ex)[:300]}), flush=True)

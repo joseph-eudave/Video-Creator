@@ -16,6 +16,16 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on the owner (Joseph)
 
+### Topic 1: re-do the sound effects after the noise fix
+- Date: 2026-12-20
+- Status: waiting on owner (listen to the sample, merge `fix/sfx-noise`)
+- Owner: Joseph to listen and merge; then Claude
+- Detail: every whoosh and pop in the ten Topic 1 videos is white noise (BUGS.md, 2026-12-20). After the merge,
+  rebuild each lesson and language from the `sfx` stage (`vc build topics\sound-is-a-wave --lang en --stage sfx`,
+  then the later stages) so the 37 cached noise takes in `library/sfx/generated` are made again and the videos
+  re-mixed. Do it when the ES render is finished (GPU). Also worth a look while listening: lesson 01 has 44
+  whooshes in 238 s, one at each beat change.
+
 ### Spot-check the videos before anything is scheduled
 - Date: 2026-12-19
 - Status: waiting on owner

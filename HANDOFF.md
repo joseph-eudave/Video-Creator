@@ -1,5 +1,15 @@
 # HANDOFF — video creator pipeline
 
+## Sound effects were white noise: Stable Audio 3 lengths (2026-12-20, branch fix/sfx-noise)
+- Joseph heard the effects as harsh noise. Measured: 416 of 428 effects in the ten Topic 1 videos were clipped
+  white noise (all whooshes at 1.2 s and pops at 0.6 s). Sweeps of the real model showed it depends only on the
+  length asked for: whole seconds work, 0.5-1.3, 1.8, 2.2 s give noise. The model was trained on whole-second
+  `seconds_total`. Mixing, variations, limiter and AAC do not change the sound (raw, stem and final match).
+- Fix: `pipeline/sound/sfxcheck.py`, `pipeline/engines/sa3_sfx.py` (whole seconds, trim + fade, noise check and
+  retry), `Sfx.generate_takes` (remakes cached noise takes, skips broken ones). Test `tests/test_sfx_noise.py`.
+  Full suite: 718 passed, 11 skipped. Sample: `.zwork/review/sfx-fix/`. Topic 1 needs its sfx stage re-run
+  after the merge (PENDING.md).
+
 ## Local-model 3D videos, Stable Audio 3 on Firebat, voice cleaners (2026-12-18, branch fix/local-model-3d-visuals)
 - Yesterday's LM Studio runs (job logs `.zwork/jobs/20261217-150057-d9a3.log`, `20261218-005553-31b6.log`): the
   model DID pick animated beats (assembly, scene, waveform, spectrum, scope); they failed small checks (one-part
