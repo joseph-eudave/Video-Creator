@@ -1,0 +1,36 @@
+{
+  "topic": "Room acoustics explained: why your home studio sounds the way it does",
+  "guide": "audio-engineering",
+  "audience": "curious adults and teens, no prior knowledge",
+  "series": null,
+  "series_name": null,
+  "series_angle": null,
+  "search_question": null,
+  "channel": "Sinwave",
+  "languages": [
+    "es"
+  ],
+  "profiles": [
+    "test-15s"
+  ],
+  "creator_note": "15-second test video in Spanish, redone with Phase 9 of plan/roadmap-v3.md (shot-directed studio) applied by hand. Every shot is inside ONE small amateur home studio rendered in Blender. The lesson carries a shot plan (shot_plan): write exactly 3 segments s01, s02, s03 in that order, one per act of the plan, each with at most the plan's max_words narration words (33 words in all, the whole video must stay under 15 seconds), each stating only that act's claims. on_screen of each segment is exactly the 2 labels the plan asks for, in its order, each at most 16 characters: they are shown as words in the 3D room, so keep them short nouns. Earlier version was too long (18.7 s) and one label was a long phrase nobody could read. The lesson brief also carries a worked example: the scripts the Claude run wrote for this same plan and passed the checks with, and the reviewer's lessons from that run. Match their quality; write your own sentences.",
+  "glossary": {
+    "es": {
+      "bass trap": "trampa de graves",
+      "standing wave": "onda estacionaria",
+      "direct sound": "sonido directo",
+      "reflection": "reflexión",
+      "absorption panel": "panel absorbente",
+      "room modes": "modos de sala",
+      "early reflections": "reflexiones tempranas"
+    }
+  },
+  "animation_style": "3d",
+  "searches": [],
+  "scene_style": "3d",
+  "phase9": {
+    "continuity": "continuity.json",
+    "baseline": "topics/test-claude-room-acoustics-es-blender (2026-12-19)",
+    "brain": "LM Studio only (vc --local), same shot plan, bible and checks as the Claude run test-claude-room-acoustics-es-phase9"
+  }
+}

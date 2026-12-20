@@ -1,0 +1,80 @@
+{
+  "_doc": "Phase 9.3 continuity bible (plan/roadmap-v3.md), written by hand for the room-acoustics 15 s test on 2026-12-20. Every shot of this topic follows it; room_blender.py and check_shotplan.py read it.",
+  "room": {
+    "what": "one small amateur home studio, modelled in room_blender.py; nothing is added or moved between shots except the treatment in act 3",
+    "props": [
+      "desk",
+      "two monitor speakers",
+      "computer screen with a DAW",
+      "MIDI keyboard",
+      "chair",
+      "mic on a stand at the listening spot",
+      "shelf with books",
+      "orange poster",
+      "door",
+      "rug",
+      "ceiling light"
+    ],
+    "treatment_appears_in": "s03 only: two foam panels at the side-wall reflection points, a ceiling cloud, two bass traps in the front corners"
+  },
+  "palette": {
+    "direct_sound": "#4FD1A5",
+    "reflection": "#FF6B6B",
+    "sound_rings": "#FF9F1C",
+    "bass_wave": "#6AA9FF",
+    "bass_pile_up": "#FF6B6B",
+    "bass_trap": "#C9A8FF",
+    "label_text": "#F4F1EA",
+    "label_plate": "#0B0F18"
+  },
+  "colour_meaning": "mint is always the direct sound, coral always a reflection or piled-up bass, blue always the bass wave; a colour never changes meaning between shots",
+  "labels": {
+    "font": "Blender bold default, centred, on a dark plate, always facing the camera",
+    "max_per_shot": 2,
+    "max_chars": 16,
+    "min_height_frac": 0.035,
+    "_min_height_doc": "cap height of a label, as a share of the frame height, at the shot's middle frame; 0.035 of 1280 px is 45 px, readable on a phone",
+    "enter": "pop in 0.2 s after the shot starts",
+    "exit": "gone on the cut; a label never shrinks to a dot on screen",
+    "safe_area": {
+      "x": [
+        0.06,
+        0.94
+      ],
+      "y": [
+        0.16,
+        0.7
+      ]
+    },
+    "_safe_area_doc": "share of frame width/height, y from the top. Above 0.16: the title; below 0.70: the word captions"
+  },
+  "camera": {
+    "lens_mm": [
+      18,
+      26
+    ],
+    "cut": "hard cut between shots",
+    "moves": [
+      "push_in",
+      "pull_out",
+      "truck_left",
+      "truck_right",
+      "pan",
+      "crane_down",
+      "crane_up",
+      "static"
+    ],
+    "one_move_per_shot": true,
+    "min_prop_distance_m": 1.0,
+    "_foreground_doc": "no prop inside the frame may be nearer the camera than this; the mic stand was about 0.5 m from the camera and filled the foreground of the 2026-12-19 corner shot",
+    "title_band_clear": "no bright object (ceiling light, cloud panel, corner glow, standing wave) under the title band in the top 0.14 of the frame; added the two effects after the 2026-12-20 build, where they covered the title in three shots",
+    "max_mic_stand_height_frac": 0.45,
+    "_mic_doc": "the mic stand may not stand taller than this share of the frame (2026-12-20 animatic: in the wall shot its pole ran the whole frame height at 1.2 m)"
+  },
+  "voice": {
+    "language": "es",
+    "register": "neutral Latin American, tú",
+    "measured_rate_wps": 2.35,
+    "_rate_doc": "the narrator's real rate on 2026-12-19 including the gaps between segments: 44 words took 18.7 s"
+  }
+}

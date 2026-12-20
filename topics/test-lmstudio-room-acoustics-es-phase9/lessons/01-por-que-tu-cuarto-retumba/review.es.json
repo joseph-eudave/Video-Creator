@@ -1,0 +1,24 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Las ondas largas se acumulan en las esquinas.",
+      "verdict": "correct",
+      "fix": "None needed (aligns with reference)"
+    },
+    {
+      "segment": "s02",
+      "claim": "Las ondas largas se acumulan en las esquinas.",
+      "verdict": "wrong",
+      "fix": "Los paneles absorben las reflexiones, mientras que las trampas de graves eliminan el exceso en las esquinas."
+    }
+  ],
+  "tone": [
+    "s01: literal translation (focuses on 'direct sound' vs 'bass buildup')",
+    "s02: unnatural phrasing ('rebotan y acumulan' sounds colloquial and less precise than 'se acumulan en las esquinas')",
+    "s03: literal translation (missing the explicit subject 'trampas de graves' in the narration, making it incomplete)"
+  ],
+  "removable": [
+    "s01: El reflejo borra el sonido directo."
+  ]
+}

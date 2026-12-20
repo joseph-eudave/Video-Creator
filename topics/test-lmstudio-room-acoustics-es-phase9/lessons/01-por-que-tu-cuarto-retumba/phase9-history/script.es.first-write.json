@@ -1,0 +1,111 @@
+{
+  "title": "¿Por qué tu cuarto suena grave?",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Las notas bajas forman olas largas que se acumulan en las esquinas.",
+      "on_screen": [
+        "bass wave",
+        "corner"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "room corner"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.5,
+                -0.2
+              ],
+              [
+                0.5,
+                0.2
+              ]
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "low frequency"
+          }
+        ],
+        "camera": "pull_out",
+        "light": "studio",
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "Los paneles absorben rebotes y las trampas de graves controlan el exceso.",
+      "on_screen": [
+        "panel",
+        "bass trap"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "treated room"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "coral",
+            "label": "panel"
+          }
+        ],
+        "camera": "pull_out",
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "Los paneles absorben rebotes y las trampas en esquinas evitan el exceso.",
+      "on_screen": [
+        "panel",
+        "bass trap"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "treated room"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "coral",
+            "label": "panel"
+          }
+        ],
+        "camera": "pull_out",
+        "style": "3d"
+      }
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Sound_absorption",
+    "https://www.audioholics.com/acoustics/acoustic-treatment-basics"
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~4.4s (12 words); max 3s"
+    ],
+    "warnings": [
+      "s03: 'scene' 3 segments in a row; change the picture type",
+      "glossary: 'reflection' should be 'reflexión' in es"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

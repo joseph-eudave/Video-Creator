@@ -1,0 +1,105 @@
+{
+  "title": "Por qué tu habitación pequeña retumba",
+  "language": "es",
+  "objectives": [
+    "Explicar que el sonido se refleja en paredes desnudas y acumula graves en las esquinas, y que los paneles absorbentes y las trampas de graves lo reducen al absorber energía sonora."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Las reflexiones llegan justo después del directo y lo enturbian.",
+      "on_screen": [
+        "sonido directo",
+        "reflexión"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Monitor",
+          "Pared",
+          "Oyente"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": "Wikipedia, Reverberación (es.wikipedia.org/wiki/Reverberación)"
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Ciertos graves rebotan y crecen, sobre todo en las esquinas.",
+      "on_screen": [
+        "onda de graves",
+        "esquina"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "cos(3*x)",
+        "x": [
+          0,
+          6.28
+        ],
+        "label": "onda estacionaria de presión"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": "Wikipedia, Room modes (en.wikipedia.org/wiki/Room_modes)"
+    },
+    {
+      "id": "s03",
+      "kind": "recap",
+      "narration": "Los paneles absorben reflexiones; los graves, trampas, no espuma fina.",
+      "on_screen": [
+        "panel",
+        "trampa de graves"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Absorbe reflexiones. Atrapa los graves."
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Bass trap (en.wikipedia.org/wiki/Bass_trap)"
+    }
+  ],
+  "ui": {
+    "title": "Por qué retumban las habitaciones"
+  },
+  "packaging": {
+    "title": "Por qué tu habitación pequeña retumba",
+    "description": "Las paredes desnudas reflejan el sonido y los graves suenan más fuerte en las esquinas. Paneles absorbentes y trampas de graves controlan ambos.",
+    "hashtags": [
+      "#acústica",
+      "#estudiocasero",
+      "#trampasdegraves"
+    ],
+    "thumbnail_text": "¿Tu habitación retumba?",
+    "thumbnail_prompt": "A small home studio with bare walls, monitors on a desk and a glowing corner"
+  },
+  "sources": [
+    "https://es.wikipedia.org/wiki/Reverberación",
+    "https://es.wikipedia.org/wiki/Onda_estacionaria",
+    "https://en.wikipedia.org/wiki/Room_modes",
+    "https://en.wikipedia.org/wiki/Bass_trap"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 1,
+    "review_flags_first": 0
+  },
+  "phase9": {
+    "revisions": [],
+    "director_edit": {
+      "by": "Claude Code (director, Phase 9.2 edit step)",
+      "date": "2026-12-20",
+      "why": "the brain's revision loop oscillated for 5 rounds between the 12-word caps and the reviewer's notes; narration set from the reviewer's own proposed wording, within the caps",
+      "brain_loop_last": "script.es.brain-loop.json"
+    }
+  }
+}

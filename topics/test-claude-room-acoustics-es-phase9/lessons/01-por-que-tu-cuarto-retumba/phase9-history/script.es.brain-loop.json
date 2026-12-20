@@ -1,0 +1,131 @@
+{
+  "title": "Por qué tu habitación pequeña retumba",
+  "language": "es",
+  "objectives": [
+    "Explicar que el sonido se refleja en paredes desnudas y acumula graves en las esquinas, y que los paneles absorbentes y las trampas de graves lo reducen al absorber energía sonora."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Tu pared devuelve el sonido enturbiado.",
+      "on_screen": [
+        "sonido directo",
+        "reflexión"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Monitor",
+          "Pared",
+          "Oyente"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": "Wikipedia, Reverberación (es.wikipedia.org/wiki/Reverberación)"
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Ondas graves rebotan entre paredes; algunas notas se refuerzan, más en esquinas.",
+      "on_screen": [
+        "onda de graves",
+        "esquina"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "cos(3*x)",
+        "x": [
+          0,
+          6.28
+        ],
+        "label": "onda estacionaria de presión"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": "Wikipedia, Room modes (en.wikipedia.org/wiki/Room_modes)"
+    },
+    {
+      "id": "s03",
+      "kind": "recap",
+      "narration": "Paneles absorben reflexiones; espuma fina apenas frena graves, trampas en esquinas sí.",
+      "on_screen": [
+        "panel",
+        "trampa de graves"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Absorbe reflexiones. Atrapa los graves."
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Bass trap (en.wikipedia.org/wiki/Bass_trap)"
+    }
+  ],
+  "ui": {
+    "title": "Por qué retumban las habitaciones"
+  },
+  "packaging": {
+    "title": "Por qué tu habitación pequeña retumba",
+    "description": "Las paredes desnudas reflejan el sonido y las esquinas refuerzan los graves. Paneles absorbentes y trampas de graves controlan ambos.",
+    "hashtags": [
+      "#acústica",
+      "#estudiocasero",
+      "#trampasdegraves"
+    ],
+    "thumbnail_text": "¿Tu habitación retumba?",
+    "thumbnail_prompt": "A small home studio with bare walls, monitors on a desk and a glowing corner"
+  },
+  "sources": [
+    "https://es.wikipedia.org/wiki/Reverberación",
+    "https://es.wikipedia.org/wiki/Onda_estacionaria",
+    "https://en.wikipedia.org/wiki/Room_modes",
+    "https://en.wikipedia.org/wiki/Bass_trap"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 3,
+    "review_flags_first": 0
+  },
+  "phase9": {
+    "revisions": [
+      {
+        "round": 1,
+        "plan_problems": [],
+        "review_fixes": [
+          "s01: 'Las reflexiones llegan tarde (respecto al sonido directo)' is uncertain; fix: 'Tarde' puede leerse como reverberación tardía. En una sala pequeña el problema son las reflexiones tempranas. Usar: 'Las reflexiones de las paredes llegan justo tras el sonido directo y enturbian lo que oyes.'",
+          "s01: 'Las reflexiones enturbian todo' is uncertain; fix: 'Todo' exagera. Las reflexiones tempranas colorean y difuminan lo que se oye. Usar: 'enturbian lo que oyes'.",
+          "s02: 'Los graves se reflejan y refuerzan notas' is wrong; fix: Así parece que se refuerzan todas las notas, y no dice entre qué superficies se reflejan. Usar: 'Los graves se reflejan entre paredes: algunas notas se refuerzan y suenan más fuerte en las esquinas.'",
+          "s02: 'Cita: Wikipedia, Room modes (en.wikipedia.org/wiki/Room_modes)' is uncertain; fix: No he confirmado que exista un artículo equivalente en es.wikipedia. Si no existe, mantener la fuente en inglés.",
+          "tone: s01: 'enturbian todo' es vago y no conecta con el oyente; usar 'enturbian lo que oyes'",
+          "tone: s01: falta 'de las paredes'; 'Las reflexiones' sola no dice de qué",
+          "tone: s02: 'en esquinas' sin artículo suena poco natural; usar 'en las esquinas'",
+          "tone: s02: la enumeración de tres verbos con 'los graves' como sujeto suena a traducción literal",
+          "tone: s03: frase telegráfica sin artículos ('Paneles absorben…', 'espuma fina no'); escribir: 'Los paneles absorben reflexiones; para los graves hacen falta trampas en las esquinas, no espuma fina.'",
+          "tone: s03: 'frenan' es coloquial e impreciso; usar 'absorben'",
+          "remove: s01: 'todo'"
+        ]
+      },
+      {
+        "round": 2,
+        "plan_problems": [],
+        "review_fixes": [
+          "s02: 'Los graves 'se acumulan' en las esquinas' is uncertain; fix: 'Se acumulan' sugiere que la energía se desplaza hacia allí. La presión de los modos es máxima en las esquinas. Di: '...y la presión es máxima en las esquinas' o '...y suenan más fuerte en las esquinas.'",
+          "tone: s01: 'devuelve el sonido enturbiándolo' es un gerundio forzado que suena a traducción. Mejor: 'La pared refleja el sonido y enturbia lo que oyes.'",
+          "tone: s01: falta el gancho de por qué importa (respecto a la referencia). Ejemplo: '...y tus decisiones de mezcla fallan.'",
+          "tone: s02: 'suenan más' es vago y coloquial. Usa 'se refuerzan'.",
+          "tone: s02: 'se acumulan en las esquinas' sobreinterpreta la física. Usa 'suenan más fuerte en las esquinas'.",
+          "tone: packaging: '#homestudio' es un anglicismo, aunque aceptado entre productores. Valora '#estudiocasero'.",
+          "tone: packaging: thumbnail_prompt sigue en inglés. Está bien si es un prompt de imagen interno; no es texto para el público.",
+          "remove: packaging.description: 'problemas' en 'controlan ambos problemas' ('controlan ambos' basta)"
+        ]
+      }
+    ]
+  }
+}

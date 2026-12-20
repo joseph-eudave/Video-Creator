@@ -1,0 +1,135 @@
+{
+  "title": "Por qué tu habitación pequeña retumba",
+  "language": "es",
+  "objectives": [
+    "Explicar que el sonido se refleja en paredes desnudas y acumula graves en las esquinas, y que los paneles absorbentes y las trampas de graves lo reducen al absorber energía sonora."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "La pared desnuda rebota el sonido y lo enturbia.",
+      "on_screen": [
+        "sonido directo",
+        "reflexión"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Monitor",
+          "Pared",
+          "Oyente"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 7,
+      "math": [],
+      "cite": "Wikipedia, Reverberación (es.wikipedia.org/wiki/Reverberación)"
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Los graves rebotan, algunos suben y se acumulan en esquinas.",
+      "on_screen": [
+        "onda de graves",
+        "esquina"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "cos(3*x)",
+        "x": [
+          0,
+          6.28
+        ],
+        "label": "onda estacionaria de presión"
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": "Wikipedia, Room modes (en.wikipedia.org/wiki/Room_modes)"
+    },
+    {
+      "id": "s03",
+      "kind": "recap",
+      "narration": "Paneles absorben reflexiones; espuma fina apenas toca graves; trampas sí.",
+      "on_screen": [
+        "panel",
+        "trampa de graves"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Absorbe reflexiones. Atrapa los graves."
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Bass trap (en.wikipedia.org/wiki/Bass_trap)"
+    }
+  ],
+  "ui": {
+    "title": "Por qué retumban las habitaciones"
+  },
+  "packaging": {
+    "title": "Por qué tu habitación pequeña retumba",
+    "description": "Las paredes desnudas reflejan el sonido y los graves suenan más fuerte en las esquinas. Paneles absorbentes y trampas de graves controlan las dos cosas.",
+    "hashtags": [
+      "#acústica",
+      "#estudiocasero",
+      "#trampasdegraves"
+    ],
+    "thumbnail_text": "¿Tu habitación retumba?",
+    "thumbnail_prompt": "A small home studio with bare walls, monitors on a desk and a glowing corner"
+  },
+  "sources": [
+    "https://es.wikipedia.org/wiki/Reverberación",
+    "https://es.wikipedia.org/wiki/Onda_estacionaria",
+    "https://en.wikipedia.org/wiki/Room_modes",
+    "https://en.wikipedia.org/wiki/Bass_trap"
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "hook takes ~3.3s; aim for ≤ 3s"
+    ],
+    "review_flags": 2,
+    "review_flags_first": 0
+  },
+  "phase9": {
+    "revisions": [
+      {
+        "round": 1,
+        "plan_problems": [
+          "pipeline rule: hook takes ~3.7s (10 words); max 3s"
+        ],
+        "review_fixes": [
+          "s02: 'Los graves rebotan y algunas notas crecen (modos de sala)' is uncertain; fix: Falta 'entre paredes' y 'ondas largas', así que se pierde la causa de los modos. Di: 'Las ondas largas de los graves se reflejan entre paredes: algunas notas crecen, y en las esquinas suenan más fuerte.'",
+          "s02: 'Las notas 'se acumulan en esquinas'' is wrong; fix: Las notas no se acumulan. La presión de los graves es máxima en las esquinas. Di: 'en las esquinas suenan más fuerte'.",
+          "s02: 'cite: Wikipedia, Room modes (en) en un guion es' is uncertain; fix: Se acepta si no existe artículo en español. El término es es 'modos de sala' o 'modos propios de la sala'.",
+          "tone: s01: 'lo' no tiene referente porque el sonido no se ha mencionado antes, y 'enturbia' no tiene objeto. Suena incompleto.",
+          "tone: s01: no hay motivo para que importe. Conecta el problema con la mezcla (p. ej. '...y engañan tus decisiones de mezcla').",
+          "tone: s02: 'Graves rebotan' suena telegráfico porque falta el artículo. 'Rebotan' es coloquial; ya se pidió 'se reflejan'.",
+          "tone: s02: 'algunas notas crecen y se acumulan en esquinas' trata las notas como objetos físicos. Es antinatural.",
+          "tone: s03: faltan artículos ('Paneles', 'espuma fina', 'trampas'). Es estilo telegráfico calcado del inglés.",
+          "tone: s03: 'frena graves' es poco idiomático. Usa 'absorbe graves'.",
+          "remove: s02: 'y se acumulan' (incorrecto y redundante con 'crecen')"
+        ]
+      },
+      {
+        "round": 2,
+        "plan_problems": [],
+        "review_fixes": [
+          "s01: ''La reflexión enturbia lo que oyes.' (no dice cuándo llega la reflexión ni que viene de las paredes)' is wrong; fix: Las reflexiones de las paredes llegan justo después del sonido directo y enturbian lo que oyes.",
+          "s02: ''notas crecen': da a entender que todas las notas se refuerzan; el inglés dice 'some notes'' is wrong; fix: …algunas notas se refuerzan…",
+          "s02: ''Ondas largas' sin decir que son graves' is wrong; fix: Las ondas largas de los graves se reflejan entre las paredes.",
+          "s02: ''esquinas más': la presión de los graves es máxima en las esquinas' is uncertain; fix: …y suenan más fuerte en las esquinas.",
+          "s03: ''espuma fina no': elipsis ambigua; puede leerse como que la espuma no absorbe reflexiones, lo cual es falso (sí absorbe medios y agudos)' is wrong; fix: Los paneles absorben reflexiones; la espuma fina apenas afecta a los graves; las trampas de graves sí.",
+          "tone: s01: demasiado escueta y abstracta ('La reflexión'); no da motivo para seguir viendo. Conectar con la mezcla: '…y tus decisiones de mezcla fallan.'",
+          "tone: s02: estilo telegráfico calcado del inglés ('notas crecen, esquinas más'); faltan artículos y verbo. Usar frase completa.",
+          "tone: s03: faltan artículos ('Paneles absorben', 'espuma fina'). Suena a traducción literal. 'espuma fina no, trampas sí' es demasiado elíptico.",
+          "tone: packaging: 'Paneles absorbentes y trampas de graves controlan ambos': 'ambos' no tiene un referente claro. Mejor: '…controlan las dos cosas.'"
+        ]
+      }
+    ]
+  }
+}

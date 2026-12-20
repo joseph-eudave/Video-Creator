@@ -1,0 +1,91 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "La pared refleja el sonido.",
+      "verdict": "correct",
+      "cite": "Wikipedia, Reverberación (es.wikipedia.org/wiki/Reverberación)"
+    },
+    {
+      "segment": "s01",
+      "claim": "La reflexión llega después y enturbia lo que se oye.",
+      "verdict": "uncertain",
+      "fix": "Las reflexiones llegan justo tras el directo y enturbian. (9 palabras, sin dos puntos.) 'Después' sin 'justo' vuelve a la idea de 'late', que la ronda 2 del inglés marcó como inexacta. En una sala pequeña el problema son las reflexiones tempranas, que llegan justo después del sonido directo. Además, el sujeto de 'Llega' es ambiguo: gramaticalmente puede leerse como 'la pared llega'.",
+      "cite": "Wikipedia, Reverberación (es.wikipedia.org/wiki/Reverberación)"
+    },
+    {
+      "segment": "s01",
+      "claim": "Nodo del diagrama 'Monitor' (EN: Speaker)",
+      "verdict": "correct",
+      "fix": "En español, 'monitor' es el término habitual en estudio para el altavoz de escucha."
+    },
+    {
+      "segment": "s01",
+      "claim": "duration_s 7 (EN: 6)",
+      "verdict": "uncertain",
+      "fix": "La cifra difiere del inglés. Probablemente es intencionada, porque la locución en español dura más (ver hook_v3: 15,65 s frente a un máximo de 15,5 s). Confirma que la duración coincide con el audio medido. Si no, vuelve a 6."
+    },
+    {
+      "segment": "s02",
+      "claim": "Ciertos graves rebotan y crecen, sobre todo en las esquinas.",
+      "verdict": "uncertain",
+      "fix": "Entre paredes, ciertos graves se refuerzan, sobre todo en las esquinas. Falta 'entre paredes', y sin eso no se explica el mecanismo: modos de sala, es decir, ondas estacionarias entre superficies paralelas. 'Sobre todo en las esquinas' sí es correcto, porque la presión es máxima en paredes y esquinas.",
+      "cite": "Wikipedia, Room modes (en.wikipedia.org/wiki/Room_modes)"
+    },
+    {
+      "segment": "s02",
+      "claim": "Etiqueta 'onda estacionaria de presión'; cos(3x) en [0, 6.28] con máximos en los extremos (paredes)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Onda estacionaria (es.wikipedia.org/wiki/Onda_estacionaria)"
+    },
+    {
+      "segment": "s02",
+      "claim": "duration_s 6 (EN: 5)",
+      "verdict": "uncertain",
+      "fix": "Difiere del inglés. Confírmalo con el audio medido en español. Si no hay motivo, vuelve a 5."
+    },
+    {
+      "segment": "s03",
+      "claim": "Los paneles absorben reflexiones; para los graves hacen falta trampas, no espuma fina.",
+      "verdict": "correct",
+      "fix": "Los paneles absorben reflexiones; para los graves, trampas, no espuma fina.",
+      "cite": "Wikipedia, Bass trap (en.wikipedia.org/wiki/Bass_trap)"
+    },
+    {
+      "segment": "s03",
+      "claim": "Término 'trampa de graves'",
+      "verdict": "correct",
+      "fix": "Es el término estándar en español. 'Bass trap' también se usa, pero 'trampa de graves' es correcto."
+    },
+    {
+      "segment": "packaging",
+      "claim": "Los graves suenan más fuerte en las esquinas; los paneles y las trampas de graves controlan las reflexiones y los graves.",
+      "verdict": "correct"
+    },
+    {
+      "segment": "hooks",
+      "claim": "Falta el campo 'hooks' (EN: 'Walls reflect bass, making small rooms boomy.')",
+      "verdict": "uncertain",
+      "fix": "Si el pipeline lo necesita, añade: \"hooks\": [\"Las paredes reflejan los graves y tu cuarto retumba.\"]"
+    }
+  ],
+  "tone": [
+    "s01: 'Llega después y lo enturbia' tiene un sujeto ambiguo: se lee como si llegara la pared. 'Lo' también es ambiguo.",
+    "s01: no hay motivo para que importe. El inglés pidió conectar el problema con las decisiones de mezcla, pero el límite de 9 palabras lo impide. Pásalo a on_screen o a la descripción.",
+    "s02: 'rebotan' es coloquial. La revisión inglesa ya pidió 'reflect', así que usa 'se reflejan' o 'se refuerzan'.",
+    "s03: 'los graves, trampas, no espuma fina' tiene una elipsis tan fuerte que suena a telegrama. Añade 'para': 'para los graves, trampas, no espuma fina'.",
+    "packaging: la descripción repite 'los graves' y 'las reflexiones'. Termina con '...controlan ambos.'"
+  ],
+  "removable": [
+    "packaging.description: 'las reflexiones y los graves', sustituir por 'ambos'"
+  ],
+  "sources": [
+    "https://es.wikipedia.org/wiki/Reverberación",
+    "https://es.wikipedia.org/wiki/Onda_estacionaria",
+    "https://en.wikipedia.org/wiki/Room_modes",
+    "https://en.wikipedia.org/wiki/Bass_trap"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "judge": "claude-cli"
+}

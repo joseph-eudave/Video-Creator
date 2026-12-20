@@ -1,0 +1,43 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Low notes have long waves.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Wikipedia; Sine wave"
+    },
+    {
+      "segment": "s01",
+      "claim": "Sound bounces between walls and piles up in corners.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Rogers, A. (2023). Acoustics 101: Understanding Room Modes."
+    },
+    {
+      "segment": "s02",
+      "claim": "Panels absorb reflections.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Wikipedia; Sound absorption"
+    },
+    {
+      "segment": "s02",
+      "claim": "Bass traps in the corners tame the build-up.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Rogers, A. (2023). Acoustics 101: Understanding Room Modes."
+    }
+  ],
+  "tone": [],
+  "removable": [
+    "s02:s02"
+  ],
+  "one_idea": true,
+  "takeaway_ok": false,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Sound_absorption",
+    "https://www.audioholics.com/acoustics/acoustic-treatment-basics"
+  ],
+  "flags_first": 0
+}

@@ -17,6 +17,19 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Phase 9 tried by hand on one test before building it into the pipeline
+- Date: 2026-12-20
+- Status: decided (owner: "Phase 9 of roadmap v3, applied by hand to this test")
+- Owner: Joseph
+- Why: to see which Phase 9 pieces pay off before changing `build.py`. Outcome: the shot plan, animatic and
+  Blender shot checks caught every picture problem before a full render; the script gate fixed length. The
+  pieces live in the two test topics (`phase9.py`, `room_blender.py`, `continuity.json`, `shotplan.json`).
+- Learned: for 15 s in Spanish at this voice, cap 10 words a segment; measure voiced length, not words. Take
+  on-screen labels from the shot plan, not the brain. Short-cap Spanish loops oscillate on tone; a human or
+  director pass on the final words is still needed (recorded in `script.es.json` `phase9.director_edit`).
+  The local brain (qwen3.5-9b) passes the gates but its words are not publishable without a pass.
+
+
 ### Thumbnails: cover frame + title overlay, no image model
 - Date: 2026-12-19
 - Status: decided

@@ -1,0 +1,110 @@
+{
+  "planned_by": "claude (Claude Code, by hand: Phase 9 shot plan in lessons/01-por-que-tu-cuarto-retumba/shotplan.json)",
+  "planned_at": "2026-12-20T00:00:00",
+  "lessons": [
+    {
+      "id": "01-por-que-tu-cuarto-retumba",
+      "title": "Why Your Small Room Sounds Boomy",
+      "objective": "Explain that sound reflects off bare walls and builds up bass in corners, and that absorption panels reduce this by soaking up sound energy.",
+      "search_question": "Why does my home studio sound boomy and echoey, and how do acoustic panels help?",
+      "hook_idea": "Your speakers are not the problem: your room is changing the sound before it reaches your ears.",
+      "key_visual": "One 3D small home studio modelled in Blender; six shots in it, two per act, each with one camera move (see shot_plan).",
+      "visual_beats": [
+        "sh01 (s01, wide, eye level, push_in): set the place and show the direct sound reaching the mic",
+        "sh02 (s01, medium, three-quarter view of the left wall, pan): follow the reflection: it hits the bare side wall and arrives late",
+        "sh03 (s02, high angle, wide, crane_down): show the long bass wave swinging between the side walls and the uneven floor map",
+        "sh04 (s02, medium close on the corner, mic stand out of frame, push_in): the bass piles up in the corner: the corner glows",
+        "sh05 (s03, medium on the left wall, truck_right): a panel lands at the reflection point and the reflection dies in it",
+        "sh06 (s03, wide, slightly low, from behind the chair side, pull_out): payoff: the treated room, bass traps rise in the corners, the corner glow and floor map calm down"
+      ],
+      "facts_to_verify": [
+        "Sound reflects off hard, flat surfaces such as bare walls, and reflected sound arrives at the listener after the direct sound.",
+        "Reflections can blur clarity and cause echo or reverberation in small rooms.",
+        "Standing waves form when a sound wave's wavelength fits the room dimensions, producing places with louder and quieter sound at certain low frequencies (room modes).",
+        "Bass build-up is strongest in corners, where room modes' pressure peaks meet.",
+        "Low frequencies have long wavelengths, from several metres to over ten metres for very low notes.",
+        "Absorption panels turn some sound energy into a very small amount of heat as sound moves through porous material.",
+        "Thin acoustic foam absorbs mid and high frequencies well but does little for bass; bass traps and thicker porous material are needed for low frequencies."
+      ],
+      "variation": {
+        "hook_style": "surprising_result",
+        "layout": "whiteboard",
+        "accent": "coral",
+        "pacing": "brisk",
+        "music_mood": "curious"
+      },
+      "target_s": 15,
+      "visuals": {
+        "engine": "manim",
+        "file": "scene.py",
+        "class": "RoomScene",
+        "orientation": "vertical",
+        "style": "3d",
+        "renderer": "cairo"
+      },
+      "shot_plan": {
+        "rule": "write one segment per act below, in order; narration of a segment states only its claims, in at most max_words words; on_screen is exactly its two labels (nouns, at most 16 characters). The visual field of each segment is not rendered (the room is drawn by Blender), but must still be valid.",
+        "max_words_total": 33,
+        "acts": [
+          {
+            "segment": "s01",
+            "act": "reflections",
+            "max_words": 11,
+            "purpose": "hook: the room, not the speaker, changes the sound; show the direct path and the late wall bounce",
+            "claims": [
+              "Sound from a speaker reflects off a bare wall and reaches the listener after the direct sound.",
+              "Those late reflections blur what you hear in a small room."
+            ],
+            "labels_to_write": "exactly 2 labels in this order: the direct sound, then the reflection; max 16 characters each",
+            "label_examples_es": [
+              "sonido directo",
+              "reflexión"
+            ],
+            "shots": [
+              "wide, eye level, push_in: the desk wall: monitors, screen, mic; mint pulse from the left monitor to the mic",
+              "medium, three-quarter view of the left wall, pan: the left wall at the reflection point, coral pulse bouncing to the mic"
+            ]
+          },
+          {
+            "segment": "s02",
+            "act": "bass build-up",
+            "max_words": 11,
+            "purpose": "long bass waves bounce between the walls and pile up in the corner",
+            "claims": [
+              "Low notes have long waves that bounce between parallel walls and form standing waves (room modes): some bass notes get louder, others weaker.",
+              "Bass piles up most in the corners of a room."
+            ],
+            "labels_to_write": "exactly 2 labels in this order: the bass wave, then the corner; max 16 characters each",
+            "label_examples_es": [
+              "ondas de graves",
+              "esquina"
+            ],
+            "shots": [
+              "high angle, wide, crane_down: standing wave across the room, floor pressure map",
+              "medium close on the corner, mic stand out of frame, push_in: front-left corner glowing, floor map strongest there"
+            ]
+          },
+          {
+            "segment": "s03",
+            "act": "treatment",
+            "max_words": 11,
+            "purpose": "payoff: panels at the reflection points and bass traps in the corners clean up the room",
+            "claims": [
+              "Absorption panels at the reflection points soak up the reflections.",
+              "Thin foam does little for bass; bass traps in the corners are what tame the bass build-up."
+            ],
+            "labels_to_write": "exactly 2 labels in this order: the panel, then the bass trap; max 16 characters each",
+            "label_examples_es": [
+              "panel",
+              "trampa de graves"
+            ],
+            "shots": [
+              "medium on the left wall, truck_right: left-wall panel, coral pulse stopping in it with a mint flash",
+              "wide, slightly low, from behind the chair side, pull_out: the whole front of the room with panels, cloud and bass traps"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

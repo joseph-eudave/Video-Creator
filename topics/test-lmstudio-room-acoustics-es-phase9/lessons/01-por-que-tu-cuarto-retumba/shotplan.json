@@ -1,0 +1,394 @@
+{
+  "_doc": "Phase 9.1 shot plan (plan/roadmap-v3.md), written by hand on 2026-12-20 for the room-acoustics 15 s test. It sits between the script and the render: the brain writes narration and labels to it, check_shotplan.py checks it against the script and timing, and room_blender.py renders exactly these shots. Positions are metres in the room of room_blender.py (x -1.7..1.7 left to right, y -1..3.6 back to front wall, z 0..2.6).",
+  "lesson": "01-por-que-tu-cuarto-retumba",
+  "language": "es",
+  "target_s": 15,
+  "max_total_s": 15.5,
+  "max_words_total": 30,
+  "claims": {
+    "c1": "Sound from a speaker reflects off a bare wall and reaches the listener after the direct sound.",
+    "c2": "Those late reflections blur what you hear in a small room.",
+    "c3": "Low notes have long waves that bounce between parallel walls and form standing waves (room modes): some bass notes get louder, others weaker.",
+    "c4": "Bass piles up most in the corners of a room.",
+    "c5": "Absorption panels at the reflection points soak up the reflections.",
+    "c6": "Thin foam does little for bass; bass traps in the corners are what tame the bass build-up."
+  },
+  "segments": [
+    {
+      "id": "s01",
+      "act": "reflections",
+      "max_words": 10,
+      "claims": [
+        "c1",
+        "c2"
+      ],
+      "purpose": "hook: the room, not the speaker, changes the sound; show the direct path and the late wall bounce",
+      "labels": [
+        "sonido directo",
+        "reflexión"
+      ],
+      "label_rules": "exactly 2 labels in this order: the direct sound, then the reflection; max 16 characters each",
+      "must_say": "the reflection off the wall reaches you just after the direct sound and blurs what you hear"
+    },
+    {
+      "id": "s02",
+      "act": "bass build-up",
+      "max_words": 10,
+      "claims": [
+        "c3",
+        "c4"
+      ],
+      "purpose": "long bass waves bounce between the walls and pile up in the corner",
+      "labels": [
+        "onda de graves",
+        "esquina"
+      ],
+      "label_rules": "exactly 2 labels in this order: the bass wave, then the corner; max 16 characters each",
+      "must_say": "long bass waves bounce between the walls, some bass notes get louder, and bass piles up in the corners"
+    },
+    {
+      "id": "s03",
+      "act": "treatment",
+      "max_words": 10,
+      "claims": [
+        "c5",
+        "c6"
+      ],
+      "purpose": "payoff: panels at the reflection points and bass traps in the corners clean up the room",
+      "labels": [
+        "panel",
+        "trampa de graves"
+      ],
+      "label_rules": "exactly 2 labels in this order: the panel, then the bass trap; max 16 characters each",
+      "must_say": "panels soak up the reflections; thin foam does little for bass, bass traps in the corners do"
+    }
+  ],
+  "shots": [
+    {
+      "id": "sh01",
+      "segment": "s01",
+      "span": [
+        0.0,
+        0.45
+      ],
+      "claims": [
+        "c1"
+      ],
+      "learning_purpose": "set the place and show the direct sound reaching the mic",
+      "subject": "the desk wall: monitors, screen, mic; mint pulse from the left monitor to the mic",
+      "framing": "wide, eye level",
+      "move": "push_in",
+      "lens_mm": 18,
+      "camera": {
+        "from": [
+          0.35,
+          0.0,
+          1.6
+        ],
+        "to": [
+          0.25,
+          0.6,
+          1.5
+        ],
+        "look_from": [
+          -0.4,
+          3.0,
+          1.0
+        ],
+        "look_to": [
+          -0.4,
+          3.0,
+          1.05
+        ]
+      },
+      "labels": [
+        {
+          "slot": [
+            "s01",
+            0
+          ],
+          "anchor": "direct_mid",
+          "colour": "direct_sound"
+        }
+      ],
+      "continuity": [
+        "room",
+        "palette.direct_sound"
+      ],
+      "route": "blender_room",
+      "review": "planned"
+    },
+    {
+      "id": "sh02",
+      "segment": "s01",
+      "span": [
+        0.45,
+        1.0
+      ],
+      "claims": [
+        "c1",
+        "c2"
+      ],
+      "learning_purpose": "follow the reflection: it hits the bare side wall and arrives late",
+      "subject": "the left wall at the reflection point, coral pulse bouncing to the mic",
+      "framing": "high angle, three-quarter view of the left wall and the listening spot",
+      "move": "pan",
+      "lens_mm": 20,
+      "camera": {
+        "from": [
+          0.7,
+          1.1,
+          2.25
+        ],
+        "to": [
+          0.7,
+          1.25,
+          2.2
+        ],
+        "look_from": [
+          -0.8,
+          2.7,
+          0.95
+        ],
+        "look_to": [
+          -1.4,
+          2.85,
+          1.0
+        ]
+      },
+      "labels": [
+        {
+          "slot": [
+            "s01",
+            1
+          ],
+          "anchor": "reflection_mid",
+          "colour": "reflection"
+        }
+      ],
+      "continuity": [
+        "room",
+        "palette.reflection"
+      ],
+      "route": "blender_room",
+      "review": "planned"
+    },
+    {
+      "id": "sh03",
+      "segment": "s02",
+      "span": [
+        0.0,
+        0.5
+      ],
+      "claims": [
+        "c3"
+      ],
+      "learning_purpose": "show the long bass wave swinging between the side walls and the uneven floor map",
+      "subject": "standing wave across the room, floor pressure map",
+      "framing": "high angle, wide",
+      "move": "crane_down",
+      "lens_mm": 18,
+      "camera": {
+        "from": [
+          0.6,
+          0.2,
+          2.45
+        ],
+        "to": [
+          0.6,
+          0.5,
+          2.2
+        ],
+        "look_from": [
+          -0.2,
+          2.4,
+          0.5
+        ],
+        "look_to": [
+          -0.2,
+          2.5,
+          0.6
+        ]
+      },
+      "labels": [
+        {
+          "slot": [
+            "s02",
+            0
+          ],
+          "anchor": "wave_top",
+          "colour": "bass_wave"
+        }
+      ],
+      "continuity": [
+        "room",
+        "palette.bass_wave"
+      ],
+      "route": "blender_room",
+      "review": "planned"
+    },
+    {
+      "id": "sh04",
+      "segment": "s02",
+      "span": [
+        0.5,
+        1.0
+      ],
+      "claims": [
+        "c4"
+      ],
+      "learning_purpose": "the bass piles up in the corner: the corner glows",
+      "subject": "front-left corner glowing, floor map strongest there",
+      "framing": "medium close on the corner, mic stand out of frame",
+      "move": "push_in",
+      "lens_mm": 22,
+      "camera": {
+        "from": [
+          -0.25,
+          1.4,
+          1.5
+        ],
+        "to": [
+          -0.4,
+          1.8,
+          1.45
+        ],
+        "look_from": [
+          -1.55,
+          3.45,
+          0.8
+        ],
+        "look_to": [
+          -1.55,
+          3.45,
+          0.8
+        ]
+      },
+      "labels": [
+        {
+          "slot": [
+            "s02",
+            1
+          ],
+          "anchor": "corner",
+          "colour": "bass_pile_up"
+        }
+      ],
+      "continuity": [
+        "room",
+        "palette.bass_pile_up"
+      ],
+      "route": "blender_room",
+      "review": "planned"
+    },
+    {
+      "id": "sh05",
+      "segment": "s03",
+      "span": [
+        0.0,
+        0.45
+      ],
+      "claims": [
+        "c5"
+      ],
+      "learning_purpose": "a panel lands at the reflection point and the reflection dies in it",
+      "subject": "left-wall panel, coral pulse stopping in it with a mint flash",
+      "framing": "medium on the left wall",
+      "move": "truck_right",
+      "lens_mm": 22,
+      "camera": {
+        "from": [
+          -0.7,
+          1.5,
+          1.5
+        ],
+        "to": [
+          -0.35,
+          1.5,
+          1.5
+        ],
+        "look_from": [
+          -1.65,
+          2.8,
+          1.2
+        ],
+        "look_to": [
+          -1.65,
+          2.85,
+          1.2
+        ]
+      },
+      "labels": [
+        {
+          "slot": [
+            "s03",
+            0
+          ],
+          "anchor": "panel",
+          "colour": "label_text"
+        }
+      ],
+      "continuity": [
+        "room",
+        "room.treatment_appears_in"
+      ],
+      "route": "blender_room",
+      "review": "planned"
+    },
+    {
+      "id": "sh06",
+      "segment": "s03",
+      "span": [
+        0.45,
+        1.0
+      ],
+      "claims": [
+        "c6"
+      ],
+      "learning_purpose": "payoff: the treated room, bass traps rise in the corners, the corner glow and floor map calm down",
+      "subject": "the whole front of the room with panels, cloud and bass traps",
+      "framing": "wide, slightly low, from behind the chair side",
+      "move": "pull_out",
+      "lens_mm": 18,
+      "camera": {
+        "from": [
+          0.1,
+          0.7,
+          1.3
+        ],
+        "to": [
+          0.2,
+          0.1,
+          1.4
+        ],
+        "look_from": [
+          -0.1,
+          3.3,
+          1.1
+        ],
+        "look_to": [
+          -0.1,
+          3.3,
+          1.1
+        ]
+      },
+      "labels": [
+        {
+          "slot": [
+            "s03",
+            1
+          ],
+          "anchor": "trap_right",
+          "colour": "bass_trap"
+        }
+      ],
+      "continuity": [
+        "room",
+        "palette.bass_trap"
+      ],
+      "route": "blender_room",
+      "review": "planned"
+    }
+  ],
+  "_length_note": "2026-12-20: 33 words voiced at 16.7 s (14.6 s speech at 2.26 words/s + 2.1 s of gaps); caps lowered to 10 per segment"
+}

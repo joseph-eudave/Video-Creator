@@ -82,10 +82,15 @@ Format and rules: `README.md`. Newest first within a section.
 ## Not started
 
 ### Spanish room-acoustics test inside a Blender studio room
-- Date: 2026-12-19
-- Status: open
-- Owner: Claude
-- Detail: Spanish test video about room acoustics with the scene set inside a Blender studio room. Earlier
+- Date: 2026-12-19 / 2026-12-20 (last update)
+- Status: waiting on owner (watch both Phase 9 videos)
+- Owner: Joseph (watch), Claude (built)
+- Detail: redone on 2026-12-20 with roadmap-v3 Phase 9 applied by hand (shot plan, animatic, continuity bible,
+  shot checks), 15.15 s: `topics/test-claude-room-acoustics-es-phase9` (Claude brain) and
+  `topics/test-lmstudio-room-acoustics-es-phase9` (LM Studio, qwen3.5-9b, 11.8 s). Phone copies in each topic's
+  `out/phone/`. Comparison: `topics/test-claude-room-acoustics-es-phase9/PHASE9.md`. Branch
+  `test/room-acoustics-phase9` (not merged, nothing in Postiz). Next: owner watches; then decide whether to move
+  the Phase 9 pieces (`phase9.py` gate, shot checks in `room_blender.py`) into the pipeline. Earlier
   attempts: `topics/test-claude-room-acoustics-15s`, `topics/test-claude-room-acoustics-es-blender`. Skill:
   `.claude/skills/blender-animation/SKILL.md`. A Poly Haven HDRI `studio_small_08` is in `library/hdri/polyhaven/`.
 
