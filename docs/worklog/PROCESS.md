@@ -17,6 +17,16 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Stable Audio 3 SFX: cfg 1.0, steer with prompt words, check for harshness
+- Date: 2026-12-20
+- Status: decided (pending Joseph's listen)
+- Owner: Claude (Claude Code)
+- Why: at cfg 1.0 the negative prompt does nothing, and higher cfg makes the distilled Small-SFX model clip, so
+  tone is steered with pitch words in the prompt ("warm mid tone", not "bright"). A spectral harshness check
+  catches the rest. Rejected: raising cfg to use negatives (clips at 1.5-3.0); always low-passing every take
+  (dulls whooshes and clicks that are fine, and did not rescue the harsh chime); a fixed chime file (the
+  owner wants fresh takes per lesson).
+
 ### Thumbnails: cover frame + title overlay, no image model
 - Date: 2026-12-19
 - Status: decided

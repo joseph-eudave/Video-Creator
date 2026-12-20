@@ -1,5 +1,15 @@
 # HANDOFF — video creator pipeline
 
+## Chime sounded harsh: prompt, harshness check, softer mix (2026-12-20, branch fix/sfx-harsh-chime)
+- The test chime from `fix/sfx-noise` passed the noise checks but sounded harsh: 90 % of its energy above 8 kHz,
+  a 12.6 kHz partial with 48 % (rise 6.3 kHz centroid, click 4.2 kHz). Cause is the prompt ("bright" chimes land
+  at 8-13 kHz on some seeds), not resampling, trim, fade or the mix. At cfg 1.0 the negative prompt is ignored
+  (`dit.py`); cfg 1.5-3.0 clips. New chime prompts stay near 2 kHz on 10 of 10 seeds.
+- Code: `sfxcheck.harsh` / `harsh_file` / `soften`; `sa3_sfx.py` retries harsh takes, softens as a last resort
+  (`tag` in each job); `Sfx.generate_takes` remakes cached harsh takes; `audio.sfx.tag_db` (chime -3 dB).
+  Test `tests/test_sfx_harsh.py`. Full suite 726 passed, 11 skipped; ruff clean. Listen: `.zwork/review/sfx-harsh/`.
+  Experiment scripts and 100+ test takes stayed in the session scratchpad (not kept).
+
 ## Sound effects were white noise: Stable Audio 3 lengths (2026-12-20, branch fix/sfx-noise)
 - Joseph heard the effects as harsh noise. Measured: 416 of 428 effects in the ten Topic 1 videos were clipped
   white noise (all whooshes at 1.2 s and pops at 0.6 s). Sweeps of the real model showed it depends only on the

@@ -5,6 +5,31 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### Stable Audio chime sounds harsh (clean but shrill)
+- Date: 2026-12-20
+- Status: waiting on review (branch `fix/sfx-harsh-chime`, stacked on `fix/sfx-noise` / PR #17)
+- Owner: Claude (Claude Code); Joseph listens and merges
+- Symptom: of the three test effects made from `fix/sfx-noise` (rise, chime, click), the chime sounded harsh to
+  Joseph although it passed the noise and clipping checks.
+- Cause: the take itself, from the prompt. 90 % of the chime's energy was above 8 kHz and one partial at
+  12.6 kHz held 48 % on its own (centroid 11 kHz; the rise was 6.3 kHz, the click 4.2 kHz). Not aliasing,
+  resampling, the trim or the fade: the model writes 44.1 kHz natively, the take had decayed to -67 dB before
+  the 80 ms fade, and the onset had no click. The prompts "a single bright gentle chime" and "a soft glass bell
+  ding that rings out" are a seed lottery: in 3 seeds each, 3 of 6 takes had 33-78 % of their energy above
+  8 kHz. Settings: steps 8 and cfg 1.0 are right; at cfg 1.0 the negative prompt is skipped entirely
+  (`stable_audio_3/models/dit.py`, guidance only when cfg != 1.0), and cfg 1.5-3.0 makes this distilled model
+  clip (38-56 % of samples at cfg 3.0). A gentle low-pass alone does not rescue such a take (63 % above 8 kHz
+  after a 7 kHz low-pass).
+- Fix: new chime prompts ("a single soft bell chime, warm mid tone, gentle and clear, short ring" and "a gentle
+  music box ding, soft and warm, one note"): 10 of 10 seeds near 2 kHz, under 1 % above 8 kHz. New check
+  `sfxcheck.harsh` (energy share above 8 kHz over 45 %, over 15 % for `chime`; or one tone above 6 kHz with
+  over 5 % of the energy), calibrated on 42 takes of every configured prompt with no false positives. A harsh
+  take is made again with another seed; if all tries are only harsh, the last one gets `sfxcheck.soften` (7 kHz,
+  12 dB per octave, zero phase) and is kept only if it then passes. Cached harsh takes are made again. Chimes
+  sit 3 dB lower in the mix (`audio.sfx.tag_db`). Test: `tests/test_sfx_harsh.py`.
+- Sample for Joseph: `.zwork/review/sfx-harsh/` (all at -20 LUFS): 1 before, 2 before with low-pass only, 3 and 4
+  the new prompts, 0 all four in a row.
+
 ### Sound effects sound like harsh noise (Stable Audio 3 lengths)
 - Date: 2026-12-20
 - Status: waiting on review (branch `fix/sfx-noise`; Topic 1 still needs its sfx re-done after the merge)

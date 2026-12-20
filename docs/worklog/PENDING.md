@@ -61,6 +61,14 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on review / merge (agents never merge to main)
 
+### Chime harshness fix (`fix/sfx-harsh-chime`)
+- Date: 2026-12-20
+- Status: waiting on review (PR open, stacked on PR #17)
+- Owner: Joseph listens to `.zwork/review/sfx-harsh/` and merges after PR #17
+- Detail: new chime prompts, a harshness check for generated takes, chime -3 dB in the mix (BUGS.md
+  "Stable Audio chime sounds harsh"). If PR #17 is merged first, the branch is rebased on main. The Topic 1
+  sfx re-do above should run after both merges so the chimes are made with the new prompts too.
+
 ### Video editor (`feat/video-editor`)
 - Date: 2026-12-18
 - Status: waiting on review (PR not opened yet)
