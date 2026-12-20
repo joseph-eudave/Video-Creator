@@ -438,3 +438,192 @@ def test_swap_on_a_real_filmcraft_project_moves_later_clips_and_markers():
     marks = {mk["name"]: mk["start"] for mk in seq["markers"]}
     assert marks["s01"] == 0 and marks["s02"] == 2 * S                 # before the change: unmoved
     assert marks["s03"] == 6 * S and marks["OWNER"] == int(7.5 * S)    # after it: moved with the clips
+
+
+# ----------------------------------------------------------------------------- Editor tab: waveform + prompts
+class FakeBrain:
+    used = "fake"
+
+    def __init__(self, reply):
+        self.reply, self.prompts = reply, []
+
+    def ask_json(self, prompt, system, schema):
+        from brain import schemas
+        assert schemas.problems(self.reply, schema) == []                  # the reply fits the edit schema
+        self.prompts.append(prompt)
+        return self.reply
+
+
+def test_scenes_in_a_selection_and_under_a_click():
+    assert editor.scenes_in(TIMING, 2.0, 4.0) == ["s01", "s02"]
+    assert editor.scenes_in(TIMING, 4.0, 2.0) == ["s01", "s02"]           # dragged right to left
+    assert editor.scenes_in(TIMING, 2.98, 5.52) == ["s02"]                # a hair over the edges counts as no overlap
+    assert editor.scenes_in(TIMING, 6.0, 6.0) == ["s03"]                  # a click
+    assert editor.scenes_in(TIMING, 9.0, 9.5) == []
+
+
+def test_only_the_picked_scenes_and_allowed_fields_are_kept():
+    ch = [{"id": "s02", "narration": "new", "visual": {"type": "statement", "text": "x"}, "sfx": "pop", "reread": False},
+          {"id": "s03", "narration": "not picked"}, "junk"]
+    assert editor.keep_only(ch, ["s02"], ["script"]) == [{"id": "s02", "narration": "new"}]
+    assert editor.keep_only(ch, ["s02"], ["effects", "voice"]) == [{"id": "s02", "sfx": "pop"}]
+    assert editor.keep_only(ch, ["s02"], ["voice"]) == []
+
+
+@pytest.fixture
+def edit_lesson(tmp_path, voices):
+    ldir = tmp_path / "l1"
+    (ldir / "build" / "en").mkdir(parents=True)
+    for lang in ("en", "es"):
+        (ldir / f"script.{lang}.json").write_text(json.dumps(SCRIPT), encoding="utf-8")
+    return ldir
+
+
+def test_propose_writes_nothing_to_the_script_and_apply_does(edit_lesson):
+    ldir = edit_lesson
+    before = (ldir / "script.en.json").read_text(encoding="utf-8")
+    fb = FakeBrain({"note": "shorter, with a whoosh", "narrator": "maria", "scenes": [
+        {"id": "s02", "narration": "Low-pass: lows stay.", "sfx": {"tag": "whoosh", "at": "start"}, "reread": True},
+        {"id": "s03", "narration": "outside the selection"}]})
+    p = editor.propose({}, ldir, "en", ["s02"], ["script", "effects"], "shorter please", brain=fb, log=lambda m: None)
+    assert (ldir / "script.en.json").read_text(encoding="utf-8") == before
+    assert p["narrator"] is None                                           # voice not ticked: no narrator change
+    (c,) = p["changes"]
+    assert c["id"] == "s02" and c["after"]["narration"] == "Low-pass: lows stay." and not c["reread"]
+    assert c["after"]["sfx"] == {"tag": "whoosh", "at": "start"} and c["before"]["narration"] == SCRIPT["segments"][1]["narration"]
+    assert "shorter please" in fb.prompts[0] and "outside the selection" not in json.dumps(p)
+    r = editor.apply(ldir, p["id"])
+    sc = json.loads((ldir / "script.en.json").read_text(encoding="utf-8"))
+    assert r["changed"] == ["s02"] and r["text_changed"] == ["s02"] and r["reread"] == [] and r["narrator"] is None
+    assert sc["segments"][1]["narration"] == "Low-pass: lows stay." and sc["approved"]["hash"] == build.script_hash(sc)
+    assert sc["segments"][0] == SCRIPT["segments"][0] and len(list((ldir / "history").glob("*.json"))) == 1
+    with pytest.raises(ValueError, match="already applied"):
+        editor.apply(ldir, p["id"])
+
+
+def test_voice_proposal_rereads_a_line_and_may_change_the_narrator(edit_lesson):
+    ldir = edit_lesson
+    fb = FakeBrain({"note": "read again", "narrator": "maria", "scenes": [{"id": "s01", "reread": True}]})
+    p = editor.propose({}, ldir, "es", ["s01"], ["voice"], "léela con más energía", brain=fb, log=lambda m: None)
+    assert p["narrator"] == "maria" and p["changes"][0]["reread"]
+    r = editor.apply(ldir, p["id"])
+    assert r == {"lang": "es", "changed": [], "reread": ["s01"], "narrator": "maria", "text_changed": []}
+    assert json.loads((ldir / "voice.json").read_text())["es"] == "maria"
+    fb = FakeBrain({"note": "x", "narrator": "nobody", "scenes": []})
+    assert editor.propose({}, ldir, "es", ["s01"], ["voice"], "x", brain=fb, log=lambda m: None)["narrator"] is None
+
+
+def test_apply_refuses_a_stale_proposal_and_an_undrawable_beat(edit_lesson):
+    ldir = edit_lesson
+    fb = FakeBrain({"note": "x", "scenes": [{"id": "s02", "visual": {"type": "plot", "expr": "import os"}}]})
+    p = editor.propose({}, ldir, "en", ["s02"], ["animation"], "plot something", brain=fb, log=lambda m: None)
+    assert p["changes"][0]["problems"]
+    with pytest.raises(ValueError, match="can't be drawn"):
+        editor.apply(ldir, p["id"])
+    fb = FakeBrain({"note": "x", "scenes": [{"id": "s02", "narration": "Changed."}]})
+    p2 = editor.propose({}, ldir, "en", ["s02"], ["script"], "change", brain=fb, log=lambda m: None)
+    sc = json.loads((ldir / "script.en.json").read_text(encoding="utf-8"))
+    sc["segments"][0]["narration"] = "The owner edited this meanwhile."
+    (ldir / "script.en.json").write_text(json.dumps(sc), encoding="utf-8")
+    with pytest.raises(ValueError, match="changed since"):
+        editor.apply(ldir, p2["id"])
+    with pytest.raises(ValueError, match="bad proposal id"):
+        editor.load_proposal(ldir, "../../x")
+
+
+def test_propose_needs_a_request_an_aspect_and_a_scene(edit_lesson):
+    fb = FakeBrain({"note": "", "scenes": []})
+    for sids, aspects, req, msg in ((["s01"], [], "x", "pick what"), (["s01"], ["script"], "  ", "say what"),
+                                    (["s09"], ["script"], "x", "no scene")):
+        with pytest.raises(ValueError, match=msg):
+            editor.propose({}, edit_lesson, "en", sids, aspects, req, brain=fb, log=lambda m: None)
+
+
+def test_peaks_are_cached_by_the_media_hash(tmp_path, monkeypatch):
+    import array
+    import subprocess as sp
+    media = tmp_path / "master.mp4"
+    media.write_bytes(b"one")
+    pcm = array.array("h", [0, 16384, -32768, 100] * 500).tobytes()
+    calls = []
+    monkeypatch.setattr(sp, "run", lambda cmd, **k: calls.append(cmd) or sp.CompletedProcess(cmd, 0, pcm, b""))
+    out = editor.peaks("ffmpeg", media, tmp_path / "edit" / "peaks.json", n=10)
+    assert len(out["peaks"]) == 10 and max(out["peaks"]) == 1.0 and out["duration"] == 1.0
+    editor.peaks("ffmpeg", media, tmp_path / "edit" / "peaks.json", n=10)
+    assert len(calls) == 1                                                  # cached
+    media.write_bytes(b"two")
+    editor.peaks("ffmpeg", media, tmp_path / "edit" / "peaks.json", n=10)
+    assert len(calls) == 2                                                  # a new master: new peaks
+
+
+def test_editor_state_lists_scenes_on_the_timeline(gui, monkeypatch):
+    b = server.ROOT / "topics" / "filters" / "lessons" / "l1" / "build" / "en"
+    b.mkdir(parents=True)
+    (b / "timing.json").write_text(json.dumps(TIMING))
+    st = server.editor_state("filters", "l1", "en")
+    assert [(s["id"], s["start"], s["end"]) for s in st["scenes"]] == [("s01", 0.0, 3.0), ("s02", 3.0, 5.5), ("s03", 5.5, 7.5)]
+    assert st["video"] is None and st["aspects"] == ["script", "voice", "animation", "effects"]
+    assert st["other_langs"] == ["es"] and st["filmcraft"]["project"] is False
+
+
+def test_edit_routes_ask_then_queue_vc_edit_apply(gui, monkeypatch):
+    ldir = server.ROOT / "topics" / "filters" / "lessons" / "l1"
+    (ldir / "build" / "en").mkdir(parents=True)
+    (ldir / "build" / "en" / "timing.json").write_text(json.dumps(TIMING))
+    seen = {}
+    monkeypatch.setattr(editor, "propose", lambda cfg, ld, lang, sids, aspects, req: seen.update(sids=sids, aspects=aspects)
+                        or {"id": "20261219-120000-en"})
+    k = {"slug": "filters", "lesson": "l1", "lang": "en"}
+    server.edit_ask({**k, "start": 3.2, "end": 6.0, "prompt": "x", "aspects": ["script", "evil"]})
+    assert seen == {"sids": ["s02", "s03"], "aspects": ["script"]}
+    with pytest.raises(ValueError, match="no scene"):
+        server.edit_ask({**k, "start": 50, "end": 60, "prompt": "x", "aspects": ["script"]})
+    (ldir / "edits").mkdir()
+    (ldir / "edits" / "20261219-120000-en.json").write_text(json.dumps({"id": "20261219-120000-en", "lang": "en", "request": "x"}))
+    server.edit_apply({**k, "id": "20261219-120000-en", "also": ["es", "fr", "../x"]})
+    assert gui[-1] == ["edit", "apply", "topics/filters", "--lesson", "l1", "--lang", "en", "--proposal",
+                       "20261219-120000-en", "--also", "es"]
+    with pytest.raises(ValueError, match="another language"):
+        server.edit_apply({**k, "lang": "es", "id": "20261219-120000-en"})
+
+
+def test_open_in_filmcraft_needs_the_project(gui, monkeypatch):
+    k = {"slug": "filters", "lesson": "l1", "lang": "en"}
+    with pytest.raises(ValueError, match="no FilmCraft project"):
+        server.open_in_filmcraft(k)
+    ed = server.ROOT / "topics" / "filters" / "lessons" / "l1" / "build" / "en" / "edit"
+    ed.mkdir(parents=True)
+    (ed / "lesson.fcproj").write_text("{}")
+    opened = []
+    monkeypatch.setattr(server, "_filmcraft_app", lambda: "C:/FilmCraft/filmcraft.exe")
+    monkeypatch.setattr(server.subprocess, "Popen", lambda args, **kw: opened.append(args))
+    server.open_in_filmcraft(k)
+    assert opened == [["C:/FilmCraft/filmcraft.exe", str(ed / "lesson.fcproj")]]
+
+
+def test_wavesurfer_is_vendored_with_its_licence():
+    v = server.VENDOR
+    for f in ("wavesurfer.esm.js", "regions.esm.js", "timeline.esm.js", "LICENSE-wavesurfer.txt"):
+        assert (v / f).is_file()
+    assert "BSD 3-Clause" in (v / "LICENSE-wavesurfer.txt").read_text(encoding="utf-8")
+    html = (server.HERE / "static" / "index.html").read_text(encoding="utf-8")
+    assert "from '/vendor/wavesurfer.esm.js'" in html and 'data-tab="editor"' in html
+
+
+def test_vc_edit_apply_rereads_rewrites_the_other_language_and_builds_both(tmp_path, monkeypatch, voices):
+    import vc
+    tdir = tmp_path / "topics" / "t"
+    ldir = tdir / "lessons" / "l1"
+    ldir.mkdir(parents=True)
+    for lang in ("en", "es"):
+        (ldir / f"script.{lang}.json").write_text(json.dumps(SCRIPT), encoding="utf-8")
+    fb = FakeBrain({"note": "x", "scenes": [{"id": "s02", "narration": "Low-pass: lows stay."},
+                                            {"id": "s03", "reread": True}]})
+    p = editor.propose({}, ldir, "en", ["s02", "s03"], ["script", "voice"], "x", brain=fb, log=lambda m: None)
+    did = []
+    monkeypatch.setattr(build, "retake_lines", lambda t, lesson, lang, ids, log=print: did.append(("reread", lang, ids)))
+    monkeypatch.setattr(editor, "redo_in", lambda cfg, ld, sid, src, lang: did.append(("redo", lang, sid)))
+    monkeypatch.setattr(vc, "cmd_build", lambda a: did.append(("build", a.lang, a.lesson)) or 0)
+    monkeypatch.setattr(vc.config, "load", lambda: {})
+    assert vc.main(["edit", "apply", str(tdir), "--lesson", "l1", "--lang", "en", "--proposal", p["id"], "--also", "es"]) == 0
+    assert did == [("reread", "en", ["s03"]), ("redo", "es", "s02"), ("build", ["en", "es"], ["l1"])]

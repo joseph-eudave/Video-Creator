@@ -412,6 +412,46 @@ def cmd_edit(a) -> int:
         print(f"no lesson {a.lesson} in {tdir}")
         return 1
     langs = [a.lang]
+    if a.what == "ask":                                  # GUI Editor tab, from the shell: a proposal, nothing changed
+        tim = json.loads((ldir / "build" / a.lang / "timing.json").read_text(encoding="utf-8"))
+        sids = a.segment or editor.scenes_in(tim, a.start, a.end if a.end is not None else a.start)
+        try:
+            p = editor.propose(config.load(), ldir, a.lang, sids, a.aspects or ["script"], a.prompt or "")
+        except ValueError as e:
+            print(f"ask: {e}")
+            return 1
+        print(json.dumps({k: p[k] for k in ("id", "note", "narrator", "scenes")}, ensure_ascii=False))
+        for c in p["changes"]:
+            print(f"{c['id']}: {json.dumps({k: v for k, v in c['after'].items() if c['before'].get(k) != v}, ensure_ascii=False)}"
+                  + (" (re-read)" if c["reread"] else "") + (f" PROBLEMS {c['problems']}" if c["problems"] else ""))
+        print(f"apply with: vc edit apply {a.topic} --lesson {a.lesson} --lang {a.lang} --proposal {p['id']}")
+        return 0
+    if a.what == "apply":
+        try:
+            r = editor.apply(ldir, a.proposal, anyway=a.anyway)
+        except ValueError as e:
+            print(f"apply: {e}")
+            return 1
+        print(f"{a.lang}: changed {', '.join(r['changed']) or 'nothing'}"
+              + (f"; re-read {', '.join(r['reread'])}" if r["reread"] else "")
+              + (f"; narrator {r['narrator']} for the whole video" if r["narrator"] else ""))
+        if r["reread"]:
+            from core import build
+            build.retake_lines(tdir, a.lesson, a.lang, r["reread"])
+        for other in a.also or []:
+            if other == a.lang:
+                continue
+            for sid in r["changed"]:
+                try:
+                    editor.redo_in(config.load(), ldir, sid, a.lang, other)
+                except (ValueError, FileNotFoundError) as e:
+                    print(f"redo {other} {sid}: {e}")
+                    return 1
+            langs.append(other)
+        if a.no_build or not (r["changed"] or r["reread"] or r["narrator"]):
+            return 0
+        return cmd_build(argparse.Namespace(topic=a.topic, lang=langs, lesson=[a.lesson], stage=None, force=False,
+                                            dry_run=False))
     if a.what == "voice":
         try:
             r = editor.set_voice(ldir, a.lang, a.voice)
@@ -426,11 +466,12 @@ def cmd_edit(a) -> int:
         for other in a.also or []:
             if other == a.lang:
                 continue
-            try:
-                editor.redo_in(config.load(), ldir, a.segment, a.lang, other)
-            except (ValueError, FileNotFoundError) as e:
-                print(f"redo {other}: {e}")
-                return 1
+            for sid in a.segment:
+                try:
+                    editor.redo_in(config.load(), ldir, sid, a.lang, other)
+                except (ValueError, FileNotFoundError) as e:
+                    print(f"redo {other} {sid}: {e}")
+                    return 1
             langs.append(other)
     if a.no_build:
         return 0
@@ -778,12 +819,18 @@ def main(argv=None) -> int:
     rt.add_argument("--line", nargs="+", required=True, help="segment ids, e.g. s02")
     rt.add_argument("--no-build", action="store_true", help="only the new takes; skip rebuilding the video")
     ed = sub.add_parser("edit", help="video editor: narrator for the whole video, or redo one scene (core/editor.py)")
-    ed.add_argument("what", choices=["voices", "voice", "redo"])
+    ed.add_argument("what", choices=["voices", "voice", "redo", "ask", "apply"])
     ed.add_argument("topic", nargs="?")
     ed.add_argument("--lesson")
     ed.add_argument("--lang", required=True)
     ed.add_argument("--voice", help="voice: a name from vc edit voices, or anchor for the channel narrator")
-    ed.add_argument("--segment", help="redo: the scene id, e.g. s03 (edit its line or beat first)")
+    ed.add_argument("--segment", nargs="+", help="redo: the scene id, e.g. s03 (edit its line or beat first); ask: the scenes")
+    ed.add_argument("--start", type=float, default=0.0, help="ask: selection start in seconds (instead of --segment)")
+    ed.add_argument("--end", type=float, help="ask: selection end in seconds")
+    ed.add_argument("--aspects", nargs="+", choices=["script", "voice", "animation", "effects"], help="ask: what may change")
+    ed.add_argument("--prompt", help="ask: the change, in words")
+    ed.add_argument("--proposal", help="apply: the proposal id from ask (lessons/<l>/edits/<id>.json)")
+    ed.add_argument("--anyway", action="store_true", help="apply: even if a new beat would show as text")
     ed.add_argument("--also", nargs="+", help="redo: rewrite the same scene in these languages too, e.g. es")
     ed.add_argument("--no-build", action="store_true", help="change the scripts or voice only; build later")
     sub.add_parser("health", help="check ffmpeg, GPU, Drama 3, the brain, ComfyUI... before a run")

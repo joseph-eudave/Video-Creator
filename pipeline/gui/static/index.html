@@ -118,6 +118,13 @@
   .mrow.active .nm { color:var(--ink); } .mrow.idle { opacity:.55; }
   .stages i.active { color:var(--amber); background:rgba(255,159,28,.14); } .stages i.skipped { opacity:.5; }
   .tbl { width:100%; border-collapse:collapse; font-size:13px; } .tbl td, .tbl th { text-align:left; padding:4px 6px; border-top:1px solid var(--line); }
+  #edWave { margin-top:8px; background:var(--panel2); border-radius:6px; }
+  #edWave ::part(region-content) { font-size:11px; color:var(--muted); padding:2px 4px; }
+  .edGrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; align-items:start; }
+  .edGrid video { width:100%; max-height:56vh; background:#000; border-radius:6px; }
+  .edDiff { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 10px; }
+  .edDiff pre { white-space:pre-wrap; margin:0; font-size:12px; }
+  .edDiff .was { opacity:.7; text-decoration:line-through; }
 </style>
 </head>
 <body>
@@ -125,6 +132,7 @@
   <h1>video <span>creator</span></h1>
   <nav>
     <button data-tab="create" class="on">Create</button>
+    <button data-tab="editor">Editor</button>
     <button data-tab="review">Spot-check <span id="reviewCount" class="badge hidden">0</span></button>
     <button data-tab="analytics">Analytics</button>
     <button data-tab="guides">Topic guides</button>
@@ -202,6 +210,15 @@
   <section class="col">
     <div id="tab-create"><div id="topics"></div></div>
 
+    <div id="tab-editor" class="hidden">
+      <div class="card">
+        <h3>Editor <span class="sub" style="text-transform:none;letter-spacing:0">select part of a finished video on its waveform, say what to change; only those scenes are made again</span></h3>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+          <select id="edTopic"></select><select id="edLesson"></select><select id="edLang"></select>
+          <button class="ghost" id="edOpen" type="button">Open</button><span class="sub" id="edMsg"></span></div>
+        <div id="edBody" style="margin-top:12px"></div>
+      </div>
+    </div>
     <div id="tab-review" class="hidden">
       <div class="card"><h2>Comments</h2>
         <div class="row" style="gap:8px;margin-bottom:8px"><button class="ghost" id="ibFetch" type="button">Fetch new comments</button>
@@ -391,7 +408,8 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  ['create','review','analytics','guides','settings','health'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+  ['create','editor','review','analytics','guides','settings','health'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+  if (b.dataset.tab === 'editor' && window.edPickers) window.edPickers();
   if (b.dataset.tab === 'health') loadHealth();
   if (b.dataset.tab === 'guides') loadGuides();
   if (b.dataset.tab === 'settings') loadBrand();
@@ -938,7 +956,7 @@ function renderDetail(d) {
     <h4>Stages <span class="sub" style="text-transform:none;letter-spacing:0">click one for its live log; rerun it from there</span></h4>
     <div class="stages" id="dStages">${stageChips(d.stages)}</div>
     <div id="stageLog" class="hidden"></div>
-    <h4>Video</h4>
+    <h4>Video <button class="ghost" id="dEditor" type="button" style="margin-left:8px">Open in the Editor</button></h4>
     <div class="vids2">
       ${d.files.master ? `<div><div class="sub">Final mix</div><video controls preload="metadata" src="${d.files.master}"></video></div>` : ''}
       ${d.files.render ? `<div><div class="sub">Animation only</div><video controls preload="metadata" src="${d.files.render}"></video></div>` : ''}
@@ -973,6 +991,7 @@ function renderDetail(d) {
     ${d.project ? `<button class="go" id="dOpen" style="margin-top:8px">Open in FilmCraft</button> <span class="sub">${esc(d.project)}</span>` : ''}
     ${d.sources && d.sources.length ? `<h4>Sources</h4>${d.sources.map(u => `<div class="sub">${esc(u)}</div>`).join('')}` : ''}`;
   $('#dClose').onclick = closeDetail;
+  $('#dEditor').onclick = () => { const k = detailKey; closeDetail(); if (!detailKey) window.openEditor(k.slug, k.lesson, k.lang); };
   $('#dBuildDir').onclick = () => openFolder({...detailKey, what: 'build'});
   $('#dEditDir').onclick = () => openFolder({...detailKey, what: 'edit'});
   if ($('#dOpen')) $('#dOpen').onclick = async () => { const r = await api('/api/open_filmcraft', detailKey); if (r.error) alert(r.error); };
@@ -1338,5 +1357,166 @@ async function refreshLight() {
   </div>
   <div id="editBox" class="hidden" style="margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px 14px"></div>
 </dialog>
+<script type="module">
+// Editor tab: the finished video, its waveform (wavesurfer.js 8, BSD-3-Clause, vendored in /vendor/), one region per
+// scene, drag to select part of it, then a change in words for the script, voice, animation or effects. The brain
+// proposes, the owner applies, and only the scenes that changed are voiced and rendered again. FilmCraft for hand edits.
+import WaveSurfer from '/vendor/wavesurfer.esm.js';
+import RegionsPlugin from '/vendor/regions.esm.js';
+import TimelinePlugin from '/vendor/timeline.esm.js';
+
+let E = null, ws = null, regs = null, sel = null, prop = null;
+const ASPECT_TEXT = {script: 'Script (the line, words on screen)', voice: 'Voice (re-read; narrator)', animation: 'Animation (the visual beat)', effects: 'Effects (sound effects)'};
+const key = () => ({slug: $('#edTopic').value, lesson: $('#edLesson').value, lang: $('#edLang').value});
+const fmt = t => t == null ? '?' : (Math.floor(t / 60) + ':' + (t % 60).toFixed(1).padStart(4, '0'));
+
+window.edPickers = () => {
+  if (!S) return;
+  const t = $('#edTopic'), keep = t.value;
+  t.innerHTML = S.topics.map(x => `<option value="${esc(x.slug)}">${esc(x.topic)}</option>`).join('');
+  if (keep) t.value = keep;
+  const fill = () => {
+    const tp = S.topics.find(x => x.slug === t.value) || {lessons: []};
+    const l = $('#edLesson'), lk = l.value;
+    l.innerHTML = tp.lessons.map(x => `<option value="${esc(x.id)}">${esc(x.id)}</option>`).join('');
+    if (lk && tp.lessons.some(x => x.id === lk)) l.value = lk;
+    const g = $('#edLang'), gk = g.value;
+    g.innerHTML = (tp.languages || ['en']).map(x => `<option value="${esc(x)}">${esc(x.toUpperCase())}</option>`).join('');
+    if (gk) g.value = gk;
+  };
+  t.onchange = fill; fill();
+};
+window.openEditor = (slug, lesson, lang) => {
+  document.querySelector('nav button[data-tab="editor"]').click();
+  $('#edTopic').value = slug; $('#edTopic').onchange(); $('#edLesson').value = lesson; $('#edLang').value = lang;
+  load();
+};
+$('#edOpen').onclick = () => load();
+
+async function load() {
+  $('#edMsg').textContent = 'loading…';
+  E = await fetch('/api/editor?' + new URLSearchParams(key())).then(r => r.json());
+  if (E.error) { $('#edMsg').textContent = E.error; $('#edBody').innerHTML = ''; return; }
+  $('#edMsg').textContent = ''; sel = null; prop = null;
+  render();
+}
+
+function render() {
+  if (ws) { ws.destroy(); ws = null; }
+  const fc = E.filmcraft || {};
+  $('#edBody').innerHTML = !E.video ? '<span class="sub">This video is not built yet.</span>' : `
+    <div id="edWave"></div><div id="edTime"></div>
+    <div class="sub" id="edSel" style="margin:8px 0 12px">Drag on the waveform to select part of the video, or click a scene.</div>
+    <div class="edGrid">
+      <div><video id="edVideo" controls preload="metadata" src="${E.video}"></video>
+        <div class="sub" style="margin-top:6px">Narrator: ${esc(E.voice === 'anchor' ? 'channel narrator' : E.voice)}</div>
+        <h4>Hand edits in FilmCraft</h4>
+        <div class="sub">${fc.project ? (fc.edited ? 'The project has your hand edits: they stay, and only redone scenes are swapped in.' : 'Project ready, not edited by hand yet.') : 'No FilmCraft project yet (made by the edit stage).'}</div>
+        <button class="ghost" id="edFC" type="button" ${fc.project && fc.app ? '' : 'disabled'} style="margin-top:6px">Open in FilmCraft</button>
+        <span class="sub" id="edFCMsg"></span>
+        ${E.recent.length ? `<h4>Recent changes</h4>${E.recent.map(r => `<div class="sub">${esc(r.id)} · ${esc((r.scenes || []).join(', '))} · ${esc(r.request)}${r.applied ? ' · applied' : ''}</div>`).join('')}` : ''}
+      </div>
+      <div>
+        <div id="edScenes"></div>
+        <label>What should change in the selected part?</label>
+        <textarea id="edPrompt" rows="3" placeholder="e.g. make this line shorter and friendlier; show the wave moving left to right; add a soft whoosh when the graph appears"></textarea>
+        <div class="row" style="gap:12px;flex-wrap:wrap;margin:6px 0">${E.aspects.map(a => `<label style="margin:0"><input type="checkbox" data-asp="${a}" ${a === 'script' ? 'checked' : ''}> ${esc(ASPECT_TEXT[a] || a)}</label>`).join('')}</div>
+        <button class="go" id="edAsk" type="button" disabled>Ask for this change</button><span class="sub" id="edAskMsg"></span>
+        <div id="edProp"></div>
+      </div>
+    </div>`;
+  if (!E.video) return;
+  $('#edFC').onclick = async () => {
+    const r = await api('/api/edit/filmcraft', key());
+    $('#edFCMsg').textContent = r.error ? r.error : ' opened in FilmCraft; save there, then rebuild to keep your edits';
+  };
+  regs = RegionsPlugin.create();
+  const pk = E.peaks && !E.peaks.error ? E.peaks : null;
+  ws = WaveSurfer.create({container: '#edWave', media: $('#edVideo'), height: 96, normalize: true,
+    waveColor: '#6b7a8f', progressColor: '#3fd6a6', cursorColor: '#fff', dragToSeek: false,
+    peaks: pk ? [pk.peaks] : undefined, duration: pk ? pk.duration : undefined,
+    plugins: [regs, TimelinePlugin.create({container: '#edTime'})]});
+  let dragged = 0;
+  ws.on('decode', () => {                      // scene regions only show where scenes are: clicks and drags go through
+    E.scenes.filter(s => s.start != null).forEach((s, i) => {
+      const r = regs.addRegion({id: 'scene-' + s.id, start: s.start, end: s.end, content: s.id,
+        color: i % 2 ? 'rgba(120,140,170,.10)' : 'rgba(120,140,170,.22)', drag: false, resize: false});
+      if (r.element) r.element.style.pointerEvents = 'none';
+    });
+  });
+  regs.enableDragSelection({color: 'rgba(255,200,60,.30)'});
+  const only = r => regs.getRegions().filter(x => !x.id.startsWith('scene-') && x !== r).forEach(x => x.remove());
+  regs.on('region-created', r => {
+    if (r.id.startsWith('scene-')) return;
+    dragged = Date.now(); only(r); pick(r.start, r.end);
+  });
+  regs.on('region-updated', r => { if (!r.id.startsWith('scene-')) { dragged = Date.now(); pick(r.start, r.end); } });
+  ws.on('click', rel => {                      // a click picks the scene under it
+    if (Date.now() - dragged < 400) return;
+    const t = rel * ws.getDuration(), s = covered(t, t)[0];
+    if (!s) return;
+    only(null);
+    regs.addRegion({start: s.start, end: s.end, color: 'rgba(255,200,60,.30)'});
+  });
+  $('#edAsk').onclick = ask;
+  scenesList([]);
+}
+
+function covered(a, z) {
+  return E.scenes.filter(s => s.start != null && (z - a < 0.05 ? (s.start <= a && a < s.end) : Math.min(z, s.end) - Math.max(a, s.start) > 0.05));
+}
+function pick(a, z) {
+  sel = {start: a, end: z};
+  const sc = covered(a, z);
+  $('#edSel').innerHTML = `Selected ${fmt(a)} to ${fmt(z)}: <b>${sc.map(s => esc(s.id)).join(', ') || 'no scene'}</b>`;
+  $('#edAsk').disabled = !sc.length;
+  scenesList(sc.map(s => s.id));
+}
+function scenesList(ids) {
+  $('#edScenes').innerHTML = E.scenes.filter(s => ids.includes(s.id)).map(s => `<div class="line"><b>${esc(s.id)}</b><div>${esc(s.narration)}
+    <div class="meta">${esc(s.visual || 'no beat')}${s.on_screen.length ? ' · on screen: ' + esc(s.on_screen.join(' / ')) : ''}${s.sfx ? ' · sfx ' + esc(JSON.stringify(s.sfx)) : ''}</div></div></div>`).join('');
+}
+
+async function ask() {
+  const aspects = [...document.querySelectorAll('[data-asp]')].filter(x => x.checked).map(x => x.dataset.asp);
+  const prompt = $('#edPrompt').value.trim();
+  if (!sel || !prompt || !aspects.length) { $('#edAskMsg').textContent = ' select a part, say what to change and tick what may change'; return; }
+  $('#edAsk').disabled = true; $('#edAskMsg').textContent = ' asking the brain (can take a minute)…';
+  const r = await api('/api/edit/ask', {...key(), ...sel, prompt, aspects});
+  $('#edAsk').disabled = false;
+  if (r.error) { $('#edAskMsg').textContent = ' ' + r.error; return; }
+  $('#edAskMsg').textContent = ''; prop = r; showProposal();
+}
+
+const show = v => v == null ? '—' : (typeof v === 'string' ? v : JSON.stringify(v, null, 1));
+function showProposal() {
+  const p = prop, langName = c => ({en: 'English', es: 'Spanish'}[c] || c.toUpperCase());
+  const rows = p.changes.map(c => {
+    const keys = [...new Set([...Object.keys(c.before), ...Object.keys(c.after)])].filter(k => JSON.stringify(c.before[k]) !== JSON.stringify(c.after[k]));
+    return `<div class="line"><b>${esc(c.id)}</b><div>${keys.map(k => `<div class="sub">${esc(k)}</div><div class="edDiff"><pre class="was">${esc(show(c.before[k]))}</pre><pre>${esc(show(c.after[k]))}</pre></div>`).join('')}
+      ${c.reread ? '<div class="sub">re-read this line (same voice, new take)</div>' : ''}
+      ${(c.notes || []).map(n => `<div class="warn">${esc(n)}</div>`).join('')}${(c.problems || []).map(n => `<div class="err">${esc(n)}</div>`).join('')}</div></div>`;
+  }).join('');
+  const bad = p.changes.some(c => (c.problems || []).length);
+  $('#edProp').innerHTML = `<h4>Proposed change</h4><div class="sub">${esc(p.note)}${p.by ? ' (' + esc(p.by) + ')' : ''}</div>
+    ${p.narrator ? `<div class="warn">New narrator for the WHOLE video: ${esc(p.narrator)} (every line is read again)</div>` : ''}
+    ${rows || '<div class="sub">No change proposed.</div>'}
+    ${p.changes.length || p.narrator ? `<div class="row" style="gap:12px;flex-wrap:wrap;margin-top:8px">
+      ${(E.other_langs || []).map(o => `<label style="margin:0"><input type="checkbox" data-also="${esc(o)}"> redo the ${esc(langName(o))} too</label>`).join('')}
+      <button class="go" id="edApply" type="button">${bad ? 'Apply anyway (some scenes would show text)' : 'Apply and redo these scenes'}</button>
+      <button class="ghost" id="edDrop" type="button">Discard</button><span class="sub" id="edApplyMsg"></span></div>` : ''}`;
+  if (!$('#edApply')) return;
+  $('#edDrop').onclick = () => { prop = null; $('#edProp').innerHTML = ''; };
+  $('#edApply').onclick = async () => {
+    if (!confirm(`Apply this change to ${key().lesson} ${key().lang.toUpperCase()} and rebuild? Only the changed scenes are voiced and rendered again.`)) return;
+    const also = [...document.querySelectorAll('[data-also]')].filter(x => x.checked).map(x => x.dataset.also);
+    const r = await api('/api/edit/apply', {...key(), id: p.id, also, anyway: bad});
+    if (r.error) { $('#edApplyMsg').textContent = ' ' + r.error; return; }
+    $('#edApplyMsg').textContent = ' queued: the video is being remade (see Jobs)';
+    if (r.job) { openJob = r.job; refresh(); }
+    $('#edApply').disabled = true;
+  };
+}
+</script>
 </body>
 </html>
