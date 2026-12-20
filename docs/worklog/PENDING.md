@@ -4,17 +4,19 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Running now
 
-### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
-- Date: 2026-12-19
-- Status: in progress
-- Owner: Claude (Claude Code)
-- Detail: `topics/sound-is-a-wave`, five lessons, English and Spanish. The brain is Claude only (no local model).
-  ES scripts and reviews are being written into each lesson folder (`script.es.json`, `review.es.json`). The EN
-  videos were built on 2026-12-14 and sent as 720p review copies (`.zwork/review/topic1-0*`). Known open point:
-  lesson 2 still never says A4 = 440 Hz is a convention. Do not start another GPU job on this PC while it runs
-  (`.zwork/gpu.lock`, `.zwork/gpu.who`).
+Nothing. The Topic 1 render finished on 2026-12-19 (see Done). `.zwork/gpu.lock` in the main checkout was left
+behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
+
+### Watch Topic 1 (EN + ES) and try the Editor tab
+- Date: 2026-12-19
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: all 10 videos are in `topics/sound-is-a-wave/out/` (`<lesson>-<lang>.mp4`, 16:9 copies `-h.mp4`),
+  thumbnails `out/publish/<lesson>-<lang>/thumb_1.png`. 720p phone copies of lesson 01:
+  `.zwork/review/topic1-01-en-720p-final.mp4` and `-es-`. Nothing is scheduled until he says yes. Lesson 2's
+  "A4 = 440 Hz is a convention" line (BUGS.md) can now be done in the Editor tab once PR #15 is merged.
 
 ### Spot-check the videos before anything is scheduled
 - Date: 2026-12-19
@@ -51,14 +53,15 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on review / merge (agents never merge to main)
 
-### Video editor (`feat/video-editor`, PR #14)
+### Video editor (`feat/video-editor`, PR #14) and Editor tab (`feat/video-editor-tab`, PR #15)
 - Date: 2026-12-18 (opened) / 2026-12-19 (last update)
-- Status: waiting on review (PR #14 opened 2026-12-19 on Joseph's ask; main merged into the branch, no conflicts)
+- Status: waiting on review (PR #15 is stacked on PR #14: merge #14 first, then #15)
 - Owner: Joseph merges
-- Detail: scene-by-scene render (`core/segclips.py`), narrator per video, redo one scene (+ the other language),
-  FilmCraft clip swap that keeps hand edits. Tests `tests/test_video_editor.py`. Not tried with the real FilmCraft
-  CLI. Landscape copies still render whole. Not in the PR: the Editor tab from the plan (waveform selection,
-  prompt changes for script, animation and effects).
+- Detail: PR #14: scene-by-scene render, narrator per video, redo one scene (+ the other language), FilmCraft
+  clip swap. PR #15 on top: the swap tried in the real FilmCraft 0.21.1 (CLI and app) with two fixes (markers
+  move, clip label follows the new file), 16:9 copies scene by scene, and the Editor tab (wavesurfer.js
+  waveform, select, change script/voice/animation/effects in words, apply redoes only those scenes, Open in
+  FilmCraft). Tests `tests/test_video_editor.py`; real-FilmCraft check `tools/filmcraft_swap_check.py`.
 
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18
@@ -119,6 +122,16 @@ Format and rules: `README.md`. Newest first within a section.
   horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
 
 ## Done
+
+### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
+- Date: 2026-12-19
+- Status: done
+- Owner: Claude (Claude Code)
+- Detail: run `resume-20261219b` stopped (FAILED, 226.8 min) on the four EN lessons 01/02/03/05 at the visuals
+  gate: scope/live beats fell back to text under OpenGL. Run `resume-20261219c` (log
+  `topics/sound-is-a-wave/logs/resume-20261219c-en-es.log`) redid only those EN visuals and later stages and
+  finished DONE in 82.6 min: 10/10 OK, 0 text fallbacks in `out/report.json`. Videos in `out/`, thumbnails in
+  `out/publish/<lesson>-<lang>/thumb_1.png`.
 
 ### Merge the worklog and the publish-once fix into main
 - Date: 2026-12-19

@@ -4,6 +4,14 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ## In progress / on a branch
 
+### Editor tab: waveform selection, change script/voice/animation/effects in words
+- Date: 2026-12-19
+- Status: waiting on review (`feat/video-editor-tab`, PR #15, stacked on PR #14)
+- Owner: Claude (built), Joseph (merge)
+- Detail: GUI tab Editor + `vc edit ask` / `vc edit apply`. wavesurfer.js 8.1.2 (BSD-3-Clause) vendored in
+  `pipeline/gui/static/vendor/`. Proposals in `lessons/<l>/edits/`; apply redoes only the changed scenes.
+  Also in this PR: 16:9 copies scene by scene (`clips-h/`), FilmCraft swap fixes from the real-app test.
+
 ### Video editor: scene-by-scene render, redo one scene, FilmCraft clip swap
 - Date: 2026-12-18 (opened) / 2026-12-19 (last update)
 - Status: waiting on review (`feat/video-editor`, PR #14)

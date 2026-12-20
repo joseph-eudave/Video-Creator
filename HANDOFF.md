@@ -1,5 +1,23 @@
 # HANDOFF — video creator pipeline
 
+## Editor tab, 16:9 scene by scene, FilmCraft swap tried for real (2026-12-19, branch feat/video-editor-tab)
+
+Stacked on `feat/video-editor` (PR #14); merge that first.
+- FilmCraft 0.21.1 (`C:\Program Files\ArtCraft\FilmCraft`): a scene-by-scene project built by the edit stage,
+  an owner marker added through FilmCraft, s02 redone 1 s longer, then swapped. Frames rendered by
+  `filmcraft-cli render` show the new clip and the later clips moved; the app opens the project. Two fixes:
+  sequence markers now move with the clips, and the clip label follows the new file. Re-run the check with
+  `tools/filmcraft_swap_check.py <repo> <empty folder>` (needs FilmCraft).
+- 16:9 copies: `Landscape` uses `Visuals.by_segment` (clips in `build/<lang>/clips-h/`, `render-h.mp4`). Tried on
+  a copy of `test-claude-room-acoustics-15s`: 3 clips, then 1 of 3 after removing one. Pre-existing: vertical
+  Blender overlays sit cut off at the left of 16:9 copies (worklog BUGS.md).
+- Editor tab (GUI): waveform from FFmpeg peaks drawn with wavesurfer.js 8.1.2 (vendored, BSD-3-Clause), scene
+  regions, drag or click to select, a change in words with aspects script/voice/animation/effects. The brain
+  proposes (`editor.propose`, kept in `lessons/<l>/edits/`); Apply queues `vc edit apply`, which writes the
+  scenes, re-reads lines, rewrites the other language if ticked and rebuilds. Tried live on a copy of Topic 1
+  lesson 02 (claude-cli answered in 4 s; apply with `--no-build` wrote the script and history).
+- Topic 1 render: run c finished 10/10 OK with 0 text fallbacks (run b had stopped on OpenGL scope fallbacks).
+
 ## Local-model 3D videos, Stable Audio 3 on Firebat, voice cleaners (2026-12-18, branch fix/local-model-3d-visuals)
 - Yesterday's LM Studio runs (job logs `.zwork/jobs/20261217-150057-d9a3.log`, `20261218-005553-31b6.log`): the
   model DID pick animated beats (assembly, scene, waveform, spectrum, scope); they failed small checks (one-part
