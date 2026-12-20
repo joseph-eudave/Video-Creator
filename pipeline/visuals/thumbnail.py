@@ -50,7 +50,10 @@ def compose(base: Path, out: Path, text: str | None, size=(1280, 720), accent="#
         d = ImageDraw.Draw(img)
         words = text.upper().strip()
         size_px = int(h * 0.16)
-        lines = textwrap.wrap(words, 14)[:2]
+        cols = 14
+        while len(textwrap.wrap(words, cols)) > 2:      # widen instead of cutting words ("...VENCE A LA" lost
+            cols += 2                                   # "DENSIDAD", 2026-12-19); the font shrinks to fit below
+        lines = textwrap.wrap(words, cols)
         font = _font(size_px, font_dir)
         while max(d.textlength(l, font=font) for l in lines) > w * 0.52 and size_px > 30:
             size_px -= 4
