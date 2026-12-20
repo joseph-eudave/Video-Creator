@@ -21,7 +21,8 @@ Format and rules: `README.md`. Newest first within a section.
 - Status: waiting on owner
 - Owner: Joseph
 - Detail: nothing gets scheduled or posted until Joseph has watched the Topic 1 videos (EN and ES). Agents must
-  not call `vc publish` without `--dry-run` until he says yes.
+  not call `vc publish` without `--dry-run` until he says yes. 2026-12-19: all 10 are in
+  `output/sound-is-a-wave/` (with 16:9 copies and thumbnails); `READY.md` there marks 8 as "look closely".
 
 ### Postiz: Cloudflare tunnel token, account, API key, platform sign-ins
 - Date: 2026-12-19
@@ -50,6 +51,16 @@ Format and rules: `README.md`. Newest first within a section.
   when he wants videos live.
 
 ## Waiting on review / merge (agents never merge to main)
+
+### output/ folder for videos ready to upload (`feat/output-folder`)
+- Date: 2026-12-19
+- Status: waiting on review (PR opened, not merged)
+- Owner: Claude (built), Joseph (merge)
+- Detail: `pipeline/core/outbox.py` copies every finished video that passed its checks to
+  `output/<topic>/<lesson>-<lang>.mp4` with `-h.mp4` and `-thumb.png`, and writes `READY.md`. Setting `output`
+  (GUI Settings), `vc output [topic]`. Topic 1's 10 videos are already copied to
+  `D:/projects/Video-Creator/output/sound-is-a-wave/`. Until the merge, git in the main checkout lists the
+  thumbnails and READY.md in output/ as untracked: do not commit them. HANDOFF 2026-12-19 "output/".
 
 ### Video editor (`feat/video-editor`)
 - Date: 2026-12-18

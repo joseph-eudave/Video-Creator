@@ -169,7 +169,9 @@ def _read(p: Path, default=None):
 
 
 def topics_state() -> list[dict]:
+    from core import outbox
     out = []
+    ocfg = config.load()
     for tdir in sorted((ROOT / "topics").glob("*/topic.json")):
         tdir = tdir.parent
         topic = _read(tdir / "topic.json", {})
@@ -195,6 +197,7 @@ def topics_state() -> list[dict]:
                     "narration": [s.get("narration") for s in script.get("segments", [])],
                     "hidden": f"{l['id']}|{lang}" in topic.get("hidden_videos", []),
                     "shorts": shorts_made(tdir / "out" / "shorts" / l["id"] / lang),
+                    "ready": _rel(outbox.ready_file(ocfg, tdir, l["id"], lang)),
                 }
             lessons.append({"id": l["id"], "title": l.get("title"), "objective": l.get("objective"),
                             "variation": l.get("variation"), "langs": langs})
@@ -204,8 +207,19 @@ def topics_state() -> list[dict]:
                     "profiles": topic.get("profiles"), "note": topic.get("creator_note"), "lessons": lessons,
                     "report": {"ok": report.get("ok"), "finished": report.get("finished"), "minutes": report.get("minutes")},
                     "spotcheck": spot.read_text(encoding="utf-8") if spot.exists() else None,
-                    "long": long_videos(tdir, topic.get("languages", ["en"]))})
+                    "long": long_videos(tdir, topic.get("languages", ["en"])),
+                    "output": outbox.topic_folder(ocfg, tdir).is_dir()})
     return out
+
+
+def _rel(p: Path | None) -> str | None:
+    """A path for the GUI: relative to the project when it is inside it."""
+    if p is None:
+        return None
+    try:
+        return p.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(p)
 
 
 def live_stages(tdir: Path, lesson: str, lang: str, report_stages: dict) -> dict:
@@ -1248,6 +1262,14 @@ def open_folder(slug: str, lesson: str | None = None, lang: str | None = None, w
     elif not _ID.fullmatch(str(slug)):
         raise ValueError("bad topic")
     tdir = ROOT / "topics" / slug
+    if what == "output":                                         # videos ready to upload (core/outbox.py)
+        from core import outbox
+        target = outbox.topic_folder(config.load(), tdir)
+        if not target.is_dir():
+            raise ValueError("no video of this topic is ready to upload yet")
+        if os.name == "nt":
+            os.startfile(str(target))                            # noqa: S606 - the configured output folder
+        return {"ok": True, "opened": str(target)}
     target = {"out": tdir / "out", "topic": tdir,
               "build": tdir / "lessons" / str(lesson) / "build" / str(lang) if lesson else None,
               "edit": tdir / "lessons" / str(lesson) / "build" / str(lang) / "edit" if lesson else None}.get(what)
@@ -1288,7 +1310,14 @@ def settings_state(cfg: dict) -> dict:
         "asr_model": cfg.get("audio", {}).get("voice_check", {}).get("model") or "small",
         "spot_check": cfg.get("publishing", {}).get("spot_check", {}),
         "voice_clean": _voice_clean_state(cfg),
+        "output": _output_state(cfg),
     }
+
+
+def _output_state(cfg: dict) -> dict:
+    from core import outbox
+    o = outbox.settings(cfg)
+    return {**o, "path": str(outbox.folder(cfg))}
 
 
 def _voice_clean_state(cfg: dict) -> dict:
@@ -1381,6 +1410,15 @@ def save_settings(body: dict) -> dict:
         if e not in ASR_ENGINES:
             raise ValueError("unknown speech recognition engine")
         cfg.setdefault("qa", {})["asr_engine"] = e
+    if "output_folder" in body or "output_enabled" in body:
+        o = cfg.setdefault("output", {})
+        if "output_enabled" in body:
+            o["enabled"] = bool(body["output_enabled"])
+        if "output_folder" in body:
+            f = str(body["output_folder"] or "").strip() or "output"
+            if len(f) > 260 or any(c in f for c in '<>"|?*\n'):
+                raise ValueError("output folder: not a valid path")
+            o["folder"] = f
     if "asr_model" in body:
         if body["asr_model"] not in ASR_SIZES:
             raise ValueError("speech model size: " + ", ".join(ASR_SIZES))
@@ -1390,7 +1428,8 @@ def save_settings(body: dict) -> dict:
                  ("engines", "visuals", "manim", "renderer"), ("brain", "chain"), ("brain", "models", "lmstudio"),
                  ("brain", "lmstudio_host"), ("brain", "cloud"), ("brain", "models", "cloud"),
                  ("brain", "models", "claude-sdk"), ("qa", "asr_engine"), ("audio", "voice_check", "model"),
-                 ("audio", "voice_clean", "enabled"), ("audio", "voice_clean", "strength"), ("audio", "voice_clean", "device")):
+                 ("audio", "voice_clean", "enabled"), ("audio", "voice_clean", "strength"), ("audio", "voice_clean", "device"),
+                 ("output", "enabled"), ("output", "folder")):
         new, old = cfg, before
         for k in path:
             new, old = (new or {}).get(k), (old or {}).get(k)

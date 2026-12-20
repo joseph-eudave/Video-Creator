@@ -82,3 +82,7 @@ library/.stversions/
 library/icons/
 library/images/
 library/renders/
+
+# ---- Videos ready to upload (copied by the pipeline, core/outbox.py) ----
+output/*
+!output/README.md

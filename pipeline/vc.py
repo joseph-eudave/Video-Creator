@@ -235,6 +235,22 @@ def cmd_check(a) -> int:
     return 0 if all(r["ok"] for r in rows) else 1
 
 
+def cmd_output(a) -> int:
+    """Copy a topic's finished videos that passed their checks into output/<topic>/ (core/outbox.py)."""
+    from core import outbox
+    cfg = config.load()
+    if not outbox.settings(cfg)["enabled"]:
+        print("output: turned off (output.enabled is false in the config)")
+        return 0
+    tops = [Path(a.topic)] if a.topic else sorted(p.parent for p in (config.ROOT / "topics").glob("*/out/report.json"))
+    for t in tops:
+        r = outbox.export_topic(cfg, t)
+        print(f"{t.name}: {len(r['exported'])} ready in {r['folder']}")
+        for k, why in r["skipped"].items():
+            print(f"  not copied: {k}: {why}")
+    return 0
+
+
 def cmd_compile(a) -> int:
     """Join a topic's lessons into one long-form video with YouTube chapters."""
     from core import compile as comp
@@ -785,6 +801,8 @@ def main(argv=None) -> int:
     th.add_argument("--topic")
     th.add_argument("--force", action="store_true")
     th.add_argument("--engine", choices=["ming-image-0.2", "minimax-h3-image"])
+    ou = sub.add_parser("output", help="copy finished videos that passed their checks into output/<topic>/")
+    ou.add_argument("topic", nargs="?", help="topic folder (default: every topic with a build report)")
     co = sub.add_parser("compile", help="join a topic's lessons into one long-form video with chapters")
     co.add_argument("topic")
     co.add_argument("--lang", default="en")
@@ -823,7 +841,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)

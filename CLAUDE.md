@@ -29,6 +29,7 @@ vc words topics\fourier\lessons\01   # word times and on_word cue times of a bui
 vc review prepare <master.mp4>         # contact sheet, phone sheet, action strips, automatic checks
 vc review score <review dir> scores.json   # record a round; pass = every criterion >= 8 (review/REVIEW_STEP_CARD.md)
 vc styles                              # animation styles (3d default, 2d, manim) and which this PC can render
+vc output topics\fourier              # copy finished videos that passed their checks to output\fourier
 vc visuals-report topics\fourier       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
 ```
 
@@ -60,6 +61,12 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
   25.04+) and FilmCraft `.fcproj` (`engines/filmcraft.py`; command ids in `config/filmcraft-commands.json`).
 - Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
   `visuals/beats.py`. Math expression strings always go through `visuals/safe_expr.py`.
+- Ready to upload: when `build()` ends, every lesson/language whose stages all ran, whose platform length checks
+  passed and that has a publish package is copied by `core/outbox.py` to `output/<topic>/<lesson>-<lang>.mp4`,
+  `-h.mp4` (16:9) and `-thumb.png` (else the cover `-thumb.jpg`), with `READY.md`. Only when the package stage was
+  part of the build. Working files stay in `topics/<topic>/out/`; Postiz and the GUI still read those. Setting:
+  `output.folder` / `output.enabled` (GUI Settings writes them to pipeline.local.json). `vc output [topic]` copies
+  topics built before this existed; `vc thumbs` updates the thumbnail of a video already in output/.
 - After the build: `publish/thumbs.py` (ComfyUI), `publish/postiz.py` (schedule), `publish/inbox.py` (comment
   replies), `core/analytics.py`. `out/publish/<lesson>-<lang>/package.json` is shared state: write it only through
   `core/publish_state.py` or a read-modify-write that keeps keys you don't own.

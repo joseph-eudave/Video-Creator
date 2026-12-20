@@ -155,6 +155,12 @@ def run(topic: str | None = None, force=False, engine: str | None = None, log=pr
             n += bool(make(f, t, force, log))
         except comfyui.ComfyError as e:
             log(f"thumbnails: {f.parent.name}: {e}")
+            continue
+        try:                                        # a video already in output/ gets its new thumbnail there too
+            from core import outbox
+            outbox.refresh_package(config.load(), f, log)
+        except OSError as e:
+            log(f"thumbnails: {f.parent.name}: output copy: {e}")
     log(f"thumbnails: {n}/{len(files)} packages have thumbnails")
     return 0
 

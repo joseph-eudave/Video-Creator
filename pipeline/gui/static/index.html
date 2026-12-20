@@ -347,6 +347,12 @@
           </select></div>
         </div>
         <p class="sub">CrisperWhisper's model licence (nyra health) is for non-commercial research and excludes production use, even offline; it unlocks only with a commercial licence from them.</p>
+        <label for="setOutFolder">Folder for videos ready to upload (copied there when a build finishes and the video passes its checks)</label>
+        <div class="grid2">
+          <div><input id="setOutFolder" placeholder="output" title="relative to the project, {projects}/..., or a full path"></div>
+          <div><select id="setOutOn"><option value="on">copy finished videos there</option><option value="off">off</option></select></div>
+        </div>
+        <p class="sub" id="setOutPath"></p>
         <p class="sub" style="margin-top:14px" id="setInfo"></p>
       </div>
       <div class="card" id="brandCard">
@@ -428,6 +434,8 @@ function initForms() {
   $('#setCloudProv').value = st.cloud_provider || ''; $('#setCloudModel').value = st.cloud_model || ''; $('#setCloudUrl').value = st.cloud_base_url || '';
   $('#setCloudKey').value = ''; CLOUD_KEYS = st.cloud_keys || {}; cloudUi();
   $('#setAsr').value = st.asr_engine || 'faster-whisper'; $('#setAsrModel').value = st.asr_model || 'small';
+  const out = st.output || {}; $('#setOutFolder').value = out.folder || 'output'; $('#setOutOn').value = out.enabled === false ? 'off' : 'on';
+  $('#setOutPath').textContent = out.path ? `On this PC: ${out.path}` : '';
   SAVED_BRAIN = brainFields();
   $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx; $('#setRenderer').value = st.renderer || 'cairo';
   { const vc = st.voice_clean || {}; $('#setClean').value = vc.enabled ? 'on' : 'off';
@@ -734,6 +742,7 @@ function renderTopics() {
         <div><h3>${esc(t.topic)}</h3><div class="sub">${t.lessons.length} lessons · ${(t.languages||[]).join(', ')} · ${(t.profiles||[]).join(', ')}
           ${t.report.finished ? ' · built ' + esc(t.report.finished.replace('T',' ')) : ''}</div></div>
         <div class="row" style="gap:6px"><button class="ghost" data-folder="${esc(t.slug)}" data-what="out">Outputs folder</button>
+          ${t.output ? `<button class="ghost" data-folder="${esc(t.slug)}" data-what="output" title="Videos that passed their checks, with their 16:9 copy and thumbnail">Ready to upload</button>` : ''}
           <button class="ghost" data-folder="${esc(t.slug)}" data-what="topic">Project folder</button>
           <button class="ghost" data-rebuild="${esc(t.slug)}">Rebuild</button>
           ${hiddenCount(t) ? `<button class="ghost" data-togglehidden="1">${showHidden ? 'Hide removed videos' : 'Show ' + hiddenCount(t) + ' removed'}</button>` : ''}</div>
@@ -747,6 +756,7 @@ function renderTopics() {
             <div class="vid"><div class="lang"><span>${lang.toUpperCase()}</span><span>${v.package ? esc(v.package.status) : ''}</span></div>
               ${v.video ? `<video controls preload="metadata" src="${v.video}?v=${v.mtime}"></video>` : `<div class="empty">${v.waiting ? 'script waiting for your approval' : v.errors.length ? 'failed' : 'not built yet'}</div>`}
               <div class="stages">${stageChips(v.stages)}</div>
+              ${v.ready ? `<div class="sub" title="${esc(v.ready)}" style="color:var(--mint)">✓ in output/, ready to upload</div>` : ''}
               <button class="ghost" style="margin-top:6px" data-detail="${esc(t.slug)}|${esc(l.id)}|${lang}">Details</button>
               ${v.hidden ? `<button class="ghost" style="margin-top:6px" data-show="${esc(t.slug)}|${esc(l.id)}|${lang}">Show in the list again</button>`
                 : `<button class="ghost" style="margin-top:6px" data-delete="${esc(t.slug)}|${esc(l.id)}|${lang}" data-title="${esc(v.title || l.title || l.id)}">Delete…</button>`}
@@ -1179,6 +1189,7 @@ $('#saveSettings').onclick = async () => {
     music: $('#setMusic').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value, renderer: $('#setRenderer').value,
     voice_clean_enabled: $('#setClean').value === 'on', voice_clean_strength: +$('#setCleanStrength').value,
     asr_engine: $('#setAsr').value, asr_model: $('#setAsrModel').value,
+    output_folder: $('#setOutFolder').value.trim(), output_enabled: $('#setOutOn').value === 'on',
     ...brainFields(), cloud_api_key: $('#setCloudKey').value.trim()});
   $('#setMsg').innerHTML = r.error ? `<span class="err">${esc(r.error)}</span>` : '<span style="color:var(--mint)">✓ Saved. Health and new jobs use these now.</span>';
   if (!r.error) { $('#setCloudKey').value = ''; refresh(true); loadHealth(); }

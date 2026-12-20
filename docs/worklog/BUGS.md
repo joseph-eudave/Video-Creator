@@ -5,6 +5,16 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### Publish package holds the master without the brand kit
+- Date: 2026-12-19
+- Status: open (only matters once a brand kit is set; none is today)
+- Owner: unassigned
+- Symptom: `Package` copies `build/<lang>/master.mp4` (and `master-h.mp4`) into `out/publish/`, while `Deliver`
+  writes the branded file (watermark, intro, outro) to `out/<lesson>-<lang>.mp4`. Postiz uploads the package copy,
+  so a branded video would go out without its branding.
+- Fix needed: have `Package` copy the delivered files. `output/` already takes the delivered file
+  (`core/outbox.py`).
+
 ### Local-model scripts end far too short
 - Date: 2026-12-18
 - Status: open (fix planned, waiting on owner's go-ahead)
