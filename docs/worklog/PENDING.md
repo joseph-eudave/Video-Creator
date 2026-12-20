@@ -4,19 +4,26 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Running now
 
-### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
-- Date: 2026-12-19 (opened) / 2026-12-19 17:51 (last update)
-- Status: in progress
-- Owner: Claude (session "Firebat Topic 1 render recovery")
-- Detail: `topics/sound-is-a-wave`, five lessons, English and Spanish. The brain is Claude only (no local model),
-  Resemble voice clean on, `config/pipeline.local.json` unchanged. Firebat rebooted at 16:00 during the lesson 05
-  ES voice clean; `vc resume topics\sound-is-a-wave --lang en es` was restarted at 16:15 and keeps the finished
-  steps (log `topics/sound-is-a-wave/logs/resume-20261219b-en-es.log`). At 17:51 all ten videos had voice, clean,
-  music and SFX; visuals were done for 01 ES and running for the rest. Thumbnails use the cover frames (ComfyUI has
-  no image model). Known open point: lesson 2 still never says A4 = 440 Hz is a convention. The GPU lock
-  (`.zwork/gpu.lock`) is per stage; text naming a dead pid in it is leftover and blocks nothing.
+(nothing)
 
 ## Waiting on the owner (Joseph)
+
+### Watch the Topic 1 videos (sound-is-a-wave), EN and ES
+- Date: 2026-12-19 (opened) / 2026-12-19 21:30 (last update)
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: all ten built on Firebat, 2026-12-19 (`DONE`, log `topics/sound-is-a-wave/logs/resume-20261219c-en-es.log`).
+  Brain Claude only, Resemble voice clean on, `config/pipeline.local.json` unchanged. Videos:
+  `topics/sound-is-a-wave/out/<lesson>-<en|es>.mp4` (1080x1920) and `<lesson>-<en|es>-h.mp4` (1920x1080); publish
+  packages (video, captions .srt/.vtt, title, description, cover, `thumb_1.png`, ES `.audio.m4a` track) in
+  `topics/sound-is-a-wave/out/publish/<lesson>-<lang>/`. Lengths 209-271 s. Thumbnails are cover frame + title
+  overlay (`thumbnail_source: cover-frame`; ComfyUI has no image model). Known points for the watch: lesson 2 still
+  never says A4 = 440 Hz is a convention; ES lesson 05 uses still bar beats where EN has a live scope/spectrum (its
+  landscape file is smaller for that reason, picture checked); on several cover frames the title overlay sits over
+  on-screen text of the frame (e.g. 02 ES "HZ" over "Hz"). Nothing scheduled in Postiz.
+  Run history: Firebat rebooted at 16:00 during the lesson 05 ES voice clean; the first resume (16:15, log
+  `resume-20261219b-en-es.log`) finished all ES and 04 EN but stopped EN 01/02/03/05 at the visuals gate because of
+  a stale-log bug (see `BUGS.md`); the second resume after the fix re-rendered only those four EN visuals.
 
 ### Watch the Spanish room-acoustics test video
 - Date: 2026-12-19
@@ -71,6 +78,15 @@ Format and rules: `README.md`. Newest first within a section.
   when he wants videos live.
 
 ## Waiting on review / merge (agents never merge to main)
+
+### Visuals gate stale log + thumbnail title cut (`fix/visuals-gate-last-run`)
+- Date: 2026-12-19
+- Status: waiting on review (local branch on Firebat, not pushed, no PR)
+- Owner: Joseph merges (Claude pushes / opens the PR when asked)
+- Detail: `6d90915` visuals gate reads only the last run in `visuals.log`; `6d6d9ab` thumbnail overlay keeps every
+  word of a long title. Tests: `tests/test_animation_style.py::test_only_the_last_run_in_the_visuals_log_counts`,
+  `tests/test_thumbnail_overlay.py`. Full `python -m pytest` and ruff pass. Until merged, main still has both bugs:
+  any lesson whose `visuals.log` holds an old failed run will stop at the gate after a clean re-render.
 
 ### Own scene can pin the Manim renderer (`fix/own-scene-renderer`)
 - Date: 2026-12-19

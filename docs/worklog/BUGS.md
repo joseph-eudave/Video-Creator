@@ -45,6 +45,27 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Solved
 
+### Visuals gate blocked clean re-renders with failures from an old run
+- Date: 2026-12-19
+- Status: done (fix on `fix/visuals-gate-last-run`, not merged)
+- Owner: Claude
+- Symptom: Topic 1 EN lessons 01/02/03/05 stopped at visuals with "N beat(s) could not be drawn and became text:
+  ... Only values of type OpenGLVMobject ...", although the render that day drew every beat. ES passed.
+- Cause: `visual_report.fallbacks()` reads `logs/fallbacks-*.json`; a clean render deletes that file, so it fell
+  back to the whole `logs/visuals.log`, which is appended to on every run. The EN logs still held the 2026-12-14
+  OpenGL failures (fixed that day). ES logs had only the new run.
+- Fix: read only the lines after the last `==== <date>` header. Test:
+  `tests/test_animation_style.py::test_only_the_last_run_in_the_visuals_log_counts`.
+
+### Cover-frame thumbnail dropped words of a long title
+- Date: 2026-12-19
+- Status: done (fix on `fix/visuals-gate-last-run`, not merged)
+- Owner: Claude
+- Symptom: 04 ES thumbnail read "LA RIGIDEZ / VENCE A LA" (title "La rigidez vence a la densidad").
+- Cause: `visuals/thumbnail.compose` wrapped at 14 characters and kept only the first two lines.
+- Fix: widen the wrap until the title fits in two lines; the font already shrinks to fit. Test:
+  `tests/test_thumbnail_overlay.py`. Topic 1 thumbnails were regenerated with it (`vc thumbs --force`).
+
 ### Own Manim scene with ImageMobject fails under the OpenGL renderer
 - Date: 2026-12-19
 - Status: done (fix on `fix/own-scene-renderer`, not merged)
