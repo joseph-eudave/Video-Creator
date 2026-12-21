@@ -6,7 +6,7 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ### Retention and authenticity: owner input, cold open, series format, disclosure, making-of, analytics, long-first
 - Date: 2026-12-21
-- Status: waiting on review (`feat/retention-authenticity`)
+- Status: done (PR #21, merged into main on 2026-12-21)
 - Owner: Claude (built), Joseph (merge)
 - Detail: from `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`.
   1. Owner input per lesson (`core/owner_input.py`, `vc owner`, GUI review pane); publishing holds a lesson
@@ -28,7 +28,7 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ### Web sources for local models
 - Date: 2026-12-18
-- Status: waiting on review (`feat/local-web-sources`)
+- Status: waiting on owner (`review/local-web-sources`, resolved against main)
 - Owner: Claude (built), Joseph (merge)
 - Detail: `vc research`, `vc new --research` (ddgs or SearXNG), quotes checked against their page.
 

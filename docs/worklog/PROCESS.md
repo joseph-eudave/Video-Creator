@@ -17,6 +17,14 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Resolving the seven conflicting branches: keep both sides, show the code merges first
+- Date: 2026-12-21
+- Status: decided
+- Owner: Joseph ("Resolve the conflicts")
+- What: worklog and HANDOFF conflicts keep the entries of both sides, minus those main had already closed. In
+  `build.py` both settings stay. `outbox.py` and `vc.py` are resolved on `review/*` branches and merged only after
+  Joseph has seen them. This replaces "stopping at conflicts" below for these seven branches only.
+
 ### Move to PC_Estudio: merge order, and stopping at conflicts
 - Date: 2026-12-21
 - Status: decided

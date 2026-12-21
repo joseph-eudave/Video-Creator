@@ -16,23 +16,20 @@ behind by a process that has ended (pid 18716); the GPU is free.
 - Detail: PC_Estudio is the main PC from now on. What git ignores, with sizes, paths and steps, is in
   `plan/pc-estudio-transfer.md`. Joseph's voice recordings exist only on Firebat: copy them first.
 
-### Move to PC_Estudio: seven branches conflict with main
+### Move to PC_Estudio: two resolved branches to look at before they merge
 - Date: 2026-12-21
-- Status: waiting on owner (say which to resolve; Joseph asked to stop on conflicts, so nothing was forced)
-- Owner: Joseph to decide, then Claude
-- Detail: all are pushed. Conflicts against main df110d6:
-  1. `transfer/firebat` (Firebat's uncommitted work): HANDOFF, BUGS, PENDING and `pipeline/core/build.py` (the
-     per-lesson renderer next to PR #21's `cold_open` setting; both can stay). Tests pass on the branch alone. Its
-     PENDING entry asking to decide on the nine suggestions is out of date, since PR #21 built them.
-  2. `feat/output-every-export` (work left uncommitted in `vc-wt-outall`, now committed): five docs and
-     `pipeline/core/outbox.py`. Tests pass on the branch alone (739).
-  3. `fix/own-scene-renderer`: `build.py`. `transfer/firebat` has the same code change without its test.
-  4. `feat/local-web-sources`: CLAUDE.md and `pipeline/vc.py`.
-  5. `test/room-acoustics-phase9`: HANDOFF, BUGS, FEATURES, PROCESS.
-  6. `eval/local-models-es`: HANDOFF.
-  7. `docs/worklog`: HANDOFF, BUGS, PENDING (older worklog entries).
-  "The five-idea stacks patch" was not found on Firebat (project folders, worktrees, Claude scratch folders, past
-  session transcripts). Joseph to say where it is.
+- Status: waiting on owner (look at the two merges, then say merge)
+- Owner: Joseph, then Claude
+- Detail: Joseph said "Resolve the conflicts" and is to see these two before they go in. Both are merged with main
+  136e907 on their own pushed branches, and pass ruff and the non-GPU tests alone and together (897 passed together).
+  1. `review/output-every-export` (from `feat/output-every-export`, 888 passed): `pipeline/core/outbox.py`. Copies go
+     through the branch's `place()`; main's making-of record and READY.md columns (owner input, AI-use box, YouTube
+     format, Shorts to cut) are kept. New behaviour: the Deliver stage copies a video to `output/` at once, and
+     videos that failed a check are copied too, marked "do not upload yet" in READY.md.
+  2. `review/local-web-sources` (from `feat/local-web-sources`, 885 passed): `pipeline/vc.py` and CLAUDE.md. Both
+     sides only added commands; all are kept. `vc research` was not run against the real web after the merge.
+- Also open: "the five-idea stacks patch" was not found on Firebat (project folders, worktrees, Claude scratch
+  folders, past session transcripts). Joseph to say where it is.
 
 ### Topic 1 lesson 01 redo (Phase 9): render unfinished
 - Date: 2026-12-21
@@ -185,15 +182,9 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18
-- Status: waiting on review (not merged)
+- Status: waiting on owner (resolved on `review/local-web-sources`, see the entry on the move to PC_Estudio)
 - Owner: Joseph
 - Detail: `vc research`, `vc new --research`, LM Studio `web-search` MCP (`tools/setup_lmstudio_web.ps1`).
-
-### Local-model eval (`eval/local-models-es`)
-- Date: 2026-12-18
-- Status: waiting on review (not merged)
-- Owner: Joseph
-- Detail: NeoHorse-1-9B and Nanbeige4.3-3B eval, `plan/local-models-parity.md`, HANDOFF entry for 2026-12-18 evening.
 
 ### Old open PRs #2 to #9 (phases 1-8)
 - Date: 2026-12-19 (opened) / 2026-12-20 (last update)
@@ -275,6 +266,14 @@ behind by a process that has ended (pid 18716); the GPU is free.
   horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
 
 ## Done
+
+### Five conflicting branches resolved and merged
+- Date: 2026-12-21
+- Status: done
+- Owner: Claude (Claude Code), on Joseph's word "Resolve the conflicts"
+- Detail: `transfer/firebat`, `fix/own-scene-renderer`, `test/room-acoustics-phase9`, `eval/local-models-es` (local-model
+  eval, `plan/local-models-parity.md`) and `docs/worklog`. Ruff and the non-GPU tests passed on every merged result
+  before its push. How: PROCESS.md.
 
 ### Scripting guideline replaced with version 1.1
 - Date: 2026-12-21
