@@ -199,6 +199,16 @@ def test_old_visuals_logs_are_read_too(tmp_path):
                                                "why": "Only values of type OpenGLVMobject can be added"}]
 
 
+def test_only_the_last_run_in_the_visuals_log_counts(tmp_path):
+    L = _lesson(tmp_path, {"segments": [seg(1, "plot", expr="x")]})
+    old = "[lesson_scene] s06: beat live failed (Only values of type OpenGLVMobject); showing a statement instead\n"
+    log = L.build_dir("en") / "logs" / "visuals.log"
+    log.write_text("\n==== 2026-12-14 00:21:43\n" + old + "\n==== 2026-12-19 17:13:07\n$ manim ...\n", encoding="utf-8")
+    assert vr.fallbacks(L.build_dir("en")) == []
+    log.write_text(log.read_text(encoding="utf-8") + old, encoding="utf-8")
+    assert [x["id"] for x in vr.fallbacks(L.build_dir("en"))] == ["s06"]
+
+
 def test_report_shows_who_wrote_it_and_what_became_text(tmp_path):
     L = _lesson(tmp_path, {"written_by": "ollama:qwen3.5-9b", "checks": {"ok": False, "errors": ["a", "b"]},
                            "segments": [seg(1, "statement", text="a"), seg(2, "plot", expr="x"), seg(3, None)]})

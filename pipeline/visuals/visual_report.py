@@ -50,7 +50,11 @@ def fallbacks(build_dir: Path, name: str | None = None) -> list[dict]:
         return out
     log = build_dir / "logs" / "visuals.log"
     if log.exists():
-        for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
+        lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+        # The stage log is appended to on every run, each run under a "==== <date>" header: only the last run
+        # counts, else beats that failed in an old render block a clean re-render (Topic 1 EN, 2026-12-19).
+        heads = [i for i, line in enumerate(lines) if line.startswith("==== ")]
+        for line in lines[heads[-1] if heads else 0:]:
             m = LOG_LINE.search(line)
             if m:
                 out.append({"id": m.group(1), "type": m.group(2), "why": m.group(3)})
