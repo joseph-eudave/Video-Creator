@@ -19,6 +19,9 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from core import proc  # noqa: E402
+
 LINE = re.compile(r"\[lesson_scene\] (?:layout )?(s\d{2,3}): (.+)")
 
 
@@ -37,12 +40,23 @@ def run(script: dict, orientation: str = "vertical", variation: dict | None = No
         env.pop("VC_TIMING", None)
         cmd = [python or sys.executable, "-m", "manim", "--dry_run", "-ql", str(HERE / "lesson_scene.py"), "Lesson",
                "--media_dir", str(Path(td) / "media"), "--disable_caching"]
+        # Output to a file and the whole tree killed on timeout: subprocess.run(timeout=) waits forever on Windows
+        # when a grandchild keeps the pipe open (MiKTeX's latex waiting on a hidden install prompt, 2026-12-21).
+        log = Path(td) / "out.txt"
         try:
-            p = subprocess.run(cmd, cwd=td, env=env, capture_output=True, text=True, encoding="utf-8",
-                               errors="replace", timeout=timeout)
-        except (OSError, subprocess.TimeoutExpired):
+            with open(log, "w", encoding="utf-8") as fh:
+                t = proc.Tree(cmd, cwd=td, env=env, stdout=fh, stderr=subprocess.STDOUT)
+                try:
+                    code = t.wait(timeout)
+                except subprocess.TimeoutExpired:
+                    t.kill(grace=0)
+                    return []
+                finally:
+                    t.close()
+        except OSError:
             return []
-    out = p.stdout + p.stderr
+        out = log.read_text(encoding="utf-8", errors="replace")
+    p = subprocess.CompletedProcess(cmd, code)
     probs = [f"{m.group(1)}: {m.group(2).strip()}" for m in LINE.finditer(out)]
     if p.returncode != 0 and not probs:
         tail = [l for l in out.strip().splitlines() if l.strip()][-1:] or ["unknown error"]
