@@ -28,7 +28,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, brand, cache, config, encode, owner_input, publish_state, segclips
+from . import audio, brand, cache, config, encode, owner_input, publish_state, segclips, shorts
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
@@ -1854,6 +1854,8 @@ class Package(Stage):
         (d / "description.txt").write_text("\n".join(desc) + ("\n\n" + " ".join(tags) if tags else ""), encoding="utf-8")
         checks = script.get("checks", {})
         owner = owner_input.status(L.dir)
+        yt_kind = shorts.youtube_kind(float(timing.get("total_s") or 0),
+                                      "horizontal" if video_h else L.spec.get("visuals", {}).get("orientation", "vertical"))
         if not owner["ok"]:
             log(f"package: {owner['summary']}")
         pkg = {"lesson": L.id, "language": lang, "title": title, "hashtags": tags, "video": video.name,
@@ -1868,6 +1870,7 @@ class Package(Stage):
                                    or not _read_ok(L.build_dir(lang) / "qa.json") or bool(_voice_flags(L, lang)),
                "voice_flagged_lines": _voice_flags(L, lang),
                "youtube_audio_track": audio_track.name if audio_track else None,
+               "youtube_format": yt_kind, "shorts_from_long": yt_kind == "long" and shorts.from_long(ctx.cfg),
                "status": "awaiting spot-check"}
         pkg = publish_state.write(outs[0], pkg)          # keeps review, thumbnails and Postiz ids from before
         if pkg.get("rebuilt_after_scheduling"):

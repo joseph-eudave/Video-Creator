@@ -33,8 +33,24 @@ def length_window(cfg: dict, names: list[str] | None) -> tuple[int, int, int]:
     if lo > hi:                                  # incompatible selection: honour the first profile
         p = next(iter(profs.values()))
         lo, hi = p.get("min_s", 0), p.get("max_s", 180)
-    target = min(max(int(sum(p.get("target_s", 60) for p in profs.values()) / len(profs)), lo), hi)
+    # a profile without target_s ("length": "story", YouTube Shorts) has no preferred length: the others
+    # decide, and if none has one the plan's hint is 60 s inside the window
+    ts = [p["target_s"] for p in profs.values() if p.get("target_s")]
+    target = min(max(int(sum(ts) / len(ts)) if ts else 60, lo), hi)
     return lo, target, hi
+
+
+def follows_story(cfg: dict, names: list[str] | None) -> bool:
+    """True when no chosen platform asks for a set length (only "length": "story" profiles, e.g. YouTube Shorts)."""
+    profs = config.profiles(cfg, names)
+    return bool(profs) and not any(p.get("target_s") for p in profs.values())
+
+
+def profiles_orientation(cfg: dict, names: list[str] | None) -> str:
+    """"horizontal" when every chosen platform profile is 16:9 (the default youtube_mid), else "vertical"."""
+    defs = _profile_defs(cfg)
+    orients = {defs[n].get("orientation", "vertical") for n in (names or []) if n in defs}
+    return "horizontal" if orients == {"horizontal"} else "vertical"
 
 
 def _profile_defs(cfg: dict) -> dict[str, dict]:
@@ -155,8 +171,12 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
             log(f"length preset '{preset}': {n}")
     else:
         lo, target, hi = length_window(cfg, topic["profiles"])
+        orientation = profiles_orientation(cfg, topic["profiles"])
+        if follows_story(cfg, topic["profiles"]):
+            topic["length_follows_story"] = [lo, hi]
         if target_s:                               # older callers: seconds kept inside the platform window
             target = min(max(int(target_s), lo), hi) if lo <= hi else int(target_s)
+    topic["orientation"] = orientation
     lp = cfg.get("planning", {}).get("lessons_per_topic", {})
     n_min, n_max = (lessons, lessons) if lessons else (lp.get("min", 3), lp.get("max", 12))
     _, md = _rules()

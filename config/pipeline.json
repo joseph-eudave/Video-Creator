@@ -64,6 +64,7 @@
     },
     "fps": 30,
     "project_presets": [
+      {"id": "long-first", "label": "YouTube 16:9 lesson + Shorts cut from it · EN + ES", "profiles": ["youtube_mid"], "languages": ["en", "es"], "length": "micro", "shorts_from_long": true},
       {"id": "shorts-en-es", "label": "Shorts + Reels + TikTok · EN + ES", "profiles": ["shorts", "reels", "tiktok"], "languages": ["en", "es"], "length": "short"},
       {"id": "shorts-en", "label": "Shorts + Reels · English", "profiles": ["shorts", "reels"], "languages": ["en"], "length": "short"},
       {"id": "tiktok-es", "label": "TikTok · Spanish", "profiles": ["tiktok"], "languages": ["es"], "length": "short"},
@@ -71,7 +72,7 @@
       {"id": "youtube-long", "label": "YouTube long-form (16:9) · English", "profiles": ["youtube_long"], "languages": ["en"], "length": "long"},
       {"id": "hook-teaser", "label": "Hook teaser 20–40 s · EN + ES", "profiles": ["shorts", "reels"], "languages": ["en", "es"], "length": "hook"}
     ],
-    "_project_presets_doc": "GUI New topic > Preset fills platforms, languages and length in one pick; the GUI can save more on this PC (pipeline.local.json formats.project_presets_local)",
+    "_project_presets_doc": "The first preset is the default (research 2026-12-20: long 16:9 videos are the main product, Shorts are cut from them with vc shorts and point back). GUI New topic > Preset fills platforms, languages and length in one pick; the GUI can save more on this PC (pipeline.local.json formats.project_presets_local)",
     "gui_duration_presets": [
       {
         "id": "short",
@@ -123,15 +124,15 @@
     ],
     "platform_profiles": {
       "_doc": "From the social-media playbook. A lesson is exported once per selected profile; validators enforce min/max.",
+      "_selected_doc": "Default since 2026-12-21: the 16:9 micro-lesson is the main product; Shorts, Reels and TikTok take clips cut from it (vc shorts). Pick shorts/reels/tiktok per topic for a vertical-first one.",
       "selected": [
-        "shorts",
-        "reels",
-        "tiktok"
+        "youtube_mid"
       ],
       "shorts": {
+        "_doc": "YouTube Shorts: no target length since 2026-12-21; the length follows the story (15 s to 3 min). Only TikTok keeps a 60 s minimum (Creator Rewards).",
         "orientation": "vertical",
-        "target_s": 60,
-        "min_s": 40,
+        "length": "story",
+        "min_s": 15,
         "max_s": 180,
         "burn_captions": true,
         "loop_end": true
@@ -162,7 +163,7 @@
         "chapters": true
       },
       "youtube_mid": {
-        "_doc": "A regular horizontal YouTube upload for the 3-6 min micro-lesson preset (Guo et al. 2014). Not selected by default; the GUI preset picks it when no selected profile takes that length.",
+        "_doc": "A regular horizontal YouTube upload for the 3-6 min micro-lesson preset (Guo et al. 2014). The default profile: the channel's main product, with Shorts cut from it.",
         "orientation": "horizontal",
         "target_s": 240,
         "min_s": 180,
@@ -229,9 +230,11 @@
   },
   "shorts": {
     "_doc": "vc shorts: a long video cut into vertical Shorts (core/shorts.py). mode fit = the whole frame over a blurred fill (diagrams, text); crop = the centre. brand: which brand kit parts each Short gets (watermark, intro, outro).",
+    "_from_long_doc": "from_long: a lesson packaged as long-form (16:9, or vertical over 3 minutes) gets 'shorts_from_long' in its package and READY.md lists the vc shorts commands; vc shorts <topic> --all-lessons cuts them all. Lengths follow the story: 15-90 s.",
+    "from_long": true,
     "count": 3,
-    "min_s": 20,
-    "max_s": 59,
+    "min_s": 15,
+    "max_s": 90,
     "mode": "fit",
     "captions": "auto",
     "brand": ["watermark"]

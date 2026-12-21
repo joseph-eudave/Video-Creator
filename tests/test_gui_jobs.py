@@ -297,7 +297,21 @@ def test_long_preset_is_a_chaptered_compilation(cfg):
     assert r6["target"] == 360                                   # capped at one chapter
 
 
+def test_hook_preset_keeps_youtube_shorts_whose_length_follows_the_story(cfg):
+    r = writer.resolve_length(cfg, "hook", ["shorts", "reels", "tiktok"])
+    assert r["target"] == 30 and r["profiles"] == ["shorts"]       # Shorts take 15 s to 3 min; TikTok needs 60 s
+    assert any("left out reels, tiktok" in n for n in r["notes"])
+
+
+def test_hook_preset_falls_back_to_youtube_shorts(cfg):
+    r = writer.resolve_length(cfg, "hook", ["reels", "tiktok"])
+    assert r["target"] == 30 and r["profiles"] == ["shorts"]
+    assert any("using shorts instead" in n for n in r["notes"])
+
+
 def test_hook_preset_warns_when_no_platform_window_fits(cfg):
+    pp = cfg["formats"]["platform_profiles"]
+    cfg = {**cfg, "formats": {**cfg["formats"], "platform_profiles": {**pp, "shorts": {**pp["shorts"], "min_s": 40}}}}
     r = writer.resolve_length(cfg, "hook", ["shorts", "reels", "tiktok"])
     assert r["target"] == 30 and r["profiles"] == ["shorts", "reels", "tiktok"]
     assert any("will warn" in n for n in r["notes"])

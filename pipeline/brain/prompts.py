@@ -59,14 +59,19 @@ def plan(topic: dict, guidelines_md: str, n_min: int, n_max: int, target_s: int,
          guide_md: str = "", source: dict | None = None) -> str:
     demand = ("\nWHAT PEOPLE SEARCH (YouTube suggestions, most searched first; prefer lessons that answer these):\n- "
               + "\n- ".join(searches[:15])) if searches else ""
-    return f"""Split this topic into micro-lessons for short vertical videos.
+    story = topic.get("length_follows_story")
+    length = (f"each as long as its story needs ({story[0]}-{story[1]} seconds when narrated; about {target_s} is "
+              "only a hint): stop when the idea is told, never pad to reach a length") if story else \
+        f"each about {target_s} seconds when narrated"
+    kind = "16:9 videos" if topic.get("orientation") == "horizontal" else "short vertical videos"
+    return f"""Split this topic into micro-lessons for {kind}.
 
 TOPIC: {topic['topic']}
 AUDIENCE: {topic.get('audience', 'curious adults and teens, no prior knowledge')}
 SERIES: {topic.get('series_name') or topic.get('series') or ''}{(' - ' + topic['series_angle']) if topic.get('series_angle') else ''}
 SEARCH QUESTION THIS TOPIC ANSWERS: {topic.get('search_question') or '-'}{demand}
 OWNER NOTE: {topic.get('creator_note') or '-'}{source_block(source, "plan")}
-LESSONS: between {n_min} and {n_max}; each about {target_s} seconds when narrated.{format_block(topic.get('series_format'))}
+LESSONS: between {n_min} and {n_max}; {length}.{format_block(topic.get('series_format'))}
 
 SUBJECT: every lesson is about the topic itself, in its own field{(' and fits the series above' if topic.get('series_name') or topic.get('series') else '')}. Do not tie it to another field (music, sound, sport...) unless the topic or the guide asks for that. Search suggestions can drift to other meanings of the same words: keep the meaning the topic and the guide point to.
 

@@ -342,6 +342,19 @@ def cmd_shorts(a) -> int:
     """Cut a long video (a file, or a topic's compiled long video / one lesson's video) into vertical Shorts."""
     from core import shorts
     src = Path(a.source)
+    if getattr(a, "all_lessons", False):
+        if not src.is_dir():
+            print("--all-lessons needs a topic folder")
+            return 1
+        ids = shorts.lessons_to_cut(src.resolve(), a.lang)
+        if not ids:
+            print("no lesson of this topic is packaged as long-form with Shorts to cut")
+            return 0
+        rc = 0
+        for lid in ids:
+            print(f"lesson {lid}:")
+            rc |= cmd_shorts(argparse.Namespace(**{**vars(a), "all_lessons": False, "lesson": lid}))
+        return rc
     if src.is_dir():
         media = shorts.source_of(src.resolve(), a.lang, a.lesson)
         out_dir = src.resolve() / "out" / "shorts" / (a.lesson or "long") / a.lang
@@ -1081,6 +1094,8 @@ def main(argv=None) -> int:
     sh.add_argument("source", help="a video file, or a topic folder (its compiled long video, or --lesson's video)")
     sh.add_argument("--lang", default="en", help="spoken language (auto = detect)")
     sh.add_argument("--lesson", help="with a topic: cut this lesson's video instead of the long one")
+    sh.add_argument("--all-lessons", action="store_true",
+                    help="with a topic: cut every lesson packaged as long-form (shorts.from_long)")
     sh.add_argument("--count", type=int, help="how many Shorts (default: shorts.count in the config)")
     sh.add_argument("--mode", choices=["fit", "crop"], help="fit: whole frame over a blurred fill; crop: the centre")
     sh.add_argument("--out", help="folder for the clips (default: next to the video, or the topic's out/shorts)")

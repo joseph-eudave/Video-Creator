@@ -489,6 +489,9 @@ function renderPresets() {
   const pp = S.settings.project_presets || [];
   $('#projPreset').innerHTML = '<option value="">Custom (pick below)</option>' + pp.map(p =>
     `<option value="${esc(p.id)}">${esc(p.label)}${p.mine ? ' (mine)' : ''}</option>`).join('');
+  if (pp.length && !renderPresets.done) {   // the first preset (long 16:9 + Shorts cut from it) is the default
+    renderPresets.done = true; $('#projPreset').value = pp[0].id; $('#projPreset').onchange && $('#projPreset').onchange();
+  }
 }
 $('#projPreset').onchange = () => {
   const p = (S.settings.project_presets || []).find(x => x.id === $('#projPreset').value);
