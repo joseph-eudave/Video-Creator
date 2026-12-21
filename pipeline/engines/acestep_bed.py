@@ -15,6 +15,15 @@ import sys
 from pathlib import Path
 
 
+def small_gpu(limit_gb: float = 12) -> bool:
+    """ACE-Step docs: on 6-8 GB cards keep CPU offload on (a 240 s bed did not fit next to the desktop)."""
+    try:
+        import torch
+        return torch.cuda.get_device_properties(0).total_memory < limit_gb * 2**30
+    except Exception:                      # noqa: BLE001 - unknown card: offload is slower but always fits
+        return True
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", required=True, help="ACE-Step-1.5 checkout")
@@ -31,13 +40,14 @@ def main():
     from acestep.inference import GenerationConfig, GenerationParams, generate_music
     from acestep.llm_inference import LLMHandler
 
+    offload = small_gpu()
     dit = AceStepHandler()
-    dit.initialize_service(project_root=a.root, config_path=a.model, device="cuda")
+    dit.initialize_service(project_root=a.root, config_path=a.model, device="cuda", offload_to_cpu=offload)
     llm = LLMHandler()
     thinking = False
     try:                                   # optional: lets the LM refine the caption and metadata
         llm.initialize(checkpoint_dir=str(Path(a.root) / "checkpoints"), lm_model_path="acestep-5Hz-lm-0.6B",
-                       backend="pt", device="cuda")
+                       backend="pt", device="cuda", offload_to_cpu=offload)
         thinking = True
     except Exception as e:                 # noqa: BLE001
         print(f"LM not loaded ({e}); generating from the caption only", flush=True)
