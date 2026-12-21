@@ -17,6 +17,17 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Editor tab: wavesurfer.js, and the brain proposes before anything changes
+- Date: 2026-12-19
+- Status: decided (built in PR #15, waiting on review)
+- Owner: Claude, on Joseph's plan for the editor
+- Why: open source first. wavesurfer.js 8.1.2 (BSD-3-Clause, regions + timeline plugins) draws the waveform and
+  the selection; peaks come from FFmpeg on our side so a 4-minute video is not decoded in the browser. Rejected:
+  peaks.js (LGPL-3.0, heavier to vendor), a hand-made canvas waveform. A change in words gives a proposal
+  (before/after per scene) that the owner applies; the script is never changed by the brain alone, and a
+  proposal made before the script changed is refused. Voice keeps the owner's rule: one narrator per video,
+  a single line can only be re-read.
+
 ### Stable Audio 3 SFX: cfg 1.0, steer with prompt words, check for harshness
 - Date: 2026-12-20
 - Status: decided (pending Joseph's listen)

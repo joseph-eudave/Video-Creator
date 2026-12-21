@@ -50,14 +50,20 @@ def build(ffmpeg: str, b: Path, timing: dict, voice_dir: Path, demo_dir: Path | 
         clips.append({"track": "A4-music", "path": _rel(music, b), "at_s": 0.0, "dur_s": total,
                       "note": "ducked under the voice and silent during demos in the stem"})
     by_id = {s["id"]: s for s in (script or {}).get("segments", [])}
+    from . import segclips
+    if segclips.joined(b, [s["id"] for s in segs]):        # scene by scene: one clip per scene on V1
+        video = [{"track": "V1", "path": f"clips/{s['id']}.mp4", "at_s": round(s["start_s"], 3),
+                  "dur_s": round(s["fit_s"], 3), "segment": s["id"]} for s in segs]
+    else:
+        video = [{"track": "V1", "path": "render.mp4", "at_s": 0.0, "dur_s": total,
+                  "note": "Manim render, captions burned in"}]
     caption_lines = [{"start_s": round(s["start_s"] + audio.LEAD_IN, 3),
                       "end_s": round(s["start_s"] + audio.LEAD_IN + s["speech_s"] + 0.1, 3),
                       "text": by_id[s["id"]]["narration"].strip()} for s in segs if s["id"] in by_id]
     return {"version": 1, "name": name, "language": (script or {}).get("language"), "caption_lines": caption_lines,
             "width": video_info.get("width"), "height": video_info.get("height"),
             "fps": video_info.get("fps"), "duration_s": total,
-            "video": [{"track": "V1", "path": "render.mp4", "at_s": 0.0, "dur_s": total,
-                       "note": "Manim render, captions burned in"}],
+            "video": video,
             "audio": clips,
             "stems": {k: f"stems/{v}" for k, v in (mix.get("stems") or {}).items()},
             "captions": "captions.srt" if (b / "captions.srt").exists() else None,

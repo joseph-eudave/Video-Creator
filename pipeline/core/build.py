@@ -28,7 +28,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, brand, cache, config, encode, publish_state
+from . import audio, brand, cache, config, encode, publish_state, segclips
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
@@ -146,7 +146,13 @@ def _model_key(m: str | None) -> str | None:
     return s.rsplit("/", 1)[-1] if s.lower().endswith((".gguf", ".safetensors", ".bin", ".pt")) or "{" in s or ":" in s else s
 
 
-def _anchor(ctx: Ctx, lang: str) -> Path:
+def _anchor(ctx: Ctx, lang: str, L: Lesson | None = None) -> Path:
+    """The lesson's own narrator when the editor set one for this video (core/editor.py), else the channel's."""
+    if L is not None:
+        from . import editor
+        own = editor.voice_override(L.dir, lang)
+        if own is not None:
+            return own
     return anchor_path(ctx.cfg, lang)
 
 
@@ -253,7 +259,7 @@ class Voice(Stage):
         fb = ctx.cfg["engines"]["voice"].get("fallback")
         if fb:
             params["fallback"] = fb
-        anchor = _anchor(ctx, lang)
+        anchor = _anchor(ctx, lang, L)
         return params, [anchor, anchor.with_suffix(".txt")], _seg_wavs(L, lang) + [L.build_dir(lang) / "voice-engine.json"]
 
     def run(self, ctx, L, lang, log):
@@ -385,7 +391,7 @@ class Voice(Stage):
         cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                str(config.ROOT / "pipeline" / "engines" / "drama3_voice.ps1"),
                "-ScriptFile", str(L.script_file(lang)), "-OutDir", str(L.voice_dir(lang)),
-               "-Anchor", str(_anchor(ctx, lang)), "-StatusFile", str(status),
+               "-Anchor", str(_anchor(ctx, lang, L)), "-StatusFile", str(status),
                "-Exe", str(config.local(d["runtime"])), "-Model", str(config.local(d["model"])),
                "-Seed", str(seed), "-CpuExpertLayers", str(d.get("cpu_expert_layers", 40))]
         ec = _expert_cache(d)
@@ -409,7 +415,7 @@ class Voice(Stage):
         if not (py and py.exists()):
             raise RuntimeError(f"Qwen3-TTS python not found at {py}: set engines.voice.qwen3-tts.python "
                                "(see pipeline/engines/qwen3_tts.py for the one-time setup)")
-        anchor = _anchor(ctx, lang)
+        anchor = _anchor(ctx, lang, L)
         cmd = [str(py), str(config.ROOT / "pipeline" / "engines" / "qwen3_tts.py"),
                "--script", str(L.script_file(lang)), "--out-dir", str(L.voice_dir(lang)),
                "--anchor", str(anchor), "--status", str(status), "--seed", str(seed),
@@ -1093,6 +1099,8 @@ class Visuals(Stage):
                                         f"topics\\{ctx.topic_dir.name} --lesson {getattr(L, 'id', '<lesson>')} --lang {lang} --force) or see vc visuals-report {ctx.topic_dir.name}")
             man = prepare_assets(ctx, L, lang, log)
             (b / "assets.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
+            if segclips.enabled(ctx.cfg):
+                return self.run_by_segment(ctx, L, lang, log, orient, cls)
         else:
             (b / "assets.json").write_text(json.dumps({"records": []}), encoding="utf-8")
         found = self.render(ctx, L, lang, log, orient, b / "media", f"{cls}_{lang}")
@@ -1105,6 +1113,61 @@ class Visuals(Stage):
                                     f"Fix them or raise engines.visuals.max_fallbacks; details in vc visuals-report "
                                     f"{ctx.topic_dir.name}")
         return {"render": str(found), "fallbacks": len(fb)}
+
+    def run_by_segment(self, ctx, L, lang, log, orient: str, cls: str) -> dict:
+        """One clip per segment (core/segclips.py): render the ones whose key changed, reuse the rest, join."""
+        from visuals import visual_report as vr
+        b = L.build_dir(lang)
+        params, ins, _ = self.plan(ctx, L, lang)
+        todo, fb, ids = self.by_segment(ctx, L, lang, log, orient, f"{cls}_{lang}", b / "clips", b / "render.mp4",
+                                        params, [x for x in ins if x.suffix == ".py"])
+        (b / "logs").mkdir(exist_ok=True)
+        (b / "logs" / f"fallbacks-{cls}_{lang}.json").write_text(json.dumps(fb, indent=1, ensure_ascii=False),
+                                                                encoding="utf-8")
+        for x in fb:
+            log(f"fallback: {x['id']} {x.get('type') or 'no visual'} became text ({x.get('why', '')[:160]})")
+        if len(fb) > int(ctx.cfg["engines"]["visuals"].get("max_fallbacks", 0)):
+            raise vr.VisualsBlocked(f"{len(fb)} beat(s) could not be drawn and became text: {vr.explain(fb)}. "
+                                    f"Fix them or raise engines.visuals.max_fallbacks; details in vc visuals-report "
+                                    f"{ctx.topic_dir.name}")
+        return {"render": str(b / "render.mp4"), "fallbacks": len(fb), "rendered": todo, "reused": len(ids) - len(todo)}
+
+    def by_segment(self, ctx, L, lang, log, orient: str, base: str, clips: Path, out: Path, params: dict,
+                   code: list[Path]) -> tuple[list[str], list[dict], list[str]]:
+        """Render the scenes of one orientation whose key changed into `clips`/<sid>.mp4, reuse the rest, and join
+        them into `out`. Used for the vertical render (clips/) and the 16:9 copy (clips-h/). Returns
+        (rendered ids, what fell back to text across all clips, all ids)."""
+        from visuals import visual_report as vr
+        b = L.build_dir(lang)
+        clips.mkdir(parents=True, exist_ok=True)
+        sc = L.script(lang)
+        ids = [x["id"] for x in sc.get("segments", [])]
+        wf = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orient) else None
+        words = _read_json(wf).get("words") if wf else None
+        demo = {w.stem: [w] for w in _demo_wavs(L, lang)}
+        want = segclips.keys(sc, _read_json(b / "timing.json") or None, words, params, code, demo)
+        todo = segclips.stale(clips, want)
+        gone = segclips.prune(clips, ids)
+        for old in [base, *(f"{base}_{x}" for x in ids)]:            # per-clip records below replace them
+            (b / "logs" / f"fallbacks-{old}.json").unlink(missing_ok=True)
+        log(f"{'16:9 copy' if orient == 'horizontal' else 'visuals'} by segment: {len(todo)} of {len(ids)} to render"
+            + (f" ({', '.join(todo)})" if todo and len(todo) < len(ids) else "")
+            + (f"; removed old clips {', '.join(gone)}" if gone else ""))
+        overlaid = False
+        media = b / f"media-seg{'-h' if orient == 'horizontal' else ''}"
+        for sid in todo:
+            name = f"{base}_{sid}"
+            found = self.render(ctx, L, lang, log, orient, media, name, only=sid)
+            overlaid |= found.stem.endswith("-overlaid")
+            (clips / f"{sid}.mp4").unlink(missing_ok=True)       # never write through a hard link edit/media holds
+            shutil.copy2(found, clips / f"{sid}.mp4")
+            segclips.record(clips, sid, want[sid], vr.fallbacks(b, name))
+            (b / "logs" / f"fallbacks-{name}.json").unlink(missing_ok=True)
+            shutil.rmtree(media, ignore_errors=True)                  # the clip is kept; Manim's files are not
+        overlaid |= any(_read_json(b / "assets.json").get("overlays") or {})
+        segclips.join(ctx.ffmpeg(), clips, ids, out,
+                      encode.video_args(ctx.cfg, ctx.ffmpeg(), log) if overlaid else None, log)
+        return todo, segclips.fallbacks(clips, ids), ids
 
     def render(self, ctx, L, lang, log, orientation: str, media: Path, name: str, only: str | None = None,
                quality: str = "h", assets: Path | None = None) -> Path:
@@ -1390,6 +1453,8 @@ class Landscape(Stage):
             params["brand"] = look
         if _renderer(ctx) != "cairo":
             params["renderer"] = _renderer(ctx)
+        if segclips.enabled(ctx.cfg):                     # only then, so 16:9 copies rendered whole stay cached
+            params["per_segment"] = True
         return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \
             [b / "landscape.json", b / "master-h.mp4"]
 
@@ -1401,9 +1466,18 @@ class Landscape(Stage):
             return {"enabled": False}
         vis = STAGE_OBJS["visuals"]
         cls = vis._spec(L)[1]
-        render = vis.render(ctx, L, lang, log, "horizontal", b / "media-h", f"{cls}_{lang}_h")
+        info = {"enabled": True}
+        if params.get("per_segment"):                    # scene by scene, like the vertical render: a redo
+            vp, vins, _ = vis.plan(ctx, L, lang)                                   # re-renders only its scenes
+            todo, fb, ids = vis.by_segment(ctx, L, lang, log, "horizontal", f"{cls}_{lang}_h", b / "clips-h",
+                                           b / "render-h.mp4", {**vp, "landscape": params},
+                                           [x for x in vins if x.suffix == ".py"])
+            render = b / "render-h.mp4"
+            info.update(rendered=todo, reused=len(ids) - len(todo), fallbacks=len(fb))
+        else:
+            render = vis.render(ctx, L, lang, log, "horizontal", b / "media-h", f"{cls}_{lang}_h")
         mux_audio(ctx.ffmpeg(), render, b / "master.mp4", outs[1])
-        info = {"enabled": True, "file": str(outs[1]), "seconds": round(audio.probe_seconds(ctx.ffmpeg(), outs[1]), 2)}
+        info.update(file=str(outs[1]), seconds=round(audio.probe_seconds(ctx.ffmpeg(), outs[1]), 2))
         outs[0].write_text(json.dumps(info, indent=2), encoding="utf-8")
         return info
 
