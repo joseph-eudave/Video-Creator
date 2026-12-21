@@ -5,6 +5,29 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### Sound effects sound like harsh noise (Stable Audio 3 lengths)
+- Date: 2026-12-20
+- Status: waiting on review (branch `fix/sfx-noise`; Topic 1 still needs its sfx re-done after the merge)
+- Owner: Claude (Claude Code); Joseph merges and listens
+- Symptom: Joseph: "audio fx sound like a harsh noise". In the ten Topic 1 videos 416 of the 428 effects were
+  bursts of white noise: every whoosh and every pop. Impacts and the riser were fine.
+- Cause: generation, not the mix. Stable Audio 3 Small-SFX was trained with whole-second durations
+  (`stable_audio_3/data/utils.py`: `seconds_total = ceil(samples / rate)`). Asked for 0.5, 0.6, 0.7, 0.75, 1.1,
+  1.2, 1.25, 1.3, 1.8 or 2.2 s it returns white noise clamped at full scale (RMS -1.5 dBFS, crest 1.5 dB, 60-75 %
+  of samples clipped, centroid ~9 kHz, flat envelope), whatever the prompt or seed. At 1, 2 and 3 s it returns
+  the sound asked for (2.5 s worked in two tries). Our whoosh is 1.2 s and pop 0.6 s; impact 2.0 and rise 2.5 s
+  happened to work. Steps (8), cfg (1.0) and the negative prompt were not the cause (the same settings work at
+  whole seconds). The mix (`core/audio.py`) only loudness-matches each effect to voice -14 LU and does not change
+  its spectrum: raw take, sfx stem and final video measured the same centroid and flatness; the variations
+  (`sound/variety.py`) keep the source's sound. The limiter and AAC add nothing.
+- Fix: `pipeline/sound/sfxcheck.py`: `sa3_sfx.py` asks for whole seconds (at least 1) and trims to the wanted
+  length with an 80 ms fade; a take that is clipped (> 2 % samples at full scale) or loud flat noise is made
+  again with another seed (3 tries), then reported failed. The sfx stage remakes cached noise takes in
+  `library/sfx/generated` and never hands a broken take to the mix. Test: `tests/test_sfx_noise.py`.
+  Checked on the GPU: all 14 configured prompts x 2 seeds came out clean, no retries.
+- Sample for Joseph: `.zwork/review/sfx-fix/sfx-before-after-01-en.mp4` (25 s before, 25 s after) and the whole
+  lesson 01 EN remixed `01-sound-is-a-pressure-wave-en-fixed-sfx.mp4` (only the effects changed).
+
 ### Local-model scripts end far too short
 - Date: 2026-12-18
 - Status: open (fix planned, waiting on owner's go-ahead)
