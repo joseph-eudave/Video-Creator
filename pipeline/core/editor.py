@@ -207,6 +207,9 @@ def swap(proj: dict, key: str, new_item: int, new_dur_s: float | None, is_stem: 
                 continue
             old_item_dur = _media_dur(proj, int(c["item"]))
             whole = c.get("source_in", 0) == 0 and old_item_dur and abs(c.get("duration", 0) - old_item_dur) < TICKS // 50
+            old_name = (proj["project"]["items"].get(str(c["item"])) or {}).get("name")
+            if "name" in c and c["name"] == old_name:     # FilmCraft shows the clip's own name; a name the owner
+                c["name"] = (proj["project"]["items"].get(str(new_item)) or {}).get("name", c["name"])   # gave stays
             c["item"] = new_item
             swapped += 1
             if new_dur_s is not None and whole:
@@ -220,6 +223,10 @@ def swap(proj: dict, key: str, new_item: int, new_dur_s: float | None, is_stem: 
                 if c is not clip and c.get("start", 0) >= old_end - TICKS // 1000:
                     c["start"] += delta
                     moved += 1
+        for mk in seq.get("markers") or []:       # sequence markers (ours per scene, and the owner's) move too
+            if mk.get("start", 0) >= old_end - TICKS // 1000:
+                mk["start"] += delta
+                moved += 1
     return {"key": key, "swapped": swapped, "moved": moved}
 
 
@@ -227,3 +234,172 @@ def _media_dur(proj: dict, item: int) -> int | None:
     v = proj["project"]["items"].get(str(item)) or {}
     m = (v.get("kind") or {}).get("Media") if isinstance(v.get("kind"), dict) else None
     return ((m or {}).get("info") or {}).get("duration")
+
+
+# ----------------------------------------------------------------------------- Editor tab: change part of a video in words
+ASPECTS = ("script", "voice", "animation", "effects")
+FIELDS = {"script": ("narration", "on_screen"), "voice": ("reread",), "animation": ("visual",),
+          "effects": ("sfx", "sfx_off")}
+EDITS_DIR = "edits"                   # in the lesson folder: one JSON per proposal
+EDIT_ID = re.compile(r"\d{8}-\d{6}-[a-z]{2}")
+
+
+def scenes_in(timing: dict, start_s: float, end_s: float) -> list[str]:
+    """Segment ids a waveform selection covers (any overlap over 0.05 s). A click (start == end) picks the scene
+    under it."""
+    a, b = sorted((float(start_s), float(end_s)))
+    out = []
+    for t in (timing or {}).get("segments", []):
+        s0 = float(t.get("start_s", 0))
+        s1 = s0 + float(t.get("fit_s") or t.get("speech_s") or 0)
+        if (b - a < 0.05 and s0 <= a < s1) or min(b, s1) - max(a, s0) > 0.05:
+            out.append(t["id"])
+    return out
+
+
+def peaks(ffmpeg: str, media: Path, cache_file: Path, n: int = 1600) -> dict:
+    """Waveform peaks for the Editor tab (wavesurfer.js draws them without decoding the whole video in the
+    browser): n absolute maxima in 0..1 over the sound of `media`, cached beside it by the file's hash."""
+    import array
+    import subprocess
+    h = cache.file_hash(media)
+    try:
+        old = json.loads(cache_file.read_text(encoding="utf-8"))
+        if old.get("media") == h and len(old.get("peaks", [])) == n:
+            return old
+    except (OSError, ValueError):
+        pass
+    rate = 2000
+    r = subprocess.run([ffmpeg, "-v", "error", "-i", str(media), "-vn", "-ac", "1", "-ar", str(rate), "-f", "s16le", "-"],
+                       capture_output=True, check=True)
+    pcm = array.array("h")
+    pcm.frombytes(r.stdout[: len(r.stdout) // 2 * 2])
+    step = max(1, len(pcm) // n)
+    out = [round(max((abs(x) for x in pcm[i:i + step]), default=0) / 32768, 3) for i in range(0, step * n, step)]
+    top = max(out, default=0) or 1
+    data = {"media": h, "duration": round(len(pcm) / rate, 3), "peaks": [round(x / top, 3) for x in out]}
+    cache_file.parent.mkdir(parents=True, exist_ok=True)
+    cache_file.write_text(json.dumps(data), encoding="utf-8")
+    return data
+
+
+def keep_only(changes: list[dict], sids: list[str], aspects: list[str]) -> list[dict]:
+    """The brain's changes cut down to the picked scenes and the fields the owner allowed."""
+    ok = {f for a in aspects for f in FIELDS.get(a, ())}
+    out = []
+    for c in changes or []:
+        if not isinstance(c, dict) or c.get("id") not in sids:
+            continue
+        kept = {k: v for k, v in c.items() if k in ok}
+        if kept.get("reread") is False:
+            kept.pop("reread")
+        if kept:
+            out.append({"id": c["id"], **kept})
+    return out
+
+
+def propose(cfg: dict, ldir: Path, lang: str, sids: list[str], aspects: list[str], request: str, brain=None,
+            log=print) -> dict:
+    """Ask the brain for the owner's change to the selected scenes; nothing is written to the script. The
+    proposal (before/after per scene) is kept in the lesson's edits/ folder until the owner applies it."""
+    from brain import prompts, schemas
+    from visuals import beats
+    aspects = [a for a in ASPECTS if a in (aspects or [])]
+    if not aspects:
+        raise ValueError("pick what may change: script, voice, animation or effects")
+    request = re.sub(r"\s+", " ", str(request or "")).strip()
+    if not request or len(request) > 2000:
+        raise ValueError("say what to change (up to 2000 characters)")
+    f = ldir / f"script.{lang}.json"
+    sc = json.loads(f.read_text(encoding="utf-8-sig"))
+    segs = sc.get("segments", [])
+    picked = [s for s in segs if s.get("id") in sids]
+    if not picked:
+        raise ValueError("the selection covers no scene")
+    idx = [n for n, s in enumerate(segs) if s.get("id") in sids]
+    near = [{"id": s["id"], "narration": s.get("narration")} for s in segs[max(0, idx[0] - 2):idx[-1] + 3]
+            if s.get("id") not in sids]
+    names = ["anchor", *[v["name"] for v in voices(lang) if v["name"] != "anchor"]]
+    if brain is None:
+        from brain.llm import Brain
+        brain = Brain(cfg, "writer", log)
+    res = brain.ask_json(prompts.edit_scenes(picked, near, request, aspects, lang, names), prompts.SYSTEM,
+                         schemas.EDIT_SCENES)
+    changes = keep_only(res.get("scenes"), [s["id"] for s in picked], aspects)
+    narrator = res.get("narrator") if "voice" in aspects and res.get("narrator") in names else None
+    by = {s["id"]: s for s in segs}
+    rows = []
+    for c in changes:
+        before = by[c["id"]]
+        after = json.loads(json.dumps(before))
+        for k, v in c.items():
+            if k in ("id", "reread", "sfx_off"):
+                continue
+            after[k] = v
+        if c.get("sfx_off"):
+            after.pop("sfx", None)
+        notes = beats.repair([after]) if "visual" in c else []
+        rows.append({"id": c["id"], "before": before, "after": after, "reread": bool(c.get("reread")),
+                     "problems": beats.check([after]), "notes": notes})
+    from core import build
+    pid = f"{time.strftime('%Y%m%d-%H%M%S')}-{lang}"
+    out = {"id": pid, "lang": lang, "request": request, "aspects": aspects, "scenes": [s["id"] for s in picked],
+           "note": str(res.get("note") or "")[:500], "narrator": narrator, "changes": rows,
+           "base": build.script_hash(sc), "by": getattr(brain, "used", None)}
+    d = ldir / EDITS_DIR
+    d.mkdir(exist_ok=True)
+    (d / f"{pid}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+    return out
+
+
+def load_proposal(ldir: Path, pid: str) -> dict:
+    if not EDIT_ID.fullmatch(str(pid or "")):
+        raise ValueError("bad proposal id")
+    try:
+        return json.loads((ldir / EDITS_DIR / f"{pid}.json").read_text(encoding="utf-8"))
+    except OSError as e:
+        raise ValueError(f"no proposal {pid}") from e
+
+
+def apply(ldir: Path, pid: str, anyway: bool = False) -> dict:
+    """Write an accepted proposal into the script (the old one goes to history/) and approve it. Refused when
+    the script changed since the proposal was made, or (unless `anyway`) when a new beat can't be drawn.
+    Returns what the build has to do: changed scenes, lines to re-read, and a new narrator."""
+    from core import build
+    p = load_proposal(ldir, pid)
+    if p.get("applied"):
+        raise ValueError("this proposal was already applied")
+    lang = p["lang"]
+    f = ldir / f"script.{lang}.json"
+    raw = f.read_text(encoding="utf-8-sig")
+    sc = json.loads(raw)
+    if build.script_hash(sc) != p.get("base"):
+        raise ValueError("the script changed since this proposal was made; ask again")
+    bad = [f"{c['id']}: {e}" for c in p["changes"] for e in c.get("problems") or []]
+    if bad and not anyway:
+        raise ValueError("can't be drawn as proposed (it would show text): " + "; ".join(bad))
+    by = {s["id"]: s for s in sc.get("segments", [])}
+    changed, reread = [], []
+    for c in p["changes"]:
+        seg = by.get(c["id"])
+        if seg is None:
+            continue
+        same_line = (c["after"].get("narration") or "").strip() == (seg.get("narration") or "").strip()
+        if c.get("reread") and same_line:               # a changed line is voiced again by the build itself
+            reread.append(c["id"])
+        if c["after"] != c["before"]:
+            seg.clear()
+            seg.update(c["after"])
+            changed.append(c["id"])
+    if changed:
+        keep_history(f, raw)
+        sc["approved"] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "by": f"owner (editor, {pid})"}
+        sc["approved"]["hash"] = build.script_hash(sc)
+        f.write_text(json.dumps(sc, indent=2, ensure_ascii=False), encoding="utf-8")
+    if p.get("narrator"):
+        set_voice(ldir, lang, p["narrator"])
+    p["applied"] = time.strftime("%Y-%m-%dT%H:%M:%S")
+    (ldir / EDITS_DIR / f"{pid}.json").write_text(json.dumps(p, indent=1, ensure_ascii=False), encoding="utf-8")
+    return {"lang": lang, "changed": changed, "reread": reread, "narrator": p.get("narrator"),
+            "text_changed": [c for c in changed if (by[c].get("narration") or "") !=
+                             (next(x for x in p["changes"] if x["id"] == c)["before"].get("narration") or "")]}

@@ -28,6 +28,14 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 - Sample for Joseph: `.zwork/review/sfx-fix/sfx-before-after-01-en.mp4` (25 s before, 25 s after) and the whole
   lesson 01 EN remixed `01-sound-is-a-pressure-wave-en-fixed-sfx.mp4` (only the effects changed).
 
+### Vertical Blender overlay clips sit cut off at the left of 16:9 copies
+- Date: 2026-12-19
+- Status: open
+- Owner: unassigned
+- Symptom: in a 16:9 copy (`master-h.mp4`) a Blender scene overlay made for the vertical frame shows at the left
+  edge, partly cut off (seen in `test-claude-room-acoustics-15s`, s02). Not new: the overlay step
+  (`visuals/overlays.py`) places the same clip in both orientations. Fix: render or place overlays per orientation.
+
 ### Local-model scripts end far too short
 - Date: 2026-12-18
 - Status: open (fix planned, waiting on owner's go-ahead)
@@ -67,6 +75,17 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 - Detail: `topics/sound-is-a-wave`, lesson 02. Add the line and re-voice only that segment.
 
 ## Solved
+
+### FilmCraft swap left markers behind and kept the old clip label
+- Date: 2026-12-19
+- Status: done (`feat/video-editor-tab`, PR #15)
+- Symptom: tried in the real FilmCraft 0.21.1: after a redone scene got longer, the clips after it moved but the
+  sequence markers (per scene, and the owner's own) did not; in the app the swapped clip still showed the old
+  file name.
+- Cause: `editor.swap` only moved track items; FilmCraft keeps markers in `Sequence.markers` and a name on each
+  timeline clip.
+- Fix: markers after the change move with the clips; the clip name follows the new media unless the owner
+  renamed it. Test on a project FilmCraft itself wrote: `tests/fixtures/filmcraft/scene-project-0.21.1.fcproj`.
 
 ### Local-model 3D videos rendered as text slides
 - Date: 2026-12-18

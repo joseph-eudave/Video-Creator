@@ -212,3 +212,19 @@ def for_style(schema: dict, allowed: list[str] | None) -> dict:
                 walk(v)
     walk(out)
     return out
+
+
+SFX_CUE = {"anyOf": [STR, STRS, {"type": "object", "required": ["tag"], "properties": {"tag": STR, "at": STR}}]}
+EDIT_SCENES = {                                                     # core/editor.propose (GUI Editor tab)
+    "type": "object",
+    "required": ["scenes", "note"],
+    "properties": {
+        "note": STR,
+        "narrator": STR,
+        "scenes": {"type": "array", "items": {
+            "type": "object", "required": ["id"],
+            "properties": {"id": {"type": "string", "pattern": r"^s\d{2,3}$"}, "narration": {"type": "string", "minLength": 1},
+                           "on_screen": STRS, "visual": beat_schema(), "sfx": SFX_CUE,
+                           "sfx_off": {"type": "boolean"}, "reread": {"type": "boolean"}}}},
+    },
+}

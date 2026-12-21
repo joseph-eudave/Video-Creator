@@ -32,6 +32,8 @@ vc styles                              # animation styles (3d default, 2d, manim
 vc visuals-report topics\fourier       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
 vc edit voice topics\x --lesson L --lang es --voice NAME   # narrator for the whole video (core/editor.py)
 vc edit redo topics\x --lesson L --lang en --segment s03 --also es   # redo one scene (+ the Spanish), scene-by-scene render
+vc edit ask topics\x --lesson L --lang en --start 12 --end 18 --aspects script effects --prompt "shorter"   # proposal only
+vc edit apply topics\x --lesson L --lang en --proposal ID --also es   # apply it; only the changed scenes are redone
 ```
 
 Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules and animation style are served to any
@@ -63,6 +65,8 @@ made by `tools\make_video.ps1`). In a Linux cloud session only the tests, lint a
 - Visuals are rendered scene by scene (`core/segclips.py`: one clip per segment in `build/<lang>/clips/`, keyed
   per segment, joined into render.mp4), so a redo re-renders only the scenes it changed. FilmCraft projects then
   hold one clip per scene; a hand-edited project keeps its edits and gets only the redone clips swapped in.
+  16:9 copies are made the same way (`clips-h/`). GUI Editor tab: waveform (wavesurfer.js, vendored in
+  `gui/static/vendor/`), select part of a video, change it in words; the brain proposes, the owner applies.
 - Visuals: `visuals/lesson_scene.py` renders the beat DSL (`b_<type>` methods); DSL reference is `DSL_DOC` in
   `visuals/beats.py`. Math expression strings always go through `visuals/safe_expr.py`.
 - After the build: `publish/thumbs.py` (ComfyUI), `publish/postiz.py` (schedule), `publish/inbox.py` (comment
