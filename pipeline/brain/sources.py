@@ -146,6 +146,13 @@ def meta(src: dict) -> dict:
     return {k: src[k] for k in ("kind", "ref", "title", "chars", "truncated", "sha1")}
 
 
+def credits(src: dict) -> list[str]:
+    """Every address a script's sources must carry: all pages of a web search (kind "web"), else credit()."""
+    if src.get("kind") == "web" and src.get("pages"):
+        return [p["url"] for p in src["pages"]]
+    return [credit(src)]
+
+
 def credit(src: dict) -> str:
     """The line each script's sources gets: the address, or the title for a local file."""
     return src["ref"] if is_url(src["ref"]) else src.get("title") or Path(src["ref"]).name
