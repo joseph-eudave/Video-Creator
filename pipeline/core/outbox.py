@@ -5,6 +5,8 @@ When a build finishes, every lesson and language that passed its checks is copie
     output/<topic>/<lesson>-<lang>.mp4          the vertical video as delivered (out/<lesson>-<lang>.mp4, brand kit on)
     output/<topic>/<lesson>-<lang>-h.mp4        the 16:9 copy, when the topic makes one (out/<lesson>-<lang>-h.mp4)
     output/<topic>/<lesson>-<lang>-thumb.png    the first thumbnail (else the cover frame, -thumb.jpg)
+    output/<topic>/making-of/<lesson>-<lang>/   proof of process: scripts, sources, reviews, owner input, takes,
+                                                logs (core/makingof.py), kept after topics/ is cleaned
 
 The working files stay where they are (topics/<topic>/out/ and out/publish/<lesson>-<lang>/), so Postiz, the GUI
 and everything else that reads them keeps working; output/ is a copy for the owner to pick up and upload.
@@ -122,6 +124,13 @@ def export(cfg: dict, topic_dir: Path, lesson: str, lang: str, log=print) -> dic
         files["thumbnail"] = name
     if copied:
         log(f"output: {stem} -> {dest}")
+    try:                                                         # proof of process, kept after topics/ is cleaned
+        from . import makingof
+        rec = makingof.write(topic_dir, lesson, lang, dest, log)
+        if rec:
+            files["making_of"] = rec.relative_to(dest).as_posix()
+    except OSError as e:                                         # never stops the video itself
+        log(f"making-of: {stem}: {e}")
     return {"folder": str(dest), "files": files, "needs_attention": bool(pkg.get("needs_attention")),
             "status": pkg.get("status"), "title": pkg.get("title")}
 
