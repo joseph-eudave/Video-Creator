@@ -158,6 +158,15 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Not started
 
+### Scripting guideline 1.1: code pass for the editorial metadata
+- Date: 2026-12-21
+- Status: open
+- Owner: Claude
+- Detail: `config/scripting-guidelines.md` 1.1 is in use, but `pipeline/brain/prompts.py` and the review prompt do not
+  yet ask for the `editorial` object, and no code reads the new header keys (`hook_variants`, `hook_max_words`,
+  `max_rehooks`, `max_next_hook_words`, `humor_mode`, `series_bridge`). Steps: `plan/scriptwriting-system.md`
+  section 9.
+
 ### Spanish room-acoustics test inside a Blender studio room
 - Date: 2026-12-19
 - Status: open
@@ -195,6 +204,14 @@ behind by a process that has ended (pid 18716); the GPU is free.
   horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
 
 ## Done
+
+### Scripting guideline replaced with version 1.1
+- Date: 2026-12-21
+- Status: done
+- Owner: Claude (Claude Code), on Joseph's word "we will substitute the old scripting guideline to this"
+- Detail: `config/scripting-guidelines.md` is now 1.1 (audience-first); the specification and research behind it are in
+  `plan/scriptwriting-system.md`. The limits the validator uses are unchanged; each language has two more banned
+  phrases. The parser reads the new header and the non-GPU tests pass. The old text (1.0) is in git history.
 
 ### Firebat to PC_Estudio: push, PR #21 and the clean branches merged
 - Date: 2026-12-21
