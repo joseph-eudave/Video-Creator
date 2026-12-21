@@ -762,6 +762,13 @@ class Sfx(Stage):
             if not todo:
                 continue
             plan = {t: self._takes_for(name, e, t, n, salt) for t, n in todo.items()}
+            from sound import sfxcheck
+            for takes in plan.values():                 # a cached take that is noise (BUGS.md 2026-12-20): make it again
+                for *_x, o in takes:
+                    if o.exists() and (why := sfxcheck.broken_file(o)):
+                        log(f"sfx: {o.name} is unusable ({why}); making it again")
+                        o.unlink()
+                        o.with_name(o.name + ".licence.json").unlink(missing_ok=True)
             jobs = [{"prompt": p, "seconds": s, "seed": sd, "out": str(o), "tag": t}
                     for t, takes in plan.items() for p, s, sd, o in takes
                     if not (o.exists() and o.with_name(o.name + ".licence.json").exists())]
@@ -795,6 +802,9 @@ class Sfx(Stage):
                 paths = []
                 for p, _s, sd, o in takes:
                     if not o.exists():
+                        continue
+                    if why := sfxcheck.broken_file(o):
+                        log(f"sfx: {o.name} from {name} is unusable ({why}); not used")
                         continue
                     side = o.with_name(o.name + ".licence.json")
                     if not side.exists():

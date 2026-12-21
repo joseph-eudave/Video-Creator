@@ -49,7 +49,7 @@ another lesson gets new ones. Variations go in `build/<lang>/sfx/` with a copy o
 | `<engine>.takes` | most takes per tag per lesson (default 4); more occurrences use variations |
 | `<engine>.fresh_seeds` | `true`: new seeds per lesson. `false`: one fixed take per tag (the old way) |
 | `<engine>.prompts.<tag>` | one prompt or a list; takes rotate through the list |
-| `<engine>.seconds.<tag>` | length of a take |
+| `<engine>.seconds.<tag>` | length of a take. Stable Audio 3 is always asked for whole seconds (at least 1) and the take is trimmed to this length: at other lengths it returns full-scale noise (`sound/sfxcheck.py`) |
 | `<engine>.steps`, `cfg_scale`, `negative` | sampler settings (Stable Audio 3: 8 steps, cfg 1.0) |
 | `<engine>.credit_in_description` | `true` adds "Powered by Stability AI" to every video description |
 
@@ -100,9 +100,10 @@ Then from the Video-Creator folder: `vc sfx whoosh --takes 4`. The first run dow
 | `failed (CUDA error: out of memory)` | another GPU job is running; the build used the library or built-in sounds. Rebuild later |
 | `N different files` lower than the count | `audio.sfx.variety` is `false` |
 | a take sounds wrong | delete that `.wav` and its `.licence.json` in `library/sfx/generated/` and rebuild the lesson's sfx stage, or change the prompt |
+| `is unusable (clipped ...)` or `(full-scale noise ...)` | the take was noise, the failure Stable Audio 3 shows at lengths it was not trained on. It is not used; a cached one is made again on the next build. If every take of a tag fails, the library or built-in sound plays |
 | the same library file every time | add more files with that tag, or set `sources` to `both` |
 
 ## Tests
 
-`tests/test_sfx_variety.py` and the "generated SFX" part of `tests/test_audio_engines.py`. They need no
+`tests/test_sfx_variety.py`, `tests/test_sfx_noise.py` (noise check, whole-second lengths, broken cached takes made again) and the "generated SFX" part of `tests/test_audio_engines.py`. They need no
 GPU, network or model: a fake engine writes small WAV files.
