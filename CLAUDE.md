@@ -36,6 +36,8 @@ vc edit voice topics\x --lesson L --lang es --voice NAME   # narrator for the wh
 vc edit redo topics\x --lesson L --lang en --segment s03 --also es   # redo one scene (+ the Spanish), scene-by-scene render
 vc edit ask topics\x --lesson L --lang en --start 12 --end 18 --aspects script effects --prompt "shorter"   # proposal only
 vc edit apply topics\x --lesson L --lang en --proposal ID --also es   # apply it; only the changed scenes are redone
+vc research "question" --ask "..." --brain lmstudio   # web search + read pages (ddgs/SearXNG), a brain answers with checked quotes
+vc new "topic" --research              # plan and write from the top web pages, credited (brain/websearch.py)
 ```
 
 Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules, animation style and export (to `output/`) are served to any

@@ -171,6 +171,49 @@ def _narrator_named(a, cfg, narrators) -> int:
     return 0
 
 
+def _web_source(question: str):
+    """`--research`: search the web and read the top pages (brain/websearch.py); None after printing why not."""
+    from brain import sources, websearch
+    print(f"searching the web for: {question}")
+    try:
+        return websearch.gather(question, config.load())
+    except (sources.SourceError, websearch.SearchError) as e:
+        print(f"research: {e}")
+        return None
+
+
+def cmd_research(a) -> int:
+    """Search the web, read the top pages and show what the brain would get; --ask: a brain answers and cites."""
+    from brain import llm, websearch
+    src = _web_source(a.query)
+    if not src:
+        return 1
+    print(f"\n{len(src['pages'])} pages, {len(src['text'])} characters for the brain"
+          + (" (shortened)" if src["truncated"] else ""))
+    if not a.ask:
+        print(src["text"] if a.full else src["text"][:1500] + ("\n..." if len(src["text"]) > 1500 else ""))
+        return 0
+    cfg = config.load()
+    if a.brain:
+        cfg.setdefault("brain", {})["chain"] = [a.brain]
+        for r in cfg["brain"].setdefault("roles", {}).values():
+            if isinstance(r, dict):
+                r["chain"] = [a.brain]
+    if a.model:
+        cfg["brain"].setdefault("models", {})[a.brain or "lmstudio"] = a.model
+    brain = llm.Brain(cfg, "reviewer")
+    res = websearch.ask(brain, a.ask, src)
+    print(f"\nanswer ({brain.used}): {res['answer']}\n")
+    for c in res["citations"]:
+        print(f"  [{c['source']}] {'ok ' if c['found'] else 'NOT ON THE PAGE'}  {c.get('url')}\n      \"{c['quote']}\"")
+    print("\ngrounded: every quote is on the page it names" if res["grounded"] else
+          "\nnot grounded: at least one quote is not on the page it names")
+    if a.json:
+        Path(a.json).write_text(json.dumps({"query": a.query, "question": a.ask, "pages": src["pages"], **res,
+                                            "brain": brain.used}, indent=2, ensure_ascii=False), encoding="utf-8")
+    return 0 if res["grounded"] else 3
+
+
 def cmd_plan(a) -> int:
     from brain import sources, writer
     source = None
@@ -179,6 +222,10 @@ def cmd_plan(a) -> int:
             source = sources.load(a.source)
         except sources.SourceError as e:
             print(f"source: {e}")
+            return 1
+    elif getattr(a, "research", False) and a.topic:
+        source = _web_source(a.topic)
+        if not source:
             return 1
     if not (a.topic or source):
         print("give a topic, or --from <url|pdf>")
@@ -434,6 +481,11 @@ def cmd_new(a) -> int:
         print(f"source: {source['kind']} \"{source['title']}\", {source['chars']} characters"
               + (f" (the first {len(source['text'])} are used)" if source["truncated"] else ""))
         a.topic = a.topic or source["title"]
+    elif getattr(a, "research", False) and a.topic and \
+            not (config.ROOT / "topics" / (a.slug or writer.slugify(a.topic)) / "plan.json").exists():
+        source = _web_source(a.topic)
+        if not source:
+            return 1
     if not a.topic:
         print("give a topic, or --next, or --from <url|pdf>")
         return 2
@@ -966,6 +1018,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("plan", help="split a topic into lessons (brain)")
     p.add_argument("topic", nargs="?", help='the topic in words, e.g. "How vaccines train the immune system"')
     p.add_argument("--from", dest="source", metavar="URL_OR_FILE", help="plan from an article: web address, PDF, .txt/.md")
+    p.add_argument("--research", action="store_true",
+                   help="search the web for the topic and plan from the top pages (brain/websearch.py)")
     p.add_argument("--slug")
     p.add_argument("--lessons", type=int)
     p.add_argument("--audience")
@@ -983,6 +1037,8 @@ def main(argv=None) -> int:
     nw.add_argument("--next", action="store_true", help="plan the best candidate from vc backlog")
     nw.add_argument("--from", dest="source", metavar="URL_OR_FILE",
                     help="make the topic from an article: a web address, a PDF, or a .txt/.md file (topic text optional)")
+    nw.add_argument("--research", action="store_true",
+                    help="search the web for the topic and teach from the top pages, credited (brain/websearch.py)")
     nw.add_argument("--series", help="pillar id from config/series.json")
     nw.add_argument("--search-question", help="the search question this topic answers")
     nw.add_argument("--slug")
@@ -1003,6 +1059,13 @@ def main(argv=None) -> int:
     bl.add_argument("--seconds", type=float, default=5.0)
     bl.add_argument("--size", default="1080x1080", help="WxH in pixels (default 1080x1080)")
     bl.add_argument("--out", help="folder for preview.mp4 and sheet.png (default: next to the frames)")
+    rq = sub.add_parser("research", help="search the web and read the top pages; --ask: a brain answers and cites them")
+    rq.add_argument("query")
+    rq.add_argument("--ask", help="a question a brain answers from the pages, with quotes checked against them")
+    rq.add_argument("--brain", help="brain backend for --ask (e.g. lmstudio, ollama, claude-cli); default: config chain")
+    rq.add_argument("--model", help="model for that backend (e.g. an LM Studio model key)")
+    rq.add_argument("--full", action="store_true", help="print all the text the brain would see")
+    rq.add_argument("--json", help="write the answer, citations and pages to this file")
     so = sub.add_parser("source", help="show what vc new --from would read from a web page, PDF or text file")
     so.add_argument("ref", help="web address or file")
     so.add_argument("--full", action="store_true", help="print all the text the brain would see")
@@ -1147,7 +1210,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs, "owner": cmd_owner, "similar": cmd_similar,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "research": cmd_research, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs, "owner": cmd_owner, "similar": cmd_similar,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)

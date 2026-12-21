@@ -472,10 +472,11 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         if True:
             if source:                                     # the owner's article is always credited first
                 from . import sources as src_mod
-                script["sources"] = [src_mod.credit(source)] + [x for x in script.get("sources", [])
-                                                                 if x != src_mod.credit(source)]
+                own = src_mod.credits(source)
+                script["sources"] = own + [x for x in script.get("sources", []) if x not in own]
             if rv.get("sources"):
-                script["sources"] = list(dict.fromkeys(script.get("sources", []) + rv["sources"]))[:5]
+                keep = max(5, len(src_mod.credits(source)) if source else 0)
+                script["sources"] = list(dict.fromkeys(script.get("sources", []) + rv["sources"]))[:keep]
             # on-screen citation for specific facts (numbers, dates) the checker confirmed
             if cfg.get("accuracy", {}).get("on_screen_citations", True):
                 segs = {x["id"]: x for x in script.get("segments", [])}
