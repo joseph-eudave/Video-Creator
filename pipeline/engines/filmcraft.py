@@ -118,6 +118,20 @@ def _digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def edited(proj: Path) -> bool:
+    """The project changed since the pipeline wrote it (or we can't tell): FilmCraft hand edits."""
+    mark = proj.with_name(proj.name + ".sha256")
+    return not (mark.exists() and mark.read_text(encoding="utf-8").strip() == _digest(proj))
+
+
+def _scene_project(proj: Path) -> bool:
+    from core import editor
+    try:
+        return editor.is_scene_project(json.loads(proj.read_text(encoding="utf-8")))
+    except (OSError, ValueError, KeyError, StopIteration):
+        return False
+
+
 def set_aside_if_edited(proj: Path, stamp: str | None = None) -> Path | None:
     """Before a rebuild replaces the project: if it changed since the pipeline wrote it (hand edits in
     FilmCraft), or we can't tell, move it to edit/kept/ instead of deleting it. Returns where it went."""
@@ -134,6 +148,67 @@ def set_aside_if_edited(proj: Path, stamp: str | None = None) -> Path | None:
     return kept
 
 
+def media_files(tl: dict, b: Path, edit: Path) -> tuple[dict[str, Path], dict[str, float]]:
+    """({key: file}, {key: seconds}) to import and place. Whole render: "V1" = render.mp4. Scene by scene
+    (timeline video entries with a "segment"): "V1:s01".. = content-named copies of each clip in edit/media/, and
+    the stems too, so a redo later adds new files instead of changing ones the project already knows."""
+    from core import editor
+    files: dict[str, Path] = {}
+    at: dict[str, float] = {}
+    scenes = [v for v in tl.get("video", []) if v.get("segment")]
+    if scenes:
+        for v in scenes:
+            k = f"V1:{v['segment']}"
+            files[k] = editor.versioned((b / v["path"]).resolve(), edit / "media", v["segment"]).resolve()
+            at[k] = float(v.get("at_s", 0))
+        for i, (name, rel) in enumerate(tl["stems"].items(), start=1):
+            files[f"A{i}"] = editor.versioned((b / rel).resolve(), edit / "media", name).resolve()
+    else:
+        files["V1"] = (b / tl["video"][0]["path"]).resolve()
+        for i, rel in enumerate(tl["stems"].values(), start=1):
+            files[f"A{i}"] = (b / rel).resolve()
+    return files, at
+
+
+def update_edited(exe: str, tl: dict, b: Path, proj: Path, cmds: dict | None = None) -> dict:
+    """The owner edited a scene-by-scene project by hand: keep it, and swap in only the clips and stems that
+    changed (core/editor.swap). A copy of the project goes to edit/kept/ first."""
+    import time
+    from core import editor
+    cmd = {**COMMANDS, **(cmds or {})}
+    steps: list = []
+    files, _ = media_files(tl, b, proj.parent)
+    want, keyfile = {}, {}
+    for k, f in files.items():
+        name = k.split(":")[1] if ":" in k else f.stem.rsplit("-", 1)[0]
+        want[name], keyfile[name] = f.stem.rsplit("-", 1)[1], f
+    data = json.loads(proj.read_text(encoding="utf-8"))
+    todo = editor.stale_media(data, want)
+    if not todo:
+        return {"ok": True, "status": "kept your edits; nothing to swap", "steps": steps, "swapped": []}
+    kept = proj.parent / "kept" / f"{proj.stem}-{time.strftime('%Y%m%d-%H%M%S')}{proj.suffix}"
+    kept.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(proj, kept)
+    c = Cli(exe, proj, steps)
+    imp = c.ex(cmd["import"], "import redone", paths=[str(keyfile[k]) for k in todo])
+    ids: dict[str, str] = {}
+    _ids_for(imp["result"], {k: keyfile[k].name for k in todo}, ids)
+    if len(ids) < len(todo):
+        ins = c.call(["--project", str(proj), "inspect", "project"], "inspect project")
+        _ids_for(ins["result"], {k: keyfile[k].name for k in todo}, ids)
+    data = json.loads(proj.read_text(encoding="utf-8"))      # the import added media items: read it again
+    durs = {v["segment"]: float(v["dur_s"]) for v in tl.get("video", []) if v.get("segment")}
+    done = []
+    for k in todo:
+        if k not in ids:
+            continue
+        done.append(editor.swap(data, k, int(ids[k]), durs.get(k, tl.get("duration_s")), is_stem=k not in durs))
+    proj.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    ok = len(done) == len(todo)
+    return {"ok": ok, "status": ("kept your edits; swapped " if ok else "kept your edits; could not swap all of ")
+            + ", ".join(todo), "swapped": done, "steps": steps, "kept_copy": str(kept), "project": str(proj)}
+
+
 def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str, cmds: dict | None = None) -> dict:
     steps: list = []
     cmd = {**COMMANDS, **(cmds or {})}
@@ -145,9 +220,7 @@ def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str, cmds: dict
                 "kept_previous": str(kept) if kept else None}
     c.ex(cmd["new_sequence"], "new sequence", name=name, width=int(tl.get("width") or 1080), height=int(tl.get("height") or 1920),
          fps=float(tl.get("fps") or 30), sampleRate=48000, video=1, audio=max(1, len(tl["stems"])))
-    files = {"V1": (b / tl["video"][0]["path"]).resolve()}
-    for i, rel in enumerate(tl["stems"].values(), start=1):
-        files[f"A{i}"] = (b / rel).resolve()
+    files, at = media_files(tl, b, proj.parent)
     imp = c.ex(cmd["import"], "import", paths=[str(f) for f in files.values()])
     ids: dict[str, str] = {}
     want = {k: f.name for k, f in files.items()}
@@ -158,12 +231,13 @@ def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str, cmds: dict
         ins = c.call(["--project", str(proj), "inspect", "project"], "inspect project")
         _ids_for(ins["result"], want, ids)
     placed = []
-    for track, f in files.items():
-        if track not in ids:
+    for key, f in files.items():
+        if key not in ids:
             continue
-        r = c.ex(cmd["place"], f"place {track}", item=ids[track], track=track, seconds=0)
+        track = key.split(":")[0]
+        r = c.ex(cmd["place"], f"place {key}", item=ids[key], track=track, seconds=at.get(key, 0))
         if r["exit"] == 0:
-            placed.append(track)
+            placed.append(key)
     for mk in tl.get("markers", []):
         c.ex(cmd["playhead"], "playhead", seconds=float(mk["at_s"]))
         c.ex(cmd["marker"], f"marker {mk['label']}", target="program", name=mk["label"])
@@ -174,7 +248,7 @@ def build_project(exe: str, tl: dict, b: Path, proj: Path, name: str, cmds: dict
                 c.ex(cmd["caption_add"], "caption", track="C1", text=cap["text"], seconds=cap["start_s"],
                      durationSeconds=round(cap["end_s"] - cap["start_s"], 3))
             c.ex(cmd["caption_set_track"], "captions off", track="C1", enabled=False)
-    ok = "V1" in placed and len(placed) == len(files)
+    ok = any(k.split(":")[0] == "V1" for k in placed) and len(placed) == len(files)
     if proj.exists():                                              # lets the next rebuild spot hand edits
         proj.with_name(proj.name + ".sha256").write_text(_digest(proj), encoding="utf-8")
     return {"ok": ok, "status": "project" if ok else f"partial project: placed {placed or 'nothing'} of {list(files)}",
@@ -191,7 +265,11 @@ def build(cfg: dict, b: Path, log=print, export: bool = False) -> dict:
         return {"ok": False, "status": "no stems (rebuild assemble)"}
     if not exe:
         return {"ok": False, "status": "filmcraft-cli not found (set engines.editor.filmcraft.cli)"}
-    res = build_project(exe, tl, b, ed / "lesson.fcproj", tl.get("name") or b.parent.name, load_commands())
+    proj = ed / "lesson.fcproj"
+    if proj.exists() and edited(proj) and _scene_project(proj) and any(v.get("segment") for v in tl.get("video", [])):
+        res = update_edited(exe, tl, b, proj, load_commands())
+    else:
+        res = build_project(exe, tl, b, proj, tl.get("name") or b.parent.name, load_commands())
     (ed / "filmcraft-steps.json").write_text(json.dumps(res.pop("steps"), indent=1, ensure_ascii=False), encoding="utf-8")
     if export and res["ok"]:
         mp4 = ed / "filmcraft.mp4"
