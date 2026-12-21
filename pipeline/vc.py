@@ -743,6 +743,9 @@ def cmd_analytics(a) -> int:
     if a.action == "pull":
         analytics.pull(days=a.days)
         return 0
+    if a.action == "snapshot":
+        analytics.snapshot()
+        return 0
     if a.action == "report":
         r = analytics.report()
         print(json.dumps({k: r[k] for k in ("week", "videos", "pillars")}, indent=1))
@@ -1043,7 +1046,7 @@ def main(argv=None) -> int:
     ib = sub.add_parser("inbox", help="YouTube comments with drafted replies; posts only what you approved (M8)")
     ib.add_argument("action", choices=["fetch", "list", "send"])
     an = sub.add_parser("analytics", help="stats from Postiz/YouTube, weekly report, planner weights (M9)")
-    an.add_argument("action", choices=["pull", "report", "show", "auth"])
+    an.add_argument("action", choices=["pull", "report", "show", "auth", "snapshot"])
     an.add_argument("--days", type=int, default=30)
     ba = sub.add_parser("batch", help="queue topics and run them unattended (M7)")
     ba.add_argument("action", choices=["add", "list", "remove", "run"])
