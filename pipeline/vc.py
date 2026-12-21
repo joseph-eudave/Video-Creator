@@ -312,18 +312,33 @@ def cmd_check(a) -> int:
 
 
 def cmd_output(a) -> int:
-    """Copy a topic's finished videos that passed their checks into output/<topic>/ (core/outbox.py)."""
+    """Put final videos into output/<topic>/ (core/outbox.py): a topic's delivered videos, every topic's, or one
+    file from a hand-run render script (--file)."""
     from core import outbox
     cfg = config.load()
     if not outbox.settings(cfg)["enabled"]:
         print("output: turned off (output.enabled is false in the config)")
         return 0
-    tops = [Path(a.topic)] if a.topic else sorted(p.parent for p in (config.ROOT / "topics").glob("*/out/report.json"))
-    for t in tops:
-        r = outbox.export_topic(cfg, t)
-        print(f"{t.name}: {len(r['exported'])} ready in {r['folder']}")
+    if a.file:
+        if not a.topic:
+            print("output --file needs the topic folder too: vc output topics\\<topic> --file <video.mp4>")
+            return 1
+        if bool(a.lesson) != bool(a.lang):
+            print("output --file: give --lesson and --lang together (or neither)")
+            return 1
+        f = outbox.place_file(cfg, Path(a.topic), Path(a.file), lesson=a.lesson, lang=a.lang, name=a.name,
+                              test=True if a.test else None, note=a.note)
+        print(f"output: {f}" if f else "output: turned off")
+        return 0
+    tops = [Path(a.topic)] if a.topic else sorted(
+        p.parents[4] for p in (config.ROOT / "topics").glob("*/lessons/*/build/*/deliver.json"))
+    for t in dict.fromkeys(tops):
+        r = outbox.export_topic(cfg, t, source="vc output")
+        print(f"{t.name}: {len(r['exported'])} video(s) in {r['folder']}" + (" (test topic)" if r.get("test") else ""))
+        for k, why in r["flagged"].items():
+            print(f"  copied, do not upload yet: {k}: {why}")
         for k, why in r["skipped"].items():
-            print(f"  not copied: {k}: {why}")
+            print(f"  no final video: {k}: {why}")
     return 0
 
 
@@ -1084,8 +1099,14 @@ def main(argv=None) -> int:
     th.add_argument("--topic")
     th.add_argument("--force", action="store_true")
     th.add_argument("--engine", choices=["ming-image-0.2", "minimax-h3-image"])
-    ou = sub.add_parser("output", help="copy finished videos that passed their checks into output/<topic>/")
-    ou.add_argument("topic", nargs="?", help="topic folder (default: every topic with a build report)")
+    ou = sub.add_parser("output", help="put final videos into output/<topic>/ (every export lands there)")
+    ou.add_argument("topic", nargs="?", help="topic folder (default: every topic with a delivered video)")
+    ou.add_argument("--file", help="a video made by a hand-run or one-off render script, to place in the topic's folder")
+    ou.add_argument("--lesson", help="with --file: the lesson it is the final video of (named <lesson>-<lang>.mp4)")
+    ou.add_argument("--lang", help="with --file and --lesson: its language")
+    ou.add_argument("--name", help="with --file: file name in output/<topic>/ (default: its own; -h.mp4 = 16:9 copy)")
+    ou.add_argument("--test", action="store_true", help="with --file: mark it a test render in READY.md")
+    ou.add_argument("--note", help="with --file: a note for READY.md")
     co = sub.add_parser("compile", help="join a topic's lessons into one long-form video with chapters")
     co.add_argument("topic")
     co.add_argument("--lang", default="en")

@@ -183,6 +183,16 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on review / merge (agents never merge to main)
 
+### Every final export lands in output/ (`feat/output-every-export`)
+- Date: 2026-12-20
+- Status: waiting on Joseph's look at the `outbox.py` merge (`review/output-every-export`; PR #16 is in main)
+- Owner: Claude (built), Joseph (merge)
+- Detail: owner's ask: "newly exported video outputs, the ones ready to publish, should be on the main output
+  folder". All writers of a final video go through `core/outbox.py`; see FEATURES. Today's two Phase 9 test videos
+  were copied to `D:/projects/Video-Creator/output/test-claude-room-acoustics-es-phase9/` and
+  `.../test-lmstudio-room-acoustics-es-phase9/` (marked TEST; the LM Studio one also "look closely"). The MCP test
+  is skipped on Firebat (the `mcp` package is not installed in the system Python or `tools/.venv`).
+
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18
 - Status: waiting on review (not merged)

@@ -80,6 +80,18 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
   edge, partly cut off (seen in `test-claude-room-acoustics-15s`, s02). Not new: the overlay step
   (`visuals/overlays.py`) places the same clip in both orientations. Fix: render or place overlays per orientation.
 
+### Phase 9 test videos never reached output/
+- Date: 2026-12-20
+- Status: fixed on `feat/output-every-export` (waiting on review)
+- Owner: Claude (Claude Code)
+- Symptom: the two room-acoustics Phase 9 tests were exported only to `topics/<topic>/out/`, not `output/`.
+- Cause: PR #16 is not merged, so `vc build` in the main checkout had no output step; and #16 copied only at the
+  end of a build that included the package stage and passed every check. Re-exports with `--stage deliver`,
+  `vc compile`, `vc shorts` and hand-run scripts never reached `output/` at all.
+- Fix: one shared function (`outbox.place`) called by every writer; the Deliver stage copies at once; nothing is
+  held back, READY.md marks the reason. Test: `tests/test_output_folder.py`
+  (`test_deliver_stage_puts_the_video_in_output_at_once`, `test_every_final_video_writer_calls_the_outbox`).
+
 ### Publish package holds the master without the brand kit
 - Date: 2026-12-19
 - Status: open (only matters once a brand kit is set; none is today)

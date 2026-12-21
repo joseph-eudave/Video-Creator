@@ -199,4 +199,11 @@ def compile_topic(topic_dir: Path, lang: str, orientation: str = "horizontal", l
             "left_out": missing, "topic": topic.get("topic"),
             "loudness": {k: level[k] for k in ("lufs", "true_peak", "peak_before", "relimited")}}
     (out_dir / f"{out.stem}.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
+    try:                                     # every final video lands in output/<topic>/ (core/outbox.py)
+        from . import outbox
+        dst = outbox.export_long(cfg, topic_dir, info, lang, log)
+        if dst:
+            info["output"] = str(dst)
+    except Exception as e:                   # noqa: BLE001 - the copy never fails a finished compile
+        log(f"output: could not copy the long video to the output folder: {e}")
     return info

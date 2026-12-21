@@ -9,9 +9,10 @@
   "guidelines": "config/scripting-guidelines.md",
   "brand": "plan/brand-direction.md",
   "output": {
-    "_doc": "Videos ready to upload. When a build finishes, every video that passed its checks is copied to <folder>/<topic>/<lesson>-<lang>.mp4, with its 16:9 copy (-h.mp4) and thumbnail (-thumb.png) next to it; the working files stay in topics/<topic>/out/. folder: relative to the project, {projects}/..., or absolute. pipeline/core/outbox.py",
+    "_doc": "Every final video lands here: <folder>/<topic>/<lesson>-<lang>.mp4 with its 16:9 copy (-h.mp4) and thumbnail (-thumb.png), long-<lang>.mp4 from vc compile, shorts/ from vc shorts, and hand-run renders placed with vc output <topic> --file. READY.md lists each file with its checks, QA flags and a TEST mark. The working files stay in topics/<topic>/out/. folder: relative to the project, {projects}/..., or absolute. test_prefixes: topic folder names that are test renders (or topic.json \"test\": true). pipeline/core/outbox.py",
     "enabled": true,
-    "folder": "output"
+    "folder": "output",
+    "test_prefixes": ["test-", "bl1-"]
   },
   "formats": {
     "_doc": "Defaults from plan/duration-research.md. Pick any combination; each lesson is exported for every selected orientation x duration.",

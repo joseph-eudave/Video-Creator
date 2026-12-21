@@ -30,6 +30,7 @@ STEPS = {
     "beat_grid": (PIPE / "sound" / "BEAT_GRID_STEP_CARD.md", PIPE / "sound" / "BEAT_GRID_GUIDE.md"),
     "house_rules": (PIPE / "visuals" / "HOUSE_RULES_STEP_CARD.md", PIPE / "visuals" / "HOUSE_RULES.md"),
     "animation_style": (PIPE / "visuals" / "STYLE_STEP_CARD.md", PIPE / "visuals" / "STYLE_GUIDE.md"),
+    "export": (PIPE / "core" / "OUTPUT_STEP_CARD.md", PIPE / "core" / "OUTPUT_GUIDE.md"),
 }
 
 server = MCPServer(
@@ -38,7 +39,9 @@ server = MCPServer(
     instructions=("Make every video pass the same checks. For a finished video: get_step_card('review_loop') and "
                   "follow it (review_prepare, look at the pictures, review_score, fix the fix list, repeat). For a "
                   "script: style_check (animation style; get_step_card('animation_style')), house_rules_check, facts_check (facts_draft first if there is no fact list), words for cue "
-                  "times after voicing. Never invent a source; never raise a score to make a video pass."),
+                  "times after voicing. Every final video you render goes to output/<topic>/: get_step_card('export'); "
+                  "export_video places one made outside vc build. Never invent a source; never raise a score to make "
+                  "a video pass."),
 )
 
 
@@ -50,8 +53,8 @@ def _safe(path: str) -> Path:
     return p
 
 
-@server.tool(description="Read this first. step: review_loop, fact_list, word_timeline, beat_grid, house_rules or "
-                         "animation_style.")
+@server.tool(description="Read this first. step: review_loop, fact_list, word_timeline, beat_grid, house_rules, "
+                         "animation_style or export.")
 def get_step_card(step: str = "review_loop") -> str:
     if step not in STEPS:
         raise ValueError(f"step must be one of {', '.join(STEPS)}")
@@ -63,6 +66,19 @@ def get_guide(step: str = "review_loop") -> str:
     if step not in STEPS:
         raise ValueError(f"step must be one of {', '.join(STEPS)}")
     return STEPS[step][1].read_text(encoding="utf-8")
+
+
+@server.tool(description="Put a finished video into output/<topic>/ and READY.md (the export step card). For a "
+                         "video made outside vc build: a hand-run script, a one-off or test render. lesson and lang "
+                         "name it <lesson>-<lang>.mp4; test marks it a test render.")
+def export_video(topic_dir: str, video: str, lesson: str = "", lang: str = "", test: bool = False) -> dict:
+    from core import outbox
+    t, v = _safe(topic_dir), _safe(video)
+    if (lesson == "") != (lang == ""):
+        raise ValueError("give lesson and lang together, or neither")
+    f = outbox.place_file(config.load(), t, v, lesson=lesson or None, lang=lang or None, test=test or None,
+                          source="mcp export_video", log=lambda *_: None)
+    return {"file": str(f) if f else None, "ready_md": str(outbox.topic_folder(config.load(), t) / outbox.INDEX)}
 
 
 @server.tool(description="Start a review round for a finished video: contact sheet, phone sheet, action strips, "

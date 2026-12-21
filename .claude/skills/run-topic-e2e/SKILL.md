@@ -15,7 +15,10 @@ This uses the GPU for a long time and calls Claude for the scripts. Run it only 
    - `qa.json`: `ok` is true; loudness near the target for the format.
    - `ffprobe -v error -show_entries format=duration -of csv=p=0 master.mp4` matches `timing.json`.
    - `licences.json`: nothing denied.
-4. Open `topics\<slug>\out\publish\SPOT-CHECK.md` and list what the owner should watch.
-5. Never run `vc publish` or `vc inbox send` without the owner's yes; `vc publish --dry-run` is fine.
+4. Open `output\<slug>\READY.md`: every lesson and language has a row (the build copies each final video to
+   `output\<slug>\`). A missing one: `vc output topics\<slug>`. Report rows that say "do not upload yet" or
+   "look closely (flagged)". Step card: `pipeline/core/OUTPUT_STEP_CARD.md`.
+5. Open `topics\<slug>\out\publish\SPOT-CHECK.md` and list what the owner should watch.
+6. Never run `vc publish` or `vc inbox send` without the owner's yes; `vc publish --dry-run` is fine.
 
 Report: per lesson and language, pass or fail, with the first error line from `logs\<stage>.log`.

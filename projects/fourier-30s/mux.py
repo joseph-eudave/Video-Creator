@@ -97,6 +97,20 @@ def main():
            "-movflags", "+faststart", "-t", f"{t}", a.out]
     subprocess.run(cmd, check=True)
     print(f"\nwrote {a.out} ({t:.1f}s)")
+    to_output(Path(a.out))
+
+
+def to_output(video):
+    """Every final video also lands in the project's output/<name>/ folder (pipeline/core/outbox.py)."""
+    try:
+        sys.path.insert(0, str(HERE.parents[1] / "pipeline"))
+        from core import config, outbox
+        f = outbox.place_file(config.load(), HERE, video, source="projects/fourier-30s/mux.py",
+                              note="legacy vp project render")
+        if f:
+            print(f"output: {f}")
+    except Exception as e:  # noqa: BLE001 - the video is written; output/ is a copy
+        print(f"output: could not copy to the output folder ({e}); run: vc output <topic> --file {video}")
 
 
 if __name__ == "__main__":

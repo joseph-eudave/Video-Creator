@@ -368,7 +368,7 @@
           </select></div>
         </div>
         <p class="sub">CrisperWhisper's model licence (nyra health) is for non-commercial research and excludes production use, even offline; it unlocks only with a commercial licence from them.</p>
-        <label for="setOutFolder">Folder for videos ready to upload (copied there when a build finishes and the video passes its checks)</label>
+        <label for="setOutFolder">Output folder: every final video is copied there (READY.md says which are ready to upload)</label>
         <div class="grid2">
           <div><input id="setOutFolder" placeholder="output" title="relative to the project, {projects}/..., or a full path"></div>
           <div><select id="setOutOn"><option value="on">copy finished videos there</option><option value="off">off</option></select></div>
@@ -797,7 +797,7 @@ function renderTopics() {
             <div class="vid"><div class="lang"><span>${lang.toUpperCase()}</span><span>${v.package ? esc(v.package.status) : ''}</span></div>
               ${v.video ? `<video controls preload="metadata" src="${v.video}?v=${v.mtime}"></video>` : `<div class="empty">${v.waiting ? 'script waiting for your approval' : v.errors.length ? 'failed' : 'not built yet'}</div>`}
               <div class="stages">${stageChips(v.stages)}</div>
-              ${v.ready ? `<div class="sub" title="${esc(v.ready)}" style="color:var(--mint)">✓ in output/, ready to upload</div>` : ''}
+              ${v.ready ? `<div class="sub" title="${esc(v.ready)}" style="color:var(--mint)">✓ ${esc(v.ready_note || 'in output/')}</div>` : ''}
               <button class="ghost" style="margin-top:6px" data-detail="${esc(t.slug)}|${esc(l.id)}|${lang}">Details</button>
               ${v.hidden ? `<button class="ghost" style="margin-top:6px" data-show="${esc(t.slug)}|${esc(l.id)}|${lang}">Show in the list again</button>`
                 : `<button class="ghost" style="margin-top:6px" data-delete="${esc(t.slug)}|${esc(l.id)}|${lang}" data-title="${esc(v.title || l.title || l.id)}">Delete…</button>`}

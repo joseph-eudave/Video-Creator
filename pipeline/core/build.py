@@ -1602,6 +1602,13 @@ class Deliver(Stage):
         if _read_json(ins[1]).get("enabled") and hz.exists():
             info["file_horizontal"] = str(finish(hz, ctx.out_dir / f"{L.id}-{lang}-h.mp4"))
         outs[1].write_text(json.dumps(info, indent=2), encoding="utf-8")
+        try:                       # every final video lands in output/<topic>/ at once (core/outbox.py)
+            from . import outbox
+            r = outbox.export(ctx.cfg, ctx.topic_dir, L.id, lang, source="build", log=log)
+            if r:
+                info["output"] = str(Path(r["folder"]) / r["files"]["video"])
+        except Exception as e:     # noqa: BLE001 - the copy never fails a delivered video
+            log(f"output: could not copy {L.id}-{lang} to the output folder: {e}")
         return info
 
 
@@ -2179,15 +2186,21 @@ def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | 
                 ok=not failed, failed=len(failed), minutes=report["minutes"])
     if not dry_run:
         _spot_check(ctx, [L for L in todo if any((L.id, lg) not in waiting for lg in langs)])
-        try:                                          # videos that passed their checks -> output/<topic>/ (core/outbox.py)
+        try:                                          # every final video -> output/<topic>/ (core/outbox.py)
             from . import outbox
             ob = outbox.export_topic(cfg, topic_dir, report)
             for r in ob.get("exported", []):
-                report["lessons"][r["lesson"]][r["lang"]]["ready"] = str(Path(r["folder"]) / r["files"]["video"])
+                e = report["lessons"][r["lesson"]][r["lang"]]
+                e["output"] = str(Path(r["folder"]) / r["files"]["video"])
+                if not r["checks"]:
+                    e["ready"] = e["output"]
             report["output"] = {"folder": ob.get("folder"), "exported": len(ob.get("exported", [])),
-                                "skipped": ob.get("skipped", {})}
+                                "flagged": ob.get("flagged", {}), "skipped": ob.get("skipped", {}),
+                                "test": ob.get("test", False)}
             if ob.get("exported"):
-                print(f"output: {len(ob['exported'])} video(s) ready to upload in {ob['folder']}")
+                n_ok = len(ob["exported"]) - len(ob.get("flagged", {}))
+                print(f"output: {len(ob['exported'])} video(s) in {ob['folder']} ({n_ok} passed their checks"
+                      + (", test topic" if ob.get("test") else "") + "; see READY.md)")
         except Exception as e:                        # noqa: BLE001 - the copy never fails a finished build
             report["output"] = {"error": str(e)}
             print(f"output: could not copy the finished videos: {e}")

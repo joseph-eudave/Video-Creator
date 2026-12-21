@@ -14,4 +14,8 @@ with shell access).
 - Other procedures live in `.claude/skills/*/SKILL.md` (add a visual beat, add a build stage, debug a render,
   licence check, run a topic end to end, update the handoff). Each starts with a one-line description of when
   to use it.
+- Every final video goes to `output/<topic>/` (with a row in `output/<topic>/READY.md`). `vc build`, the Editor
+  tab, `vc compile` and `vc shorts` put it there themselves. A video you render any other way (your own script,
+  a one-off or test render): `vc output topics\<topic> --file <video.mp4> [--lesson <id> --lang <xx>] [--test]`.
+  Step card: `pipeline/core/OUTPUT_STEP_CARD.md` (MCP `vc-review`: `get_step_card('export')`, tool `export_video`).
 - Never publish, install software or spend money without the owner's yes.

@@ -26,6 +26,17 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
      focus); sensitive topics refused at planning.
   9. YouTube Shorts length follows the story (15 s to 3 min); TikTok keeps its 60 s minimum.
 
+### output/: every final export lands there, whatever made it
+- Date: 2026-12-20
+- Status: waiting on Joseph's look at the `outbox.py` merge (`review/output-every-export`, already merged with main)
+- Owner: Claude (built), Joseph (merge)
+- Detail: one shared function `outbox.place()`. Deliver stage copies the video at once (full builds,
+  `--stage deliver`, Editor tab re-exports); end of build adds thumbnail, QA flags, package status; `vc compile`
+  (`long-<lang>.mp4`), `vc shorts` (`shorts/`), `vc output <topic> --file` for hand-run/one-off/test renders, the
+  legacy `projects/fourier-30s/mux.py`, MCP tool `export_video`. Nothing held back: READY.md says "do not upload
+  yet", "look closely (flagged)" or "TEST render". Step card `pipeline/core/OUTPUT_STEP_CARD.md`, guide
+  `OUTPUT_GUIDE.md`. Tests `tests/test_output_folder.py` (29).
+
 ### Web sources for local models
 - Date: 2026-12-18
 - Status: waiting on review (`feat/local-web-sources`)
