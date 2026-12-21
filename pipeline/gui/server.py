@@ -1417,6 +1417,12 @@ def _styles(cfg: dict) -> list[dict]:
     return styles.choices(cfg)
 
 
+def _code2image_state(cfg: dict) -> dict:
+    from engines import code2image
+    ok, why = code2image.skill_ready(cfg)
+    return {"ready": ok, "why": why}
+
+
 def settings_state(cfg: dict) -> dict:
     f = cfg.get("formats", {})
     pp = f.get("platform_profiles", {})
@@ -1430,6 +1436,8 @@ def settings_state(cfg: dict) -> dict:
         "styles": _styles(cfg),
         "music": cfg.get("engines", {}).get("music", {}).get("default"),
         "renderer": cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo"),
+        "image_source": cfg.get("engines", {}).get("images", {}).get("source") or "auto",
+        "code2image": _code2image_state(cfg),
         "music_rel_db": cfg.get("audio", {}).get("music_rel_db", -20),
         "sfx": cfg.get("audio", {}).get("sfx", {}).get("transitions", "whoosh"),
         "pace_target": cfg.get("audio", {}).get("pace", {}).get("target_wps", {}),
@@ -1515,6 +1523,11 @@ def save_settings(body: dict) -> dict:
         cfg["engines"]["music"]["default"] = body["music"]
     if "music_rel_db" in body:
         cfg.setdefault("audio", {})["music_rel_db"] = max(-40.0, min(-6.0, float(body["music_rel_db"])))
+    if "image_source" in body:
+        from engines import code2image
+        if body["image_source"] not in code2image.SOURCES:
+            raise ValueError("picture source: " + ", ".join(code2image.SOURCES))
+        cfg.setdefault("engines", {}).setdefault("images", {})["source"] = body["image_source"]
     if "renderer" in body and body["renderer"] in ("cairo", "opengl"):
         cfg.setdefault("engines", {}).setdefault("visuals", {}).setdefault("manim", {})["renderer"] = body["renderer"]
     if "sfx" in body and body["sfx"] in ("whoosh", "rise", "click", "pop", "impact", "none"):
@@ -1583,7 +1596,7 @@ def save_settings(body: dict) -> dict:
         cfg.setdefault("audio", {}).setdefault("voice_check", {})["model"] = body["asr_model"]
     for path in (("languages",), ("formats", "platform_profiles", "selected"), ("engines", "music", "default"),
                  ("audio", "music_rel_db"), ("audio", "sfx", "transitions"),
-                 ("engines", "visuals", "manim", "renderer"), ("brain", "chain"), ("brain", "models", "lmstudio"),
+                 ("engines", "visuals", "manim", "renderer"), ("engines", "images", "source"), ("brain", "chain"), ("brain", "models", "lmstudio"),
                  ("brain", "lmstudio_host"), ("brain", "cloud"), ("brain", "models", "cloud"),
                  ("brain", "models", "claude-sdk"), ("qa", "asr_engine"), ("audio", "voice_check", "model"),
                  ("audio", "voice_clean", "enabled"), ("audio", "voice_clean", "strength"), ("audio", "voice_clean", "device"),

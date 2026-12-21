@@ -220,6 +220,35 @@ def cmd_trellis(a) -> int:
     return 0
 
 
+def cmd_code2image(a) -> int:
+    """Illustrations drawn in code by an agent with Code2Image (engines/code2image.py)."""
+    from engines import code2image
+    cfg = config.load()
+    lib = config.ROOT / "library"
+    if a.action == "status":
+        ok, why = code2image.skill_ready(cfg)
+        print(f"code2image: {'ready' if ok else 'not ready'} ({why}); source = {code2image.settings(cfg)['source']}")
+        return 0 if ok else 1
+    topic = Path(a.topic).resolve()
+    from core.build import load_topic
+    _, lessons = load_topic(topic)
+    langs = a.lang or ["en", "es"]
+    jobs_dir = config.ROOT / ".zwork" / "code2image" / topic.name
+    if a.action == "todo":
+        scripts = [L.script(lg) for L in lessons for lg in langs if L.script_file(lg).exists()]
+        todo = code2image.write_jobs(cfg, lib, scripts, jobs_dir)
+        print(f"code2image: {len(todo)} drawing(s) to make; jobs in {jobs_dir / 'JOBS.md'}")
+        return 0
+    jobs = json.loads((jobs_dir / "jobs.json").read_text(encoding="utf-8"))
+    job = next((j for j in jobs if j["key"] == a.job), None)
+    if job is None:
+        print(f"code2image: no job {a.job!r}; run vc code2image todo {a.topic} first")
+        return 1
+    got = code2image.add(cfg, lib, job["prompt"], Path(a.png), Path(a.source) if a.source else None)
+    print(f"code2image: stored {got['path']}; the next build uses it")
+    return 0
+
+
 def cmd_image(a) -> int:
     """A picture of an idea through the local ComfyUI (engines/comfy_images.py), saved in library/images/generated."""
     from engines import comfy_images, comfyui
@@ -901,6 +930,13 @@ def main(argv=None) -> int:
     im.add_argument("prompt", help="what the picture shows, in plain words")
     im.add_argument("--engine", help="engine from engines.thumbnails.workflows (default: engines.images.engine)")
     im.add_argument("--dry-run", action="store_true", help="show the engine, workflow, licence and values; draw nothing")
+    c2 = sub.add_parser("code2image", help="illustrations drawn in code by an agent with Code2Image: status, todo, add")
+    c2.add_argument("action", choices=["status", "todo", "add"])
+    c2.add_argument("topic", nargs="?", default="")
+    c2.add_argument("--lang", nargs="+")
+    c2.add_argument("--job", help="add: the job id from jobs.json")
+    c2.add_argument("--png", help="add: the finished drawing")
+    c2.add_argument("--source", help="add: folder with the drawing code, kept next to the picture")
     tr = sub.add_parser("trellis", help="image -> textured 3D model (GLB) with TRELLIS.2 on the local ComfyUI")
     tr.add_argument("image")
     tr.add_argument("--res", type=int, default=512, choices=[512, 1024, 1536],
@@ -1025,7 +1061,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "code2image": cmd_code2image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)

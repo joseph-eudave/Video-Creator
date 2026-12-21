@@ -493,6 +493,22 @@ def _demo_segs(L: Lesson, lang: str) -> list[dict]:
     return [s for s in L.script(lang)["segments"] if s.get("demo")]
 
 
+def _drawings(ctx: Ctx, L: Lesson, lang: str) -> dict[str, Path]:
+    """{segment id: stored Code2Image drawing} for the illustration beats that have one (engines/code2image.py)."""
+    sys.path.insert(0, str(config.ROOT / "pipeline"))
+    from engines import code2image
+    if code2image.settings(ctx.cfg)["source"] not in ("auto", "code2image") or not L.script_file(lang).exists():
+        return {}
+    out = {}
+    for seg in L.script(lang).get("segments", []):
+        b = seg.get("visual") or {}
+        if isinstance(b, dict) and b.get("type") == "illustration":
+            got = code2image.find(ctx.cfg, config.ROOT / "library", b.get("prompt"))
+            if got:
+                out[seg["id"]] = Path(got["path"])
+    return out
+
+
 def _demo_wavs(L: Lesson, lang: str) -> list[Path]:
     return [_demo_dir(L, lang) / f"{s['id']}.wav" for s in _demo_segs(L, lang)]
 
@@ -1103,7 +1119,7 @@ class Visuals(Stage):
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
                   config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py",
                   config.ROOT / "pipeline" / "visuals" / "beats.py", config.ROOT / "pipeline" / "core" / "captions.py",
-                  *VISUAL_TOOLS]
+                  *VISUAL_TOOLS, *_drawings(ctx, L, lang).values()]
         return params, inputs, [L.build_dir(lang) / "render.mp4", L.build_dir(lang) / "assets.json"]
 
     def run(self, ctx, L, lang, log):
@@ -1164,6 +1180,8 @@ class Visuals(Stage):
         wf = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orient) else None
         words = _read_json(wf).get("words") if wf else None
         demo = {w.stem: [w] for w in _demo_wavs(L, lang)}
+        for sid, png in _drawings(ctx, L, lang).items():            # a new drawing redoes only its own scene
+            demo.setdefault(sid, []).append(png)
         want = segclips.keys(sc, _read_json(b / "timing.json") or None, words, params, code, demo)
         todo = segclips.stale(clips, want)
         gone = segclips.prune(clips, ids)
@@ -1301,8 +1319,18 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
         except (subprocess.SubprocessError, OSError) as e:
             log(f"icons: rasterising failed ({e})")
     man["illustrations"] = {}
-    from engines import comfy_images
+    from engines import code2image, comfy_images
+    src = code2image.settings(ctx.cfg)["source"]               # auto: a Code2Image drawing first, then ComfyUI
+    waiting = 0
     for prompt in comfy_images.wanted(sc):
+        got = code2image.find(ctx.cfg, lib, prompt) if src in ("auto", "code2image") else None
+        if got or src in ("code2image", "off"):
+            if got:
+                man["illustrations"][prompt] = {"path": got["path"], "credit": ""}
+                man["records"].append(got["record"])
+            else:
+                waiting += src == "code2image"
+            continue
         try:
             got = comfy_images.generate(ctx.cfg, prompt, lib, lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log),
                                         log)
@@ -1312,6 +1340,9 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
         if got:
             man["illustrations"][prompt] = {"path": got["path"], "credit": ""}
             man["records"].append(got["record"])
+    if waiting:
+        log(f"images: {waiting} illustration(s) wait for a Code2Image drawing (vc code2image todo {L.dir.parents[1].name}); "
+            "until then they show their icon or label")
     man["overlays"] = {}
     tpath = L.build_dir(lang) / "timing.json"
     fit_s = {s["id"]: float(s["fit_s"]) for s in _read_json(tpath).get("segments", [])} if tpath.exists() else {}

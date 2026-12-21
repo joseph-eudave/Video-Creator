@@ -30,6 +30,7 @@ STEPS = {
     "beat_grid": (PIPE / "sound" / "BEAT_GRID_STEP_CARD.md", PIPE / "sound" / "BEAT_GRID_GUIDE.md"),
     "house_rules": (PIPE / "visuals" / "HOUSE_RULES_STEP_CARD.md", PIPE / "visuals" / "HOUSE_RULES.md"),
     "animation_style": (PIPE / "visuals" / "STYLE_STEP_CARD.md", PIPE / "visuals" / "STYLE_GUIDE.md"),
+    "code2image": (PIPE / "visuals" / "CODE2IMAGE_STEP_CARD.md", PIPE / "visuals" / "CODE2IMAGE_GUIDE.md"),
 }
 
 server = MCPServer(
@@ -50,8 +51,8 @@ def _safe(path: str) -> Path:
     return p
 
 
-@server.tool(description="Read this first. step: review_loop, fact_list, word_timeline, beat_grid, house_rules or "
-                         "animation_style.")
+@server.tool(description="Read this first. step: review_loop, fact_list, word_timeline, beat_grid, house_rules, "
+                         "animation_style or code2image.")
 def get_step_card(step: str = "review_loop") -> str:
     if step not in STEPS:
         raise ValueError(f"step must be one of {', '.join(STEPS)}")
@@ -182,6 +183,31 @@ def beat_grid(music_wav: str) -> dict | None:
     g = beatgrid.grid(_safe(music_wav))
     return None if g is None else {"engine": g["engine"], "beats": len(g["beats"]), "first_beats": g["beats"][:16],
                                    "downbeats": g["downbeats"][:16]}
+
+
+@server.tool(description="Illustration beats of a topic that still need a Code2Image drawing (read "
+                         "get_step_card('code2image') first). Writes .zwork/code2image/<topic>/jobs.json and JOBS.md.")
+def code2image_todo(topic: str, langs: list[str] | None = None) -> list[dict]:
+    from core.build import load_topic
+    from engines import code2image
+    cfg = config.load()
+    t = _safe(topic)
+    _, lessons = load_topic(t)
+    scripts = [L.script(lg) for L in lessons for lg in (langs or ["en", "es"]) if L.script_file(lg).exists()]
+    return code2image.write_jobs(cfg, config.ROOT / "library", scripts, config.ROOT / ".zwork" / "code2image" / t.name)
+
+
+@server.tool(description="Store a finished Code2Image drawing for one job from code2image_todo (PNG at the job's "
+                         "size; source = the folder with its drawing code). The next build uses it.")
+def code2image_add(topic: str, job: str, png: str, source: str = "") -> dict:
+    from engines import code2image
+    cfg = config.load()
+    t = _safe(topic)
+    jobs = json.loads((config.ROOT / ".zwork" / "code2image" / t.name / "jobs.json").read_text(encoding="utf-8"))
+    j = next((x for x in jobs if x["key"] == job), None)
+    if j is None:
+        raise ValueError(f"no job {job!r}; run code2image_todo first")
+    return code2image.add(cfg, config.ROOT / "library", j["prompt"], _safe(png), _safe(source) if source else None)
 
 
 if __name__ == "__main__":

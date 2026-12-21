@@ -17,6 +17,8 @@ Nothing on the default path is `unread`.
 
 | Model | Slot | Licence | Verdict | Tier | Source / note |
 |---|---|---|---|---|---|
+| Code2Image Master | ILLUSTRATION | Apache-2.0 (code); output is original artwork drawn in code | VERIFIED | T0 | Agent skill, no model; github.com/Correr-Zhou/code2image-master, checked 2026-12-21. Bundled fonts keep their own licences (THIRD_PARTY_NOTICES.md) |
+| Sand3D 1.7.0 | 3D | Apache-2.0 (sand3d), GPL-3.0 (bpy; renders are ours) | VERIFIED | T0 | PyPI metadata checked 2026-12-21; tools/vc3d |
 | Kokoro-82M | VOICE | Apache-2.0 | VERIFIED | T0 | Draft voice |
 | GPT-SoVITS | VOICE | MIT | VERIFIED | T0 | Final read; ship the licence file with the checkpoint |
 | CosyVoice2 | VOICE | Apache-2.0 | VERIFIED | T1 | Licence-safe multilingual |

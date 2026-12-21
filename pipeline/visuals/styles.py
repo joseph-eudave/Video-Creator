@@ -48,10 +48,11 @@ BUILT_IN = {
         "renderer": "manim",
         "main": ["icons", "diagram", "steps", "compare", "timeline", "bars", "keyboard"],
         "support": ["number", "plot", "equation", "live", "scope", "spectrum", "spectrogram", "waveform",
-                    "envelope", "chain", "meter"],
+                    "envelope", "chain", "meter", "illustration"],
         "min_main": 0.5, "max_text": 0.2,
         "guide": "Build each idea from icons and arrows that move into place. Prefer a diagram or a list that grows "
-                 "over a sentence on screen.",
+                 "over a sentence on screen. An illustration (a picture drawn in code with Code2Image) suits a "
+                 "metaphor or an imagined scene; at most 3 per video.",
         "example": {"type": "diagram", "nodes": ["Mic", "Preamp", "Speaker"], "highlight": 1},
     },
     "manim": {
