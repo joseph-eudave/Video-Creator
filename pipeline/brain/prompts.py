@@ -72,7 +72,10 @@ SCRIPTING GUIDELINES (follow them):
 Return JSON:
 {{"lessons": [{{"id": "kebab-case-id", "title": "short title", "objective": "one sentence",
   "search_question": "the question a viewer would type", "hook_idea": "the surprising fact or question",
-  "key_visual": "what the animation shows in the first 10 s", "visual_beats": ["one visual change per beat"],
+  "key_visual": "what the animation shows in the first 10 s",
+  "cold_open": "the most striking picture of this lesson, already on screen at frame 0 and explained afterwards: with the sound off a viewer sees what is happening and why it is odd or interesting. Not the title, not an empty stage, not text",
+  "summary": "one sentence: the one thing this lesson shows that no other lesson does (used to spot repeats)",
+  "visual_beats": ["one visual change per beat"],
   "facts_to_verify": ["every factual claim the lesson will rely on"]}}]}}"""
 
 
@@ -98,6 +101,7 @@ LENGTH: about {budget_words} words in total ({wps} words per second; {profile_no
 STYLE FOR THIS VIDEO: hook style "{variation.get('hook_style', 'question')}", pacing "{variation.get('pacing', 'brisk')}".{source_block(source, "write")}
 
 First write 3 different hooks (each one sentence, at most 8 words), then pick the strongest.
+COLD OPEN: segment s01's visual is the lesson's "cold_open" picture (or, if it has none, its key_visual). It is on screen from frame 0, before a word is said, and keeps moving while the hook is spoken; the narration explains it afterwards. Never a statement, a title or an empty stage in s01.
 Then write the script: segment s01 starts with the chosen hook; each segment is one visual beat and 8 to 16 spoken words (about 3 to 6 seconds), so the picture changes often: at least {max(3, -(-budget_words // 16))} segments. Vary the beats; use statement only for the one line the viewer must remember.
 
 VISUALS. {VISUAL_RULE}

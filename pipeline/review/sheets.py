@@ -1,5 +1,6 @@
 """Pictures of a finished video for a reviewer (a person, Claude or a small local vision model).
 
+first_frame    frame 0 alone: the sound-off hook test (what a scrolling viewer sees before any sound)
 contact_sheet  24 frames spread over the whole video, in a grid, with the time of each tile in sheet.json
 phone_sheet    6 frames at the size a viewer sees in a phone feed: text that is hard to read here is too small
 action_strip   8 frames, 0.1 s apart, around a moment of fast change: shows a jump, flicker or a cut too early
@@ -80,6 +81,15 @@ def _tiles(ffmpeg: str, video: Path, times: list[float], width: int, out: Path, 
 
 def contact_sheet(ffmpeg: str, video: Path, out: Path, n: int = 24, cols: int = 6, width: int = 320) -> dict:
     return _tiles(ffmpeg, video, spread_times(duration(ffmpeg, video), n), width, out, cols)
+
+
+def first_frame(ffmpeg: str, video: Path, out: Path, width: int = 540) -> Path:
+    """Frame 0 alone, the picture a viewer sees before any sound: the sound-off hook test looks at it."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    r = _run(ffmpeg, ["-y", "-i", str(video), "-frames:v", "1", "-vf", f"scale={width}:-2", str(out)])
+    if r.returncode != 0 or not out.exists():
+        raise RuntimeError(f"frame 0 could not be read from {video}")
+    return out
 
 
 def phone_sheet(ffmpeg: str, video: Path, out: Path, n: int = 6, width: int = 240) -> dict:

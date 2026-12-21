@@ -63,6 +63,9 @@ DUR = ({s["id"]: s["fit_s"] for s in TIMING["segments"]} if TIMING
        else {s["id"]: float(s.get("fit_s", s.get("duration_s", 5))) for s in SEGS})
 CAPTIONS = os.environ.get("VC_CAPTIONS", "1") != "0"
 ONLY = os.environ.get("VC_ONLY") or None          # scene board preview: render this one segment alone
+# cold open (hooks.cold_open): the first scene's picture is already there at frame 0, so a viewer scrolling with the
+# sound off sees what is happening before a word is said; the rest of that scene still moves as written
+COLD_OPEN = os.environ.get("VC_COLD_OPEN", "0") == "1"
 FALLBACK_FILE = Path(os.environ["VC_FALLBACKS"]) if os.environ.get("VC_FALLBACKS") else None
 FALLBACKS: list[dict] = []        # beats that could not be drawn and became text; the build stage reads this file
 
@@ -214,6 +217,7 @@ class Lesson(Scene):
         if self.title is not None:
             self.add(self.title)                                  # hook first: no intro animation
         self.current = None
+        self.instant = 0                                          # plays left to show at once (cold open)
         self.anchor_on, self.anchor_m, self.akb, self.overlays = False, None, None, []
         ids = [x["id"] for x in SEGS]
         # a segment rendered alone (scene-by-scene build, scene board) whose anchor was already on screen in the
@@ -226,6 +230,13 @@ class Lesson(Scene):
         if OVERLAYS_OUT is not None:
             OVERLAYS_OUT.parent.mkdir(parents=True, exist_ok=True)
             OVERLAYS_OUT.write_text(json.dumps(self.overlays, indent=1), encoding="utf-8")
+
+    def play(self, *anims, **kw):
+        """A cold-open play lasts one frame: its end state (the picture) is what frame 0 shows."""
+        if self.instant > 0:
+            self.instant -= 1
+            kw["run_time"] = 1.0 / config.frame_rate
+        return super().play(*anims, **kw)
 
     # ---------------------------------------------------------------- timing + captions
     def segment(self, seg):
@@ -249,6 +260,8 @@ class Lesson(Scene):
         repair_beats([fixed])
         beat = fixed["visual"]
         self.live_update, self.seg_now = None, seg
+        if COLD_OPEN and n == 1:                                   # the anchor's and the beat's entrances
+            self.instant = 2 if ANCHOR and sid in ANCHOR_IDS else 1
         if ANCHOR and sid in ANCHOR_IDS:
             self.enter_anchor()
         elif self.anchor_on:

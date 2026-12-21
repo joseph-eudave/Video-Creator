@@ -657,8 +657,11 @@
   },
   "playbook": "plan/social-media-playbook.md",
   "hooks": {
+    "_doc": "max_hook_s: the spoken hook (first sentence) at the narration rate; one number, the same as hook_max_s in config/scripting-guidelines.md, which the script validator reads (a test keeps them equal; was 2.0 here and 3 there until 2026-12-21). cold_open: the first scene's picture is already on screen at frame 0 (its entrance is not animated), so a viewer with the sound off sees what is happening before a word is said. first_frame_min_content: share of frame 0 that must differ from the background (review autocheck first_frame; the Topic 1 lesson 01 review copy had 0.024 at frame 0, 0.089 at 1.5 s)",
     "variants": 3,
-    "max_hook_s": 2.0,
+    "max_hook_s": 3.0,
+    "cold_open": true,
+    "first_frame_min_content": 0.05,
     "payoff_by_s": 10,
     "no_intro_cards": true
   },

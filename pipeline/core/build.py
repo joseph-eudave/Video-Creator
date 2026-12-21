@@ -1074,6 +1074,11 @@ class Timing(Stage):
         return {"total_s": t["total_s"]}
 
 
+def _cold_open(ctx) -> bool:
+    """hooks.cold_open (default on): the first scene's entrance is not animated, so frame 0 shows its picture."""
+    return bool(ctx.cfg.get("hooks", {}).get("cold_open", True))
+
+
 class Visuals(Stage):
     name = "visuals"
 
@@ -1100,6 +1105,8 @@ class Visuals(Stage):
             params["brand"] = look
         if _renderer(ctx) != "cairo":                 # only then, so Cairo renders made before the toggle stay cached
             params["renderer"] = _renderer(ctx)
+        if _cold_open(ctx):                           # frame 0 already shows the first scene's picture
+            params["cold_open"] = True
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
                   config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py",
                   config.ROOT / "pipeline" / "visuals" / "beats.py", config.ROOT / "pipeline" / "core" / "captions.py",
@@ -1211,7 +1218,7 @@ class Visuals(Stage):
                    VC_ASSETS=str(assets) if assets.exists() else "", VC_ONLY=only or "",
                    VC_OVERLAYS=str(b / f"overlays-{name}.json"),
                    VC_CAPTION_CHARS=str(_burned_cues(ctx)["max_chars"]), VC_CAPTION_LINES=str(_burned_cues(ctx)["max_lines"]),
-                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"],
+                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"], VC_COLD_OPEN="1" if _cold_open(ctx) else "0",
                    VC_FALLBACKS=str(b / "logs" / f"fallbacks-{name}.json"))
         words = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orientation) else None
         env["VC_WORDS"] = str(words) if words else ""
@@ -1657,11 +1664,13 @@ def _qa_extras(ctx, L: Lesson, lang: str, res: dict, log) -> None:
     if rv.get("prepare_after_qa", True):
         try:
             from review import loop
-            r = loop.prepare(ctx.ffmpeg(), b / "master.mp4", b / "review", b / "logs" / "visuals.log", rv)
+            hk = ctx.cfg.get("hooks", {})
+            r = loop.prepare(ctx.ffmpeg(), b / "master.mp4", b / "review", b / "logs" / "visuals.log",
+                             {"first_frame_min_content": hk.get("first_frame_min_content", 0.05), **rv})
             res["review"] = r
             auto = json.loads((Path(r["round_dir"]) / "auto.json").read_text(encoding="utf-8"))
             res["warnings"].extend(f"review: {i['check']} at {i['at_s']} s: {i['what']}" for i in auto["issues"]
-                                   if i["check"] in ("flicker", "hook", "still"))
+                                   if i["check"] in ("flicker", "hook", "still", "first_frame"))
             log(f"review: sheets and TASK.md in {r['round_dir']} ({r['issues']} automatic issue(s)); "
                 f"score with: vc review score {b / 'review'} scores.json")
         except Exception as ex:                                             # noqa: BLE001
