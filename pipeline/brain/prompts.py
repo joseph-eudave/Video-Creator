@@ -101,6 +101,7 @@ LENGTH: about {budget_words} words in total ({wps} words per second; {profile_no
 STYLE FOR THIS VIDEO: hook style "{variation.get('hook_style', 'question')}", pacing "{variation.get('pacing', 'brisk')}".{source_block(source, "write")}
 
 First write 3 different hooks (each one sentence, at most 8 words), then pick the strongest.
+OWNER INPUT: if the lesson has "owner_input", each entry is the channel owner's own line, opinion or real example from his production work. Use every one in the narration, in his words (trim only to fit the rules), where it fits the idea; it is what makes this video his, so never drop it or invent more of it.
 COLD OPEN: segment s01's visual is the lesson's "cold_open" picture (or, if it has none, its key_visual). It is on screen from frame 0, before a word is said, and keeps moving while the hook is spoken; the narration explains it afterwards. Never a statement, a title or an empty stage in s01.
 Then write the script: segment s01 starts with the chosen hook; each segment is one visual beat and 8 to 16 spoken words (about 3 to 6 seconds), so the picture changes often: at least {max(3, -(-budget_words // 16))} segments. Vary the beats; use statement only for the one line the viewer must remember.
 

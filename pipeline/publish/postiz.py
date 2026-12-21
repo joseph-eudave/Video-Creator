@@ -304,6 +304,29 @@ def _scheduled_before_variants(done: dict) -> bool:
     return any(k.startswith("youtube") and isinstance(v, dict) and "platform" not in v for k, v in done.items())
 
 
+def held_for_owner_input(cfg_all: dict, package_file: Path, pkg: dict) -> bool:
+    """True when the lesson has no owner input yet and publishing.owner_input_required is on (the default).
+    Research 2026-12-20, suggestion 1: every published lesson carries something Joseph gave it."""
+    from core import owner_input
+    if not owner_input.required(cfg_all):
+        return False
+    ldir = package_file.parents[3] / "lessons" / str(pkg.get("lesson") or "")
+    return not owner_input.status(ldir)["ok"]
+
+
+def held(cfg_all: dict) -> list[str]:
+    """Approved packages that wait for owner input (for the dry run and the log)."""
+    out = []
+    for f in sorted((ROOT / "topics").glob("*/out/publish/*/package.json")):
+        try:
+            pkg = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if pkg.get("status") in ("approved", "scheduled") and held_for_owner_input(cfg_all, f, pkg):
+            out.append(f"{f.parents[3].name}/{f.parent.name}")
+    return out
+
+
 def plan(cfg_all: dict) -> list[dict]:
     """Every (package, platform) pair that should be scheduled."""
     pub = cfg_all.get("publishing", {})
@@ -316,6 +339,8 @@ def plan(cfg_all: dict) -> list[dict]:
             continue
         rebuilt = pkg.get("rebuilt_after_scheduling")
         if rebuilt and (pkg.get("reviewed_at") or "") < rebuilt:   # new video nobody has approved yet
+            continue
+        if held_for_owner_input(cfg_all, f, pkg):                 # no line, opinion, example or rewrite of his
             continue
         lang = pkg.get("language", "en")
         done = pkg.get("postiz", {})
@@ -368,6 +393,9 @@ def _run(cfg_all, pz, flags, tiktok, dry_run, log) -> int:
     for f, key, entry in pending():
         log(f"skipped {key:9} {f.parent.name}: an earlier run got no clear answer from Postiz "
             f"({entry.get('attempted_at', '?')}). Check the Postiz calendar, then `vc publish --clear-pending`.")
+    for name in held(cfg_all):
+        log(f"held      {name}: no owner input yet (a line, opinion, example or approved rewrite); "
+            f"record it with vc owner, then publish again")
     todo = plan(cfg_all)
     if not todo:
         log("nothing to schedule (no approved packages without a Postiz post)")

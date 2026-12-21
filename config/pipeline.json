@@ -748,6 +748,8 @@
         "tiktok": true
       }
     },
+    "owner_input_required": true,
+    "_owner_input_doc": "research 2026-12-20, suggestion 1: a lesson is published only with the owner's own line, opinion, example or approved Editor rewrite recorded (vc owner; pipeline/core/owner_input.py). vc publish holds the rest and says why",
     "disclosure_line": {
       "en": "Narration generated with a synthetic voice.",
       "es": "Narración generada con una voz sintética."

@@ -8,6 +8,14 @@ import pytest
 from core import build, config, health
 from gui import server
 
+
+@pytest.fixture(autouse=True)
+def _owner_input_given(monkeypatch):
+    """These tests are about scheduling, not the owner-input hold (tests/test_owner_input.py covers that)."""
+    from publish import postiz
+    monkeypatch.setattr(postiz, "held_for_owner_input", lambda *a, **k: False)
+
+
 SCRIPT = {"title": "What an octave is", "segments": [
     {"id": "s01", "narration": "An octave up doubles the frequency.", "visual": {"type": "statement", "text": "Octave: twice the frequency"}},
     {"id": "s02", "narration": "Above 440 hertz is 880 hertz.", "visual": {"type": "plot", "expr": "sin(2*x)"}}]}

@@ -1069,6 +1069,11 @@ function renderReviewPane() {
       <div class="sub" style="margin-top:10px">Thumbnails (first = YouTube thumbnail; click one to make it first). Check the spelling, accents included.</div>
       <div class="thumbs">${(p.thumbnails||[]).map((n, k) => `<img src="/files/topics/${esc(it.t.slug)}/out/publish/${esc(it.l.id)}-${it.lang}/${esc(n)}?v=${Date.now()}" data-n="${esc(n)}" class="${k ? '' : 'primary'}" alt="thumbnail ${k+1}">`).join('') || '<span class="sub">None yet.</span>'}</div>
       <button class="ghost" id="remakeThumbs" style="margin:6px 0 10px">Remake thumbnails (ComfyUI)</button>
+      <div class="owner" style="margin:6px 0 10px">
+        <div class="sub">Your part in this lesson: ${it.l.owner && it.l.owner.ok ? esc(it.l.owner.summary) : '<span class="flag">missing: it is not published without your own line, opinion, example or an approved rewrite</span>'}</div>
+        <div class="row"><select id="okind"><option value="line">line</option><option value="opinion">opinion</option><option value="example">example</option><option value="rewrite">rewrite</option></select>
+        <input id="otext" placeholder="in your own words" style="flex:1"><button class="ghost" id="oadd">Add</button></div>
+      </div>
       <label for="rnote">Note (for a fix or the record)</label><textarea id="rnote">${esc(p.review_note || '')}</textarea>
       <div class="row" style="margin-top:10px">
         <button class="go" data-s="approved">Approve</button>
@@ -1081,6 +1086,11 @@ function renderReviewPane() {
     await api('/api/thumb_primary', {slug: it.t.slug, lesson: it.l.id, lang: it.lang, name: im.dataset.n});
     $('#reviewPane').dataset.k = ''; refresh();
   });
+  $('#oadd').onclick = async () => {
+    if (!$('#otext').value.trim()) return;
+    await api('/api/owner_input', {slug: it.t.slug, lesson: it.l.id, lang: it.lang, kind: $('#okind').value, text: $('#otext').value});
+    $('#reviewPane').dataset.k = ''; refresh();
+  };
   $('#remakeThumbs').onclick = async () => {
     const r = await api('/api/thumbs', {slug: it.t.slug}); openJob = r.job; $('#reviewPane').dataset.k = ''; refresh();
   };

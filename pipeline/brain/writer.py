@@ -414,7 +414,12 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         wps = float(rules.get("narration_rate_wps", {}).get("en", 2.6))
         budget = int((target - 2.5) * wps)
         log(f"{lesson['id']} en: writing (~{budget} words)")
-        brief = {**lesson, "owner_note": topic["creator_note"]} if topic.get("creator_note") else lesson
+        brief = {**lesson, "owner_note": topic["creator_note"]} if topic.get("creator_note") else dict(lesson)
+        from core import owner_input
+        mine = owner_input.for_writer(ldir)
+        if mine:                                   # the owner's own line, opinion or example, in his words
+            brief["owner_input"] = mine
+            log(f"{lesson['id']} en: {len(mine)} owner input(s) go into the script")
         res = writer.ask_json(prompts.write_en(brief, md, budget, wps, f"target {target}s, window {lo}-{hi}s",
                                                lesson.get("variation", {}), source, STYLE["style"]), prompts.SYSTEM,
                               _schema(schemas.WRITE_EN))

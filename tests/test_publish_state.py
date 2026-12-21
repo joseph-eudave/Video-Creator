@@ -1,6 +1,16 @@
 import json
 
+import pytest
+
 from core import publish_state
+
+
+@pytest.fixture(autouse=True)
+def _owner_input_given(monkeypatch):
+    """These tests are about scheduling, not the owner-input hold (tests/test_owner_input.py covers that)."""
+    from publish import postiz
+    monkeypatch.setattr(postiz, "held_for_owner_input", lambda *a, **k: False)
+
 
 FRESH = {"lesson": "l1", "video": "l1-en.mp4", "title": "New title", "needs_attention": False,
          "status": "awaiting spot-check"}

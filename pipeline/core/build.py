@@ -28,7 +28,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, brand, cache, config, encode, publish_state, segclips
+from . import audio, brand, cache, config, encode, owner_input, publish_state, segclips
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
@@ -1778,7 +1778,8 @@ class Package(Stage):
                   "disclosure": pub.get("disclosure_line", {}).get(lang), "youtube": pub.get("youtube"),
                   "captions": {"max_chars": 42, "max_lines": 2, "word_timing": "asr", **ctx.cfg.get("captions", {})}}
         outs = [ctx.out_dir / "publish" / f"{L.id}-{lang}" / "package.json"]
-        return params, [b / "master.mp4", b / "timing.json", L.script_file(lang), b / "landscape.json"], outs
+        return params, [b / "master.mp4", b / "timing.json", L.script_file(lang), b / "landscape.json",
+                        owner_input.path(L.dir)], outs
 
     @staticmethod
     def caption_cues(timing: dict, script: dict, words: dict | None, opts: dict) -> list[dict]:
@@ -1846,13 +1847,17 @@ class Package(Stage):
         (d / "title.txt").write_text(title, encoding="utf-8")
         (d / "description.txt").write_text("\n".join(desc) + ("\n\n" + " ".join(tags) if tags else ""), encoding="utf-8")
         checks = script.get("checks", {})
+        owner = owner_input.status(L.dir)
+        if not owner["ok"]:
+            log(f"package: {owner['summary']}")
         pkg = {"lesson": L.id, "language": lang, "title": title, "hashtags": tags, "video": video.name,
                "thumbnail_text": pk.get("thumbnail_text"), "thumbnail_prompt": pk.get("thumbnail_prompt"),
                "captions": f"{L.id}-{lang}.srt", "captions_vtt": f"{L.id}-{lang}.vtt",
                "video_horizontal": video_h.name if video_h else None, "cover": "cover.jpg", "platforms": params["profiles"],
                "youtube": {**(params["youtube"] or {}), "defaultLanguage": lang, "defaultAudioLanguage": lang},
                "flags": params["flags"], "script_checks_ok": checks.get("ok", True),
-               "needs_attention": (not checks.get("ok", True)) or bool(checks.get("review_flags"))
+               "owner_input": owner,
+               "needs_attention": (not checks.get("ok", True)) or bool(checks.get("review_flags")) or not owner["ok"]
                                    or not _read_ok(L.build_dir(lang) / "qa.json") or bool(_voice_flags(L, lang)),
                "voice_flagged_lines": _voice_flags(L, lang),
                "youtube_audio_track": audio_track.name if audio_track else None,

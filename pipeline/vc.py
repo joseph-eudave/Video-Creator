@@ -749,6 +749,37 @@ def cmd_publish(a) -> int:
                        (["--clear-pending"] if a.clear_pending else []))
 
 
+def cmd_owner(a) -> int:
+    """The owner's own part in a lesson (core/owner_input.py): record it, or show what is there."""
+    from core import owner_input
+    ldir = _lesson_dir(Path(a.topic), a.lesson)
+    if ldir is None:
+        return 2
+    if a.text:
+        try:
+            e = owner_input.add(ldir, a.kind, a.text, lang=a.lang, segment=a.segment, by="owner (cli)")
+        except (ValueError, FileNotFoundError) as ex:
+            print(f"FAILED: {ex}")
+            return 1
+        print(f"recorded {e['kind']} for {ldir.name}: {e['text']}")
+        if e["kind"] in owner_input.FOR_WRITER and (ldir / "script.en.json").exists():
+            print("the script is already written: rewrite it (vc write ... --force) or work the line in with vc edit ask")
+    st = owner_input.status(ldir)
+    print(st["summary"])
+    return 0 if st["ok"] else 1
+
+
+def _lesson_dir(topic: Path, lesson: str) -> Path | None:
+    """topics/<t>/lessons/<id>, where lesson is the full id or its number prefix ("01")."""
+    root = topic / "lessons"
+    hits = [d for d in sorted(root.iterdir()) if d.is_dir() and (d.name == lesson or d.name.startswith(f"{lesson}-"))] \
+        if root.is_dir() else []
+    if len(hits) != 1:
+        print(f"no single lesson '{lesson}' in {root}" + (f": {', '.join(h.name for h in hits)}" if hits else ""))
+        return None
+    return hits[0]
+
+
 def cmd_thumbs(a) -> int:
     from publish import thumbs
     return thumbs.run(a.topic, a.force, a.engine)
@@ -761,7 +792,8 @@ def cmd_review(a) -> int:
     if a.action == "prepare":
         cfg = config.load()
         res = loop.prepare(config.ffmpeg(cfg), Path(a.path), Path(a.out) if a.out else None,
-                           Path(a.visuals_log) if a.visuals_log else None, rv)
+                           Path(a.visuals_log) if a.visuals_log else None,
+                           {"first_frame_min_content": cfg.get("hooks", {}).get("first_frame_min_content", 0.05), **rv})
     else:
         if not a.scores:
             print("vc review score <review dir> <scores.json>")
@@ -838,6 +870,13 @@ def main(argv=None) -> int:
     rs.add_argument("--lang", nargs="+")
     rs.add_argument("--lesson", nargs="+")
     rs.add_argument("--dry-run", action="store_true")
+    ow = sub.add_parser("owner", help="record your own line, opinion, example or rewrite for a lesson (needed to publish)")
+    ow.add_argument("topic")
+    ow.add_argument("--lesson", required=True, help="lesson id or its number, e.g. 01")
+    ow.add_argument("--kind", default="line", choices=["line", "opinion", "example", "rewrite", "approval"])
+    ow.add_argument("--text", help="what you add, in your own words; leave out to see what is recorded")
+    ow.add_argument("--lang", help="the language it is written in (en, es)")
+    ow.add_argument("--segment", help="the scene it belongs to, e.g. s04")
     n = sub.add_parser("narrator", help="choose the channel narrator for a language")
     n.add_argument("--lang")
     n.add_argument("--candidates", type=int, default=5)
@@ -1025,7 +1064,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs, "owner": cmd_owner,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)

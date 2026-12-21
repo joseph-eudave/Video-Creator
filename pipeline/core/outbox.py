@@ -24,7 +24,7 @@ import json
 import shutil
 from pathlib import Path
 
-from . import config
+from . import config, owner_input
 
 DEFAULT_FOLDER = "output"
 
@@ -136,7 +136,9 @@ def write_index(cfg: dict, topic_dir: Path) -> Path | None:
     lines = [f"# Ready to upload: {topic_dir.name}", "",
              "Copied here when the build finished and the video passed its checks. The working files stay in",
              f"`topics/{topic_dir.name}/out/`. Watch each one before it is scheduled.", "",
-             "| Video | 16:9 | Thumbnail | Title | Spot-check |", "|---|---|---|---|---|"]
+             "Owner input: the line, opinion, example or approved rewrite Joseph gave the lesson. A video without",
+             "one is not published (`vc owner` records it; see pipeline/core/owner_input.py).", "",
+             "| Video | 16:9 | Thumbnail | Title | Spot-check | Owner input |", "|---|---|---|---|---|---|"]
     for v in vids:
         lesson, _, lang = v.stem.rpartition("-")
         pkg = _read(topic_dir / "out" / "publish" / v.stem / "package.json")
@@ -144,7 +146,9 @@ def write_index(cfg: dict, topic_dir: Path) -> Path | None:
         t = next((p.name for p in dest.glob(f"{v.stem}-thumb.*") if p.suffix != ".part"), "none")
         flag = "look closely (flagged)" if pkg.get("needs_attention") else "no flags"
         title = (pkg.get("title") or "").replace("|", "/")
-        lines.append(f"| `{v.name}` | {h} | {t} | {title} | {pkg.get('status') or '?'}; {flag} |")
+        own = owner_input.status(topic_dir / "lessons" / lesson)
+        own_s = f"yes: {', '.join(own['kinds'])}" if own["ok"] else "MISSING"
+        lines.append(f"| `{v.name}` | {h} | {t} | {title} | {pkg.get('status') or '?'}; {flag} | {own_s} |")
     f = dest / "READY.md"
     f.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return f
