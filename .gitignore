@@ -49,6 +49,13 @@ projects/*/out/
 projects/*/voice/
 # keep the channel narrator references
 !library/voices/*/anchor.wav
+# named narrators (core/narrators.py) can be a real person's voice: their takes, transcripts, raw
+# recordings and set-aside old takes stay on the owner's PCs (Syncthing), never in git
+library/voices/*/*.txt
+!library/voices/*/anchor.txt
+library/voices/*/old/
+library/voices/*/takes/
+library/voices/samples/
 
 # ---- Test runs still in use (local only) ----
 RESUME SINE WAVE.bat
