@@ -82,7 +82,7 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ### Phase 9 test videos never reached output/
 - Date: 2026-12-20
-- Status: fixed on `feat/output-every-export` (waiting on review)
+- Status: fixed, in main since 2026-12-21
 - Owner: Claude (Claude Code)
 - Symptom: the two room-acoustics Phase 9 tests were exported only to `topics/<topic>/out/`, not `output/`.
 - Cause: PR #16 is not merged, so `vc build` in the main checkout had no output step; and #16 copied only at the

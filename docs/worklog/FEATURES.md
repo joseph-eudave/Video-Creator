@@ -28,7 +28,7 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ### output/: every final export lands there, whatever made it
 - Date: 2026-12-20
-- Status: waiting on Joseph's look at the `outbox.py` merge (`review/output-every-export`, already merged with main)
+- Status: done (merged into main on 2026-12-21)
 - Owner: Claude (built), Joseph (merge)
 - Detail: one shared function `outbox.place()`. Deliver stage copies the video at once (full builds,
   `--stage deliver`, Editor tab re-exports); end of build adds thumbnail, QA flags, package status; `vc compile`
@@ -39,7 +39,7 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ### Web sources for local models
 - Date: 2026-12-18
-- Status: waiting on owner (`review/local-web-sources`, resolved against main)
+- Status: done (merged into main on 2026-12-21)
 - Owner: Claude (built), Joseph (merge)
 - Detail: `vc research`, `vc new --research` (ddgs or SearXNG), quotes checked against their page.
 
