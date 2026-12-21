@@ -1,5 +1,21 @@
 # HANDOFF — video creator pipeline
 
+## Sound library: free recorded effects first, Stable Audio as fallback (2026-12-20, branch feat/sfx-library)
+- Joseph: "folder is in library. download sound fx for youtube explainer educational videos". The sound library is
+  `library/sfx` (synced, not in git): downloads in `raw/`, normalised copies with licence sidecars in
+  `packs/<source>/`, `CREDITS.md`. 742 sounds: Wyzowl SFX Kit (CC0, made for videos), Kenney Interface / UI /
+  Impact / Digital / Casino (CC0), OpenGameArt UI packs and soft ambiences (CC0), Sonniss GDC 2026 part 5 (the
+  owner's download, read in place).
+- `vc library sources | import <name>|all | credits`; `pipeline/sound/sfximport.py` normalises (48 kHz, silence
+  trimmed, loudest 150 ms at -18 dBFS, peaks <= -1 dBFS), leaves out broken files and stores harshness numbers
+  and the sync point. `sfxlib.py` indexes packs (never the raw downloads) and ranks by name match, then source
+  priority. The sfx stage defaults to `sources: library`, puts each library sound's peak on the cut or cue, and
+  runs Stable Audio 3 only for tags with no fitting library sound.
+- Not fetched (listed in `sfx_sources.json` "skipped"): Sonniss parts 1-4, Kenney RPG Audio and Music Jingles,
+  Freesound, Pixabay, Mixkit. Guide: `pipeline/sound/SFX_LIBRARY_GUIDE.md`. Tests: `tests/test_sfx_library.py`.
+- Found on the way: the main checkout's `topics\`, `tests\` and `output\sound-is-a-wave\` are in the Recycle
+  Bin (moved 17:12 and 17:20); not restored (docs/worklog/PENDING.md).
+
 ## Chime sounded harsh: prompt, harshness check, softer mix (2026-12-20, branch fix/sfx-harsh-chime)
 - The test chime from `fix/sfx-noise` passed the noise checks but sounded harsh: 90 % of its energy above 8 kHz,
   a 12.6 kHz partial with 48 % (rise 6.3 kHz centroid, click 4.2 kHz). Cause is the prompt ("bright" chimes land

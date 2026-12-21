@@ -28,6 +28,19 @@ so nobody re-opens a settled question without new evidence. Newest first within 
   proposal made before the script changed is refused. Voice keeps the owner's rule: one narrator per video,
   a single line can only be re-read.
 
+### Sound library lives in library/sfx; library first, Stable Audio as fallback (2026-12-20)
+- Joseph: "folder is in library". The sound library is the owner's `library/sfx` (synced between PCs, not in
+  git), not a separate `{projects}/sound-library` as first drafted. Downloads in `library/sfx/raw/` (a Sonniss
+  part may sit unzipped in `library/sfx/`), normalised copies in `library/sfx/packs/<source>/`.
+- The sfx stage now defaults to `sources: library`: recorded sounds that fit a tag are used, Stable Audio 3
+  makes takes only for a tag with none. Reason: recorded packs made for explainer videos sound cleaner and more
+  consistent than generated takes (BUGS.md noise and harsh chime entries).
+- Sources must allow commercial use on YouTube, TikTok and Instagram without per-use payment. Not fetched by an
+  agent: Freesound (account), Pixabay (bot check), Mixkit (terms forbid scripted downloads), Sonniss parts 1-4
+  (bot check), Kenney RPG Audio and Music Jingles (download link signed per click; the request was blocked).
+  Rejected: CC-BY-SA packs (share-alike), BBC (non-commercial), YouTube Audio Library (YouTube only), Zapsplat
+  and Uppbeat (accounts, credit or limits).
+
 ### Stable Audio 3 SFX: cfg 1.0, steer with prompt words, check for harshness
 - Date: 2026-12-20
 - Status: decided (pending Joseph's listen)

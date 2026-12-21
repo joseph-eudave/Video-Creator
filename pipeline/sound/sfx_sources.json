@@ -1,0 +1,311 @@
+{
+  "_doc": "Free recorded sound-effect packs for the sound library (pipeline/sound/sfximport.py, guide pipeline/sound/SFX_LIBRARY_GUIDE.md). Only packs whose licence allows commercial use on YouTube, TikTok and Instagram with no per-use payment. The sound library is library/sfx (config library.sound_library; the owner's shared library folder, not in git): downloads in raw/<raw> (or, for a pack the owner unpacked straight into library/sfx, at the root), and `vc library import <name>` normalises them into packs/<name>/ with a .licence.json beside every file. manual: true = an agent cannot download it (sign-up, bot check, a signed per-click link, or scripted downloads forbidden); the owner downloads it by hand and then runs the import. page_url: one folder per web page, {folder} is the folder name. Checked 2026-12-20. priority: picked before other sources when a sound fits a tag equally well (2 = made for explainer videos, 1 = UI packs).",
+  "sources": {
+    "wyzowl-sfx-kit": {
+      "title": "SFX Kit by Wyzowl (320 sounds made for videos and animations)",
+      "kind": "wyzowl",
+      "raw": "wyzowl-sfx-kit",
+      "get": "git clone --depth 1 https://github.com/wyzowl/sfx-kit wyzowl-sfx-kit",
+      "licence": "CC0-1.0",
+      "licence_url": "https://github.com/wyzowl/sfx-kit/blob/main/LICENSE",
+      "source_url": "https://github.com/wyzowl/sfx-kit",
+      "attribution_required": false,
+      "credit_line": "SFX Kit by Wyzowl",
+      "credit_note": "CC0: credit not required, welcome",
+      "skip": [
+        "sounds/phone/",
+        "sounds/money/",
+        "sounds/keyboard/"
+      ],
+      "priority": 2
+    },
+    "kenney-interface-sounds": {
+      "title": "Kenney Interface Sounds (100 clicks, switches, confirmations)",
+      "kind": "zip",
+      "raw": "kenney/interface-sounds.zip",
+      "get": "https://kenney.nl/assets/interface-sounds (download button, 'Continue without donating')",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/interface-sounds",
+      "attribution_required": false,
+      "credit_line": "Kenney (kenney.nl)",
+      "skip": [
+        "Preview",
+        "error",
+        "glitch",
+        "scratch"
+      ],
+      "priority": 1
+    },
+    "kenney-ui-audio": {
+      "title": "Kenney UI Audio (50 clicks and switches)",
+      "kind": "zip",
+      "raw": "kenney/ui-audio.zip",
+      "get": "https://kenney.nl/assets/ui-audio",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/ui-audio",
+      "attribution_required": false,
+      "credit_line": "Kenney (kenney.nl)",
+      "skip": [
+        "Preview"
+      ],
+      "priority": 1
+    },
+    "kenney-impact-sounds": {
+      "title": "Kenney Impact Sounds (130 hits on wood, metal, glass, soft)",
+      "kind": "zip",
+      "raw": "kenney/impact-sounds.zip",
+      "get": "https://kenney.nl/assets/impact-sounds",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/impact-sounds",
+      "attribution_required": false,
+      "credit_line": "Kenney (kenney.nl)",
+      "skip": [
+        "Preview",
+        "footstep",
+        "impactPunch",
+        "impactMining",
+        "impactBell"
+      ]
+    },
+    "kenney-digital-audio": {
+      "title": "Kenney Digital Audio (60 synth blips, power-ups, risers)",
+      "kind": "zip",
+      "raw": "kenney/digital-audio.zip",
+      "get": "https://kenney.nl/assets/digital-audio",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/digital-audio",
+      "attribution_required": false,
+      "credit_line": "Kenney (kenney.nl)",
+      "skip": [
+        "Preview",
+        "laser",
+        "spaceTrash",
+        "zap"
+      ]
+    },
+    "kenney-casino-audio": {
+      "title": "Kenney Casino Audio (cards and chips: small foley clicks and slides)",
+      "kind": "zip",
+      "raw": "kenney/casino-audio.zip",
+      "get": "https://kenney.nl/assets/casino-audio",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://kenney.nl/assets/casino-audio",
+      "attribution_required": false,
+      "credit_line": "Kenney (kenney.nl)",
+      "skip": [
+        "Preview",
+        "shuffle",
+        "shake"
+      ]
+    },
+    "oga-robinlamb-ui": {
+      "title": "UI Sound Effects by Robin Lamb (clicks, dings, chimes; from public-domain VCSL / VSCO 2 CE samples)",
+      "kind": "zip",
+      "raw": "opengameart/ui_wav.zip",
+      "get": "https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications",
+      "attribution_required": false,
+      "credit_line": "Robin Lamb (OpenGameArt)",
+      "skip": [
+        "alarm"
+      ]
+    },
+    "oga-lokif-gui": {
+      "title": "GUI Sound Effects by Lokif",
+      "kind": "7z",
+      "raw": "opengameart/GUI_Sound_Effects_by_Lokif.7z",
+      "get": "https://opengameart.org/content/gui-sound-effects",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://opengameart.org/content/gui-sound-effects",
+      "attribution_required": false,
+      "credit_line": "Lokif (OpenGameArt)"
+    },
+    "oga-clickety-clips": {
+      "title": "87 Clickety Clips by OwlishMedia",
+      "kind": "zip",
+      "raw": "opengameart/Click_Clips.zip",
+      "get": "https://opengameart.org/content/87-clickety-clips",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://opengameart.org/content/87-clickety-clips",
+      "attribution_required": false,
+      "credit_line": "OwlishMedia (OpenGameArt)",
+      "tags": [
+        "click"
+      ]
+    },
+    "oga-haeldb-ui": {
+      "title": "UI Sounds by HaelDB",
+      "kind": "zip",
+      "raw": "opengameart/ui_sounds.zip",
+      "get": "https://opengameart.org/content/ui-sounds-0",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://opengameart.org/content/ui-sounds-0",
+      "attribution_required": false,
+      "credit_line": "HaelDB (OpenGameArt)",
+      "skip": [
+        "Wrong",
+        "Error"
+      ],
+      "tags": [
+        "ui",
+        "blip"
+      ]
+    },
+    "sonniss-gdc2026": {
+      "title": "Sonniss #GameAudioGDC 2026 bundle (five parts; only the sounds useful for animations are imported)",
+      "kind": "zip",
+      "manual": true,
+      "raw": "Sonniss.com-GDC2026-GameAudioBundle*",
+      "get": "https://gdc.sonniss.com/ (Download Now: Sonniss.com-GDC2026-GameAudioBundle1of5.zip ... 5of5.zip). The download server refuses scripts (bot check), so the owner downloads the parts in a browser and unzips each into library/sfx/ (part 5 is there since 2026-12-20) or leaves the zips in library/sfx/raw/.",
+      "licence": "Sonniss GameAudioGDC bundle licence v2.0 (2026-08-27)",
+      "licence_url": "https://sonniss.com/gdc-bundle-license/",
+      "source_url": "https://gdc.sonniss.com/",
+      "attribution_required": false,
+      "conditions": [
+        "royalty-free, commercial use, no attribution",
+        "never share or sell the sound files themselves (keep the library out of git and public folders)",
+        "no AI or machine-learning training with these files"
+      ],
+      "include": [
+        "UI",
+        "DSGN",
+        "SWSH",
+        "WHSH",
+        "TOON",
+        "MAGShim",
+        "MAGMisc",
+        "AMB",
+        "WIND",
+        "Cartoon",
+        "Interface",
+        "Transition",
+        "Woosh",
+        "Whoosh",
+        "Impact",
+        "Button",
+        "Readout",
+        "Accept",
+        "Ting",
+        "Cofetti",
+        "Game Entry",
+        "Page Turn",
+        "PAPR",
+        "CLOCKTick",
+        "METLImpt",
+        "WOODImpt"
+      ],
+      "skip": [
+        "VOX",
+        "GORE",
+        "WEAP",
+        "CREA",
+        "ANML",
+        "HMN",
+        "CRWD",
+        "Horror",
+        "Creepy",
+        "Psycho",
+        "Death",
+        "VEH",
+        "TRN",
+        "Traf",
+        "Tran",
+        "Factory",
+        "Crane",
+        "Hurricane",
+        "Rattle",
+        "Walla",
+        "Flip Flops",
+        "Wire Cars",
+        "Moto",
+        "Horn"
+      ],
+      "licence_file": "License - GDC Game Audio.pdf (in each part's folder)"
+    },
+    "oga-cc0-ambience": {
+      "title": "Soft CC0 ambiences from OpenGameArt (morning birds, park birds, river and wind, crickets, rain gutter, outdoor loop, wind loop)",
+      "kind": "dir",
+      "raw": "opengameart/ambience",
+      "get": "one folder per OpenGameArt page in raw/opengameart/ambience/<page>/ (direct file links on each page; downloaded 2026-12-20)",
+      "licence": "CC0-1.0",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source_url": "https://opengameart.org/art-search-advanced?keys=ambience&field_art_type_tid%5B%5D=13",
+      "page_url": "https://opengameart.org/content/{folder}",
+      "attribution_required": false,
+      "credit_line": "Ambiences: Kresiek The Furry, Thimras, Wolfgang_, SketchMan3, Ogrebane (OpenGameArt, CC0)",
+      "tags": [
+        "ambience"
+      ],
+      "authors": {
+        "amb-morning-sounds-perfect-loop": "Kresiek The Furry",
+        "park-ambiences": "Thimras",
+        "crickets-ambient-noise-loopable": "Wolfgang_",
+        "wind-whoosh-loop": "SketchMan3",
+        "rain-gutter-loop": "Ogrebane",
+        "amb-outside-1": "Kresiek The Furry"
+      },
+      "priority": 1
+    }
+  },
+  "skipped": {
+    "_doc": "Allowed licences that an agent cannot fetch; the owner can add them by hand (see SFX_LIBRARY_GUIDE.md).",
+    "freesound-cc0": {
+      "licence": "CC0-1.0 (filter by licence; CC-BY needs a credit line)",
+      "url": "https://freesound.org/search/?f=license:%22Creative+Commons+0%22",
+      "why": "downloads need a free account; the API needs a key"
+    },
+    "mixkit": {
+      "licence": "Mixkit Sound Effects Free License: YouTube, social media, commercial; no attribution; never redistribute the files alone",
+      "url": "https://mixkit.co/free-sound-effects/",
+      "why": "its terms forbid scripts or bots that mass-download; pick by hand"
+    },
+    "pixabay": {
+      "licence": "Pixabay Content License: commercial use, no attribution; never sell or redistribute the files alone",
+      "url": "https://pixabay.com/sound-effects/",
+      "why": "the site refuses scripts (bot check); some uploads are registered with Content ID, so check a sound's page before using it"
+    },
+    "bigsoundbank": {
+      "licence": "BigSoundBank free licence: royalty-free, commercial use, credit optional",
+      "url": "https://bigsoundbank.com/",
+      "why": "not fetched this round; each sound is a separate page"
+    },
+    "kenney-rpg-audio": {
+      "licence": "CC0-1.0",
+      "url": "https://kenney.nl/assets/rpg-audio",
+      "why": "page turns, book, cloth and door foley; Kenney's download link is signed per click, so an agent does not fetch it: the owner clicks Download, 'Continue without donating', saves the zip to library/sfx/raw/kenney/ and adds a source entry like kenney-ui-audio"
+    },
+    "kenney-music-jingles": {
+      "licence": "CC0-1.0",
+      "url": "https://kenney.nl/assets/music-jingles",
+      "why": "85 short jingles (stings, success chimes); same as kenney-rpg-audio"
+    },
+    "sonniss-gdc2026-parts-1-4": {
+      "licence": "Sonniss GameAudioGDC bundle licence",
+      "url": "https://gdc.sonniss.com/",
+      "why": "only part 5 is in library/sfx; parts 1-4 (whooshes, UI, designed hits are spread across them) need a browser download by the owner"
+    },
+    "oga-jc-sounds-nature-ambient-pack": {
+      "licence": "CC-BY-3.0 (credit required)",
+      "url": "https://opengameart.org/content/jc-sounds-nature-ambient-pack-vol-1",
+      "why": "credit line on every video and a split 7z download; the CC0 ambiences cover the need"
+    }
+  },
+  "rejected": {
+    "bbc-sound-effects": "RemArc licence: personal, educational or research use only (no commercial use)",
+    "youtube-audio-library": "YouTube only (not TikTok or Instagram)",
+    "zapsplat": "account needed; the free tier requires attribution on every video",
+    "uppbeat-sfx": "account needed; free tier has per-month limits",
+    "epidemic-artlist-envato-elements-motion-array": "paid subscriptions",
+    "oga-free-general-ambience-sounds": "CC-BY-SA: share-alike terms are not safe for a mixed video soundtrack"
+  }
+}

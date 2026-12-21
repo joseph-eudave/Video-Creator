@@ -95,10 +95,10 @@ def _power(m: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray]:
     return s, np.fft.rfftfreq(len(m), 1.0 / sr)
 
 
-def harsh(x, sr: int = 44100, tag: str | None = None) -> str | None:
-    """Why a take that is not broken still sounds harsh, or None. Too much energy above HARSH_FROM_HZ
-    (HARSH_SHARE, or the stricter HARSH_SHARE_TAG for tonal tags), or one tone above RING_FROM_HZ holding
-    more than RING_SHARE of the energy (a piercing, sibilant ring)."""
+def harsh_metrics(x, sr: int = 44100) -> dict | None:
+    """The numbers harsh() judges: share of the energy above HARSH_FROM_HZ (`highs`) and the strongest tone
+    above RING_FROM_HZ (`ring` share, `ring_hz`). None for a sound too short or silent to judge. Stored in the
+    sound library's sidecars so a library file is judged per tag without reading it again."""
     y = _2d(x)
     m = y.mean(axis=0)
     if len(m) < 256:
@@ -107,17 +107,33 @@ def harsh(x, sr: int = 44100, tag: str | None = None) -> str | None:
     total = float(s.sum())
     if total <= 1e-12:
         return None
-    hi = float(s[f > HARSH_FROM_HZ].sum()) / total
-    limit = HARSH_SHARE_TAG.get(str(tag or "").lower(), HARSH_SHARE)
-    if hi > limit:
-        return f"harsh highs ({hi:.0%} of the energy above {HARSH_FROM_HZ / 1000:.0f} kHz, limit {limit:.0%})"
+    out = {"highs": round(float(s[f > HARSH_FROM_HZ].sum()) / total, 4), "ring": 0.0, "ring_hz": 0.0}
     band = f > RING_FROM_HZ
     if band.any():
         i = int(np.argmax(np.where(band, s, 0.0)))
-        ring = float(s[np.abs(f - f[i]) <= 50].sum()) / total
-        if ring > RING_SHARE:
-            return f"piercing ringing tone ({ring:.0%} of the energy at {f[i] / 1000:.1f} kHz)"
+        out["ring"] = round(float(s[np.abs(f - f[i]) <= 50].sum()) / total, 4)
+        out["ring_hz"] = round(float(f[i]), 1)
+    return out
+
+
+def harsh_from(m: dict | None, tag: str | None = None) -> str | None:
+    """harsh() on stored harsh_metrics(): the same limits, per tag."""
+    if not m:
+        return None
+    limit = HARSH_SHARE_TAG.get(str(tag or "").lower(), HARSH_SHARE)
+    if m.get("highs", 0.0) > limit:
+        return f"harsh highs ({m['highs']:.0%} of the energy above {HARSH_FROM_HZ / 1000:.0f} kHz, limit {limit:.0%})"
+    if m.get("ring", 0.0) > RING_SHARE:
+        return f"piercing ringing tone ({m['ring']:.0%} of the energy at {m['ring_hz'] / 1000:.1f} kHz)"
     return None
+
+
+def harsh(x, sr: int = 44100, tag: str | None = None) -> str | None:
+    """Why a take that is not broken still sounds harsh, or None. Too much energy above HARSH_FROM_HZ
+    (HARSH_SHARE, or the stricter HARSH_SHARE_TAG for tonal tags), or one tone above RING_FROM_HZ holding
+    more than RING_SHARE of the energy (a piercing, sibilant ring). Library sounds are judged the same way
+    (sound/sfximport.py stores harsh_metrics(); sound/sfxlib.py applies harsh_from() per tag)."""
+    return harsh_from(harsh_metrics(x, sr), tag)
 
 
 def soften(x, sr: int, corner_hz: float = SOFTEN_HZ) -> np.ndarray:

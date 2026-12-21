@@ -23,6 +23,12 @@ data/secrets/
 # ---- Runtime data (queue, metrics, analytics DB, caches) ----
 data/
 library/tex-cache/
+# Sound library (pipeline/sound/SFX_LIBRARY_GUIDE.md): downloads and normalised packs stay out of git (the
+# owner's library folder is synced between PCs; some licences forbid sharing the files themselves)
+library/sfx/raw/
+library/sfx/packs/
+library/sfx/Sonniss*/
+library/sfx/credits.json
 
 # ---- Generated media (rebuilt by the pipeline) ----
 *.mp4

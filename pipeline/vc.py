@@ -551,9 +551,33 @@ def cmd_backlog(a) -> int:
 
 
 def cmd_library(a) -> int:
-    from sound import sfxlib
+    from sound import sfximport, sfxlib
     if a.action == "index":
         sfxlib.build()
+        return 0
+    if a.action == "sources":
+        print(f"sound library: {sfximport.library_root()}")
+        for r in sfximport.status():
+            state = f"{r['imported']} imported" if r["imported"] else ("downloaded, not imported" if r["downloaded"] else
+                                                                      "not downloaded" + (" (by hand)" if r["manual"] else ""))
+            print(f"  {r['source']:<26} {r['licence'][:40]:<40} {state}")
+        return 0
+    if a.action == "import":
+        cfg = config.load()
+        try:
+            ff = config.ffmpeg(cfg)
+        except Exception:                                                # noqa: BLE001
+            ff = None
+        names = list(sfximport.load_sources()["sources"]) if a.tag in (None, "all") else [a.tag]
+        for n in names:                                    # one pack at a time, one file at a time (light on the PC)
+            sfximport.import_source(n, ffmpeg=ff, force=a.force)
+        sfximport.credits()
+        sfxlib.build()
+        return 0
+    if a.action == "credits":
+        d = sfximport.credits()
+        print(f"{sfximport.library_root() / 'CREDITS.md'}: {len(d['sources'])} source(s), "
+              f"{len(d['required_credits'])} needing a credit line")
         return 0
     hits = sfxlib.find(a.tag or "", kind=a.kind, max_s=None)
     for r in hits[:20]:
@@ -847,8 +871,10 @@ def main(argv=None) -> int:
     vrp.add_argument("--lang", nargs="+")
     vrp.add_argument("--json", action="store_true")
     lb = sub.add_parser("library", help="index or search library/ (sound effects, music, impulse responses)")
-    lb.add_argument("action", choices=["index", "find"])
-    lb.add_argument("tag", nargs="?")
+    lb.add_argument("action", choices=["index", "find", "sources", "import", "credits"],
+                    help="index | find <tag> | sources (free packs and their state) | import <source>|all | credits")
+    lb.add_argument("tag", nargs="?", help="find: the tag; import: a source name or all")
+    lb.add_argument("--force", action="store_true", help="import: normalise files again even if already there")
     lb.add_argument("--kind", default="sfx")
     sx = sub.add_parser("sfx", help="try the sound-effect generator: a few takes of one tag (pipeline/sound/SFX_GUIDE.md)")
     sx.add_argument("tag", help="whoosh, rise, click, pop, impact, chime or any tag with a prompt")

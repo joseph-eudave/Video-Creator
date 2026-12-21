@@ -112,6 +112,20 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 - Fix: markers after the change move with the clips; the clip name follows the new media unless the owner
   renamed it. Test on a project FilmCraft itself wrote: `tests/fixtures/filmcraft/scene-project-0.21.1.fcproj`.
 
+### Library sound effects: noise slipped through, peak landed late, tests saw the real library
+- Date: 2026-12-20
+- Status: done (branch `feat/sfx-library`)
+- Owner: Claude (Claude Code)
+- Symptom: while building the sound library import, a full-scale hiss passed the broken-sound check; library
+  whooshes would have played their peak about 0.4 s after the cut; a test in a temp folder counted the owner's
+  real packs.
+- Cause: the noise check ran after levelling to -18 dBFS (no longer "loud"); the sync point was stored in the
+  sidecar but the sfx stage never used it; `sfxlib` read the sound library folder from this PC's
+  `pipeline.local.json`. Also SYN in `sfxlib.py` had duplicate `riser` and `pops` keys.
+- Fix: judge the download before levelling (`sfximport.import_source`); place each library sound so its
+  `sync_s` lands on the cut or cue (`Sfx.run`, at most 1.5 s); `tests/conftest.py` pins the sound library to
+  the test's own folder; duplicates removed. Tests: `tests/test_sfx_library.py`.
+
 ### Local-model 3D videos rendered as text slides
 - Date: 2026-12-18
 - Status: done (PR #12)
