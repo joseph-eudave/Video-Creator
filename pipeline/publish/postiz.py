@@ -304,6 +304,19 @@ def _scheduled_before_variants(done: dict) -> bool:
     return any(k.startswith("youtube") and isinstance(v, dict) and "platform" not in v for k, v in done.items())
 
 
+def remember_published(package_file: Path, pkg: dict) -> None:
+    """The lesson's one-sentence summary joins data/published-summaries.json the first time it is scheduled, so
+    later plans are checked against it (brain/similarity.py). Never stops publishing."""
+    try:
+        from brain import similarity
+        tdir = package_file.parents[3]
+        plan = json.loads((tdir / "plan.json").read_text(encoding="utf-8-sig"))
+        lesson = next((x for x in plan.get("lessons", []) if x.get("id") == pkg.get("lesson")), {})
+        similarity.record_published(ROOT, tdir.name, str(pkg.get("lesson")), similarity.summary_of(lesson))
+    except (OSError, ValueError, StopIteration):
+        pass
+
+
 def held_for_owner_input(cfg_all: dict, package_file: Path, pkg: dict) -> bool:
     """True when the lesson has no owner input yet and publishing.owner_input_required is on (the default).
     Research 2026-12-20, suggestion 1: every published lesson carries something Joseph gave it."""
@@ -469,6 +482,7 @@ def _run(cfg_all, pz, flags, tiktok, dry_run, log) -> int:
             _drop_pending(p, key)
             p["status"] = "scheduled"
         pkg = _update_pkg(f, done)
+        remember_published(f, pkg)
         st["taken"].setdefault(f"{key}:{lang}", []).append(when.isoformat())
         _save_state(st)
     if dry_run:

@@ -1,6 +1,8 @@
 """Anti-repetition picker (playbook: YouTube's 'generic or repetitive content' policy).
 
-Each lesson gets one value per axis (hook style, layout, accent, pacing, music mood).
+Each lesson gets one value per axis in config variation.axes (accent colour and music mood since 2026-12-21).
+Hook style, layout and pacing are fixed per series by its format (config/series.json, `series_format`), so a
+series keeps one recognisable opening and structure; brain/similarity.py checks the substance instead.
 A combination never repeats one of the last `history_window` uploads, and consecutive
 lessons differ on at least two axes. History lives in data/variation-history.json.
 """
@@ -19,6 +21,20 @@ def _load(path: Path) -> list[dict]:
         except json.JSONDecodeError:
             return []
     return []
+
+
+FIXED = ("hook_style", "layout", "pacing")
+
+
+def series_format(series: dict, series_id: str | None) -> dict:
+    """The format of a pillar in config/series.json, else its default_format, else {}."""
+    pil = next((p for p in series.get("pillars", []) if p.get("id") == series_id), None) if series_id else None
+    return dict((pil or {}).get("format") or series.get("default_format") or {})
+
+
+def with_format(combo: dict, fmt: dict, fixed=FIXED) -> dict:
+    """A lesson's variation: the series format's fixed axes, then the picked surface axes."""
+    return {**{k: fmt[k] for k in fixed if fmt.get(k)}, **combo}
 
 
 def pick(cfg: dict, history_path: Path, n: int, seed: int | None = None, save: bool = True) -> list[dict]:

@@ -45,6 +45,16 @@ PLAYBOOK = """Platform rules (from the channel's social-media playbook):
 - Accuracy first: never trade correctness for punch. No invented numbers, names or quotes."""
 
 
+def format_block(fmt: dict | None) -> str:
+    """The series format: every lesson opens and runs the same recognisable way; only the substance changes."""
+    if not fmt or not fmt.get("name"):
+        return ""
+    return (f"\nSERIES FORMAT: \"{fmt['name']}\" - in the first second: {fmt.get('one_second', '')}. Every lesson of "
+            "the series uses this format (same opening move, same structure), so a viewer knows it at a glance. What "
+            "must differ every time is the substance: a different idea, different facts, a different example. Each "
+            "lesson's summary must not read like another's.")
+
+
 def plan(topic: dict, guidelines_md: str, n_min: int, n_max: int, target_s: int, searches: list[str] | None = None,
          guide_md: str = "", source: dict | None = None) -> str:
     demand = ("\nWHAT PEOPLE SEARCH (YouTube suggestions, most searched first; prefer lessons that answer these):\n- "
@@ -56,7 +66,7 @@ AUDIENCE: {topic.get('audience', 'curious adults and teens, no prior knowledge')
 SERIES: {topic.get('series_name') or topic.get('series') or ''}{(' - ' + topic['series_angle']) if topic.get('series_angle') else ''}
 SEARCH QUESTION THIS TOPIC ANSWERS: {topic.get('search_question') or '-'}{demand}
 OWNER NOTE: {topic.get('creator_note') or '-'}{source_block(source, "plan")}
-LESSONS: between {n_min} and {n_max}; each about {target_s} seconds when narrated.
+LESSONS: between {n_min} and {n_max}; each about {target_s} seconds when narrated.{format_block(topic.get('series_format'))}
 
 SUBJECT: every lesson is about the topic itself, in its own field{(' and fits the series above' if topic.get('series_name') or topic.get('series') else '')}. Do not tie it to another field (music, sound, sport...) unless the topic or the guide asks for that. Search suggestions can drift to other meanings of the same words: keep the meaning the topic and the guide point to.
 
@@ -101,6 +111,7 @@ LENGTH: about {budget_words} words in total ({wps} words per second; {profile_no
 STYLE FOR THIS VIDEO: hook style "{variation.get('hook_style', 'question')}", pacing "{variation.get('pacing', 'brisk')}".{source_block(source, "write")}
 
 First write 3 different hooks (each one sentence, at most 8 words), then pick the strongest.
+SERIES FORMAT: if the lesson has "series_format", open and build it the way that format says (its "one_second" is what the viewer sees first); the substance is this lesson's own.
 OWNER INPUT: if the lesson has "owner_input", each entry is the channel owner's own line, opinion or real example from his production work. Use every one in the narration, in his words (trim only to fit the rules), where it fits the idea; it is what makes this video his, so never drop it or invent more of it.
 COLD OPEN: segment s01's visual is the lesson's "cold_open" picture (or, if it has none, its key_visual). It is on screen from frame 0, before a word is said, and keeps moving while the hook is spoken; the narration explains it afterwards. Never a statement, a title or an empty stage in s01.
 Then write the script: segment s01 starts with the chosen hook; each segment is one visual beat and 8 to 16 spoken words (about 3 to 6 seconds), so the picture changes often: at least {max(3, -(-budget_words // 16))} segments. Vary the beats; use statement only for the one line the viewer must remember.

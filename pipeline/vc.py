@@ -769,6 +769,20 @@ def cmd_owner(a) -> int:
     return 0 if st["ok"] else 1
 
 
+def cmd_similar(a) -> int:
+    """Each lesson's summary in a plan against the last 20 published and the lessons before it (brain/similarity.py)."""
+    from brain import similarity
+    plan = json.loads((Path(a.topic) / "plan.json").read_text(encoding="utf-8-sig"))
+    lessons = plan.get("lessons", [])
+    hits = similarity.check_plan(lessons, similarity.load(config.ROOT), a.window, a.threshold)
+    for i, lesson in enumerate(lessons):
+        mark = "  REPEAT?" if i in hits else ""
+        print(f"{lesson.get('id')}: {similarity.summary_of(lesson)}{mark}")
+        for h in hits.get(i, []):
+            print(f"    {h['score']:.2f} {h['topic']}/{h['lesson']}: {h['summary']}")
+    return 1 if hits else 0
+
+
 def _lesson_dir(topic: Path, lesson: str) -> Path | None:
     """topics/<t>/lessons/<id>, where lesson is the full id or its number prefix ("01")."""
     root = topic / "lessons"
@@ -870,6 +884,10 @@ def main(argv=None) -> int:
     rs.add_argument("--lang", nargs="+")
     rs.add_argument("--lesson", nargs="+")
     rs.add_argument("--dry-run", action="store_true")
+    sm = sub.add_parser("similar", help="does a lesson repeat one already published? (summary vs the last 20)")
+    sm.add_argument("topic")
+    sm.add_argument("--window", type=int, default=20)
+    sm.add_argument("--threshold", type=float, default=0.6)
     ow = sub.add_parser("owner", help="record your own line, opinion, example or rewrite for a lesson (needed to publish)")
     ow.add_argument("topic")
     ow.add_argument("--lesson", required=True, help="lesson id or its number, e.g. 01")
@@ -1064,7 +1082,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs, "owner": cmd_owner,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs, "owner": cmd_owner, "similar": cmd_similar,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)

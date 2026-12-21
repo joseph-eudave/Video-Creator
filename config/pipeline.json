@@ -666,29 +666,17 @@
     "no_intro_cards": true
   },
   "variation": {
-    "_doc": "anti-repetition: pick one value per axis per lesson; no two consecutive uploads per account share the same combination",
+    "_doc": "surface variety only: pick one value per axis per lesson; no two consecutive uploads per account share the same combination. Since 2026-12-21 (research 2026-12-20, suggestion 4) hook_style, layout and pacing are fixed per series by its format (config/series.json), so the opening and structure stay recognisable; changing packaging does not fix a repeated story. The content check is brain/similarity.py (each lesson's summary vs the last 20 published)",
+    "fixed_by_series": [
+      "hook_style",
+      "layout",
+      "pacing"
+    ],
     "axes": {
-      "hook_style": [
-        "question",
-        "surprising_result",
-        "myth",
-        "visual_first",
-        "challenge"
-      ],
-      "layout": [
-        "center_stage",
-        "split",
-        "full_bleed",
-        "whiteboard"
-      ],
       "accent": [
         "amber",
         "mint",
         "coral"
-      ],
-      "pacing": [
-        "calm",
-        "brisk"
       ],
       "music_mood": [
         "curious",

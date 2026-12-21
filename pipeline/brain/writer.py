@@ -9,7 +9,7 @@ import unicodedata
 from pathlib import Path
 
 from core import config
-from . import facts, glossary, guidelines, prompts, schemas, topic_guides, validate, variation
+from . import facts, glossary, guidelines, prompts, schemas, similarity, topic_guides, validate, variation
 from visuals import beats, house_rules, preflight, styles, visual_gate
 from core import wordline
 from .llm import Brain
@@ -129,6 +129,9 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
              "languages": languages or ser.get("languages") or cfg.get("languages", ["en"]),
              "profiles": profiles or cfg["formats"]["platform_profiles"].get("selected", []),
              "creator_note": note, "glossary": {}, "animation_style": style}
+    fmt0 = variation.series_format(ser, series)
+    if fmt0:
+        topic["series_format"] = fmt0
     if scene_style:
         topic["scene_style"] = scene_style
     if source:
@@ -170,6 +173,7 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     if len(items) > n_max:                         # asked for at most n_max (a local model planned 4 for 1)
         log(f"  planner returned {len(items)} lessons for at most {n_max}; keeping the first {n_max}")
         items = items[:n_max]
+    fmt = variation.series_format(ser, series)
     combos = variation.pick(cfg, config.ROOT / "data" / "variation-history.json", len(items))
     seen = set()
     for i, (l, v) in enumerate(zip(items, combos), start=1):
@@ -178,9 +182,13 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
             lid += "-b"
         seen.add(lid)
         l["id"] = f"{i:02d}-{lid}"
-        l["variation"] = v
+        l["variation"] = variation.with_format(v, fmt, cfg.get("variation", {}).get("fixed_by_series", variation.FIXED))
         l["target_s"] = target
         l["visuals"] = {"engine": "manim-beats", "orientation": orientation, "style": style}
+    for i, hits in similarity.check_plan(items, similarity.load(config.ROOT)).items():
+        items[i]["similar_to"] = hits                 # same substance as a published or earlier lesson
+        log(f"  WARNING {items[i]['id']} reads like {hits[0]['topic']}/{hits[0]['lesson']} "
+            f"({hits[0]['score']:.2f}): \"{hits[0]['summary']}\"; change the story, not the title")
     tdir.mkdir(parents=True, exist_ok=True)
     if source:
         (tdir / "source.txt").write_text(source["text"], encoding="utf-8")
@@ -415,6 +423,8 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         budget = int((target - 2.5) * wps)
         log(f"{lesson['id']} en: writing (~{budget} words)")
         brief = {**lesson, "owner_note": topic["creator_note"]} if topic.get("creator_note") else dict(lesson)
+        if topic.get("series_format"):             # the series' recognisable opening and structure
+            brief["series_format"] = topic["series_format"]
         from core import owner_input
         mine = owner_input.for_writer(ldir)
         if mine:                                   # the owner's own line, opinion or example, in his words
