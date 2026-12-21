@@ -1098,8 +1098,8 @@ class Visuals(Stage):
         look = brand.scene_look(brand.load())
         if look:                                      # only then, so videos made before the brand kit stay cached
             params["brand"] = look
-        if _renderer(ctx) != "cairo":                 # only then, so Cairo renders made before the toggle stay cached
-            params["renderer"] = _renderer(ctx)
+        if _renderer(ctx, L) != "cairo":              # only then, so Cairo renders made before the toggle stay cached
+            params["renderer"] = _renderer(ctx, L)
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
                   config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py",
                   config.ROOT / "pipeline" / "visuals" / "beats.py", config.ROOT / "pipeline" / "core" / "captions.py",
@@ -1220,7 +1220,7 @@ class Visuals(Stage):
         cmd = [config.render_python(ctx.cfg), "-m", "manim", f"-q{quality}", "--fps", str(_fps(ctx, L, lang)),
                str(f), cls, "-o", name, "--media_dir", str(media), "--disable_caching",
                "--config_file", str(cfg_file)]
-        if _renderer(ctx) == "opengl":
+        if _renderer(ctx, L) == "opengl":
             cmd.append("--renderer=opengl")
         try:
             _stream(cmd, log, cwd=L.dir, env=env)
@@ -1353,9 +1353,12 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
     return man
 
 
-def _renderer(ctx: Ctx) -> str:
-    """Manim renderer, engines.visuals.manim.renderer: "cairo" (CPU, default) or "opengl" (GPU). GUI: Settings."""
-    r = ctx.cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo")
+def _renderer(ctx: Ctx, L=None) -> str:
+    """Manim renderer, engines.visuals.manim.renderer: "cairo" (CPU, default) or "opengl" (GPU). GUI: Settings.
+    A lesson's own scene can pin one with visuals.renderer in its plan (e.g. a scene that plays rendered frames
+    through ImageMobject, which only works on Cairo); the lesson's choice wins over the PC's."""
+    own = ((L.spec.get("visuals") or {}).get("renderer") if L is not None else None)
+    r = own or ctx.cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo")
     return r if r in ("cairo", "opengl") else "cairo"
 
 
@@ -1470,8 +1473,8 @@ class Landscape(Stage):
         look = brand.scene_look(brand.load())
         if look:
             params["brand"] = look
-        if _renderer(ctx) != "cairo":
-            params["renderer"] = _renderer(ctx)
+        if _renderer(ctx, L) != "cairo":
+            params["renderer"] = _renderer(ctx, L)
         if segclips.enabled(ctx.cfg):                     # only then, so 16:9 copies rendered whole stay cached
             params["per_segment"] = True
         return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \

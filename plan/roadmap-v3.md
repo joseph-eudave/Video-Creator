@@ -75,5 +75,53 @@ tool before building one; check its licence (monetised channel); nothing publish
 - [x] WinGet configuration (`config/winget/`); Syncthing for the library media and models (`plan/two-pcs.md`)
 - [x] `tools/drama3/build_here.ps1`: newer MSVC refused only with CUDA older than 13.4; `-Force` to try anyway
 
+## Phase 9: shot-directed educational video studio (proposal 2026-12-20)
+
+Goal: improve teaching clarity, visual craft and variety, and measure sustainable production cost while keeping factual control, local-first operation, owner review and the current deterministic render paths. Supporting proposal: `plan/proposal-educational-video-pipeline.md`; workflow research: `plan/research-open-source-ai-video-generators.md`.
+
+### 9.0 Baseline and creative brief (PR 1)
+- [ ] Choose 2-3 accessible reference clips/frames and define an original Sinwave visual brief (do not copy creator characters, scripts, branding or shot-for-shot work)
+- [ ] Score a representative existing lesson using the proposed craft/education review rubric; record shot duration/type, repeated compositions, QA defects, render time, retry count and review effort
+- [ ] Define baseline cost-per-approved-minute, approved-shot rate and current EN/ES review measures from existing logs where possible
+- [ ] Define quality floors, shot-diversity metrics and acceptance gates before changing prompts or defaults
+
+### 9.1 Structured shot plan (PR 2)
+- [ ] Add a schema-validated shot plan between script and render with narration/word span, claim ids, learning purpose, subject/action, framing, one camera move, continuity references, exact overlays, render route, duration and review state
+- [ ] Separate immutable teaching facts/layout from flexible art direction in the schema and prompt
+- [ ] Add deterministic checks for complete narration coverage, claim references, route compatibility, duration and exact overlay safety
+- [ ] Add prompt fixtures and network-free tests; preserve existing scripts and beat DSL compatibility
+
+### 9.2 Storyboard and animatic GUI (PR 3)
+- [ ] Add a shot board with plan, narration excerpt, thumbnail/contact sheet, duration, route, validation errors and review status
+- [ ] Support edit/approve/hold/repair and low-cost preview actions; use existing job store and process-tree cancellation
+- [ ] Generate a rough voice-synced animatic from existing beat/scene renderers before expensive final rendering
+- [ ] Keep GUI bound to localhost and use existing token/Host/Origin/ID validation
+
+### 9.3 Continuity bible and visual grammar (PR 4)
+- [ ] Add topic-level continuity data for palette, character/prop identity, materials, environments, typography and camera conventions
+- [ ] Add a constrained shot vocabulary (scale, angle, movement and visual role) and per-lesson diversity checks
+- [ ] Add licensed, provenance-tracked reusable character/prop/pose references only after licence review
+- [ ] Ensure EN/ES variants share approved visual facts/continuity while allowing appropriate text layout and language-specific timing
+
+### 9.4 Review and prompt evaluation (PR 5)
+- [ ] Add shot-level scoring for factual alignment, clarity, composition, motion, continuity, caption-safe layout and language fit
+- [ ] Record rejection reasons and before/after prompt benchmark results; extend `vc eval`/review reporting without mixing script and visual scores
+- [ ] Add a frozen benchmark covering mechanism, waveform, comparison, character, hand interaction, macro and wide shots
+- [ ] Keep owner watch/listen approval before any publish/schedule action
+
+### 9.5 Optional AI video insert pilot (PR 6, gated)
+- [ ] After owner authorizes download/install, measure disk/RAM/VRAM and exact artifact licenses, then benchmark FramePack and/or another approved candidate
+- [ ] Use short reviewed anchor-image inserts only; never use generated pixels for exact math, labels, captions, diagrams or brand marks
+- [ ] Add a separate-vendor venv/adapter, GPU lock, cache key, output validation and provenance sidecar only if benchmark beats existing render routes on cost per approved shot and QA
+- [ ] Keep disabled by default; GPU tests marked; no model download, install or purchase before owner permission
+
+### 9.6 Profitability and delivery readiness (PR 7)
+- [ ] Track cost/time per accepted shot and approved minute, rejection/retry rate, storage and review effort
+- [ ] Add package report of model/asset provenance, license/attribution state and generated-vs-deterministic route
+- [ ] Measure EN/ES acceptance, watch-time/retention and platform results after owner-authorized publishing; do not optimize for volume alone
+- [ ] Retain privacy defaults and manual owner approval for publishing
+
+Exit criteria: at least one representative lesson improves against the 9.0 baseline on educational alignment and visual craft without increasing unresolved QA/licence issues; visual variety is measurable; preview/review catches defects before final render; all cost and provenance records are inspectable. No default generator changes until the owner approves the results.
+
 ## Open questions for the owner
-See the Doc. Defaults taken so far: no Docker yet; legacy `vp` pipeline kept; GUI settings per PC.
+See the Doc and Phase 9 proposal. For Phase 9, owner input is needed for accessible reference clips/frames and a style brief; AI model benchmarking needs separate install/download approval. Defaults taken so far: no Docker yet; legacy `vp` pipeline kept; GUI settings per PC.

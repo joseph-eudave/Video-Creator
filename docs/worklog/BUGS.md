@@ -5,6 +5,25 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### Two different spoken-hook limits in config
+- Date: 2026-12-20
+- Status: open (left for Joseph's decision on suggestion 3 in PENDING.md; no code changed)
+- Owner: unassigned
+- Symptom: `config/scripting-guidelines.md` header says `hook_max_s: 3` (what `brain/validate.py` checks), while
+  `config/pipeline.json` `hooks.max_hook_s` says 2.0 and the playbook says the first 1-2 s decide reach.
+- Fix: pick one number and use it in both places. Found during the Shorts research
+  (`docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`).
+
+### yt-dlp blocked by YouTube's bot check
+- Date: 2026-12-20
+- Status: open (worked around)
+- Owner: Joseph (only he can supply cookies)
+- Symptom: `yt-dlp --skip-download --write-auto-subs` (2026.12.12, `{projects}/video-watch/.venv`) fails with
+  "Sign in to confirm you're not a bot" for public videos on this PC.
+- Workaround used: the public YouTube page in Claude's built-in browser (transcript panel, channel tabs).
+  Switching player clients to get past the check was refused by the agent's permission check. Real fix, if
+  yt-dlp is needed: Joseph's own cookies (`--cookies-from-browser`), his call.
+
 ### Stable Audio chime sounds harsh (clean but shrill)
 - Date: 2026-12-20
 - Status: waiting on review (branch `fix/sfx-harsh-chime`, stacked on `fix/sfx-noise` / PR #17)

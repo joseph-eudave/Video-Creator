@@ -9,6 +9,47 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
 
+### Decide on the Shorts-retention and inauthentic-content suggestions
+- Date: 2026-12-20
+- Status: waiting on owner (decision; nothing started, no pipeline code changed)
+- Owner: Joseph to pick; then Claude builds each picked item on its own branch
+- Detail: findings and the full ranking in
+  `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md` (two YouTube videos, both channels,
+  checked against YouTube's monetization policy page, the 2027 YPP blog post and the GenAI disclosure page).
+  Ranked suggestions, highest first:
+  1. A visible human part in every lesson: one owner line, opinion, example or approved rewrite per lesson,
+     recorded and checked before publishing (policy: AI from generic templates without the creator's own
+     insight is not monetizable).
+  2. Joseph's own Drama 3 voice as narrator in EN and ES once he approves the listen test (entry below);
+     tick YouTube "AI use" for those videos.
+  3. First-frame hook, sound off: open on the most striking picture at frame 0, add a frame-0 review question
+     and autocheck; settle one spoken-hook limit (BUGS.md). Topic 1 lessons 01 and 02 fail this today.
+  4. One recognisable format per series with new substance every time; variation picker limited to colour and
+     music; add the missing "summary vs last 20 published" content check.
+  5. Proof-of-process record per published video (script, facts, review, owner input, takes, logs) kept after
+     `topics/` is cleaned; write the channel About section; one behind-the-scenes video.
+  6. Minimal analytics when posting starts: views at hour 6 and 24, median of last 20, hits at 3x; feed the
+     weekly lesson-plan task (after a hit, next 5 alike; judge an idea after 10-30 Shorts).
+  7. Long-form (16:9 micro and compilations) as the money product, Shorts for reach; vertical videos over
+     3 min packaged as long-form.
+  8. Extend the disclosure rule (cloned real voice, realistic AI inserts, AI music as main focus); never a
+     synthetic narrator on finance, health, legal or political advice.
+  9. On YouTube Shorts, length follows the story (keep the 60 s minimum for TikTok only).
+  Open questions for Joseph are at the end of the research note.
+
+### Joseph's own voice cloned with Drama 3: listen test
+- Date: 2026-12-20
+- Status: waiting on owner
+- Owner: Joseph to listen; then Claude wires it in
+- Detail: Joseph chose Drama 3 for the clone (no other model). His take (23.4 s, enhanced "mejorada-v2") is in
+  `library/voices/joseph/es/` (`source/` = original copy; `anchor.wav` = trimmed to 21.2 s, mono 44.1 kHz;
+  `anchor.txt` = Whisper transcript, name and brand fixed). The folder is kept out of git by `.git/info/exclude`
+  on this PC only; the branch must add a `.gitignore` rule. Never upload it anywhere. Test (seed 123, pipeline
+  sampling, expert cache 8 + pin): 3 lines of `como-viaja-el-sonido` lesson 1 in his clone and in the current ES
+  anchor, plus the full 8-line lesson with context (2 earlier lines): all words right per Whisper, no context
+  overflow, 135 s for 8 lines. Files sent to him: `library/voices/joseph/es/tests/A-*, B-*, C-*`. If he likes it:
+  branch with a selectable narrator (anchor set per voice), guide + step card, test, PR (no merge).
+
 ### Topics, tests and output/sound-is-a-wave are in the Recycle Bin (main checkout)
 - Date: 2026-12-20 (opened) / 2026-12-20 (last update)
 - Status: done (Joseph: deleted on purpose)
@@ -109,6 +150,24 @@ behind by a process that has ended (pid 18716); the GPU is free.
   change, `bec1e86`, was merged on 2026-12-19. Each PR is stacked on the one before, not on main. Close #2-#9.
 
 ## Not started
+
+### MiniMax H3 performance and quality benchmark
+- Date: 2026-12-20
+- Status: waiting on owner (confirm target and benchmark timing)
+- Owner: Joseph
+- Detail: research proposal and 35 sources in `plan/research-minimax-h3-performance.md`. Owner confirmed 1080x1920 and 1920x1080, 24 fps, 30-40 sec to 10 min deliverables, 32 GB RAM, model audio plus other sources mixed in post, preference for free commercial-use assets, no identity preservation requirement; text is composited separately. Owner recommends v4 step-600 EMA Turbo LoRA strength 1, 8 steps, Euler/Beta; proposal now benchmarks this first and adds Spectrum separately and paired. W4A8 is a candidate only after Windows/Ampere kernel validation. Use bounded H3 segments with continuity references for long sequences; official template supports about 15 sec per output. Public Reddit search yielded mixed Spectrum quality reports; no Reddit AI/Grok integration is connected. H3 free commercial rights have territory/revenue conditions; verify terms. No downloads or installs. Still need GPU contention status and confirmation current GPU render is finished.
+
+### Full educational-video studio proposal
+- Date: 2026-12-20
+- Status: roadmap drafted; waiting on owner review
+- Owner: Joseph
+- Detail: staged Phase 9 in `plan/roadmap-v3.md` with seven PR-sized steps from baseline through shot plans, storyboard GUI, continuity, review/prompt eval, gated AI insert pilot and profitability tracking. Full rationale/prompt research: `plan/proposal-educational-video-pipeline.md`; 24 workflow sources: `plan/research-open-source-ai-video-generators.md`. No code or models changed. Phase 9.0 needs accessible reference clips/frames and a baseline review rubric before implementation.
+
+### Benchmark open-source AI video inserts
+- Date: 2026-12-20
+- Status: waiting on owner (download/install decision)
+- Owner: Joseph
+- Detail: research and shortlist are in `plan/research-open-source-ai-video-generators.md`, expanded with 24 workflow, pipeline, skill and tool sources on 2026-12-20. FramePack is the recommended first low-VRAM image-to-video pilot; its official README says >30 GB model download. No install/download was done. Benchmark only after Topic 1 GPU work is finished and Joseph approves the download; exact model weights need a licence-check before monetized use. Reference Shorts were inaccessible to the research tool, so style match remains provisional.
 
 ### Spanish room-acoustics test inside a Blender studio room
 - Date: 2026-12-19
