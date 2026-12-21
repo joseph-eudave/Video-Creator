@@ -1,0 +1,79 @@
+length preset 'micro': left out shorts, reels, tiktok: 240s is outside what they accept
+length preset 'micro': using youtube_mid instead, the platforms that take 240s
+planning 'El círculo de inversión' (1-1 lessons, ~240s each)
+  topic guide: investing
+  brain: planner -> lmstudio (neohorse-1-9b), 8329 chars
+  brain: planner answered in 82s
+  planner returned 6 lessons for at most 1; keeping the first 1
+1 lessons -> D:\projects\Video-Creator\topics\bl1-lmstudio-neohorse-1-9b-econ-lesson-circulo\plan.json (by lmstudio)
+01-que-es-el-circulo-de-inversion: animation style 3D (main beats: assembly, scene)
+01-que-es-el-circulo-de-inversion en: writing (~641 words)
+  brain: writer -> lmstudio (neohorse-1-9b), 25063 chars
+  brain: writer answered in 108s
+  en: s02: assembly part 1 had no id; named it 'coin'
+  en: s02: assembly with one part shown as a 3D scene of it
+  en: s03: assembly part 1 had no id; named it 'coin'
+  en: s03: assembly with one part shown as a 3D scene of it
+  en: s04: assembly part 1 had no id; named it 'coin'
+  en: s04: assembly with one part shown as a 3D scene of it
+  en: s05: assembly part 1 had no id; named it 'coin'
+  en: s05: assembly with one part shown as a 3D scene of it
+  en: 1 problems, revision 1
+  brain: writer -> lmstudio (neohorse-1-9b), 24396 chars
+  brain: writer answered in 76s
+  en: s01: assembly part 1 had no id; named it 'cube'
+  en: s01: assembly with one part shown as a 3D scene of it
+  en: s06: assembly part 1 had no id; named it 'cube'
+  en: s06: assembly with one part shown as a 3D scene of it
+  en: 2 problems, revision 2
+  brain: writer -> lmstudio (neohorse-1-9b), 23171 chars
+  brain: writer answered in 72s
+  en: s01: assembly part 1 had no id; named it 'cube'
+  en: s01: assembly with one part shown as a 3D scene of it
+  en: 3 problems, revision 3
+  brain: writer -> lmstudio (neohorse-1-9b), 23561 chars
+  brain: writer answered in 78s
+  en: s01: assembly part 1 had no id; named it 'cube'
+  en: s01: assembly with one part shown as a 3D scene of it
+  en: anchor dropped (anchor icon needs name)
+  brain: reviewer -> lmstudio (neohorse-1-9b), 4179 chars
+  brain: reviewer answered in 20s
+  en: reviewer flagged 5 items
+  brain: writer -> lmstudio (neohorse-1-9b), 23970 chars
+  brain: writer answered in 43s
+  en: s01: scene words fixed
+  en: s06: assembly part 1 had no id; named it 'cube'
+  en: s06: assembly part 2 had no id; named it 'cylinder'
+  en: s06: assembly part 3 had no id; named it 'disc'
+  en: s06: assembly part 4 had no id; named it 'cone'
+  en: s06: assembly: 1 of the moves named nothing it can draw; dropped
+  en: 7 problems, revision 1
+  brain: writer -> lmstudio (neohorse-1-9b), 23572 chars
+  brain: writer answered in 74s
+  en: s06: assembly part 1 had no id; named it 'cube'
+  en: s06: assembly part 2 had no id; named it 'cylinder'
+  en: s06: assembly part 3 had no id; named it 'disc'
+  en: s06: assembly part 4 had no id; named it 'cone'
+  en: 7 problems, revision 2
+  brain: writer -> lmstudio (neohorse-1-9b), 23854 chars
+  brain: writer answered in 82s
+  en: s06: assembly part 1 had no id; named it 'cube'
+  en: s06: assembly with one part shown as a 3D scene of it
+  en: 1 problems, revision 3
+  brain: writer -> lmstudio (neohorse-1-9b), 23164 chars
+  brain: writer answered in 97s
+  en: s01: assembly part 1 had no id; named it 'sphere'
+  en: s01: assembly with one part shown as a 3D scene of it
+  brain: reviewer -> lmstudio (neohorse-1-9b), 4244 chars
+  brain: reviewer answered in 77s
+  en: 1 claims still flagged after revision; marked for your spot-check
+01-que-es-el-circulo-de-inversion es: writing natively (~641 words)
+  brain: writer -> lmstudio (neohorse-1-9b), 24020 chars
+  brain: writer answered in 59s
+  es: s09: visual type 'icon' read as 'icons'
+  es: s10: visual type 'object' read as 'scene'
+  es: 8 problems, revision 1
+  brain: writer -> lmstudio (neohorse-1-9b), 23940 chars
+brain: lmstudio failed, trying next (LM Studio at http://127.0.0.1:1235 did not answer within 600s (model neohorse-1-9b may have run on; replies are capped a)
+01-que-es-el-circulo-de-inversion: FAILED every backend failed:
+  lmstudio: LM Studio at http://127.0.0.1:1235 did not answer within 600s (model neohorse-1-9b may have run on; replies are capped at 4000 tokens, brain.lmstudio_max_tokens)

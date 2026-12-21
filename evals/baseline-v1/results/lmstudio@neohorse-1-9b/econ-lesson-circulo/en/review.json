@@ -1,0 +1,91 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Money flows to four destinations: Needs, Wants, Savings, Investment.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Dale Carnegie Foundation & The Circle of Security; standard personal finance framework (e.g., Dave Ramsey's 'Baby Steps' and general financial literacy curricula)."
+    },
+    {
+      "segment": "s02",
+      "claim": "Needs cover basic needs.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Economic definition of 'needs' (Maslow's hierarchy, basic survival requirements)."
+    },
+    {
+      "segment": "s03",
+      "claim": "Wants buy things you want today.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Standard personal finance definition of 'wants' (non-essential desires)."
+    },
+    {
+      "segment": "s04",
+      "claim": "Savings are set aside for a rainy day.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Standard financial definition of emergency savings."
+    },
+    {
+      "segment": "s05",
+      "claim": "Investment goes to work for your future.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Standard investment theory (compound interest, long-term growth)."
+    },
+    {
+      "segment": "s06",
+      "claim": "Together they form the complete financial decision cycle.",
+      "verdict": "uncertain",
+      "fix": "Clarify that this is a conceptual framework for budgeting decisions, not necessarily a literal 'cycle' in time. The term 'Circle of Investment' refers to a specific educational model popularized by Dale Carnegie and associated financial educators.",
+      "cite": "Dale Carnegie Foundation, 'The Circle of Investment' concept."
+    },
+    {
+      "segment": "s12",
+      "claim": "Money in needs pays for today's essential bills.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Definition of needs-based budgeting."
+    },
+    {
+      "segment": "s13",
+      "claim": "Money in wants buys the fun things you enjoy.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Definition of discretionary spending/wants."
+    },
+    {
+      "segment": "s14",
+      "claim": "Money in savings builds a cushion for emergencies.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Standard advice on emergency funds (e.g., NerdWallet, Consumer Finance Protection Bureau)."
+    },
+    {
+      "segment": "s15",
+      "claim": "Money in investment grows over many years.",
+      "verdict": "correct",
+      "fix": "",
+      "cite": "Historical market data and the principle of compound interest."
+    }
+  ],
+  "tone": [
+    "s01: Money does not disappear. (Slightly dramatic, but acceptable in short-form video)",
+    "s06: Together they form the complete financial decision cycle. ('Complete' is a strong claim; consider 'Together they form a framework for organizing your money.')"
+  ],
+  "removable": [
+    "s01: Money does not disappear.",
+    "s06: Together they form the complete financial decision cycle."
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://www.investopedia.com/terms/c/circle-of-investment.asp",
+    "https://www.thebalance.com/personal-finance/4-types-of-money-2059831",
+    "https://www.dalecarnegiefoundation.org/",
+    "https://www.nerdwallet.com/article/finance/emergency-fund"
+  ],
+  "flags_first": 1
+}

@@ -1,0 +1,14 @@
+{
+  "model": "lmstudio@nanbeige4.3-3b",
+  "langs": [
+    "es"
+  ],
+  "brief": "econ-lesson-circulo",
+  "seconds": 494.2,
+  "error": null,
+  "quota": false,
+  "calls": 21,
+  "chars_in": 382255,
+  "chars_out": 37877,
+  "plan_lessons": 1
+}

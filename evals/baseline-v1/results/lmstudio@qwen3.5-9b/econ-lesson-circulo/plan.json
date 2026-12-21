@@ -1,0 +1,38 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-18T20:57:03",
+  "lessons": [
+    {
+      "title": "El Círculo de la Inversión",
+      "objective": "Entender que el interés compuesto es un proceso donde los intereses generados se reinvierten para crecer automáticamente.",
+      "search_question": "¿Qué es exactamente el círculo de inversión?",
+      "hook_idea": "Tu dinero no solo gana intereses; esos intereses ganan más intereses en silencio.",
+      "key_visual": "Un gráfico simple que muestra una moneda pequeña transformándose en una bola de nieve mientras crece sola.",
+      "visual_beats": [
+        "Una moneda solitaria en un frasco.",
+        "La moneda emite una semilla brillante.",
+        "Esa semilla se convierte en una pequeña bola de nieve.",
+        "La bola de nieve rueda y crece rápidamente en tamaño.",
+        "El gráfico muestra la curva ascendente suavemente."
+      ],
+      "facts_to_verify": [
+        "Definición estándar de interés compuesto según Investopedia o bancos centrales.",
+        "Diferencia conceptual entre interés simple e interés compuesto para asegurar precisión."
+      ],
+      "id": "01-el-circulo-de-la-inversion",
+      "variation": {
+        "hook_style": "myth",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal",
+        "style": "3d"
+      }
+    }
+  ]
+}

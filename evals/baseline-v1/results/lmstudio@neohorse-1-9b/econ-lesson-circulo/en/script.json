@@ -1,0 +1,276 @@
+{
+  "title": "The Circle of Investment",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Money does not disappear. It flows to four destinations.",
+      "visual": {
+        "type": "scene",
+        "style": "3d",
+        "camera": "push_in",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "sphere",
+            "size": 0.5,
+            "motion": "spin"
+          }
+        ],
+        "repaired_from": "assembly"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "First, money covers your basic needs.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:house",
+            "label": "Needs"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "Second, money buys the things you want today.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:shopping-cart",
+            "label": "Wants"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s04",
+      "narration": "Third, money is set aside for a rainy day.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:piggy-bank",
+            "label": "Savings"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s05",
+      "narration": "And fourth, money goes to work for your future.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:chart-line",
+            "label": "Investment"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s06",
+      "narration": "Together they form the complete financial decision cycle.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle",
+            "size": 0.8
+          }
+        ],
+        "style": "3d",
+        "camera": "pull_out"
+      }
+    },
+    {
+      "id": "s07",
+      "narration": "Each quarter of your circle contains a different choice about your cash.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:chart-pie"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s08",
+      "narration": "Needs fill the first quarter.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:house"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s09",
+      "narration": "Wants occupy the second quarter.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:shopping-cart"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s10",
+      "narration": "Savings fill the third quarter.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:piggy-bank"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s11",
+      "narration": "Investment occupies the fourth quarter.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:chart-line"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s12",
+      "narration": "Money in needs pays for today's essential bills.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:house"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s13",
+      "narration": "Money in wants buys the fun things you enjoy.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:shopping-cart"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s14",
+      "narration": "Money in savings builds a cushion for emergencies.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:piggy-bank"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s15",
+      "narration": "Money in investment grows over many years.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "icon",
+            "name": "fluent-emoji-flat:chart-line"
+          }
+        ],
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s16",
+      "narration": "Balance the four parts to make every dollar count.",
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "shape",
+            "shape": "circle"
+          }
+        ],
+        "style": "3d",
+        "camera": "pull_out"
+      }
+    }
+  ],
+  "sources": [
+    "https://www.investopedia.com/terms/c/circle-of-investment.asp",
+    "https://www.thebalance.com/personal-finance/4-types-of-money-2059831",
+    "https://www.dalecarnegiefoundation.org/",
+    "https://www.nerdwallet.com/article/finance/emergency-fund"
+  ],
+  "animation_style": "3d",
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "youtube_mid: ~53s estimated, under the 180s minimum; add substance, not filler"
+    ],
+    "warnings": [
+      "s01: visual was 'assembly', now 'scene' (auto-fixed)",
+      "s03: 'scene' 3 segments in a row; change the picture type",
+      "s04: 'scene' 4 segments in a row; change the picture type",
+      "s05: 'scene' 5 segments in a row; change the picture type",
+      "s06: 'scene' 6 segments in a row; change the picture type",
+      "s07: 'scene' 7 segments in a row; change the picture type",
+      "s08: 'scene' 8 segments in a row; change the picture type",
+      "s09: 'scene' 9 segments in a row; change the picture type",
+      "s10: 'scene' 10 segments in a row; change the picture type",
+      "s11: 'scene' 11 segments in a row; change the picture type",
+      "s12: 'scene' 12 segments in a row; change the picture type",
+      "s13: 'scene' 13 segments in a row; change the picture type",
+      "s14: 'scene' 14 segments in a row; change the picture type",
+      "s15: 'scene' 15 segments in a row; change the picture type",
+      "s16: 'scene' 16 segments in a row; change the picture type"
+    ],
+    "review_flags": 1,
+    "review_flags_first": 1
+  }
+}

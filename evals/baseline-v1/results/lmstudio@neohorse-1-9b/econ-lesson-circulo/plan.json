@@ -1,0 +1,38 @@
+{
+  "planned_by": "lmstudio",
+  "planned_at": "2026-12-18T21:16:50",
+  "lessons": [
+    {
+      "title": "¿Qué es el círculo de inversión?",
+      "objective": "Entender que el círculo de inversión organiza todas las decisiones financieras en cuatro tipos de dinero.",
+      "search_question": "¿qué es el círculo financiero completo para ahorrar e invertir?",
+      "hook_idea": "Tu dinero no debería estar solo en un lugar; tiene cuatro destinos diferentes.",
+      "key_visual": "Un círculo dividido en cuatro cuartos, con monedas cayendo en cada uno al inicio.",
+      "visual_beats": [
+        "El círculo aparece vacío y una moneda cae en el primer cuarto etiquetado como 'Necesidades'.",
+        "Una segunda moneda cae en el segundo cuarto etiquetado como 'Deseos'.",
+        "Una tercera moneda cae en el tercer cuarto etiquetado como 'Ahorro'.",
+        "La cuarta moneda cae en el cuarto cuarto etiquetado como 'Inversión'."
+      ],
+      "facts_to_verify": [
+        "No se mencionan productos específicos ni recomendaciones de compra.",
+        "Los términos 'necesidades', 'deseos', 'ahorro' e 'inversión' se definen consistentemente con el círculo de inversión estándar.",
+        "El tono es calmado y claro; no hay promesas de retorno."
+      ],
+      "id": "01-que-es-el-circulo-de-inversion",
+      "variation": {
+        "hook_style": "myth",
+        "layout": "split",
+        "accent": "coral",
+        "pacing": "calm",
+        "music_mood": "uplifting"
+      },
+      "target_s": 240,
+      "visuals": {
+        "engine": "manim-beats",
+        "orientation": "horizontal",
+        "style": "3d"
+      }
+    }
+  ]
+}
