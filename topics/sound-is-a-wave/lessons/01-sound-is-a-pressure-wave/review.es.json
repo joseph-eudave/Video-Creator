@@ -1,0 +1,141 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "El aire no vuela hasta tu oído; solo vibra en su lugar",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s02",
+      "claim": "Esa vibración transporta casi todos los sonidos que oyes",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s04",
+      "claim": "Casi todo sonido empieza con algo que vibra (cuerda, cuerdas vocales, parche de tambor)",
+      "verdict": "wrong",
+      "fix": "La mayoría de los sonidos empiezan con algo que vibra: una cuerda, tus cuerdas vocales, el parche de un tambor."
+    },
+    {
+      "segment": "s05",
+      "claim": "El altavoz tiene un cono que va y viene muchas veces por segundo",
+      "verdict": "uncertain",
+      "fix": "Un altavoz tiene un cono que se mueve hacia adelante y hacia atrás, muchas veces por segundo. ('Bocina' solo se usa en México y partes de Centroamérica; 'altavoz' se entiende en todos lados. Cambiar también nodes y on_screen.)"
+    },
+    {
+      "segment": "s07",
+      "claim": "La zona de aire apretado se llama compresión",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s09",
+      "claim": "La zona menos densa se llama rarefacción",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s10",
+      "claim": "Cada capa comprimida empuja a la siguiente",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s13",
+      "claim": "Demo: onda senoidal de 220 Hz, 3 s",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s16",
+      "claim": "La porción de aire oscila alrededor de su punto de reposo y no viaja hasta el oído",
+      "verdict": "correct",
+      "fix": "Sigue oscilando alrededor del mismo punto de reposo. Nunca hace el viaje hasta tu oído."
+    },
+    {
+      "segment": "s20",
+      "claim": "El sonido en el aire es una onda longitudinal",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s21",
+      "claim": "En una soga, la soga sube y baja mientras la onda avanza a lo largo de ella",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s22",
+      "claim": "La onda de la soga es transversal",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s23",
+      "claim": "El aire no puede tirar de lado de sus vecinos; solo se comprime y se expande",
+      "verdict": "correct",
+      "fix": "¿Por qué? El aire no puede jalar de lado a sus vecinos. Solo se puede comprimir y expandir."
+    },
+    {
+      "segment": "s24",
+      "claim": "Un micrófono es un sensor de presión",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s25",
+      "claim": "La compresión sube la presión un poco por encima de la normal",
+      "verdict": "correct",
+      "fix": "Cada compresión sube la presión un poco por encima de la presión normal del aire."
+    },
+    {
+      "segment": "s26",
+      "claim": "La rarefacción baja la presión un poco por debajo de la normal",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s28",
+      "claim": "La gráfica muestra presión en función del tiempo, no aire que sube y baja",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s29",
+      "claim": "Arriba = aire más comprimido; abajo = aire más expandido",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s30",
+      "claim": "Compresiones y rarefacciones llegan al tímpano",
+      "verdict": "correct"
+    },
+    {
+      "segment": "s31",
+      "claim": "Unos 'huesitos' llevan el movimiento al oído interno",
+      "verdict": "wrong",
+      "fix": "Lo empujan hacia adentro y hacia afuera. Tres huesecillos pasan ese movimiento a tu oído interno. ('huesecillos' es el término anatómico)"
+    },
+    {
+      "segment": "s32",
+      "claim": "En el oído interno el movimiento se convierte en señales nerviosas que el cerebro oye como sonido",
+      "verdict": "correct",
+      "fix": "Ahí se convierte en señales nerviosas, y tu cerebro las percibe como sonido."
+    },
+    {
+      "segment": "s35",
+      "claim": "La rapidez con que se repite el patrón define sobre todo el tono",
+      "verdict": "uncertain",
+      "fix": "En el siguiente: qué tan rápido se repite ese patrón, y por qué eso define sobre todo la altura del sonido (si suena agudo o grave). ('altura' es el término técnico para pitch; 'tono' es ambiguo y también puede significar timbre o nota)"
+    },
+    {
+      "segment": "packaging",
+      "claim": "Description: el aire oscila alrededor de su punto de reposo; longitudinal frente a transversal",
+      "verdict": "correct"
+    }
+  ],
+  "tone": [
+    "s05–s03 (global): 'Bocina' es regional (México). Para audiencia hispana amplia usar 'altavoz' en narración, nodes y on_screen.",
+    "s04: 'Casi todo sonido' suena traducido y exagera 'most'. Usar 'La mayoría de los sonidos'.",
+    "s11/s18: 'apretón' suena raro para el aire. Mejor 'la compresión avanza' / 'patrón de compresiones y expansiones'. on_screen 'viaja el apretón' → 'viaja la compresión'.",
+    "s23: 'tirar de lado de sus vecinos' es torpe y se lee como calco. Mejor 'jalar de lado a sus vecinos'.",
+    "s31: 'huesitos' es demasiado informal para un término anatómico. Usar 'huesecillos'.",
+    "s32: 'se vuelve señales nerviosas' no es gramatical en registro neutro. Usar 'se convierte en señales nerviosas'.",
+    "s29: 'Arriba en la gráfica es aire más apretado' está mal construido. Mejor 'Arriba en la gráfica significa aire más comprimido; abajo, aire más expandido.'",
+    "s35: 'En el siguiente:' está cortado. Mejor 'En el próximo video:'."
+  ],
+  "removable": [
+    "s03: 'muy' (en 'cámara muy lenta'; ya se entiende con 'cámara lenta')",
+    "s19: 'misma' (en 'sobre la misma línea por donde'; 'sobre la línea por donde viaja la onda' basta)"
+  ]
+}

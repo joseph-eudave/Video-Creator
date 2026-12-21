@@ -2,261 +2,160 @@
   "claims": [
     {
       "segment": "s01",
-      "claim": "Air does not travel to your ear; it oscillates (wiggles) in place.",
+      "claim": "Air does not travel to the ear; it oscillates in place",
       "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
       "segment": "s02",
-      "claim": "Sound crosses the room while the air carrying it stays roughly in place.",
+      "claim": "The air's oscillation carries almost every sound you hear",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound as a longitudinal wave"
-    },
-    {
-      "segment": "s03",
-      "claim": "What travels is a pattern of compression and expansion passed through the air.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
+      "fix": "'Almost' covers bone conduction. Keep it.",
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
       "segment": "s04",
-      "claim": "The traveling pattern is called a pressure wave.",
+      "claim": "Most sounds start with a vibrating object: string, vocal folds, drum skin",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
-      "segment": "s06",
-      "claim": "A 110 Hz sine wave is a low tone.",
+      "segment": "s05",
+      "claim": "A speaker cone moves forward and back many times a second",
       "verdict": "correct",
-      "cite": "Wikipedia, Piano key frequencies (A2 = 110 Hz)"
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
-      "segment": "s07",
-      "claim": "When the cone moves forward, it pushes on the air beside it.",
+      "segment": "s06-s07",
+      "claim": "Cone pushing forward crowds air together; the crowded region is a compression",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
+      "cite": "HyperPhysics, Longitudinal waves (GSU)"
     },
     {
-      "segment": "s08",
-      "claim": "The crowded air's pressure rises a little above normal.",
+      "segment": "s08-s09",
+      "claim": "Cone pulling back lets air spread out; the thinner region is a rarefaction",
       "verdict": "correct",
-      "fix": "Optional: give the scale, e.g. normal speech changes air pressure by only about 0.02 Pa on top of about 101,000 Pa.",
-      "cite": "Wikipedia, Sound pressure"
+      "cite": "HyperPhysics, Longitudinal waves (GSU)"
     },
     {
-      "segment": "s09",
-      "claim": "A squeezed region of higher pressure is called a compression.",
+      "segment": "s10-s11",
+      "claim": "Each compressed layer pushes the next, so the compression moves forward through the air",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound as a longitudinal wave"
-    },
-    {
-      "segment": "s10",
-      "claim": "Compressed air pushes on neighboring air and compresses it too.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
-    },
-    {
-      "segment": "s11",
-      "claim": "The compression moves outward from the speaker.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
+      "cite": "D. Russell, Penn State Acoustics, Longitudinal and Transverse Wave Motion"
     },
     {
       "segment": "s12",
-      "claim": "When the cone pulls back, it leaves extra room in front of it.",
+      "claim": "A vibrating cone sends out a continuous series of compressions and rarefactions",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
-    },
-    {
-      "segment": "s13",
-      "claim": "The air spreads out and its pressure drops below normal.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, Sound as a longitudinal wave"
-    },
-    {
-      "segment": "s14",
-      "claim": "A thinned-out, low-pressure region is called a rarefaction.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, Sound as a longitudinal wave"
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
       "segment": "s15",
-      "claim": "The rarefaction also travels outward, right behind the compression.",
+      "claim": "A compression pushes an air parcel forward; a rarefaction lets it move back",
       "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "cite": "D. Russell, Penn State Acoustics, Longitudinal and Transverse Wave Motion"
+    },
+    {
+      "segment": "s16",
+      "claim": "An air parcel oscillates about a fixed rest position and never reaches the ear",
+      "verdict": "correct",
+      "fix": "True of the sound-driven motion. Ignore thermal drift and wind; no change needed for this audience.",
+      "cite": "D. Russell, Penn State Acoustics, Longitudinal and Transverse Wave Motion"
     },
     {
       "segment": "s17",
-      "claim": "Crowded and sparse bands alternate through the air.",
+      "claim": "Even loud sound does not carry the stage's air to the listener",
       "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "fix": "Even at 120 dB, the air moves only fractions of a millimetre. Acoustic streaming is negligible here.",
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
-      "segment": "s19",
-      "claim": "Single molecules move randomly, so the wave motion is described for a small parcel of air.",
+      "segment": "s18",
+      "claim": "What travels is the pattern of compressions and rarefactions",
       "verdict": "correct",
-      "cite": "Wikipedia, Fluid parcel; Wikipedia, Kinetic theory of gases"
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
-      "segment": "s20",
-      "claim": "As a compression arrives, the parcel is pushed away from the speaker (in the direction the wave travels).",
+      "segment": "s19-s20",
+      "claim": "Air moves parallel to the wave's travel direction, so sound in air is a longitudinal wave",
       "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "cite": "HyperPhysics, Longitudinal waves (GSU)"
     },
     {
-      "segment": "s21",
-      "claim": "As the rarefaction arrives, the parcel moves back toward the speaker.",
+      "segment": "s21-s22",
+      "claim": "On a rope, the medium moves perpendicular to travel, which makes it a transverse wave",
       "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
-    },
-    {
-      "segment": "s22",
-      "claim": "The parcel oscillates around a fixed equilibrium (resting) position.",
-      "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "fix": "'Runs sideways' is ambiguous. Use 'while the wave runs along the rope'.",
+      "cite": "HyperPhysics, Transverse waves (GSU)"
     },
     {
       "segment": "s23",
-      "claim": "After the sound stops, the air is roughly where it started.",
+      "claim": "Air cannot support sideways (shear) forces, only compression and expansion, so sound in air cannot be transverse",
       "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "fix": "Viscosity causes tiny shear effects, but they die out within microns. This simplification is fine.",
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
       "segment": "s24",
-      "claim": "A speaker cone moves back and forth around its rest position, so it pushes and pulls rather than creating a steady airflow like a fan.",
+      "claim": "A microphone is a pressure sensor",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
+      "fix": "Pressure (omni) mics sense pressure. Figure-8 mics sense pressure gradient. 'Like a microphone' is acceptable.",
+      "cite": "Wikipedia, Microphone"
     },
     {
-      "segment": "s25",
-      "claim": "Wind is bulk movement of air; sound is a disturbance moving through air.",
+      "segment": "s25-s26",
+      "claim": "A compression raises pressure slightly above ambient; a rarefaction lowers it slightly below",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
+      "fix": "Even a 20 Pa peak is small next to about 101,325 Pa ambient, so 'a little' is accurate.",
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
-      "segment": "s26",
-      "claim": "The wave carries energy forward while the air only oscillates.",
+      "segment": "s27-s29",
+      "claim": "A sound waveform plots pressure against time; up means higher pressure (compression), down means lower (rarefaction)",
       "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "cite": "HyperPhysics, Sound (GSU)"
     },
     {
-      "segment": "s27",
-      "claim": "In sound in air, the air moves along the same line as the wave travels.",
+      "segment": "s30-s31",
+      "claim": "Pressure changes move the eardrum in and out, and the ossicles pass that motion to the inner ear",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound as a longitudinal wave"
-    },
-    {
-      "segment": "s28",
-      "claim": "Sound in air is a longitudinal wave.",
-      "verdict": "correct",
-      "cite": "Penn State, D. Russell; HyperPhysics, Sound as a longitudinal wave"
-    },
-    {
-      "segment": "s30",
-      "claim": "In a toy spring pushed along its length, a bunched region travels while each coil only moves back and forth.",
-      "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
+      "cite": "HyperPhysics, The Ear (GSU)"
     },
     {
       "segment": "s32",
-      "claim": "The waveform curve is not a path the air follows.",
+      "claim": "The inner ear turns the motion into nerve signals that the brain perceives as sound",
       "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
-    },
-    {
-      "segment": "s33",
-      "claim": "The curve shows pressure at one point over time.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, Sound"
-    },
-    {
-      "segment": "s34",
-      "claim": "On a pressure-vs-time graph, peaks are compressions and dips are rarefactions.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, Sound as a longitudinal wave"
+      "cite": "HyperPhysics, The Ear (GSU)"
     },
     {
       "segment": "s35",
-      "claim": "The middle line is the normal (ambient) air pressure.",
+      "claim": "Repetition rate (frequency) mainly sets pitch",
       "verdict": "correct",
-      "cite": "Wikipedia, Sound pressure"
-    },
-    {
-      "segment": "s36",
-      "claim": "A 440 Hz tone is higher than 110 Hz, and its pushes and pulls come faster (four times as often).",
-      "verdict": "correct",
-      "cite": "Wikipedia, A440 (pitch standard)"
-    },
-    {
-      "segment": "s37",
-      "claim": "At any frequency, each parcel of air still oscillates around its resting spot; a higher tone means faster oscillation.",
-      "verdict": "correct",
-      "cite": "Penn State, D. Russell, Longitudinal and Transverse Wave Motion"
-    },
-    {
-      "segment": "s39",
-      "claim": "A compression pushes the eardrum slightly inward.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, The Ear"
-    },
-    {
-      "segment": "s40",
-      "claim": "A rarefaction lets the eardrum move back out, so it follows the changing pressure.",
-      "verdict": "correct",
-      "fix": "More precisely: lower outside pressure draws the eardrum outward. The current wording is acceptable.",
-      "cite": "HyperPhysics, The Ear"
-    },
-    {
-      "segment": "s41",
-      "claim": "The eardrum follows the speaker's rhythm without receiving the speaker's air.",
-      "verdict": "correct",
-      "cite": "HyperPhysics, The Ear"
-    },
-    {
-      "segment": "s42",
-      "claim": "The inner ear and brain turn eardrum motion into perceived sound.",
-      "verdict": "correct",
-      "fix": "Optional: the middle-ear bones pass the motion to the inner ear (cochlea). Skipping this is acceptable at this level.",
-      "cite": "HyperPhysics, The Ear"
-    },
-    {
-      "segment": "s43",
-      "claim": "With no air, the sound has no medium to carry it (bell jar demonstration).",
-      "verdict": "correct",
-      "fix": "In a real demo some sound still leaks through leftover air and the speaker's mounting. Say 'nearly all the air' if the visual shows a real bell jar.",
-      "cite": "HyperPhysics, Sound"
-    },
-    {
-      "segment": "s44",
-      "claim": "Sound cannot travel through the vacuum of space.",
-      "verdict": "correct",
-      "fix": "Optional nuance: space is not a perfect vacuum, but its gas is far too thin to carry audible sound.",
-      "cite": "HyperPhysics, Sound; NASA"
+      "cite": "HyperPhysics, Pitch (GSU)"
     }
   ],
   "tone": [
-    "s01: 'wiggles' is informal, but it matches the lesson promise; keep it consistent and do not add more slang",
-    "s29: 'toy spring' is fine, but 'Slinky' is a brand name and should not appear on screen or in the image label",
-    "s45: 'So remember:' is a filler lead-in"
+    "s02: 'And yet' adds slight drama; plain statement is enough",
+    "s03: 'Here it is in slow motion' is stage direction, light filler",
+    "s19: 'Notice the direction.' is a filler imperative",
+    "s35: ends on a next-episode teaser, not the lesson's takeaway"
   ],
   "removable": [
-    "s01: 'actually'",
-    "s11: whole segment largely repeats s10 (passing the squeeze along)",
-    "s16: whole segment largely repeats s15/s17 (alternating squeeze and stretch)",
-    "s38: 'Eventually'",
-    "s45: 'So remember:'"
+    "s02: 'And yet'",
+    "s03: whole line, since the visual already shows slow motion",
+    "s04: whole line is a tangent; the lesson works from the speaker cone alone",
+    "s17: overlaps s16; cut or merge into s16",
+    "s19: 'Notice the direction.'",
+    "s23: 'Why?'"
   ],
   "one_idea": true,
-  "takeaway_ok": true,
+  "takeaway_ok": false,
   "sources": [
     "https://www.acs.psu.edu/drussell/Demos/waves/wavemotion.html",
     "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/tralon.html",
     "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/sound.html",
-    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/intens.html",
     "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/ear.html",
-    "https://en.wikipedia.org/wiki/Longitudinal_wave",
-    "https://en.wikipedia.org/wiki/Sound_pressure",
-    "https://en.wikipedia.org/wiki/A440_(pitch_standard)"
-  ],
-  "flags_first": 2
+    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/pitch.html",
+    "https://en.wikipedia.org/wiki/Microphone"
+  ]
 }

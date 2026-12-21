@@ -1,884 +1,675 @@
 {
-  "version": "1.0",
-  "project": "01-sound-is-a-pressure-wave",
-  "title": "Sound Is a Pressure Wave",
-  "language": "en",
-  "audience": "Curious beginners in music and music production, teens and adults",
-  "objectives": [
-    "Air doesn't fly to your ear; it wiggles in place while a pressure wave travels."
-  ],
-  "segments": [
-    {
-      "id": "s01",
-      "kind": "intro",
-      "narration": "Does air actually fly to your ear? No, it wiggles in place.",
-      "on_screen": [
-        "Bands of crowded and spread air"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "d = STAGE_W*0.9/39\ndots = VGroup()\nfor i in range(40):\n    x = -STAGE_W*0.45 + i*d + 1.4*d*np.sin(6.2832*i/13)\n    for j in range(5):\n        dots.add(Dot([x, (j-2)*0.45, 0], radius=0.07, color=ACC if i == 20 else INK))\nresult = dots"
-      },
-      "duration_s": 4.5
+ "version": "1.0",
+ "project": "01-sound-is-a-pressure-wave",
+ "title": "Sound Is a Pressure Wave",
+ "language": "en",
+ "audience": "Curious beginners in music and music production, teens and adults",
+ "objectives": [
+  "Air doesn't fly to your ear; it wiggles in place while a pressure wave travels."
+ ],
+ "segments": [
+  {
+   "id": "s01",
+   "kind": "intro",
+   "narration": "Air doesn't fly to your ear. It wiggles in place.",
+   "on_screen": [
+    "one bit of air"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "A"
+  },
+  {
+   "id": "s02",
+   "kind": "intro",
+   "narration": "That tiny wiggle carries almost every sound you hear.",
+   "on_screen": [
+    "speaker",
+    "ear"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "B"
+  },
+  {
+   "id": "s03",
+   "kind": "intro",
+   "narration": "Here it is in slow motion, from a speaker to your ear.",
+   "on_screen": [
+    "slowed way down"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "C"
+  },
+  {
+   "id": "s04",
+   "kind": "intro",
+   "narration": "Most sounds start with something vibrating: a string, your vocal folds, a drum skin.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "C"
+  },
+  {
+   "id": "s05",
+   "kind": "teach",
+   "narration": "A speaker has a cone that moves forward and back, many times a second.",
+   "on_screen": [
+    "cone"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "D",
+   "sfx": {
+    "tag": "whoosh",
+    "at": "start"
+   }
+  },
+  {
+   "id": "s06",
+   "kind": "teach",
+   "narration": "When the cone pushes forward, it squeezes the air right in front of it.",
+   "on_screen": [
+    "push"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "E"
+  },
+  {
+   "id": "s07",
+   "kind": "teach",
+   "narration": "The bits of air crowd together. That crowded patch is a compression.",
+   "on_screen": [
+    "compression"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "E",
+   "sfx": {
+    "tag": "pop",
+    "at": "end"
+   }
+  },
+  {
+   "id": "s08",
+   "kind": "teach",
+   "narration": "When the cone pulls back, it leaves extra room, and the air spreads out.",
+   "on_screen": [
+    "pull back"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "E"
+  },
+  {
+   "id": "s09",
+   "kind": "teach",
+   "narration": "That thinner patch is called a rarefaction.",
+   "on_screen": [
+    "rarefaction"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "E"
+  },
+  {
+   "id": "s10",
+   "kind": "teach",
+   "narration": "A compression does not stay at the cone. Each crowded layer pushes the next one.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "F",
+   "sfx": {
+    "tag": "whoosh",
+    "at": "start"
+   }
+  },
+  {
+   "id": "s11",
+   "kind": "teach",
+   "narration": "Layer by layer, the squeeze moves forward through the air.",
+   "on_screen": [
+    "squeeze travels"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "F"
+  },
+  {
+   "id": "s12",
+   "kind": "teach",
+   "narration": "The cone keeps moving, so it sends a steady train of compressions and rarefactions.",
+   "on_screen": [
+    "compression",
+    "rarefaction"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "G"
+  },
+  {
+   "id": "s13",
+   "kind": "teach",
+   "narration": "Here is what a steady train like that sounds like.",
+   "on_screen": [],
+   "visual": {
+    "type": "scope"
+   },
+   "shot": "G",
+   "demo": {
+    "source": {
+     "type": "osc",
+     "wave": "sine",
+     "freq": 220,
+     "dur": 3
     },
-    {
-      "id": "s02",
-      "kind": "intro",
-      "narration": "Sound crosses the room, but the air carrying it stays roughly in place.",
-      "on_screen": [
-        "Speaker, air, ear"
-      ],
-      "visual": {
-        "type": "icons",
-        "names": [
-          "fluent-emoji-flat:speaker-high-volume",
-          "mdi:arrow-right",
-          "fluent-emoji-flat:ear"
-        ],
-        "labels": [
-          "Source",
-          "",
-          "You"
-        ]
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s03",
-      "kind": "teach",
-      "narration": "What travels is a pattern of squeezing and stretching, passed along through the air.",
-      "on_screen": [
-        "Squeeze and stretch"
-      ],
-      "visual": {
-        "type": "compare",
-        "left": {
-          "title": "Stays nearby",
-          "text": "The air"
-        },
-        "right": {
-          "title": "Travels",
-          "text": "The pattern"
-        }
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s04",
-      "kind": "teach",
-      "narration": "That moving pattern is called a pressure wave.",
-      "on_screen": [
-        "Pressure wave"
-      ],
-      "visual": {
-        "type": "title",
-        "text": "The pressure wave"
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s05",
-      "kind": "teach",
-      "narration": "Start with a speaker, its cone moving quickly forward and back.",
-      "on_screen": [
-        "Speaker cone"
-      ],
-      "visual": {
-        "type": "image",
-        "query": "loudspeaker cone driver close up",
-        "label": "Speaker cone"
-      },
-      "duration_s": 4
-    },
-    {
-      "id": "s06",
-      "kind": "teach",
-      "narration": "Listen to this low tone while you picture that cone shaking.",
-      "on_screen": [
-        "Low tone"
-      ],
-      "visual": {
-        "type": "live",
-        "panels": [
-          "scope"
-        ],
-        "titles": [
-          "pressure vs time"
-        ]
-      },
-      "demo": {
-        "source": {
-          "type": "osc",
-          "wave": "sine",
-          "freq": 110,
-          "dur": 3
-        },
-        "envelope": {
-          "a": 0.05,
-          "d": 0.1,
-          "s": 0.9,
-          "r": 0.3
-        }
-      },
-      "duration_s": 7
-    },
-    {
-      "id": "s07",
-      "kind": "teach",
-      "narration": "When the cone moves forward, it shoves the air right beside it.",
-      "on_screen": [
-        "Cone pushes"
-      ],
-      "visual": {
-        "type": "scene",
-        "style": "2d",
-        "camera": "static",
-        "items": [
-          {
-            "kind": "shape",
-            "shape": "triangle",
-            "color": "muted",
-            "at": [
-              -0.65,
-              0
-            ],
-            "size": 0.35,
-            "label": "cone"
-          },
-          {
-            "kind": "arrow",
-            "from": 0,
-            "to": 2
-          },
-          {
-            "kind": "shape",
-            "shape": "circle",
-            "color": "blue",
-            "at": [
-              0.35,
-              0
-            ],
-            "size": 0.16,
-            "label": "nearby air",
-            "enter": "slide_left",
-            "start": 0.4
-          }
-        ]
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s08",
-      "kind": "teach",
-      "narration": "That air gets crowded, so its pressure rises a little above normal.",
-      "on_screen": [
-        "Pressure up"
-      ],
-      "visual": {
-        "type": "bars",
-        "labels": [
-          "Normal air",
-          "Squeezed (not to scale)"
-        ],
-        "values": [
-          5,
-          7
-        ],
-        "colors": [
-          "blue",
-          "amber"
-        ]
-      },
-      "duration_s": 4.5,
-      "cite": "HyperPhysics"
-    },
-    {
-      "id": "s09",
-      "kind": "teach",
-      "narration": "This squeezed region with higher pressure has a name: a compression.",
-      "on_screen": [
-        "Compression"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "dots = VGroup()\nfor i in range(9):\n    for j in range(5):\n        dots.add(Dot([(i-4)*0.22, (j-2)*0.45, 0], radius=0.07, color=ACC))\nname = Text('compression', color=INK).scale(0.7).next_to(dots, DOWN, buff=0.5)\nresult = VGroup(dots, name)"
-      },
-      "duration_s": 4,
-      "cite": "HyperPhysics"
-    },
-    {
-      "id": "s10",
-      "kind": "teach",
-      "narration": "The crowded air pushes on its neighbors, squeezing them too.",
-      "on_screen": [
-        "Passing the push"
-      ],
-      "visual": {
-        "type": "diagram",
-        "nodes": [
-          "Cone",
-          "Nearby air",
-          "Next air"
-        ],
-        "highlight": 2
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s11",
-      "kind": "teach",
-      "narration": "Step by step, the squeeze moves outward from the speaker.",
-      "on_screen": [
-        "Squeeze moves outward"
-      ],
-      "visual": {
-        "type": "steps",
-        "items": [
-          "Push",
-          "Squeeze",
-          "Push the neighbors",
-          "Repeat"
-        ]
-      },
-      "duration_s": 4
-    },
-    {
-      "id": "s12",
-      "kind": "teach",
-      "narration": "Next, the cone pulls back and leaves extra room in front of it.",
-      "on_screen": [
-        "Cone pulls back"
-      ],
-      "visual": {
-        "type": "scene",
-        "style": "2d",
-        "camera": "static",
-        "items": [
-          {
-            "kind": "shape",
-            "shape": "triangle",
-            "color": "muted",
-            "at": [
-              -0.65,
-              0
-            ],
-            "size": 0.35,
-            "label": "cone"
-          },
-          {
-            "kind": "arrow",
-            "from": 2,
-            "to": 0
-          },
-          {
-            "kind": "shape",
-            "shape": "circle",
-            "color": "blue",
-            "at": [
-              0.3,
-              0
-            ],
-            "size": 0.16,
-            "label": "nearby air"
-          }
-        ]
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s13",
-      "kind": "teach",
-      "narration": "The air there spreads out, and its pressure drops below normal.",
-      "on_screen": [
-        "Pressure down"
-      ],
-      "visual": {
-        "type": "bars",
-        "labels": [
-          "Normal air",
-          "Spread (not to scale)"
-        ],
-        "values": [
-          5,
-          3
-        ],
-        "colors": [
-          "blue",
-          "purple"
-        ]
-      },
-      "duration_s": 4,
-      "cite": "HyperPhysics"
-    },
-    {
-      "id": "s14",
-      "kind": "teach",
-      "narration": "That thinned out region is called a rarefaction.",
-      "on_screen": [
-        "Rarefaction"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "dots = VGroup()\nfor i in range(5):\n    for j in range(5):\n        dots.add(Dot([(i-2)*0.9, (j-2)*0.45, 0], radius=0.07, color=ACC))\nname = Text('rarefaction', color=INK).scale(0.7).next_to(dots, DOWN, buff=0.5)\nresult = VGroup(dots, name)"
-      },
-      "duration_s": 3.5,
-      "cite": "HyperPhysics"
-    },
-    {
-      "id": "s15",
-      "kind": "teach",
-      "narration": "The rarefaction travels outward too, following right behind the compression.",
-      "on_screen": [
-        "One follows the other"
-      ],
-      "visual": {
-        "type": "compare",
-        "left": {
-          "title": "Rarefaction",
-          "text": "Lower pressure, behind"
-        },
-        "right": {
-          "title": "Compression",
-          "text": "Higher pressure, ahead"
-        }
-      },
-      "duration_s": 4,
-      "cite": "Penn State, D. Russell"
-    },
-    {
-      "id": "s16",
-      "kind": "teach",
-      "narration": "Forward and back, the speaker sends squeeze after stretch.",
-      "on_screen": [
-        "Repeating cycle"
-      ],
-      "visual": {
-        "type": "icons",
-        "names": [
-          "fluent-emoji-flat:speaker-high-volume",
-          "mdi:arrow-left-right",
-          "mdi:waves"
-        ],
-        "labels": [
-          "Cone",
-          "",
-          "Pattern"
-        ]
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s17",
-      "kind": "teach",
-      "narration": "Along the way, crowded bands and sparse bands take turns through the air.",
-      "on_screen": [
-        "Crowded, sparse, crowded"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "d = STAGE_W*0.9/39\ndots = VGroup()\nfor i in range(40):\n    x = -STAGE_W*0.45 + i*d + 1.4*d*np.sin(6.2832*i/13)\n    for j in range(7):\n        dots.add(Dot([x, (j-3)*0.4, 0], radius=0.06, color=INK))\nresult = dots"
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s18",
-      "kind": "teach",
-      "narration": "Now follow one tiny bit of air, marked here in color.",
-      "on_screen": [
-        "One bit of air"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "dots = VGroup()\nfor i in range(15):\n    for j in range(5):\n        dots.add(Dot([(i-7)*0.5, (j-2)*0.5, 0], radius=0.06, color=MUTED))\nmark = Dot([0, 0, 0], radius=0.18, color=ACC)\nresult = VGroup(dots, mark)"
-      },
-      "duration_s": 4
-    },
-    {
-      "id": "s19",
-      "kind": "teach",
-      "narration": "Single molecules dart around randomly, so we track a small group together.",
-      "on_screen": [
-        "A small group of molecules"
-      ],
-      "visual": {
-        "type": "illustration",
-        "prompt": "a small cluster of glowing round particles circled by a soft ring, among many faint particles, dark background",
-        "label": "One small parcel"
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s20",
-      "kind": "teach",
-      "narration": "As a compression arrives, that group gets nudged away from the speaker.",
-      "on_screen": [
-        "Nudged forward"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "rest = DashedLine([0,-1.2,0], [0,1.2,0], color=MUTED)\nbit = Dot([1.2,0,0], radius=0.28, color=ACC)\narrow = Arrow([0,0,0], [1.0,0,0], buff=0, color=INK)\nname = Text('away from speaker', color=INK).scale(0.6).move_to([0,-1.8,0])\nresult = VGroup(rest, arrow, bit, name)"
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s21",
-      "kind": "teach",
-      "narration": "Then the rarefaction arrives, and the group swings back toward the speaker.",
-      "on_screen": [
-        "Swung back"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "rest = DashedLine([0,-1.2,0], [0,1.2,0], color=MUTED)\nbit = Dot([-1.2,0,0], radius=0.28, color=ACC)\narrow = Arrow([0,0,0], [-1.0,0,0], buff=0, color=INK)\nname = Text('toward speaker', color=INK).scale(0.6).move_to([0,-1.8,0])\nresult = VGroup(rest, arrow, bit, name)"
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s22",
-      "kind": "teach",
-      "narration": "It swings around one resting spot, over and over.",
-      "on_screen": [
-        "Resting spot"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "rest = DashedLine([0,-1.2,0], [0,1.2,0], color=MUTED)\nbit = Dot([0,0,0], radius=0.28, color=ACC)\nswing = DoubleArrow([-1.8,-0.7,0], [1.8,-0.7,0], buff=0, color=INK)\nname = Text('resting spot', color=INK).scale(0.6).move_to([0,1.7,0])\nresult = VGroup(rest, swing, bit, name)"
-      },
-      "duration_s": 4,
-      "cite": "Penn State, D. Russell"
-    },
-    {
-      "id": "s23",
-      "kind": "teach",
-      "narration": "When the sound stops, that air is still roughly where it started.",
-      "on_screen": [
-        "Before and after"
-      ],
-      "visual": {
-        "type": "compare",
-        "left": {
-          "title": "Before the sound",
-          "text": "Resting spot"
-        },
-        "right": {
-          "title": "After the sound",
-          "text": "Roughly the same spot"
-        }
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s24",
-      "kind": "teach",
-      "narration": "The speaker cone keeps returning, so it pushes and pulls instead of blowing.",
-      "on_screen": [
-        "Not a fan"
-      ],
-      "visual": {
-        "type": "icons",
-        "names": [
-          "fluent-emoji-flat:speaker-high-volume",
-          "mdi:not-equal-variant",
-          "mdi:fan"
-        ],
-        "labels": [
-          "Speaker",
-          "",
-          "Fan"
-        ]
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s25",
-      "kind": "teach",
-      "narration": "Wind carries air from place to place. Sound carries a disturbance through it.",
-      "on_screen": [
-        "Wind versus sound"
-      ],
-      "visual": {
-        "type": "compare",
-        "left": {
-          "title": "Wind",
-          "text": "Air moves along"
-        },
-        "right": {
-          "title": "Sound",
-          "text": "Disturbance moves along"
-        }
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s26",
-      "kind": "teach",
-      "narration": "That disturbance moves energy forward, while the air only shifts back and forth.",
-      "on_screen": [
-        "Energy moves forward"
-      ],
-      "visual": {
-        "type": "diagram",
-        "nodes": [
-          "Speaker",
-          "Energy in the wave",
-          "Your ear"
-        ],
-        "highlight": 1
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s27",
-      "kind": "teach",
-      "narration": "The air moves along the same line as the sound.",
-      "on_screen": [
-        "Same line"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "wave = Arrow([-3,0.8,0], [3,0.8,0], buff=0, color=INK)\nair = DoubleArrow([-1.2,-0.8,0], [1.2,-0.8,0], buff=0, color=ACC)\na = Text('sound travels', color=INK).scale(0.6).next_to(wave, UP)\nb = Text('air swings', color=ACC).scale(0.6).next_to(air, DOWN)\nresult = VGroup(wave, air, a, b)"
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s28",
-      "kind": "teach",
-      "narration": "That makes sound in air what we call a longitudinal wave.",
-      "on_screen": [
-        "Longitudinal wave"
-      ],
-      "visual": {
-        "type": "title",
-        "text": "Longitudinal wave"
-      },
-      "duration_s": 4,
-      "cite": "Penn State, D. Russell; HyperPhysics"
-    },
-    {
-      "id": "s29",
-      "kind": "teach",
-      "narration": "Tap one end of a stretched toy spring along its length.",
-      "on_screen": [
-        "Toy spring"
-      ],
-      "visual": {
-        "type": "image",
-        "query": "Slinky toy spring stretched",
-        "label": "Toy spring"
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s30",
-      "kind": "teach",
-      "narration": "A bunched patch travels down the coils, while each coil only shuffles.",
-      "on_screen": [
-        "Bunched coils travel"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "coils = VGroup()\nfor i in range(36):\n    x = -5 + i*0.29 - 0.55*np.exp(-((i-18)/5)**2)*np.sin((i-18)/3)\n    coils.add(Line([x,-0.8,0], [x,0.8,0], color=ACC if 14 <= i <= 22 else INK))\nresult = coils"
-      },
-      "duration_s": 5,
-      "cite": "Penn State, D. Russell"
-    },
-    {
-      "id": "s31",
-      "kind": "teach",
-      "narration": "You will often see sound drawn as a smooth, curvy line.",
-      "on_screen": [
-        "Pressure vs time"
-      ],
-      "visual": {
-        "type": "plot",
-        "expr": "sin(x)",
-        "x": [
-          0,
-          12.6
-        ],
-        "label": "pressure vs time"
-      },
-      "duration_s": 4
-    },
-    {
-      "id": "s32",
-      "kind": "teach",
-      "narration": "That curve is not a path the air follows through the room.",
-      "on_screen": [
-        "Graph, not a path"
-      ],
-      "visual": {
-        "type": "keep"
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s33",
-      "kind": "teach",
-      "narration": "It shows pressure at one spot, rising and falling as time passes.",
-      "on_screen": [
-        "One spot, over time"
-      ],
-      "visual": {
-        "type": "compare",
-        "left": {
-          "title": "Up and down",
-          "text": "Pressure"
-        },
-        "right": {
-          "title": "Left to right",
-          "text": "Time"
-        }
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s34",
-      "kind": "teach",
-      "narration": "Peaks are moments of compression, and dips are moments of rarefaction.",
-      "on_screen": [
-        "Peaks and dips"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "ax = Axes(x_range=[0,12.6,3.15], y_range=[-1.5,1.5,1], x_length=9, y_length=3.5, color=MUTED)\nc = graph(ax, 'sin(x)')\nc.set_color(ACC)\ntop = Text('compression', color=INK).scale(0.5).move_to(ax.c2p(1.57,1.4))\nlow = Text('rarefaction', color=INK).scale(0.5).move_to(ax.c2p(4.71,-1.4))\nname = Text('pressure vs time', color=INK).scale(0.6).next_to(ax, UP)\nresult = VGroup(ax, c, top, low, name)"
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s35",
-      "kind": "teach",
-      "narration": "The middle line is the normal pressure of the quiet air around you.",
-      "on_screen": [
-        "Normal pressure"
-      ],
-      "visual": {
-        "type": "manim",
-        "code": "ax = Axes(x_range=[0,12.6,3.15], y_range=[-1.5,1.5,1], x_length=9, y_length=3.5, color=MUTED)\nc = graph(ax, 'sin(x)')\nc.set_color(MUTED)\nmid = Line(ax.c2p(0,0), ax.c2p(12.6,0), color=ACC, stroke_width=8)\ntag = Text('normal pressure', color=ACC).scale(0.6).next_to(ax, DOWN)\nname = Text('pressure vs time', color=INK).scale(0.6).next_to(ax, UP)\nresult = VGroup(ax, c, mid, tag, name)"
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s36",
-      "kind": "teach",
-      "narration": "Here is a higher tone. The pushes and pulls now come faster.",
-      "on_screen": [
-        "Higher tone"
-      ],
-      "visual": {
-        "type": "live",
-        "panels": [
-          "scope"
-        ],
-        "titles": [
-          "pressure vs time"
-        ]
-      },
-      "demo": {
-        "source": {
-          "type": "osc",
-          "wave": "sine",
-          "freq": 440,
-          "dur": 3
-        },
-        "envelope": {
-          "a": 0.05,
-          "d": 0.1,
-          "s": 0.8,
-          "r": 0.3
-        }
-      },
-      "duration_s": 7.5,
-      "cite": "Wikipedia, A440 (pitch standard)"
-    },
-    {
-      "id": "s37",
-      "kind": "teach",
-      "narration": "Faster or slower, each bit of air still swings around its spot.",
-      "on_screen": [
-        "Still swinging in place"
-      ],
-      "visual": {
-        "type": "compare",
-        "left": {
-          "title": "Low tone",
-          "text": "Slower swings"
-        },
-        "right": {
-          "title": "Higher tone",
-          "text": "Faster swings"
-        }
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s38",
-      "kind": "teach",
-      "narration": "Eventually the traveling pattern reaches your ear, where your eardrum waits.",
-      "on_screen": [
-        "Eardrum"
-      ],
-      "visual": {
-        "type": "icon",
-        "name": "fluent-emoji-flat:ear",
-        "label": "Eardrum inside"
-      },
-      "duration_s": 4
-    },
-    {
-      "id": "s39",
-      "kind": "teach",
-      "narration": "Each compression pushes your eardrum very slightly inward.",
-      "on_screen": [
-        "Pushed inward"
-      ],
-      "visual": {
-        "type": "diagram",
-        "nodes": [
-          "Compression",
-          "Eardrum moves in"
-        ],
-        "highlight": 1
-      },
-      "duration_s": 3.5
-    },
-    {
-      "id": "s40",
-      "kind": "teach",
-      "narration": "Each rarefaction lets it move back out, following the changing pressure.",
-      "on_screen": [
-        "Moves back out"
-      ],
-      "visual": {
-        "type": "diagram",
-        "nodes": [
-          "Rarefaction",
-          "Eardrum moves out"
-        ],
-        "highlight": 1
-      },
-      "duration_s": 4.5
-    },
-    {
-      "id": "s41",
-      "kind": "teach",
-      "narration": "So your eardrum follows the rhythm the speaker started, without receiving its air.",
-      "on_screen": [
-        "Same rhythm"
-      ],
-      "visual": {
-        "type": "icons",
-        "names": [
-          "fluent-emoji-flat:speaker-high-volume",
-          "mdi:sine-wave",
-          "fluent-emoji-flat:ear"
-        ],
-        "labels": [
-          "Starts it",
-          "Pressure vs time",
-          "Follows it"
-        ]
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s42",
-      "kind": "teach",
-      "narration": "Your inner ear and brain turn that motion into the sound you hear.",
-      "on_screen": [
-        "Ear to brain"
-      ],
-      "visual": {
-        "type": "icons",
-        "names": [
-          "fluent-emoji-flat:ear",
-          "mdi:arrow-right",
-          "fluent-emoji-flat:brain"
-        ],
-        "labels": [
-          "Inner ear",
-          "",
-          "Brain"
-        ]
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s43",
-      "kind": "teach",
-      "narration": "Take all the air away, and this pattern loses what was carrying it.",
-      "on_screen": [
-        "No air, no carrier"
-      ],
-      "visual": {
-        "type": "illustration",
-        "prompt": "a small loudspeaker inside an empty sealed glass bell jar on a laboratory table",
-        "label": "No air inside"
-      },
-      "duration_s": 5
-    },
-    {
-      "id": "s44",
-      "kind": "teach",
-      "narration": "That is why sound cannot cross the vacuum of space.",
-      "on_screen": [
-        "Vacuum of space"
-      ],
-      "visual": {
-        "type": "image",
-        "query": "astronaut spacewalk Earth NASA",
-        "label": "Space"
-      },
-      "duration_s": 4,
-      "cite": "HyperPhysics"
-    },
-    {
-      "id": "s45",
-      "kind": "recap",
-      "narration": "So remember: the air wiggles in place, and the pressure wave travels.",
-      "on_screen": [
-        "Takeaway"
-      ],
-      "visual": {
-        "type": "statement",
-        "text": "Air wiggles. The wave travels."
-      },
-      "duration_s": 4.5
+    "envelope": {
+     "a": 0.05,
+     "d": 0.1,
+     "s": 0.9,
+     "r": 0.4
     }
-  ],
-  "ui": {
-    "title": "Sound Is Pressure"
+   }
   },
-  "packaging": {
-    "title": "Does Air Travel to Your Ear When You Hear Sound?",
-    "description": "Learn how sound moves as a pressure wave while the air only swings around its resting spot. See and hear compressions, rarefactions and what your eardrum does with them.",
-    "hashtags": [
-      "#soundwaves",
-      "#howsoundworks",
-      "#musicproduction"
-    ],
-    "thumbnail_text": "Air Stays Put",
-    "thumbnail_prompt": "a close-up loudspeaker cone sending rippling bands of dense and sparse glowing particles toward a human ear, dark background"
+  {
+   "id": "s14",
+   "kind": "teach",
+   "narration": "Now follow one bit of air: the orange dot.",
+   "on_screen": [
+    "resting spot"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "H",
+   "sfx": {
+    "tag": "whoosh",
+    "at": "start"
+   }
   },
-  "sources": [
-    "https://www.acs.psu.edu/drussell/Demos/waves/wavemotion.html",
-    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/tralon.html",
-    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/sound.html",
-    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/intens.html",
-    "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/ear.html"
-  ],
-  "hooks": [
-    "Does air actually fly to your ear?",
-    "How does sound travel if air stays?",
-    "When someone speaks, does their air arrive?"
-  ],
-  "written_by": "claude-cli",
-  "reviewed_by": "claude-cli",
-  "checks": {
-    "ok": true,
-    "errors": [],
-    "warnings": [],
-    "review_flags": 0,
-    "review_flags_first": 2
+  {
+   "id": "s15",
+   "kind": "teach",
+   "narration": "A compression nudges it forward. A rarefaction lets it slide back.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "H"
+  },
+  {
+   "id": "s16",
+   "kind": "teach",
+   "narration": "It keeps swinging around the same resting spot. It never makes the trip to your ear.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "H"
+  },
+  {
+   "id": "s17",
+   "kind": "teach",
+   "narration": "Even at a loud concert, the wave doesn't carry the stage's air to you.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "I"
+  },
+  {
+   "id": "s18",
+   "kind": "teach",
+   "narration": "What travels is the pattern of squeezes and spreads.",
+   "on_screen": [
+    "pattern travels",
+    "air stays"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "I"
+  },
+  {
+   "id": "s19",
+   "kind": "teach",
+   "narration": "Notice the direction. The air moves back and forth along the line the wave travels.",
+   "on_screen": [
+    "wave travels",
+    "air moves"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "J",
+   "sfx": {
+    "tag": "whoosh",
+    "at": "start"
+   }
+  },
+  {
+   "id": "s20",
+   "kind": "teach",
+   "narration": "That makes sound in air a longitudinal wave.",
+   "on_screen": [
+    "longitudinal"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "J",
+   "sfx": {
+    "tag": "impact",
+    "at": "end"
+   }
+  },
+  {
+   "id": "s21",
+   "kind": "teach",
+   "narration": "On a rope, the rope moves up and down while the wave runs sideways.",
+   "on_screen": [
+    "rope"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "K"
+  },
+  {
+   "id": "s22",
+   "kind": "teach",
+   "narration": "That is a transverse wave. Sound in air does not move like the rope.",
+   "on_screen": [
+    "transverse"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "K"
+  },
+  {
+   "id": "s23",
+   "kind": "teach",
+   "narration": "Why? Air can't pull sideways on its neighbors. It can only be squeezed and spread.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "K"
+  },
+  {
+   "id": "s24",
+   "kind": "teach",
+   "narration": "So how do we draw sound? Put a pressure sensor in the air, like a microphone.",
+   "on_screen": [
+    "microphone"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "L",
+   "sfx": {
+    "tag": "whoosh",
+    "at": "start"
+   }
+  },
+  {
+   "id": "s25",
+   "kind": "teach",
+   "narration": "Each compression raises the pressure a little above normal air pressure.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "M"
+  },
+  {
+   "id": "s26",
+   "kind": "teach",
+   "narration": "Each rarefaction drops it a little below normal.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "M"
+  },
+  {
+   "id": "s27",
+   "kind": "teach",
+   "narration": "Draw that pressure over time, and you get the familiar wavy line.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "M2"
+  },
+  {
+   "id": "s28",
+   "kind": "teach",
+   "narration": "That graph shows pressure against time, not air moving up and down.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "M2"
+  },
+  {
+   "id": "s29",
+   "kind": "teach",
+   "narration": "Up on the graph means more squeezed air. Down means more spread out air.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "M2"
+  },
+  {
+   "id": "s30",
+   "kind": "teach",
+   "narration": "A louder sound squeezes harder, so the line swings higher and lower.",
+   "on_screen": [
+    "louder"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "M3"
+  },
+  {
+   "id": "s31",
+   "kind": "teach",
+   "narration": "At your ear, the same compressions and rarefactions reach your eardrum.",
+   "on_screen": [
+    "eardrum"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "N",
+   "sfx": {
+    "tag": "whoosh",
+    "at": "start"
+   }
+  },
+  {
+   "id": "s32",
+   "kind": "teach",
+   "narration": "They push it in and out. Tiny bones pass that motion to your inner ear.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "N"
+  },
+  {
+   "id": "s33",
+   "kind": "teach",
+   "narration": "There it becomes nerve signals, and your brain hears them as sound.",
+   "on_screen": [
+    "inner ear"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "Q"
+  },
+  {
+   "id": "s34",
+   "kind": "recap",
+   "narration": "So sound is not air flying to you.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "O",
+   "sfx": {
+    "tag": "whoosh",
+    "at": "start"
+   }
+  },
+  {
+   "id": "s35",
+   "kind": "recap",
+   "narration": "It is a pressure pattern passing through air that stays in place.",
+   "on_screen": [
+    "pressure pattern"
+   ],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "P"
+  },
+  {
+   "id": "s36",
+   "kind": "recap",
+   "narration": "Next: how fast that pattern repeats, and why that mainly sets the pitch.",
+   "on_screen": [],
+   "visual": {
+    "type": "diagram",
+    "nodes": [
+     "Speaker",
+     "Air",
+     "Ear"
+    ]
+   },
+   "shot": "P"
   }
+ ],
+ "ui": {
+  "title": "Sound Is a Pressure Wave"
+ },
+ "packaging": {
+  "title": "Does Air Travel to Your Ear When You Hear Sound?",
+  "description": "Sound is a pressure wave: the air only swings around its resting spot while compressions and rarefactions travel from the speaker to your eardrum. Longitudinal vs transverse, and what a sound wave graph really shows.",
+  "hashtags": [
+   "#soundwaves",
+   "#howsoundworks",
+   "#musicproduction"
+  ],
+  "thumbnail_text": "Air Stays Put"
+ },
+ "sources": [
+  "https://www.acs.psu.edu/drussell/Demos/waves/wavemotion.html",
+  "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/tralon.html",
+  "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/sound.html",
+  "http://hyperphysics.phy-astr.gsu.edu/hbase/Sound/ear.html"
+ ],
+ "hooks": [
+  "Does air actually fly to your ear?"
+ ],
+ "written_by": "Claude Code (director, Phase 9 by hand)",
+ "phase9": {
+  "shotplan": "shotplan.json",
+  "continuity": "../../continuity.json",
+  "director_edit": {
+   "by": "Claude Code",
+   "date": "2026-12-20",
+   "why": "owner asked to redo lesson 01 from scratch with Phase 9; narration written to the shot plan's claims and caps, then checked by the pipeline's rules and its reviewer"
+  }
+ }
 }
