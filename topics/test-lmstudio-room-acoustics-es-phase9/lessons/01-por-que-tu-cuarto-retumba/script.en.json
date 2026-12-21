@@ -1,0 +1,116 @@
+{
+  "title": "Why Your Small Room Sounds Boomy",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "Low notes have long waves that pile up in corners.",
+      "on_screen": [
+        "bass wave",
+        "corner"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "room corner"
+          },
+          {
+            "kind": "line",
+            "points": [
+              [
+                -0.5,
+                -0.2
+              ],
+              [
+                0.5,
+                0.2
+              ]
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "low frequency"
+          }
+        ],
+        "camera": "pull_out",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s02",
+      "narration": "Panels absorb reflections, while bass traps tame the build-up.",
+      "on_screen": [
+        "panel",
+        "bass trap"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "treated room"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "coral",
+            "label": "panel"
+          }
+        ],
+        "camera": "pull_out",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 3
+    },
+    {
+      "id": "s03",
+      "narration": "Panels absorb reflections, while bass traps in the corners tame the build-up.",
+      "on_screen": [
+        "panel",
+        "bass trap"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "treated room"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "coral",
+            "label": "panel"
+          }
+        ],
+        "camera": "pull_out",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 3
+    }
+  ],
+  "sources": [
+    "https://en.wikipedia.org/wiki/Sound_absorption",
+    "https://www.audioholics.com/acoustics/acoustic-treatment-basics"
+  ],
+  "language": "en",
+  "hooks": null,
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": false,
+    "errors": [
+      "hook takes ~3.7s (10 words); max 3s"
+    ],
+    "warnings": [
+      "s03: 'scene' 3 segments in a row; change the picture type"
+    ],
+    "review_flags": 0,
+    "review_flags_first": 0
+  }
+}

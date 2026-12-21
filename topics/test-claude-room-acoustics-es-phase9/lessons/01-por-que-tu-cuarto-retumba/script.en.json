@@ -1,0 +1,131 @@
+{
+  "version": "1.0",
+  "project": "01-por-que-tu-cuarto-retumba",
+  "title": "Why Your Small Room Sounds Boomy",
+  "language": "en",
+  "audience": "Home producers and beginner engineers",
+  "objectives": [
+    "Explain that sound reflects off bare walls and builds up bass in corners, and that absorption panels and bass traps reduce this by absorbing sound energy."
+  ],
+  "segments": [
+    {
+      "id": "s01",
+      "kind": "intro",
+      "narration": "Wall reflections arrive late, blurring what you hear.",
+      "on_screen": [
+        "direct sound",
+        "reflection"
+      ],
+      "visual": {
+        "type": "diagram",
+        "nodes": [
+          "Speaker",
+          "Wall",
+          "Listener"
+        ],
+        "highlight": 1
+      },
+      "duration_s": 6,
+      "math": [],
+      "cite": "Wikipedia, Reverberation (en.wikipedia.org/wiki/Reverberation)"
+    },
+    {
+      "id": "s02",
+      "kind": "teach",
+      "narration": "Long bass waves bounce between walls: some notes grow, corners loudest.",
+      "on_screen": [
+        "bass wave",
+        "corner"
+      ],
+      "visual": {
+        "type": "plot",
+        "expr": "cos(3*x)",
+        "x": [
+          0,
+          6.28
+        ],
+        "label": "pressure standing wave"
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Room modes (en.wikipedia.org/wiki/Room_modes)"
+    },
+    {
+      "id": "s03",
+      "kind": "recap",
+      "narration": "Panels absorb reflections; thin foam does little for bass; traps do.",
+      "on_screen": [
+        "panel",
+        "bass trap"
+      ],
+      "visual": {
+        "type": "statement",
+        "text": "Absorb reflections. Trap the bass."
+      },
+      "duration_s": 5,
+      "math": [],
+      "cite": "Wikipedia, Bass trap (en.wikipedia.org/wiki/Bass_trap)"
+    }
+  ],
+  "ui": {
+    "title": "Why Rooms Sound Boomy"
+  },
+  "packaging": {
+    "title": "Why Your Small Room Sounds Boomy",
+    "description": "Bare walls reflect sound and bass peaks in corners. Panels and bass traps control both.",
+    "hashtags": [
+      "#acoustics",
+      "#homestudio",
+      "#basstraps"
+    ],
+    "thumbnail_text": "Boomy Room?",
+    "thumbnail_prompt": "A small home studio with bare walls, monitors on a desk and a glowing corner"
+  },
+  "sources": [
+    "https://en.wikipedia.org/wiki/Reverberation",
+    "https://en.wikipedia.org/wiki/Room_modes",
+    "https://en.wikipedia.org/wiki/Bass_trap",
+    "https://en.wikipedia.org/wiki/Standing_wave"
+  ],
+  "hooks": [
+    "Walls reflect bass, making small rooms boomy."
+  ],
+  "written_by": "claude-cli",
+  "reviewed_by": "claude-cli",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [],
+    "review_flags": 0,
+    "review_flags_first": 0
+  },
+  "phase9": {
+    "revisions": [
+      {
+        "round": 1,
+        "plan_problems": [],
+        "review_fixes": [
+          "s01: 'Wall reflections make small rooms boomy.' is uncertain; fix: Boominess comes from low-frequency room modes. Room modes are standing waves that form when bass reflects between parallel walls. Mid and high reflections cause colouration, not boom. Suggested line: 'Bass reflects between walls, making small rooms boomy.' Cite Room modes, not Standing wave, for this segment.",
+          "tone: s01: 'bounce' is casual. Round 1 already asked for 'reflect'. Use 'Walls reflect sound...'",
+          "tone: s01: 'boomy' blames all reflections. Tie it to bass so it matches s02 and does not overstate.",
+          "tone: s03: 'soak up' is mildly casual but suits the audience. 'absorb' is more precise.",
+          "tone: hooks: hook 2 ('on the way to your ears') is vague and does not promise 'boomy'. Keep hook 1.",
+          "remove: s01: 'back' (redundant once 'reflect' is used)",
+          "remove: hooks: second hook (unused and weaker than hook 1)"
+        ]
+      },
+      {
+        "round": 2,
+        "plan_problems": [],
+        "review_fixes": [
+          "s01: 'The reflections that blur sound in a small room are 'late' reflections' is uncertain; fix: In a small room, the main problem is early reflections that arrive just after the direct sound. Say: 'Wall reflections arrive just after the direct sound and blur what you hear.' The cited source is also wrong: the Room modes article does not cover this. Cite Wikipedia, Reverberation instead.",
+          "s02: 'Modes 'boost corners'' is wrong; fix: Modes do not boost corners. Bass pressure is highest at walls and corners. Say: 'boosting some notes, loudest in the corners.'",
+          "tone: s03: 'skips' and 'catch it' are casual; use 'does little for bass' and 'absorb it'",
+          "tone: s02: 'boosting some notes and corners' is awkward, because corners are not notes",
+          "tone: s01: the intro gives no reason to care; link the blur to a mixing problem (e.g. 'so your mix decisions go wrong')",
+          "remove: s01: 'Late' (inaccurate, and the line works without it)"
+        ]
+      }
+    ]
+  }
+}

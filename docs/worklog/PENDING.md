@@ -234,10 +234,15 @@ behind by a process that has ended (pid 18716); the GPU is free.
 - Detail: research and shortlist are in `plan/research-open-source-ai-video-generators.md`, expanded with 24 workflow, pipeline, skill and tool sources on 2026-12-20. FramePack is the recommended first low-VRAM image-to-video pilot; its official README says >30 GB model download. No install/download was done. Benchmark only after Topic 1 GPU work is finished and Joseph approves the download; exact model weights need a licence-check before monetized use. Reference Shorts were inaccessible to the research tool, so style match remains provisional.
 
 ### Spanish room-acoustics test inside a Blender studio room
-- Date: 2026-12-19
-- Status: open
-- Owner: Claude
-- Detail: Spanish test video about room acoustics with the scene set inside a Blender studio room. Earlier
+- Date: 2026-12-19 / 2026-12-20 (last update)
+- Status: waiting on owner (watch both Phase 9 videos)
+- Owner: Joseph (watch), Claude (built)
+- Detail: redone on 2026-12-20 with roadmap-v3 Phase 9 applied by hand (shot plan, animatic, continuity bible,
+  shot checks), 15.15 s: `topics/test-claude-room-acoustics-es-phase9` (Claude brain) and
+  `topics/test-lmstudio-room-acoustics-es-phase9` (LM Studio, qwen3.5-9b, 11.8 s). Phone copies in each topic's
+  `out/phone/`. Comparison: `topics/test-claude-room-acoustics-es-phase9/PHASE9.md`. Branch
+  `test/room-acoustics-phase9` (not merged, nothing in Postiz). Next: owner watches; then decide whether to move
+  the Phase 9 pieces (`phase9.py` gate, shot checks in `room_blender.py`) into the pipeline. Earlier
   attempts: `topics/test-claude-room-acoustics-15s`, `topics/test-claude-room-acoustics-es-blender`. Skill:
   `.claude/skills/blender-animation/SKILL.md`. A Poly Haven HDRI `studio_small_08` is in `library/hdri/polyhaven/`.
 

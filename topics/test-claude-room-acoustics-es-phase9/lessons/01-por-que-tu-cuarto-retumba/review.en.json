@@ -1,0 +1,78 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "Wall reflections reach the listener after the direct sound",
+      "verdict": "correct",
+      "cite": "Wikipedia, Reverberation"
+    },
+    {
+      "segment": "s01",
+      "claim": "Reflections blur (smear) what you hear",
+      "verdict": "correct",
+      "fix": "Optional: 'Reflections arrive after the direct sound and blur what you hear.'",
+      "cite": "Wikipedia, Reverberation"
+    },
+    {
+      "segment": "s02",
+      "claim": "Bass waves are long and bounce between parallel walls, forming standing waves",
+      "verdict": "correct",
+      "cite": "Wikipedia, Room modes"
+    },
+    {
+      "segment": "s02",
+      "claim": "Some bass notes grow louder (room modes at specific frequencies set by room dimensions)",
+      "verdict": "correct",
+      "cite": "Wikipedia, Room modes"
+    },
+    {
+      "segment": "s02",
+      "claim": "Bass pressure is highest in corners",
+      "verdict": "correct",
+      "fix": "Optional precision: 'bass pressure peaks at walls and is highest in corners'.",
+      "cite": "Wikipedia, Room modes"
+    },
+    {
+      "segment": "s02",
+      "claim": "Plot cos(3*x) on [0, 2π] shows a pressure standing wave",
+      "verdict": "correct",
+      "fix": "Optional: label wall positions at x=0 and x=6.28 so viewers see the pressure maxima sit at the walls.",
+      "cite": "Wikipedia, Standing wave"
+    },
+    {
+      "segment": "s03",
+      "claim": "Absorption panels absorb reflections",
+      "verdict": "correct",
+      "cite": "Wikipedia, Bass trap"
+    },
+    {
+      "segment": "s03",
+      "claim": "Thin foam does little for bass",
+      "verdict": "correct",
+      "cite": "Wikipedia, Bass trap"
+    },
+    {
+      "segment": "s03",
+      "claim": "Bass traps absorb low-frequency energy",
+      "verdict": "correct",
+      "fix": "Say it in full: 'bass traps absorb low frequencies.' 'traps do' is too terse.",
+      "cite": "Wikipedia, Bass trap"
+    }
+  ],
+  "tone": [
+    "s02: the colon packs three clauses together ('bounce between walls: some notes grow, corners loudest'). It reads as telegraphic. Use two short sentences.",
+    "s03: three clauses joined by semicolons are too dense to hear in 5 s. 'traps do' is a dangling ellipsis.",
+    "s01: the intro has no hook. It opens on a mechanism instead of the problem (a boomy, muddy room)."
+  ],
+  "removable": [
+    "s02: 'Long' is redundant once a standing-wave plot is shown. Keep it only if wavelength is explained."
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Reverberation",
+    "https://en.wikipedia.org/wiki/Room_modes",
+    "https://en.wikipedia.org/wiki/Bass_trap",
+    "https://en.wikipedia.org/wiki/Standing_wave"
+  ]
+}

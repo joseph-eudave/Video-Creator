@@ -32,6 +32,18 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 - Owner: Claude (built), Joseph (merge)
 - Detail: `vc research`, `vc new --research` (ddgs or SearXNG), quotes checked against their page.
 
+### Hardware monitor per stage
+- Date: 2026-12-11
+- Status: waiting on review (PR #10 `feat/run-monitor`)
+- Owner: Joseph (merge or close)
+- Detail: GPU/CPU/RAM log joined with stage timings.
+
+### Phase 9 shot plan, animatic, continuity bible and shot checks (by hand, one test)
+- Date: 2026-12-20
+- Status: waiting on review (`test/room-acoustics-phase9`, test topics only, PR not opened)
+- Owner: Claude (built), Joseph (decide what moves into the pipeline)
+- Detail: `topics/test-claude-room-acoustics-es-phase9/PHASE9.md`. Not in `pipeline/` yet; no tests added
+  because no pipeline behaviour changed.
 ## Planned
 
 ### Authenticity and retention changes (from the Shorts / inauthentic-content research)

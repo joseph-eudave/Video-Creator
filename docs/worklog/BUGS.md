@@ -90,6 +90,16 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 - Fix needed: have `Package` copy the delivered files. `output/` already takes the delivered file
   (`core/outbox.py`).
 
+### Local brain drops on-screen labels and key claims in short scripts
+- Date: 2026-12-20
+- Status: open
+- Owner: unassigned
+- Symptom: in the Phase 9 room-acoustics test, qwen3.5-9b gave one label per segment instead of the plan's two,
+  renamed a label ("onda larga"), wrote a wrong title ("suena grave" for "boomy") and dropped two claims, even
+  with Claude's final script as a worked example. Gates on length and labels pass; the words need a Claude or
+  human pass. Detail: `topics/test-claude-room-acoustics-es-phase9/PHASE9.md`.
+- Workaround in the test: the gate copies labels from the shot plan (`phase9.py revise`).
+
 ### Local-model scripts end far too short
 - Date: 2026-12-18
 - Status: open (fix planned, waiting on owner's go-ahead)
@@ -163,6 +173,31 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 - Fix: judge the download before levelling (`sfximport.import_source`); place each library sound so its
   `sync_s` lands on the cut or cue (`Sfx.run`, at most 1.5 s); `tests/conftest.py` pins the sound library to
   the test's own folder; duplicates removed. Tests: `tests/test_sfx_library.py`.
+
+### Room test: labels unreadable, hidden or off screen; bright props under the title
+- Date: 2026-12-20
+- Status: done (in the test folder, not in the pipeline)
+- Owner: Claude
+- Symptom: Dec 19 room test had an unreadable act-2 label, labels that shrank to a dot, a mic stand filling the
+  frame and a lamp under the title. During the redo: labels cut off in 9:16, a label hidden behind the desk,
+  the bass wave crossing a label, labels rolled near the frame edge.
+- Cause: labels placed in world space with no per-shot check; TRACK_TO constraint rolled labels off-centre.
+- Fix: `room_blender.py` in `topics/test-claude-room-acoustics-es-phase9/lessons/01-por-que-tu-cuarto-retumba/`:
+  labels sized and moved into the safe area per shot, COPY_ROTATION from the camera, and `check_shot()` (props
+  distance, mic stand height, title band, label size, safe area at start/middle/end, occlusion by a 5x3 grid of
+  rays that step past see-through objects, wave crossing). `render_room.py --check-only` runs it without
+  rendering. Single-ray occlusion missed the desk (first hit was a transparent object); the grid fixed it.
+
+### Short Spanish scripts run long: word count passes, voiced length does not
+- Date: 2026-12-20
+- Status: done (in the test folder)
+- Owner: Claude
+- Symptom: a 15 s plan gave 42 words (~17 s); after a fact-check revision the text grew again; 33 words voiced
+  at 16.7 s; a colon in the hook added a pause and 0.5 s.
+- Cause: revisions did not carry the word caps; the pipeline's rate estimate ignores the timing stage's gaps
+  (about 2.1 s in three segments).
+- Fix: `phase9.py` gate measures voiced length from `build/<lang>/timing.json`; caps (10 words a segment, 30 in
+  all) and `must_say` go into every revision prompt. Pipeline rule checks (hook at most 3 s) run in the same gate.
 
 ### Local-model 3D videos rendered as text slides
 - Date: 2026-12-18

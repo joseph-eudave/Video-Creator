@@ -1,0 +1,140 @@
+{
+  "title": "¿Por qué tu cuarto suena grave?",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "El reflejo borra el sonido directo.",
+      "on_screen": [
+        "sonido directo"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "room corner"
+          },
+          {
+            "kind": "text",
+            "text": "reflejo borra directo"
+          }
+        ],
+        "camera": "pull_out",
+        "light": "studio",
+        "style": "3d"
+      }
+    },
+    {
+      "id": "s02",
+      "narration": "Ondas largas rebotan y se acumulan en las esquinas.",
+      "on_screen": [
+        "onda de graves"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "treated room"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "coral",
+            "label": "onda larga"
+          }
+        ],
+        "camera": "pull_out"
+      }
+    },
+    {
+      "id": "s03",
+      "narration": "Paneles absorben reflejos; trampas de graves controlan.",
+      "on_screen": [
+        "panel"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "corner trap"
+          },
+          {
+            "kind": "text",
+            "text": "absorbe graves"
+          }
+        ],
+        "camera": "push_in"
+      }
+    }
+  ],
+  "language": "es",
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "s03: 'scene' 3 segments in a row; change the picture type"
+    ],
+    "review_flags": 1,
+    "review_flags_first": 0
+  },
+  "phase9": {
+    "revisions": [
+      {
+        "round": 1,
+        "plan_problems": [
+          "s01: narration has 12 words, the shot plan allows at most 10: shorten it to 10 words or fewer and keep only its claims",
+          "s01: on_screen must be exactly the shot plan's labels ['sonido directo', 'reflexión'] (it has ['bass wave', 'corner'])",
+          "s02: narration has 12 words, the shot plan allows at most 10: shorten it to 10 words or fewer and keep only its claims",
+          "s02: on_screen must be exactly the shot plan's labels ['onda de graves', 'esquina'] (it has ['panel', 'bass trap'])",
+          "s03: narration has 12 words, the shot plan allows at most 10: shorten it to 10 words or fewer and keep only its claims",
+          "s03: on_screen must be exactly the shot plan's labels ['panel', 'trampa de graves'] (it has ['panel', 'bass trap'])",
+          "pipeline rule: hook takes ~4.4s (12 words); max 3s",
+          "the narration has 36 words in all, the shot plan allows at most 30 (the video must stay under 15 seconds)"
+        ],
+        "review_fixes": [
+          "s02: 'La espuma delgada no sirve.' is wrong; fix: Paneles absorben el reflejo, pero las trampas de bajos en las esquinas controlan la acumulación.",
+          "tone: s02: literal translation (unnatural phrasing)",
+          "tone: s03: incomplete sentence structure compared to reference"
+        ]
+      },
+      {
+        "round": 2,
+        "plan_problems": [
+          "s01: narration has 12 words, the shot plan allows at most 10: shorten it to 10 words or fewer and keep only its claims",
+          "s01: on_screen must be exactly 2 short labels (exactly 2 labels in this order: the direct sound, then the reflection; max 16 characters each); it has 1",
+          "s01: on_screen must be exactly the shot plan's labels ['sonido directo', 'reflexión'] (it has ['onda de graves'])",
+          "s02: narration has 13 words, the shot plan allows at most 10: shorten it to 10 words or fewer and keep only its claims",
+          "s02: on_screen must be exactly 2 short labels (exactly 2 labels in this order: the bass wave, then the corner; max 16 characters each); it has 1",
+          "s02: on_screen must be exactly the shot plan's labels ['onda de graves', 'esquina'] (it has ['panel'])",
+          "s03: narration has 12 words, the shot plan allows at most 10: shorten it to 10 words or fewer and keep only its claims",
+          "s03: on_screen must be exactly 2 short labels (exactly 2 labels in this order: the panel, then the bass trap; max 16 characters each); it has 1",
+          "s03: on_screen must be exactly the shot plan's labels ['panel', 'trampa de graves'] (it has ['trampa esquinera'])",
+          "pipeline rule: hook takes ~4.4s (12 words); max 3s",
+          "the narration has 37 words in all, the shot plan allows at most 30 (the video must stay under 15 seconds)"
+        ],
+        "review_fixes": [
+          "s01: 'El reflejo borra el sonido directo.' is wrong; fix: Las ondas largas de graves rebotan en las esquinas y se acumulan.",
+          "s03: 'Paneles absorben reflejos; trampas controlan.' is uncertain; fix: Los paneles absorben las reflexiones, mientras que las trampas de graves eliminan el exceso en las esquinas.",
+          "tone: s01: literal translation (missing the core concept of bass buildup in corners)",
+          "tone: s03: unnatural phrasing ('trampas controlan' is incomplete and lacks the specific term 'de graves')"
+        ]
+      },
+      {
+        "round": 3,
+        "plan_problems": [],
+        "review_fixes": [
+          "s01: 'El reflejo borra el sonido directo.' is wrong; fix: Las ondas largas se acumulan en las esquinas.",
+          "tone: s01: literal translation (The reflection erases direct sound is physically misleading for this lesson objective; 'borra' is unnatural here)",
+          "tone: s02: unnatural phrasing ('rebotan y acumulan' sounds colloquial and less precise than 'se acumulan en las esquinas')",
+          "tone: s03: literal translation (missing the explicit subject 'trampas de graves' in the narration, making it incomplete)",
+          "remove: s01: 'El reflejo borra el sonido directo.' (Entire segment is factually incorrect regarding the lesson objective)",
+          "remove: s03: '; trampas controlan.' (Incomplete sentence structure in Spanish makes this unnatural and weak)"
+        ]
+      }
+    ]
+  }
+}

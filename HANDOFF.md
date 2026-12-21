@@ -141,6 +141,21 @@ Stacked on `feat/video-editor` (PR #14); merge that first.
 - Until this branch is merged, the main checkout's `.gitignore` does not cover `output/`: git there lists the
   thumbnails and READY.md as untracked (the .mp4 files are ignored already). Do not commit them.
 
+## Room acoustics 15 s test redone with Phase 9, Claude vs LM Studio (2026-12-20, branch test/room-acoustics-phase9)
+- Owner asked to redo the Dec 19 Spanish room test with roadmap-v3 Phase 9 applied by hand, fixing the 15 s
+  length, the small act-2 label and the mic stand, then repeat it with LM Studio as the brain and compare.
+- New topics (the Dec 19 one is untouched): `topics/test-claude-room-acoustics-es-phase9` and
+  `topics/test-lmstudio-room-acoustics-es-phase9`. Same shot plan (`lessons/<id>/shotplan.json`), bible
+  (`continuity.json`), Blender code (`room_blender.py`, `render_room.py --stills/--check-only`) and gate
+  (`phase9.py check|revise`); `judge.py` reviews both with the Claude reviewer. Write-up and numbers: `PHASE9.md`.
+- Results: Claude 15.15 s voiced, 6 shots with cuts, labels readable, all shot checks pass, judge finds no wrong
+  claims (tone notes remain; final Spanish words were a recorded director edit). LM Studio (qwen3.5-9b): 11.8 s,
+  passes all gates and looks the same, but the judge finds 8 problems (wrong title word, two claims lost).
+- Rendering: Blender frames are not in the visuals stage cache key; after a re-render run
+  `vc build <topic> --lang es --stage music sfx visuals assemble landscape edit deliver qa licence package --force`.
+- Nothing merged, nothing scheduled in Postiz. Next: owner watches both phone copies (`out/phone/`), then
+  decide which Phase 9 pieces go into `pipeline/`.
+
 ## Local-model 3D videos, Stable Audio 3 on Firebat, voice cleaners (2026-12-18, branch fix/local-model-3d-visuals)
 - Yesterday's LM Studio runs (job logs `.zwork/jobs/20261217-150057-d9a3.log`, `20261218-005553-31b6.log`): the
   model DID pick animated beats (assembly, scene, waveform, spectrum, scope); they failed small checks (one-part

@@ -1,0 +1,138 @@
+{
+  "title": "¿Por qué tu cuarto suena grave?",
+  "segments": [
+    {
+      "id": "s01",
+      "narration": "La reflexión de la pared borra el sonido directo.",
+      "on_screen": [
+        "sonido directo",
+        "reflexión"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "room corner",
+            "label": "paredes duras",
+            "enter": "pop",
+            "start": 0.0,
+            "motion": "float"
+          },
+          {
+            "kind": "shape",
+            "shape": "cylinder",
+            "color": "coral",
+            "label": "onda larga",
+            "enter": "slide_right",
+            "start": 0.3,
+            "motion": "spin"
+          }
+        ],
+        "camera": "pull_out",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 2.8
+    },
+    {
+      "id": "s02",
+      "narration": "Las ondas largas se acumulan en las esquinas.",
+      "on_screen": [
+        "onda de graves",
+        "esquina"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "treated room",
+            "label": "acústico",
+            "enter": "fade",
+            "start": 0.0,
+            "motion": "pulse"
+          },
+          {
+            "kind": "text",
+            "text": "grave acumulado",
+            "color": "ink",
+            "label": "",
+            "enter": "pop",
+            "start": 0.5,
+            "motion": "none"
+          }
+        ],
+        "camera": "static",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 3.0
+    },
+    {
+      "id": "s03",
+      "narration": "Los paneles absorben reflejos; las trampas en esquinas sí.",
+      "on_screen": [
+        "panel",
+        "trampa de graves"
+      ],
+      "visual": {
+        "type": "scene",
+        "items": [
+          {
+            "kind": "model",
+            "model": "corner trap",
+            "label": "absorbe graves",
+            "enter": "slide_up",
+            "start": 0.2,
+            "motion": "float"
+          },
+          {
+            "kind": "shape",
+            "shape": "block",
+            "color": "muted",
+            "label": "no sirve",
+            "enter": "drop",
+            "start": 0.6,
+            "motion": "bounce"
+          }
+        ],
+        "camera": "push_in",
+        "light": "studio",
+        "style": "3d"
+      },
+      "duration_s": 3.2
+    }
+  ],
+  "language": "es",
+  "anchor": {
+    "type": "icon",
+    "from": "s01",
+    "to": "s03",
+    "place": "bottom",
+    "name": "fluent-emoji-flat:house"
+  },
+  "sources": [
+    "AES",
+    "Sound On Sound"
+  ],
+  "written_by": "lmstudio",
+  "reviewed_by": "lmstudio",
+  "checks": {
+    "ok": true,
+    "errors": [],
+    "warnings": [
+      "hook takes ~3.3s; aim for ≤ 3s",
+      "s03: 'scene' 3 segments in a row; change the picture type"
+    ],
+    "review_flags": 1,
+    "review_flags_first": 0
+  },
+  "phase9": {
+    "revisions": [
+      {
+        "labels_from_plan": "s02"
+      }
+    ]
+  }
+}

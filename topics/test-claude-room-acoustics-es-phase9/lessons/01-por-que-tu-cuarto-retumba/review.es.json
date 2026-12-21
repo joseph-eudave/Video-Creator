@@ -1,0 +1,106 @@
+{
+  "claims": [
+    {
+      "segment": "s01",
+      "claim": "La reflexión de la pared llega justo después del sonido directo",
+      "verdict": "correct",
+      "fix": "Correcto como dato, pero 'Oyes tu pared' dice que oyes la pared, no su reflexión. Usa: 'La reflexión de la pared llega justo después del sonido directo'."
+    },
+    {
+      "segment": "s01",
+      "claim": "La reflexión enturbia el sonido directo",
+      "verdict": "correct",
+      "fix": "Ahora el sujeto de 'enturbia' es la pared, y no queda claro. Usa: '...y lo enturbia'."
+    },
+    {
+      "segment": "s01",
+      "claim": "duration_s: 7",
+      "verdict": "wrong",
+      "fix": "El guion en inglés dice 6 s. Usa \"duration_s\": 6, o confirma que el director lo cambió a propósito."
+    },
+    {
+      "segment": "s01",
+      "claim": "Nodos del diagrama: Monitor / Pared / Oyente",
+      "verdict": "correct",
+      "fix": "'Monitor' es el término de estudio que se usa en es para 'Speaker'. Mantener."
+    },
+    {
+      "segment": "s01",
+      "claim": "cite: Wikipedia, Reverberación (es.wikipedia.org/wiki/Reverberación)",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "Ciertos graves rebotan entre paredes y crecen (modos de sala)",
+      "verdict": "correct",
+      "fix": "Mejor decir dónde rebotan: 'Ciertos graves rebotan entre paredes y crecen, sobre todo en las esquinas.'"
+    },
+    {
+      "segment": "s02",
+      "claim": "Los graves suenan más fuerte en las esquinas",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "Etiqueta: 'onda estacionaria de presión'",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s02",
+      "claim": "duration_s: 6",
+      "verdict": "wrong",
+      "fix": "El guion en inglés dice 5 s. Usa \"duration_s\": 5."
+    },
+    {
+      "segment": "s02",
+      "claim": "cite: Wikipedia, Room modes (en)",
+      "verdict": "correct",
+      "fix": "No hay un artículo equivalente fiable en es. Mantener la fuente en inglés."
+    },
+    {
+      "segment": "s03",
+      "claim": "Los paneles absorben reflexiones",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "Para los graves sirven las trampas, no la espuma fina",
+      "verdict": "correct",
+      "fix": "La frase es demasiado elíptica. Usa: 'Los paneles absorben reflexiones; para los graves, trampas, no espuma fina.'"
+    },
+    {
+      "segment": "s03",
+      "claim": "Término 'trampa de graves'",
+      "verdict": "correct",
+      "fix": "Es el término que se usa en es (también se oye 'bass trap'). Mantener."
+    },
+    {
+      "segment": "packaging",
+      "claim": "Las paredes desnudas reflejan el sonido y los graves suenan más fuerte en las esquinas; paneles y trampas controlan ambos",
+      "verdict": "correct",
+      "fix": ""
+    }
+  ],
+  "tone": [
+    "s01: 'Oyes tu pared' es una calca poco natural. No se oye la pared, se oye su reflexión.",
+    "s01: 'justo después' no dice después de qué, porque el sonido directo aparece en la frase siguiente. Mejor reordenar: 'La reflexión de la pared llega justo después del sonido directo y lo enturbia.'",
+    "s01: la frase 'Y enturbia...' tiene un sujeto ambiguo y parece un fragmento suelto.",
+    "s02: 'rebotan' es coloquial. Para este público se acepta, pero 'se reflejan entre paredes' es más preciso y coincide con s01 y s03.",
+    "s03: 'los graves, trampas, no espuma fina' es una elipsis forzada que cuesta entender al oído. Falta 'para'."
+  ],
+  "removable": [
+    "s01: 'Y' (sobra si se unen las dos frases)"
+  ],
+  "one_idea": true,
+  "takeaway_ok": true,
+  "sources": [
+    "https://es.wikipedia.org/wiki/Reverberación",
+    "https://es.wikipedia.org/wiki/Onda_estacionaria",
+    "https://en.wikipedia.org/wiki/Room_modes",
+    "https://en.wikipedia.org/wiki/Bass_trap"
+  ]
+}

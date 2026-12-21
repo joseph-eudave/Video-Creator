@@ -1,0 +1,79 @@
+{
+  "claims": [
+    {
+      "segment": "title",
+      "claim": "¿Por qué tu cuarto suena grave? ('boomy' rendered as 'suena grave')",
+      "verdict": "wrong",
+      "fix": "¿Por qué retumba tu cuarto pequeño?"
+    },
+    {
+      "segment": "s01",
+      "claim": "La reflexión de la pared borra el sonido directo",
+      "verdict": "wrong",
+      "fix": "El sonido rebota en las paredes desnudas y se mezcla con el sonido directo."
+    },
+    {
+      "segment": "s01",
+      "claim": "on_screen 'sonido directo', 'reflexión'; this segment is not in the English script (English s01 is about bass piling up in corners)",
+      "verdict": "uncertain",
+      "fix": "Keep it only if the narration is corrected. Otherwise use the English s01: 'Los graves tienen ondas largas que se acumulan en las esquinas.'"
+    },
+    {
+      "segment": "s02",
+      "claim": "Las ondas largas se acumulan en las esquinas (it does not say these are low frequencies)",
+      "verdict": "correct",
+      "fix": "Los graves, de onda larga, se acumulan en las esquinas."
+    },
+    {
+      "segment": "s02",
+      "claim": "Visual label 'acústico' on 'treated room' while the narration describes the untreated problem",
+      "verdict": "wrong",
+      "fix": "Use the model 'room corner' with the label 'esquina'."
+    },
+    {
+      "segment": "s03",
+      "claim": "Los paneles absorben reflejos",
+      "verdict": "wrong",
+      "fix": "Los paneles absorben las reflexiones."
+    },
+    {
+      "segment": "s03",
+      "claim": "las trampas en esquinas sí (truncated: drops 'tame the build-up', and 'sí' implies the panels do nothing)",
+      "verdict": "wrong",
+      "fix": "Los paneles absorben las reflexiones y las trampas de graves en las esquinas controlan la acumulación."
+    },
+    {
+      "segment": "s03",
+      "claim": "'trampa de graves' as the term for bass trap",
+      "verdict": "correct",
+      "fix": ""
+    },
+    {
+      "segment": "s03",
+      "claim": "Visual label 'no sirve' on the block suggests some treatment is useless. The English script has no such claim",
+      "verdict": "wrong",
+      "fix": "Change the label to 'panel' or remove the shape."
+    },
+    {
+      "segment": "sources",
+      "claim": "Sources 'AES' and 'Sound On Sound' are not URLs and differ from the English sources",
+      "verdict": "uncertain",
+      "fix": "Use https://en.wikipedia.org/wiki/Sound_absorption and https://www.audioholics.com/acoustics/acoustic-treatment-basics, or specific article URLs."
+    }
+  ],
+  "tone": [
+    "title: 'suena grave' means low-pitched, not boomy. Use 'retumba'.",
+    "s01: 'borra' overstates the effect and sounds unnatural for an acoustic phenomenon.",
+    "s03: 'reflejos' is a calque. The acoustics term is 'reflexiones'.",
+    "s03: the sentence is broken and ends on 'sí', so it is ungrammatical and confusing.",
+    "s02: 'ondas largas' without 'graves' is vague for a general audience."
+  ],
+  "removable": [],
+  "takeaway_ok": false,
+  "one_idea": true,
+  "sources": [
+    "https://en.wikipedia.org/wiki/Sound_absorption",
+    "https://www.audioholics.com/acoustics/acoustic-treatment-basics"
+  ],
+  "judge": "claude-cli"
+}

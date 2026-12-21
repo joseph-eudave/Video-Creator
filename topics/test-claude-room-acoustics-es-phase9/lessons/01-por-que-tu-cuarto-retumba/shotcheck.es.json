@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "problems": [],
+  "words": {
+    "s01": 10,
+    "s02": 10,
+    "s03": 10
+  },
+  "labels": {
+    "s01": [
+      "sonido directo",
+      "reflexión"
+    ],
+    "s02": [
+      "onda de graves",
+      "esquina"
+    ],
+    "s03": [
+      "panel",
+      "trampa de graves"
+    ]
+  },
+  "words_total": 30,
+  "voiced_s": 15.15
+}
