@@ -5,6 +5,15 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### Two different spoken-hook limits in config
+- Date: 2026-12-20 (opened) / 2026-12-21 (last update)
+- Status: waiting on review (`feat/retention-authenticity`)
+- Owner: Claude
+- Symptom: `config/scripting-guidelines.md` said `hook_max_s: 3` (what `brain/validate.py` checks) while
+  `config/pipeline.json` `hooks.max_hook_s` said 2.0.
+- Fix: both 3 s now. The first picture carries the first second (cold open at frame 0, checked by the frame-0
+  autocheck), so the spoken hook keeps the 3 s the script rules already enforced. Test: `tests/test_first_frame.py`.
+
 ### Stable Audio chime sounds harsh (clean but shrill)
 - Date: 2026-12-20
 - Status: waiting on review (branch `fix/sfx-harsh-chime`, stacked on `fix/sfx-noise` / PR #17)

@@ -17,6 +17,30 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Retention and authenticity: how the nine research suggestions were built
+- Date: 2026-12-21
+- Status: decided (built on `feat/retention-authenticity`, waiting on review)
+- Owner: Claude, on Joseph's request to build all nine
+- Spoken hook limit: 3 s in both places. The 2 s in pipeline.json was never checked; the script rules already
+  checked 3 s, and the first second is carried by the picture now (cold open at frame 0). Rejected: 2 s, which
+  would have failed most written hooks for no gain once the picture opens the video.
+- Cold open: the first scene's first animation (two for an anchor object) plays in one frame, so frame 0 shows
+  the hook picture; checked by the share of non-background pixels at frame 0 (min 0.05; Topic 1 lesson 01 has
+  0.024 today). Rejected: a separate thumbnail frame spliced in, which breaks the sync with the voice.
+- Series format: hook style, layout and pacing are fixed per series in `config/series.json`; the variation
+  picker only changes accent colour and music mood. Rejected: random layouts per video, which read as a
+  template factory rather than a format people recognise.
+- Similarity: word-vector cosine on one-sentence lesson summaries against the last 20 published, warn at 0.6.
+  Rejected: embeddings (a model download and a GPU for a warning).
+- Owner input blocks publishing, not building: a lesson renders without it, Postiz skips it. Rejected: blocking
+  the build, which would stop the overnight queue.
+- AI-use box: decided per video by `publish/disclosure.py` from facts the pipeline knows (narrator is a cloned
+  real voice, realistic inserts, AI music as the focus); Postiz cannot set it, so READY.md and
+  `docs/channel/youtube-studio-steps.md` tell Joseph. Finance, health, legal and political topics are refused at
+  planning.
+- Long-first: `youtube_mid` (3-6 min, 16:9) is the default profile; Shorts are cut from it with `vc shorts`.
+  YouTube Shorts follow the story (15 s to 3 min); only TikTok keeps 60 s (Creator Rewards).
+
 ### Editor tab: wavesurfer.js, and the brain proposes before anything changes
 - Date: 2026-12-19
 - Status: decided (built in PR #15, waiting on review)

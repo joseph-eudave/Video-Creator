@@ -26,6 +26,14 @@ no local scheduled tasks, so they are cloud tasks or live in that chat. Check th
 
 ## Timed jobs in the repo
 
+### Analytics checkpoints (planned)
+- Date: 2026-12-21
+- Status: planned (not created; needs Joseph's yes once posting starts and `analytics.enabled` is on)
+- Owner: Joseph to approve, Claude to set up
+- When: hourly. What: `vc analytics snapshot` records views at hour 6 and 24 of each new post
+  (`core/analytics.py`). The weekly lesson plan should then read `data/analytics-plan-hints.json` (hits at 3x
+  the channel median) when it picks the next topics.
+
 ### Postiz post slots
 - Date: 2026-12-07
 - Status: not live (Postiz sign-ins pending, see `PENDING.md`)
