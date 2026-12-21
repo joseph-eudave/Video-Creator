@@ -175,6 +175,16 @@ Stacked on `feat/video-editor` (PR #14); merge that first.
 - Disk: C: went to 0 MB while LM Studio held a 9B model and Blender ran; unloading the models brought back 23 GB.
   Unload LM Studio (`lms unload --all`) before renders. pip cache purged and uv cache pruned this session.
 
+## Topic 1 EN + ES finished after the Firebat reboot (2026-12-19, branch fix/visuals-gate-last-run)
+- Firebat rebooted at 16:00 during the lesson 05 ES voice clean. `vc resume topics\sound-is-a-wave --lang en es`
+  kept every finished step. First resume: all ES and 04 EN OK; EN 01/02/03/05 stopped at the visuals gate on
+  failures that were only in the 2026-12-14 part of their appended `visuals.log` (fix: gate reads the last run
+  only). Second resume re-rendered those four EN visuals: 10/10 OK in 82.6 min. Config unchanged.
+- Thumbnails: `vc thumbs --topic sound-is-a-wave` (cover frame + title, no ComfyUI image model). The overlay cut
+  long titles to two 14-character lines; fixed and regenerated with `--force`.
+- Both fixes, with tests, are on local branch `fix/visuals-gate-last-run` (not pushed). Nothing sent to Postiz.
+  Details and paths: `docs/worklog/PENDING.md`, `docs/worklog/BUGS.md`.
+
 ## Local-model 3D videos, Stable Audio 3 on Firebat, voice cleaners (2026-12-18, branch fix/local-model-3d-visuals)
 - Yesterday's LM Studio runs (job logs `.zwork/jobs/20261217-150057-d9a3.log`, `20261218-005553-31b6.log`): the
   model DID pick animated beats (assembly, scene, waveform, spectrum, scope); they failed small checks (one-part

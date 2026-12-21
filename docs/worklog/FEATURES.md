@@ -40,7 +40,7 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ### Phase 9 shot plan, animatic, continuity bible and shot checks (by hand, one test)
 - Date: 2026-12-20
-- Status: waiting on review (`test/room-acoustics-phase9`, test topics only, PR not opened)
+- Status: waiting on owner (test topics only; `test/room-acoustics-phase9` merged into main on 2026-12-21)
 - Owner: Claude (built), Joseph (decide what moves into the pipeline)
 - Detail: `topics/test-claude-room-acoustics-es-phase9/PHASE9.md`. Not in `pipeline/` yet; no tests added
   because no pipeline behaviour changed.

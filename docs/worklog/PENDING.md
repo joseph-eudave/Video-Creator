@@ -241,7 +241,7 @@ behind by a process that has ended (pid 18716); the GPU is free.
   shot checks), 15.15 s: `topics/test-claude-room-acoustics-es-phase9` (Claude brain) and
   `topics/test-lmstudio-room-acoustics-es-phase9` (LM Studio, qwen3.5-9b, 11.8 s). Phone copies in each topic's
   `out/phone/`. Comparison: `topics/test-claude-room-acoustics-es-phase9/PHASE9.md`. Branch
-  `test/room-acoustics-phase9` (not merged, nothing in Postiz). Next: owner watches; then decide whether to move
+  `test/room-acoustics-phase9` (merged on 2026-12-21, nothing in Postiz). Next: owner watches; then decide whether to move
   the Phase 9 pieces (`phase9.py` gate, shot checks in `room_blender.py`) into the pipeline. Earlier
   attempts: `topics/test-claude-room-acoustics-15s`, `topics/test-claude-room-acoustics-es-blender`. Skill:
   `.claude/skills/blender-animation/SKILL.md`. A Poly Haven HDRI `studio_small_08` is in `library/hdri/polyhaven/`.
@@ -309,6 +309,34 @@ behind by a process that has ended (pid 18716); the GPU is free.
   on every PR before merging; on main after #10, `python -m pytest -m "not gpu"`: 806 passed, 11 skipped.
   Not merged: #2-#9 (superseded, see above). Branches not in any PR were left alone (`feat/local-web-sources`,
   `eval/local-models-es`, `fix/own-scene-renderer` and others).
+
+### Watch the Topic 1 videos (sound-is-a-wave), EN and ES
+- Date: 2026-12-19 (opened) / 2026-12-19 21:30 (last update)
+- Status: dropped (the output folder and topics were deleted on purpose on 2026-12-20; kept for the run history)
+- Owner: Joseph
+- Detail: all ten built on Firebat, 2026-12-19 (`DONE`, log `topics/sound-is-a-wave/logs/resume-20261219c-en-es.log`).
+  Brain Claude only, Resemble voice clean on, `config/pipeline.local.json` unchanged. Videos:
+  `topics/sound-is-a-wave/out/<lesson>-<en|es>.mp4` (1080x1920) and `<lesson>-<en|es>-h.mp4` (1920x1080); publish
+  packages (video, captions .srt/.vtt, title, description, cover, `thumb_1.png`, ES `.audio.m4a` track) in
+  `topics/sound-is-a-wave/out/publish/<lesson>-<lang>/`. Lengths 209-271 s. Thumbnails are cover frame + title
+  overlay (`thumbnail_source: cover-frame`; ComfyUI has no image model). Known points for the watch: lesson 2 still
+  never says A4 = 440 Hz is a convention; ES lesson 05 uses still bar beats where EN has a live scope/spectrum (its
+  landscape file is smaller for that reason, picture checked); on several cover frames the title overlay sits over
+  on-screen text of the frame (e.g. 02 ES "HZ" over "Hz"). Nothing scheduled in Postiz.
+  Run history: Firebat rebooted at 16:00 during the lesson 05 ES voice clean; the first resume (16:15, log
+  `resume-20261219b-en-es.log`) finished all ES and 04 EN but stopped EN 01/02/03/05 at the visuals gate because of
+  a stale-log bug (see `BUGS.md`); the second resume after the fix re-rendered only those four EN visuals.
+
+### Watch the Spanish room-acoustics test video
+- Date: 2026-12-19
+- Status: dropped (replaced by the Phase 9 redo of 2026-12-20)
+- Owner: Joseph
+- Detail: built 2026-12-19 17:51:
+  `topics/test-claude-room-acoustics-es-blender/out/publish/01-por-que-tu-estudio-suena-a-caja-es/01-por-que-tu-estudio-suena-a-caja-es.mp4`
+  (1080x1920, 18.7 s, title "Por qué tu cuarto pequeño retumba"). Claude wrote the script; every shot is the
+  Blender studio room (`room_blender.py` in the lesson folder, frames in `build/es/room-frames`). Known flaws: it is
+  18.7 s, not 15 s; in act 2 one small label ("graves irregulares en el centro del cuarto") is too small to read and
+  the mic stand fills the foreground of the corner shot. Not scheduled anywhere.
 
 ### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
 - Date: 2026-12-19

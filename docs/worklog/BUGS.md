@@ -199,6 +199,48 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 - Fix: `phase9.py` gate measures voiced length from `build/<lang>/timing.json`; caps (10 words a segment, 30 in
   all) and `must_say` go into every revision prompt. Pipeline rule checks (hook at most 3 s) run in the same gate.
 
+### Visuals gate blocked clean re-renders with failures from an old run
+- Date: 2026-12-19
+- Status: done (`fix/visuals-gate-last-run`, merged into main on 2026-12-21)
+- Owner: Claude
+- Symptom: Topic 1 EN lessons 01/02/03/05 stopped at visuals with "N beat(s) could not be drawn and became text:
+  ... Only values of type OpenGLVMobject ...", although the render that day drew every beat. ES passed.
+- Cause: `visual_report.fallbacks()` reads `logs/fallbacks-*.json`; a clean render deletes that file, so it fell
+  back to the whole `logs/visuals.log`, which is appended to on every run. The EN logs still held the 2026-12-14
+  OpenGL failures (fixed that day). ES logs had only the new run.
+- Fix: read only the lines after the last `==== <date>` header. Test:
+  `tests/test_animation_style.py::test_only_the_last_run_in_the_visuals_log_counts`.
+
+### Cover-frame thumbnail dropped words of a long title
+- Date: 2026-12-19
+- Status: done (`fix/visuals-gate-last-run`, merged into main on 2026-12-21)
+- Owner: Claude
+- Symptom: 04 ES thumbnail read "LA RIGIDEZ / VENCE A LA" (title "La rigidez vence a la densidad").
+- Cause: `visuals/thumbnail.compose` wrapped at 14 characters and kept only the first two lines.
+- Fix: widen the wrap until the title fits in two lines; the font already shrinks to fit. Test:
+  `tests/test_thumbnail_overlay.py`. Topic 1 thumbnails were regenerated with it (`vc thumbs --force`).
+
+### Own Manim scene with ImageMobject fails under the OpenGL renderer
+- Date: 2026-12-19
+- Status: done (`fix/own-scene-renderer`, merged into main on 2026-12-21)
+- Owner: Claude
+- Symptom: visuals stage of the room test failed with `AttributeError: ImageMobject object has no attribute
+  'should_render'`.
+- Cause: Firebat sets `engines.visuals.manim.renderer` to `opengl` in `pipeline.local.json`; the room scene plays
+  Blender frames through `ImageMobject`, which only works on Cairo.
+- Fix: a lesson plan can set `visuals.renderer` (`"cairo"` in the room test's `plan.json`); `_renderer(ctx, L)` in
+  `pipeline/core/build.py`. Test: `tests/test_renderer.py::test_a_lesson_scene_can_pin_its_renderer`.
+
+### Long Blender renders starve other GPU jobs
+- Date: 2026-12-19
+- Status: done (in the test lesson only)
+- Owner: Claude
+- Symptom: the room render (563 frames, about 5 s each) would hold `.zwork/gpu.lock` for about 45 minutes.
+- Fix: `render_room.py --chunk 30` takes the lock for 30 frames at a time and leaves the GPU free for 6 s between
+  chunks, so a waiting build stage gets it; `room_blender.py --frames A-B` renders one chunk. Empty placeholder
+  frames left by a stopped render are deleted before a chunk. Worth moving into `engines/blender_shot.py` if more
+  Blender scenes come.
+
 ### Local-model 3D videos rendered as text slides
 - Date: 2026-12-18
 - Status: done (PR #12)
