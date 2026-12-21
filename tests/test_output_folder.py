@@ -309,6 +309,7 @@ def test_deliver_stage_puts_the_video_in_output_at_once(tmp_path, monkeypatch):
     b = t / "lessons" / "01-a" / "build" / "en"
     (b / "master.mp4").write_bytes(b"master")
     (b / "landscape.json").write_text(json.dumps({"enabled": False}))
+    monkeypatch.setattr(build.config, "ffmpeg", lambda cfg: "ffmpeg")     # CI has no ffmpeg; nothing runs it
     monkeypatch.setattr(build.audio, "probe_seconds", lambda ff, f: 30.0)
     monkeypatch.setattr(build.brand, "load", lambda: None)
     monkeypatch.setattr(build.brand, "finish_params", lambda kit: None)

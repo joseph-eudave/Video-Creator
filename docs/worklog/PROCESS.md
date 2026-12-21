@@ -14,6 +14,8 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 - Two PCs (Firebat and a second one) sync through GitHub; models and library audio through Syncthing
   (`plan/two-pcs.md`). Unload LM Studio before GPU renders (8 GB VRAM, tight disks).
 - End of session: update this worklog and `HANDOFF.md`.
+- CI has no FFmpeg, the studio PCs do: a test that reaches `config.ffmpeg` must fake it. Before merging a branch CI has
+  not run, also run the tests with FFmpeg off PATH (on 2026-12-21 main was red for three pushes over this).
 
 ## Decisions
 
