@@ -150,6 +150,22 @@ Return JSON: {{"script": {{...same structure, "language": "{lang}", narration, u
   "glossary_proposed": {{"english technical term": "the {lang} term you used", "...": "only terms missing from the glossary above"}}}}"""
 
 
+def native_segment(edited: dict, old: dict, script: dict, lang: str) -> str:
+    """The video editor's "redo the other language too": one scene, rewritten from the owner's edited scene."""
+    names = {"es": "Spanish (neutral Latin American, 'tú' register; no voseo, no vosotros)"}
+    near = [s for s in script.get("segments", []) if s.get("id") != old.get("id")]
+    return f"""The owner edited one scene of a lesson in another language. Rewrite the same scene natively in {names.get(lang, lang)}.
+Do not translate word for word: keep the meaning, the segment id "{old.get('id')}", the visual beat (translate only its text and labels; keep expr, tex, values, icon names, image queries and every "demo" recipe exactly), any "math" list exactly, and about the same length as the edited line.
+It must read naturally between the scenes around it, which stay as they are.
+
+EDITED SCENE (the owner's): {json.dumps(edited, ensure_ascii=False)}
+THIS SCENE IN {lang.upper()} BEFORE THE EDIT: {json.dumps(old, ensure_ascii=False)}
+THE OTHER SCENES IN {lang.upper()} (unchanged, for tone and terms): {json.dumps([{"id": s.get("id"), "narration": s.get("narration")} for s in near], ensure_ascii=False)}
+
+VISUALS. {VISUAL_RULE}
+Return JSON: {{"segment": {{"id": "{old.get('id')}", "narration": "...", "on_screen": [...], "visual": {{...}}, "math": [...], "cite": "..."}}}}"""
+
+
 def revise(script: dict, problems: list[str], guidelines_md: str, style: dict | None = None) -> str:
     return f"""Revise this script so it passes every check below. Change as little as possible; keep segment ids and on_screen beats.
 {_style_text(style)}
@@ -199,3 +215,32 @@ ENGLISH SCRIPT (reference): {json.dumps(en_script, ensure_ascii=False)}
 Return JSON:
 {{"claims": [{{"segment": "s02", "claim": "...", "verdict": "correct|wrong|uncertain", "fix": "..."}}],
   "tone": ["segment: problem"], "removable": ["segment: words that add nothing"]}}"""
+
+
+EDIT_ASPECTS = {
+    "script": 'the spoken line ("narration") and the words on screen ("on_screen", up to 3 short lines)',
+    "voice": '"reread": true to read the line again in the same voice (a new take; the narrator of a video is never '
+             'mixed); "narrator": a name from the list only if the owner asks for another narrator, which changes '
+             'the WHOLE video',
+    "animation": 'the visual beat ("visual"), one of the beat types below with the fields it needs',
+    "effects": '"sfx": a sound-effect cue for the scene: a tag ("whoosh", "rise", "click", "pop", "impact" or a '
+               'library tag), a list of tags, or {"tag": "...", "at": "start"|"end"}; "sfx_off": true to remove it',
+}
+
+
+def edit_scenes(scenes: list[dict], context: list[dict], request: str, aspects: list[str], lang: str,
+                narrators: list[str]) -> str:
+    """The GUI Editor tab: the owner selected part of a finished video and asked for a change in words."""
+    allowed = "\n".join(f"- {a}: {EDIT_ASPECTS[a]}" for a in aspects)
+    vis = f"\nVISUALS. {VISUAL_RULE}\n{DSL_DOC}" if "animation" in aspects else ""
+    return f"""The owner is editing a finished {lang.upper()} lesson video. They selected the scenes below on the waveform and asked for a change.
+Change ONLY what they asked for, and only in these fields (anything else you return is ignored):
+{allowed}
+Leave every other field out of a scene you return; return only scenes you change, with their "id". Keep facts correct, keep each line about as long as before unless the request is about length, and keep the lesson's tone and terms. If the request can't be done with these fields, change nothing and say why in "note".
+Narrators available: {', '.join(narrators) or 'anchor'}.
+
+THE OWNER'S REQUEST: {json.dumps(request, ensure_ascii=False)}
+SELECTED SCENES: {json.dumps(scenes, ensure_ascii=False)}
+THE SCENES AROUND THEM (unchanged, for flow): {json.dumps(context, ensure_ascii=False)}
+{vis}
+Return JSON: {{"note": "one line for the owner on what you changed", "scenes": [{{"id": "s03", ...}}]}}"""

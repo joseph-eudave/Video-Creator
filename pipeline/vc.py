@@ -13,6 +13,8 @@
     python pipeline/vc.py build topics/fourier --dry-run           show what would run
     python pipeline/vc.py narrator --lang es --candidates 5        native narrator takes to pick from
     python pipeline/vc.py narrator --lang es --pick 3              make take 3 the channel narrator
+    python pipeline/vc.py narrator --lang es --import take.wav --name joseph --use joseph   your own voice
+    python pipeline/vc.py narrator --samples                       10 s es/en sample of every voice (GUI Settings)
     python pipeline/vc.py sfx whoosh --takes 4                    try the sound-effect generator on one tag
 
 Exit codes: 0 ok · 1 a lesson failed · 2 usage.
@@ -58,9 +60,23 @@ def cmd_build(a) -> int:
 
 
 def cmd_narrator(a) -> int:
+    from core import narrators
     cfg = config.load()
     d = cfg["engines"]["voice"]["drama3"]
-    anchor = build._anchor(build.Ctx(cfg, Path("."), {}, [a.lang]), a.lang)
+    if a.samples:
+        if not config.IS_WINDOWS:
+            print("narrator samples need the Windows PC (Drama 3 on the GPU)")
+            return 2
+        made = narrators.make_samples(cfg, force=a.force)
+        left = narrators.samples_todo(cfg)
+        print(f"{len(made)} sample(s) made in {narrators.samples_dir(cfg)}" + (f"; {len(left)} still missing" if left else ""))
+        return 1 if left else 0
+    if not a.lang:
+        print("--lang is needed (except with --samples)")
+        return 2
+    if a.list or a.use or a.import_take:
+        return _narrator_named(a, cfg, narrators)
+    anchor = narrators.channel_anchor(cfg, a.lang)      # --candidates/--pick only ever make the channel anchor
     cand = anchor.parent / "candidates"
     if a.pick is not None:
         takes = sorted(cand.glob("*.wav"))
@@ -92,6 +108,44 @@ def cmd_narrator(a) -> int:
         print(f"FAILED, see {status}")
         return 1
     print(f"\nListen to the takes in {cand}\nthen: python pipeline/vc.py narrator --lang {a.lang} --pick <n>")
+    return 0
+
+
+def _narrator_named(a, cfg, narrators) -> int:
+    """--list, --use NAME, --import TAKE --name NAME (core/narrators.py, NARRATOR_GUIDE.md)."""
+    if a.import_take:
+        if not a.name:
+            print("--import needs --name, e.g. --name joseph")
+            return 2
+        try:
+            r = narrators.import_take(cfg, a.lang, a.name, Path(a.import_take), text=a.text)
+        except (ValueError, RuntimeError, FileNotFoundError) as e:
+            print(f"FAILED: {e}")
+            return 1
+        for f in r["set_aside"]:
+            print(f"old take set aside: {f}")
+        print(f"narrator '{a.name}' for {a.lang}: {r['wav']} ({r['seconds']} s)\ntranscript ({r['txt'].name}), "
+              f"check names and numbers are written as spoken:\n  {r['text']}")
+        for w in r["warnings"]:
+            print(f"warning: {w}")
+        if not a.use:
+            print(f"use it for every {a.lang} video: python pipeline/vc.py narrator --lang {a.lang} --use {a.name}")
+        cfg = config.load()
+    if a.use:
+        try:
+            p = narrators.set_selected(a.lang, a.use, cfg)
+        except ValueError as e:
+            print(f"FAILED: {e}")
+            return 1
+        print(f"{a.lang} narrator: {a.use} (saved in {p.name}). Lessons voiced with another narrator are "
+              "voiced again on their next build.")
+        cfg = config.load()
+    if a.list or not (a.use or a.import_take):
+        cur = narrators.selected(cfg, a.lang)
+        for n in narrators.choices(cfg, a.lang):
+            print(("* " if n == cur else "  ") + n)
+        if cur not in narrators.choices(cfg, a.lang):
+            print(f"* {cur} (chosen, but its files are missing)")
     return 0
 
 
@@ -412,6 +466,89 @@ def cmd_retake(a) -> int:
     return cmd_build(argparse.Namespace(topic=a.topic, lang=[a.lang], lesson=[a.lesson], stage=None, force=False, dry_run=False))
 
 
+def cmd_edit(a) -> int:
+    """Video editor (core/editor.py): a narrator for the whole video, or redo one scene (and the other language)."""
+    from core import editor
+    if a.what == "voices":
+        for v in editor.voices(a.lang):
+            print(f"{v['name']}{'  (channel narrator)' if v['default'] else ''}")
+        return 0
+    if not (a.topic and a.lesson and a.lang):
+        print("edit voice/redo need: topic --lesson --lang")
+        return 2
+    tdir = Path(a.topic)
+    ldir = tdir / "lessons" / a.lesson
+    if not ldir.is_dir():
+        print(f"no lesson {a.lesson} in {tdir}")
+        return 1
+    langs = [a.lang]
+    if a.what == "ask":                                  # GUI Editor tab, from the shell: a proposal, nothing changed
+        tim = json.loads((ldir / "build" / a.lang / "timing.json").read_text(encoding="utf-8"))
+        sids = a.segment or editor.scenes_in(tim, a.start, a.end if a.end is not None else a.start)
+        try:
+            p = editor.propose(config.load(), ldir, a.lang, sids, a.aspects or ["script"], a.prompt or "")
+        except ValueError as e:
+            print(f"ask: {e}")
+            return 1
+        print(json.dumps({k: p[k] for k in ("id", "note", "narrator", "scenes")}, ensure_ascii=False))
+        for c in p["changes"]:
+            print(f"{c['id']}: {json.dumps({k: v for k, v in c['after'].items() if c['before'].get(k) != v}, ensure_ascii=False)}"
+                  + (" (re-read)" if c["reread"] else "") + (f" PROBLEMS {c['problems']}" if c["problems"] else ""))
+        print(f"apply with: vc edit apply {a.topic} --lesson {a.lesson} --lang {a.lang} --proposal {p['id']}")
+        return 0
+    if a.what == "apply":
+        try:
+            r = editor.apply(ldir, a.proposal, anyway=a.anyway)
+        except ValueError as e:
+            print(f"apply: {e}")
+            return 1
+        print(f"{a.lang}: changed {', '.join(r['changed']) or 'nothing'}"
+              + (f"; re-read {', '.join(r['reread'])}" if r["reread"] else "")
+              + (f"; narrator {r['narrator']} for the whole video" if r["narrator"] else ""))
+        if r["reread"]:
+            from core import build
+            build.retake_lines(tdir, a.lesson, a.lang, r["reread"])
+        for other in a.also or []:
+            if other == a.lang:
+                continue
+            for sid in r["changed"]:
+                try:
+                    editor.redo_in(config.load(), ldir, sid, a.lang, other)
+                except (ValueError, FileNotFoundError) as e:
+                    print(f"redo {other} {sid}: {e}")
+                    return 1
+            langs.append(other)
+        if a.no_build or not (r["changed"] or r["reread"] or r["narrator"]):
+            return 0
+        return cmd_build(argparse.Namespace(topic=a.topic, lang=langs, lesson=[a.lesson], stage=None, force=False,
+                                            dry_run=False))
+    if a.what == "voice":
+        try:
+            r = editor.set_voice(ldir, a.lang, a.voice)
+        except ValueError as e:
+            print(f"voice: {e}")
+            return 1
+        print(f"{a.lang} narrator for this video: {r['voice']} (every line is voiced again)")
+    else:
+        if not a.segment:
+            print("redo needs --segment")
+            return 2
+        for other in a.also or []:
+            if other == a.lang:
+                continue
+            for sid in a.segment:
+                try:
+                    editor.redo_in(config.load(), ldir, sid, a.lang, other)
+                except (ValueError, FileNotFoundError) as e:
+                    print(f"redo {other} {sid}: {e}")
+                    return 1
+            langs.append(other)
+    if a.no_build:
+        return 0
+    return cmd_build(argparse.Namespace(topic=a.topic, lang=langs, lesson=[a.lesson], stage=None, force=False,
+                                        dry_run=False))
+
+
 def cmd_scene(a) -> int:
     """Scene board preview: one segment rendered alone (low quality, with its voice) into build/<lang>/board/."""
     from core import build
@@ -484,9 +621,33 @@ def cmd_backlog(a) -> int:
 
 
 def cmd_library(a) -> int:
-    from sound import sfxlib
+    from sound import sfximport, sfxlib
     if a.action == "index":
         sfxlib.build()
+        return 0
+    if a.action == "sources":
+        print(f"sound library: {sfximport.library_root()}")
+        for r in sfximport.status():
+            state = f"{r['imported']} imported" if r["imported"] else ("downloaded, not imported" if r["downloaded"] else
+                                                                      "not downloaded" + (" (by hand)" if r["manual"] else ""))
+            print(f"  {r['source']:<26} {r['licence'][:40]:<40} {state}")
+        return 0
+    if a.action == "import":
+        cfg = config.load()
+        try:
+            ff = config.ffmpeg(cfg)
+        except Exception:                                                # noqa: BLE001
+            ff = None
+        names = list(sfximport.load_sources()["sources"]) if a.tag in (None, "all") else [a.tag]
+        for n in names:                                    # one pack at a time, one file at a time (light on the PC)
+            sfximport.import_source(n, ffmpeg=ff, force=a.force)
+        sfximport.credits()
+        sfxlib.build()
+        return 0
+    if a.action == "credits":
+        d = sfximport.credits()
+        print(f"{sfximport.library_root() / 'CREDITS.md'}: {len(d['sources'])} source(s), "
+              f"{len(d['required_credits'])} needing a credit line")
         return 0
     hits = sfxlib.find(a.tag or "", kind=a.kind, max_s=None)
     for r in hits[:20]:
@@ -678,10 +839,16 @@ def main(argv=None) -> int:
     rs.add_argument("--lesson", nargs="+")
     rs.add_argument("--dry-run", action="store_true")
     n = sub.add_parser("narrator", help="choose the channel narrator for a language")
-    n.add_argument("--lang", required=True)
+    n.add_argument("--lang")
     n.add_argument("--candidates", type=int, default=5)
     n.add_argument("--text")
     n.add_argument("--pick", type=int)
+    n.add_argument("--list", action="store_true", help="narrators ready for --lang (* = the one in use)")
+    n.add_argument("--use", metavar="NAME", help="use this narrator for every video in --lang (anchor = channel voice)")
+    n.add_argument("--import", dest="import_take", metavar="TAKE.wav", help="make a narrator from a recorded take")
+    n.add_argument("--name", help="with --import: the narrator's name, e.g. joseph")
+    n.add_argument("--samples", action="store_true", help="make the 10 s es/en sample of every voice (GUI Settings plays them)")
+    n.add_argument("--force", action="store_true", help="with --samples: make them all again")
     p = sub.add_parser("plan", help="split a topic into lessons (brain)")
     p.add_argument("topic", nargs="?", help='the topic in words, e.g. "How vaccines train the immune system"')
     p.add_argument("--from", dest="source", metavar="URL_OR_FILE", help="plan from an article: web address, PDF, .txt/.md")
@@ -751,6 +918,21 @@ def main(argv=None) -> int:
     rt.add_argument("--lang", required=True)
     rt.add_argument("--line", nargs="+", required=True, help="segment ids, e.g. s02")
     rt.add_argument("--no-build", action="store_true", help="only the new takes; skip rebuilding the video")
+    ed = sub.add_parser("edit", help="video editor: narrator for the whole video, or redo one scene (core/editor.py)")
+    ed.add_argument("what", choices=["voices", "voice", "redo", "ask", "apply"])
+    ed.add_argument("topic", nargs="?")
+    ed.add_argument("--lesson")
+    ed.add_argument("--lang", required=True)
+    ed.add_argument("--voice", help="voice: a name from vc edit voices, or anchor for the channel narrator")
+    ed.add_argument("--segment", nargs="+", help="redo: the scene id, e.g. s03 (edit its line or beat first); ask: the scenes")
+    ed.add_argument("--start", type=float, default=0.0, help="ask: selection start in seconds (instead of --segment)")
+    ed.add_argument("--end", type=float, help="ask: selection end in seconds")
+    ed.add_argument("--aspects", nargs="+", choices=["script", "voice", "animation", "effects"], help="ask: what may change")
+    ed.add_argument("--prompt", help="ask: the change, in words")
+    ed.add_argument("--proposal", help="apply: the proposal id from ask (lessons/<l>/edits/<id>.json)")
+    ed.add_argument("--anyway", action="store_true", help="apply: even if a new beat would show as text")
+    ed.add_argument("--also", nargs="+", help="redo: rewrite the same scene in these languages too, e.g. es")
+    ed.add_argument("--no-build", action="store_true", help="change the scripts or voice only; build later")
     sub.add_parser("health", help="check ffmpeg, GPU, Drama 3, the brain, ComfyUI... before a run")
     p = sub.add_parser("install", help="install a missing tool or model (ffmpeg, latex, drama3, whisper, acestep...)")
     p.add_argument("what", nargs="*", help="ids from vc install --list")
@@ -765,8 +947,10 @@ def main(argv=None) -> int:
     vrp.add_argument("--lang", nargs="+")
     vrp.add_argument("--json", action="store_true")
     lb = sub.add_parser("library", help="index or search library/ (sound effects, music, impulse responses)")
-    lb.add_argument("action", choices=["index", "find"])
-    lb.add_argument("tag", nargs="?")
+    lb.add_argument("action", choices=["index", "find", "sources", "import", "credits"],
+                    help="index | find <tag> | sources (free packs and their state) | import <source>|all | credits")
+    lb.add_argument("tag", nargs="?", help="find: the tag; import: a source name or all")
+    lb.add_argument("--force", action="store_true", help="import: normalise files again even if already there")
     lb.add_argument("--kind", default="sfx")
     sx = sub.add_parser("sfx", help="try the sound-effect generator: a few takes of one tag (pipeline/sound/SFX_GUIDE.md)")
     sx.add_argument("tag", help="whoosh, rise, click, pop, impact, chime or any tag with a prompt")
@@ -841,7 +1025,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)

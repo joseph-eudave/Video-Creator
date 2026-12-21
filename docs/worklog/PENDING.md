@@ -4,17 +4,50 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Running now
 
-### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
-- Date: 2026-12-19
-- Status: in progress
-- Owner: Claude (Claude Code)
-- Detail: `topics/sound-is-a-wave`, five lessons, English and Spanish. The brain is Claude only (no local model).
-  ES scripts and reviews are being written into each lesson folder (`script.es.json`, `review.es.json`). The EN
-  videos were built on 2026-12-14 and sent as 720p review copies (`.zwork/review/topic1-0*`). Known open point:
-  lesson 2 still never says A4 = 440 Hz is a convention. Do not start another GPU job on this PC while it runs
-  (`.zwork/gpu.lock`, `.zwork/gpu.who`).
+Nothing. The Topic 1 render finished on 2026-12-19 (see Done). `.zwork/gpu.lock` in the main checkout was left
+behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
+
+### Topics, tests and output/sound-is-a-wave are in the Recycle Bin (main checkout)
+- Date: 2026-12-20
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: in `D:\projects\Video-Creator` (main), `topics\` (all topics, with their builds), `tests\` and
+  `output\sound-is-a-wave\` were moved to the Recycle Bin on 2026-12-20 at 17:12 and 17:20; `git status` shows
+  295 tracked files deleted. Not done by the sound library session, and nothing was restored. If it was not
+  meant, restore them from the Recycle Bin (right-click, Restore). The lesson 01 build was copied (not moved)
+  from the Recycle Bin into the `feat/sfx-library` worktree for the sound sample.
+
+### Sound library: listen to the lesson 01 sample, then merge `feat/sfx-library`
+- Date: 2026-12-20
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: sample in `output\sound-is-a-wave\` of the main checkout and `.zwork/review/sfx-library/` (phone
+  copy). Every effect in it is a recorded library sound (Stable Audio only for tags the library lacks). PR
+  stacked on `fix/sfx-harsh-chime`. Optional by hand (agents may not fetch them): Sonniss GDC 2026 parts 1-4
+  into `library\sfx\`, Kenney RPG Audio and Music Jingles zips into `library\sfx\raw\kenney\`, then
+  `vc library import all`. Guide: `pipeline/sound/SFX_LIBRARY_GUIDE.md`. The old folder
+  `D:\projects\sound-library\src` (21 MB, extracted copies made by the previous session) can be deleted.
+
+### Topic 1: re-do the sound effects after the noise fix
+- Date: 2026-12-20
+- Status: waiting on owner (listen to the sample, merge `fix/sfx-noise`)
+- Owner: Joseph to listen and merge; then Claude
+- Detail: every whoosh and pop in the ten Topic 1 videos is white noise (BUGS.md, 2026-12-20). After the merge,
+  rebuild each lesson and language from the `sfx` stage (`vc build topics\sound-is-a-wave --lang en --stage sfx`,
+  then the later stages) so the 37 cached noise takes in `library/sfx/generated` are made again and the videos
+  re-mixed. Do it when the ES render is finished (GPU). Also worth a look while listening: lesson 01 has 44
+  whooshes in 238 s, one at each beat change.
+
+### Watch Topic 1 (EN + ES) and try the Editor tab
+- Date: 2026-12-19
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: all 10 videos are in `topics/sound-is-a-wave/out/` (`<lesson>-<lang>.mp4`, 16:9 copies `-h.mp4`),
+  thumbnails `out/publish/<lesson>-<lang>/thumb_1.png`. 720p phone copies of lesson 01:
+  `.zwork/review/topic1-01-en-720p-final.mp4` and `-es-`. Nothing is scheduled until he says yes. Lesson 2's
+  "A4 = 440 Hz is a convention" line (BUGS.md) can now be done in the Editor tab once PR #15 is merged.
 
 ### Spot-check the videos before anything is scheduled
 - Date: 2026-12-19
@@ -52,6 +85,24 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on review / merge (agents never merge to main)
 
+### Video editor (`feat/video-editor`, PR #14) and Editor tab (`feat/video-editor-tab`, PR #15)
+- Date: 2026-12-18 (opened) / 2026-12-19 (last update)
+- Status: waiting on review (PR #15 is stacked on PR #14: merge #14 first, then #15)
+- Owner: Joseph merges
+- Detail: PR #14: scene-by-scene render, narrator per video, redo one scene (+ the other language), FilmCraft
+  clip swap. PR #15 on top: the swap tried in the real FilmCraft 0.21.1 (CLI and app) with two fixes (markers
+  move, clip label follows the new file), 16:9 copies scene by scene, and the Editor tab (wavesurfer.js
+  waveform, select, change script/voice/animation/effects in words, apply redoes only those scenes, Open in
+  FilmCraft). Tests `tests/test_video_editor.py`; real-FilmCraft check `tools/filmcraft_swap_check.py`.
+
+### Chime harshness fix (`fix/sfx-harsh-chime`)
+- Date: 2026-12-20
+- Status: waiting on review (PR open, stacked on PR #17)
+- Owner: Joseph listens to `.zwork/review/sfx-harsh/` and merges after PR #17
+- Detail: new chime prompts, a harshness check for generated takes, chime -3 dB in the mix (BUGS.md
+  "Stable Audio chime sounds harsh"). If PR #17 is merged first, the branch is rebased on main. The Topic 1
+  sfx re-do above should run after both merges so the chimes are made with the new prompts too.
+
 ### output/ folder for videos ready to upload (`feat/output-folder`)
 - Date: 2026-12-19
 - Status: waiting on review (PR #16, not merged)
@@ -61,14 +112,6 @@ Format and rules: `README.md`. Newest first within a section.
   (GUI Settings), `vc output [topic]`. Topic 1's 10 videos are already copied to
   `D:/projects/Video-Creator/output/sound-is-a-wave/`. Until the merge, git in the main checkout lists the
   thumbnails and READY.md in output/ as untracked: do not commit them. HANDOFF 2026-12-19 "output/".
-
-### Video editor (`feat/video-editor`)
-- Date: 2026-12-18
-- Status: waiting on review (PR not opened yet)
-- Owner: Claude to open the PR when asked; Joseph merges
-- Detail: scene-by-scene render (`core/segclips.py`), narrator per video, redo one scene (+ the other language),
-  FilmCraft clip swap that keeps hand edits. Tests `tests/test_video_editor.py`. Not tried with the real FilmCraft
-  CLI. Landscape copies still render whole.
 
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18
@@ -129,6 +172,16 @@ Format and rules: `README.md`. Newest first within a section.
   horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
 
 ## Done
+
+### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
+- Date: 2026-12-19
+- Status: done
+- Owner: Claude (Claude Code)
+- Detail: run `resume-20261219b` stopped (FAILED, 226.8 min) on the four EN lessons 01/02/03/05 at the visuals
+  gate: scope/live beats fell back to text under OpenGL. Run `resume-20261219c` (log
+  `topics/sound-is-a-wave/logs/resume-20261219c-en-es.log`) redid only those EN visuals and later stages and
+  finished DONE in 82.6 min: 10/10 OK, 0 text fallbacks in `out/report.json`. Videos in `out/`, thumbnails in
+  `out/publish/<lesson>-<lang>/thumb_1.png`.
 
 ### Merge the worklog and the publish-once fix into main
 - Date: 2026-12-19

@@ -28,7 +28,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, brand, cache, config, encode, publish_state
+from . import audio, brand, cache, config, encode, publish_state, segclips
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
@@ -131,10 +131,10 @@ def _drama3(ctx: Ctx) -> dict:
 
 
 def anchor_path(cfg: dict, lang: str) -> Path:
-    """The channel narrator for a language (anchor.wav; its transcript is anchor.txt beside it)."""
-    anchors = cfg["engines"]["voice"]["drama3"].get("anchors", {})
-    rel = anchors.get(lang) or anchors.get("default", "library/voices/<lang>/anchor.wav").replace("<lang>", lang)
-    return config.local(rel)
+    """The narrator every line of lang is cloned from (its transcript is the .txt beside it): the one chosen in
+    engines.voice.narrator.<lang> (core/narrators.py, NARRATOR_GUIDE.md), else the channel anchor.wav."""
+    from . import narrators
+    return narrators.path(cfg, lang)
 
 
 def _model_key(m: str | None) -> str | None:
@@ -146,7 +146,13 @@ def _model_key(m: str | None) -> str | None:
     return s.rsplit("/", 1)[-1] if s.lower().endswith((".gguf", ".safetensors", ".bin", ".pt")) or "{" in s or ":" in s else s
 
 
-def _anchor(ctx: Ctx, lang: str) -> Path:
+def _anchor(ctx: Ctx, lang: str, L: Lesson | None = None) -> Path:
+    """The lesson's own narrator when the editor set one for this video (core/editor.py), else the channel's."""
+    if L is not None:
+        from . import editor
+        own = editor.voice_override(L.dir, lang)
+        if own is not None:
+            return own
     return anchor_path(ctx.cfg, lang)
 
 
@@ -157,7 +163,11 @@ def voice_languages(cfg: dict) -> list[dict]:
     codes = list(dict.fromkeys([*cfg.get("languages", []), *(v.get("qwen3-tts", {}).get("languages") or {})]))
     out = []
     for c in codes:
-        a = anchor_path(cfg, c)
+        try:
+            a = anchor_path(cfg, c)
+        except RuntimeError:                      # a chosen narrator whose files are missing
+            out.append({"code": c, "ready": False})
+            continue
         out.append({"code": c, "ready": a.exists() and a.with_suffix(".txt").exists()})
     return out
 
@@ -253,7 +263,7 @@ class Voice(Stage):
         fb = ctx.cfg["engines"]["voice"].get("fallback")
         if fb:
             params["fallback"] = fb
-        anchor = _anchor(ctx, lang)
+        anchor = _anchor(ctx, lang, L)
         return params, [anchor, anchor.with_suffix(".txt")], _seg_wavs(L, lang) + [L.build_dir(lang) / "voice-engine.json"]
 
     def run(self, ctx, L, lang, log):
@@ -385,7 +395,7 @@ class Voice(Stage):
         cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                str(config.ROOT / "pipeline" / "engines" / "drama3_voice.ps1"),
                "-ScriptFile", str(L.script_file(lang)), "-OutDir", str(L.voice_dir(lang)),
-               "-Anchor", str(_anchor(ctx, lang)), "-StatusFile", str(status),
+               "-Anchor", str(_anchor(ctx, lang, L)), "-StatusFile", str(status),
                "-Exe", str(config.local(d["runtime"])), "-Model", str(config.local(d["model"])),
                "-Seed", str(seed), "-CpuExpertLayers", str(d.get("cpu_expert_layers", 40))]
         ec = _expert_cache(d)
@@ -409,7 +419,7 @@ class Voice(Stage):
         if not (py and py.exists()):
             raise RuntimeError(f"Qwen3-TTS python not found at {py}: set engines.voice.qwen3-tts.python "
                                "(see pipeline/engines/qwen3_tts.py for the one-time setup)")
-        anchor = _anchor(ctx, lang)
+        anchor = _anchor(ctx, lang, L)
         cmd = [str(py), str(config.ROOT / "pipeline" / "engines" / "qwen3_tts.py"),
                "--script", str(L.script_file(lang)), "--out-dir", str(L.voice_dir(lang)),
                "--anchor", str(anchor), "--status", str(status), "--seed", str(seed),
@@ -661,8 +671,8 @@ class Sfx(Stage):
     (engines.fx.generate: Stable Audio 3 Small-SFX; fresh seeds per lesson, kept in library/sfx/generated with a licence sidecar) - and when the video needs
     more than the pool holds it adds small variations (pipeline/sound/variety.py). With no library file and
     no generator, the own procedural one-shots (whoosh, rise, click, pop, impact) are the pool. An unknown tag
-    with none of these is skipped and logged. audio.sfx.sources picks the pool: "both" (default), "library"
-    (library first, generator only when it has none) or "generated" (generator first). Guide and step card:
+    with none of these is skipped and logged. audio.sfx.sources picks the pool: "library" (default: library first,
+    generator only for a tag it has nothing fitting for), "both" or "generated" (generator first). Guide and step card:
     pipeline/sound/SFX_GUIDE.md and pipeline/sound/SFX_STEP_CARD.md."""
     name = "sfx"
     SCRIPTS = {"stable-audio-3-small-sfx": "sa3_sfx.py"}
@@ -691,7 +701,7 @@ class Sfx(Stage):
 
     @staticmethod
     def _sfx_cfg(ctx) -> dict:
-        sc = {"transitions": "whoosh", "rel_db": -14, "variety": True, "sources": "both"}
+        sc = {"transitions": "whoosh", "rel_db": -14, "variety": True, "sources": "library"}
         sc.update({k: v for k, v in (ctx.cfg.get("audio", {}).get("sfx") or {}).items() if not k.startswith("_")})
         return sc
 
@@ -756,6 +766,13 @@ class Sfx(Stage):
             if not todo:
                 continue
             plan = {t: self._takes_for(name, e, t, n, salt) for t, n in todo.items()}
+            from sound import sfxcheck
+            for t, takes in plan.items():       # a cached take that is noise or harsh (BUGS.md 2026-12-20): make it again
+                for *_x, o in takes:
+                    if o.exists() and (why := sfxcheck.broken_file(o) or sfxcheck.harsh_file(o, t)):
+                        log(f"sfx: {o.name} is unusable ({why}); making it again")
+                        o.unlink()
+                        o.with_name(o.name + ".licence.json").unlink(missing_ok=True)
             jobs = [{"prompt": p, "seconds": s, "seed": sd, "out": str(o), "tag": t}
                     for t, takes in plan.items() for p, s, sd, o in takes
                     if not (o.exists() and o.with_name(o.name + ".licence.json").exists())]
@@ -790,6 +807,9 @@ class Sfx(Stage):
                 for p, _s, sd, o in takes:
                     if not o.exists():
                         continue
+                    if why := sfxcheck.broken_file(o) or sfxcheck.harsh_file(o, t):
+                        log(f"sfx: {o.name} from {name} is unusable ({why}); not used")
+                        continue
                     side = o.with_name(o.name + ".licence.json")
                     if not side.exists():
                         side.write_text(json.dumps(self._sidecar(name, e, t, p, sd), indent=1), encoding="utf-8")
@@ -815,16 +835,21 @@ class Sfx(Stage):
         vary_on = bool(sc.get("variety", True))
         want = {t: (n if vary_on else 1) for t, n in counts.items()}
         gens = self._generators(ctx)
-        mode = str(sc.get("sources", "both")).lower()
+        mode = str(sc.get("sources", "library")).lower()
+        self.sync_of: dict[str, float] = {}           # library file -> seconds to its loudest moment (its sidecar)
         lib: dict[str, list] = {}
+        used: set[str] = set()                        # a file serves one tag per video (a pop is not also a click)
         for t, n in want.items():
-            hits = [h for h in sfxlib.find(t, idx=idx)
-                    if not (gens and h["path"].startswith("sfx/generated/"))][:6]
+            # recorded library sounds that fit the tag (length, harshness, no "wrong answer" sounds: sfxlib.fits);
+            # generated takes are left to the generator step below, which makes fresh ones per lesson
+            hits = sfxlib.candidates(t, L.id, max(1, min(n, 12)), idx=idx, exclude=used, recorded_only=bool(gens))
             if hits:
-                hits.sort(key=lambda h: hashlib.sha256((L.id + t + h["path"]).encode()).hexdigest())
-                lib[t] = [(str(config.ROOT / "library" / h["path"]),
+                lib[t] = [(str(sfxlib.resolve(h)),
                            {k: h.get(k) for k in ("licence", "commercial_ok", "source_url", "credit_line") if h.get(k)})
-                          for h in hits[:max(1, n)]]
+                          for h in hits]
+                used |= {p for p, _ in lib[t]}
+                self.sync_of.update({str(sfxlib.resolve(h)): float(h["sync_s"]) for h in hits if h.get("sync_s")})
+                log(f"sfx: {t}: {len(hits)} library sound(s) ({', '.join(sorted({h.get('source') or 'library' for h in hits}))})")
         gen_wants = {t: n for t, n in want.items() if mode != "library" or t not in lib}
         gen = self.generate_takes(ctx, gen_wants, log, salt=L.id, workdir=L.build_dir(lang) / "sfx") if gens else {}
         pools = {}
@@ -859,7 +884,7 @@ class Sfx(Stage):
         occ = []                                               # what plays when, before picking the files
         if kind and kind != "none":
             for sid in order[1:]:
-                occ.append({"tag": kind, "at_s": round(max(0.0, timing[sid]["start_s"] - 0.25), 3),
+                occ.append({"tag": kind, "at_s": round(max(0.0, timing[sid]["start_s"] - TRANSITION_LEAD_S), 3),
                             "rel_db": rel, "why": "transition"})
         for sid, cue in params["cues"]:
             if sid not in timing:
@@ -877,6 +902,9 @@ class Sfx(Stage):
                     at = at if w is None else w - 0.03
                 occ.append({"tag": tag, "at_s": round(max(0.0, at), 3), "rel_db": float(c.get("rel_db", rel + 3)),
                             "why": f"cue {sid}", "on_word": c.get("on_word")})
+        trims = sc.get("tag_db") or {}                         # per-tag level trim (a chime rings on: -3 dB)
+        for o in occ:
+            o["rel_db"] = round(o["rel_db"] + float(trims.get(o["tag"], 0.0)), 2)
         counts: dict[str, int] = {}
         for o in occ:
             counts[o["tag"]] = counts.get(o["tag"], 0) + 1
@@ -900,9 +928,10 @@ class Sfx(Stage):
             hints = dict(pool)
             if not vary_on:
                 for o in group:
-                    o["path"] = pool[0][0]
+                    o["path"] = o["src"] = pool[0][0]
                 continue
             for i, (o, (src, seed)) in enumerate(zip(group, variety.plan_occurrences([p for p, _ in pool], len(group), L.id, tag))):
+                o["src"] = src
                 if seed is None:
                     o["path"] = src
                     continue
@@ -914,12 +943,21 @@ class Sfx(Stage):
                 except Exception as ex:                                      # noqa: BLE001
                     log(f"sfx: could not vary {Path(src).name} ({str(ex)[:120]}); using it as is")
                     o["path"] = src
+        for o in occ:                       # a library sound's loudest moment lands on the cut or the cue
+            sync = getattr(self, "sync_of", {}).get(o.get("src") or o.get("path") or "")
+            if sync is not None:
+                moment = o["at_s"] + (TRANSITION_LEAD_S if o["why"] == "transition" else 0.0)
+                o["at_s"] = round(max(0.0, moment - min(sync, MAX_SYNC_S)), 3)
         items = [{"path": o["path"], "at_s": o["at_s"], "rel_db": o["rel_db"], "tag": o["tag"], "why": o["why"]}
                  for o in occ if o.get("path")]
         outs[0].write_text(json.dumps(items, indent=1), encoding="utf-8")
         uniq = len({i["path"] for i in items})
         log(f"sfx: {len(items)} ({', '.join(sorted({i['tag'] for i in items})) or 'none'}), {uniq} different files")
         return {"count": len(items), "different": uniq}
+
+
+TRANSITION_LEAD_S = 0.25   # a transition sound without a known sync point starts this long before the cut
+MAX_SYNC_S = 1.5           # a library sound is moved at most this much earlier to put its peak on the moment
 
 
 def _sfx_timing_inputs(L: Lesson, lang: str, cues: list) -> list[Path]:
@@ -1080,6 +1118,8 @@ class Visuals(Stage):
                                         f"topics\\{ctx.topic_dir.name} --lesson {getattr(L, 'id', '<lesson>')} --lang {lang} --force) or see vc visuals-report {ctx.topic_dir.name}")
             man = prepare_assets(ctx, L, lang, log)
             (b / "assets.json").write_text(json.dumps(man, indent=1, ensure_ascii=False), encoding="utf-8")
+            if segclips.enabled(ctx.cfg):
+                return self.run_by_segment(ctx, L, lang, log, orient, cls)
         else:
             (b / "assets.json").write_text(json.dumps({"records": []}), encoding="utf-8")
         found = self.render(ctx, L, lang, log, orient, b / "media", f"{cls}_{lang}")
@@ -1092,6 +1132,61 @@ class Visuals(Stage):
                                     f"Fix them or raise engines.visuals.max_fallbacks; details in vc visuals-report "
                                     f"{ctx.topic_dir.name}")
         return {"render": str(found), "fallbacks": len(fb)}
+
+    def run_by_segment(self, ctx, L, lang, log, orient: str, cls: str) -> dict:
+        """One clip per segment (core/segclips.py): render the ones whose key changed, reuse the rest, join."""
+        from visuals import visual_report as vr
+        b = L.build_dir(lang)
+        params, ins, _ = self.plan(ctx, L, lang)
+        todo, fb, ids = self.by_segment(ctx, L, lang, log, orient, f"{cls}_{lang}", b / "clips", b / "render.mp4",
+                                        params, [x for x in ins if x.suffix == ".py"])
+        (b / "logs").mkdir(exist_ok=True)
+        (b / "logs" / f"fallbacks-{cls}_{lang}.json").write_text(json.dumps(fb, indent=1, ensure_ascii=False),
+                                                                encoding="utf-8")
+        for x in fb:
+            log(f"fallback: {x['id']} {x.get('type') or 'no visual'} became text ({x.get('why', '')[:160]})")
+        if len(fb) > int(ctx.cfg["engines"]["visuals"].get("max_fallbacks", 0)):
+            raise vr.VisualsBlocked(f"{len(fb)} beat(s) could not be drawn and became text: {vr.explain(fb)}. "
+                                    f"Fix them or raise engines.visuals.max_fallbacks; details in vc visuals-report "
+                                    f"{ctx.topic_dir.name}")
+        return {"render": str(b / "render.mp4"), "fallbacks": len(fb), "rendered": todo, "reused": len(ids) - len(todo)}
+
+    def by_segment(self, ctx, L, lang, log, orient: str, base: str, clips: Path, out: Path, params: dict,
+                   code: list[Path]) -> tuple[list[str], list[dict], list[str]]:
+        """Render the scenes of one orientation whose key changed into `clips`/<sid>.mp4, reuse the rest, and join
+        them into `out`. Used for the vertical render (clips/) and the 16:9 copy (clips-h/). Returns
+        (rendered ids, what fell back to text across all clips, all ids)."""
+        from visuals import visual_report as vr
+        b = L.build_dir(lang)
+        clips.mkdir(parents=True, exist_ok=True)
+        sc = L.script(lang)
+        ids = [x["id"] for x in sc.get("segments", [])]
+        wf = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orient) else None
+        words = _read_json(wf).get("words") if wf else None
+        demo = {w.stem: [w] for w in _demo_wavs(L, lang)}
+        want = segclips.keys(sc, _read_json(b / "timing.json") or None, words, params, code, demo)
+        todo = segclips.stale(clips, want)
+        gone = segclips.prune(clips, ids)
+        for old in [base, *(f"{base}_{x}" for x in ids)]:            # per-clip records below replace them
+            (b / "logs" / f"fallbacks-{old}.json").unlink(missing_ok=True)
+        log(f"{'16:9 copy' if orient == 'horizontal' else 'visuals'} by segment: {len(todo)} of {len(ids)} to render"
+            + (f" ({', '.join(todo)})" if todo and len(todo) < len(ids) else "")
+            + (f"; removed old clips {', '.join(gone)}" if gone else ""))
+        overlaid = False
+        media = b / f"media-seg{'-h' if orient == 'horizontal' else ''}"
+        for sid in todo:
+            name = f"{base}_{sid}"
+            found = self.render(ctx, L, lang, log, orient, media, name, only=sid)
+            overlaid |= found.stem.endswith("-overlaid")
+            (clips / f"{sid}.mp4").unlink(missing_ok=True)       # never write through a hard link edit/media holds
+            shutil.copy2(found, clips / f"{sid}.mp4")
+            segclips.record(clips, sid, want[sid], vr.fallbacks(b, name))
+            (b / "logs" / f"fallbacks-{name}.json").unlink(missing_ok=True)
+            shutil.rmtree(media, ignore_errors=True)                  # the clip is kept; Manim's files are not
+        overlaid |= any(_read_json(b / "assets.json").get("overlays") or {})
+        segclips.join(ctx.ffmpeg(), clips, ids, out,
+                      encode.video_args(ctx.cfg, ctx.ffmpeg(), log) if overlaid else None, log)
+        return todo, segclips.fallbacks(clips, ids), ids
 
     def render(self, ctx, L, lang, log, orientation: str, media: Path, name: str, only: str | None = None,
                quality: str = "h", assets: Path | None = None) -> Path:
@@ -1377,6 +1472,8 @@ class Landscape(Stage):
             params["brand"] = look
         if _renderer(ctx) != "cairo":
             params["renderer"] = _renderer(ctx)
+        if segclips.enabled(ctx.cfg):                     # only then, so 16:9 copies rendered whole stay cached
+            params["per_segment"] = True
         return params, [f, L.script_file(lang), b / "timing.json", b / "master.mp4", *_demo_wavs(L, lang)], \
             [b / "landscape.json", b / "master-h.mp4"]
 
@@ -1388,9 +1485,18 @@ class Landscape(Stage):
             return {"enabled": False}
         vis = STAGE_OBJS["visuals"]
         cls = vis._spec(L)[1]
-        render = vis.render(ctx, L, lang, log, "horizontal", b / "media-h", f"{cls}_{lang}_h")
+        info = {"enabled": True}
+        if params.get("per_segment"):                    # scene by scene, like the vertical render: a redo
+            vp, vins, _ = vis.plan(ctx, L, lang)                                   # re-renders only its scenes
+            todo, fb, ids = vis.by_segment(ctx, L, lang, log, "horizontal", f"{cls}_{lang}_h", b / "clips-h",
+                                           b / "render-h.mp4", {**vp, "landscape": params},
+                                           [x for x in vins if x.suffix == ".py"])
+            render = b / "render-h.mp4"
+            info.update(rendered=todo, reused=len(ids) - len(todo), fallbacks=len(fb))
+        else:
+            render = vis.render(ctx, L, lang, log, "horizontal", b / "media-h", f"{cls}_{lang}_h")
         mux_audio(ctx.ffmpeg(), render, b / "master.mp4", outs[1])
-        info = {"enabled": True, "file": str(outs[1]), "seconds": round(audio.probe_seconds(ctx.ffmpeg(), outs[1]), 2)}
+        info.update(file=str(outs[1]), seconds=round(audio.probe_seconds(ctx.ffmpeg(), outs[1]), 2))
         outs[0].write_text(json.dumps(info, indent=2), encoding="utf-8")
         return info
 

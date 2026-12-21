@@ -1,5 +1,59 @@
 # HANDOFF — video creator pipeline
 
+## Sound library: free recorded effects first, Stable Audio as fallback (2026-12-20, branch feat/sfx-library)
+- Joseph: "folder is in library. download sound fx for youtube explainer educational videos". The sound library is
+  `library/sfx` (synced, not in git): downloads in `raw/`, normalised copies with licence sidecars in
+  `packs/<source>/`, `CREDITS.md`. 742 sounds: Wyzowl SFX Kit (CC0, made for videos), Kenney Interface / UI /
+  Impact / Digital / Casino (CC0), OpenGameArt UI packs and soft ambiences (CC0), Sonniss GDC 2026 part 5 (the
+  owner's download, read in place).
+- `vc library sources | import <name>|all | credits`; `pipeline/sound/sfximport.py` normalises (48 kHz, silence
+  trimmed, loudest 150 ms at -18 dBFS, peaks <= -1 dBFS), leaves out broken files and stores harshness numbers
+  and the sync point. `sfxlib.py` indexes packs (never the raw downloads) and ranks by name match, then source
+  priority. The sfx stage defaults to `sources: library`, puts each library sound's peak on the cut or cue, and
+  runs Stable Audio 3 only for tags with no fitting library sound.
+- Not fetched (listed in `sfx_sources.json` "skipped"): Sonniss parts 1-4, Kenney RPG Audio and Music Jingles,
+  Freesound, Pixabay, Mixkit. Guide: `pipeline/sound/SFX_LIBRARY_GUIDE.md`. Tests: `tests/test_sfx_library.py`.
+- Found on the way: the main checkout's `topics\`, `tests\` and `output\sound-is-a-wave\` are in the Recycle
+  Bin (moved 17:12 and 17:20); not restored (docs/worklog/PENDING.md).
+
+## Chime sounded harsh: prompt, harshness check, softer mix (2026-12-20, branch fix/sfx-harsh-chime)
+- The test chime from `fix/sfx-noise` passed the noise checks but sounded harsh: 90 % of its energy above 8 kHz,
+  a 12.6 kHz partial with 48 % (rise 6.3 kHz centroid, click 4.2 kHz). Cause is the prompt ("bright" chimes land
+  at 8-13 kHz on some seeds), not resampling, trim, fade or the mix. At cfg 1.0 the negative prompt is ignored
+  (`dit.py`); cfg 1.5-3.0 clips. New chime prompts stay near 2 kHz on 10 of 10 seeds.
+- Code: `sfxcheck.harsh` / `harsh_file` / `soften`; `sa3_sfx.py` retries harsh takes, softens as a last resort
+  (`tag` in each job); `Sfx.generate_takes` remakes cached harsh takes; `audio.sfx.tag_db` (chime -3 dB).
+  Test `tests/test_sfx_harsh.py`. Full suite 726 passed, 11 skipped; ruff clean. Listen: `.zwork/review/sfx-harsh/`.
+  Experiment scripts and 100+ test takes stayed in the session scratchpad (not kept).
+
+## Sound effects were white noise: Stable Audio 3 lengths (2026-12-20, branch fix/sfx-noise)
+- Joseph heard the effects as harsh noise. Measured: 416 of 428 effects in the ten Topic 1 videos were clipped
+  white noise (all whooshes at 1.2 s and pops at 0.6 s). Sweeps of the real model showed it depends only on the
+  length asked for: whole seconds work, 0.5-1.3, 1.8, 2.2 s give noise. The model was trained on whole-second
+  `seconds_total`. Mixing, variations, limiter and AAC do not change the sound (raw, stem and final match).
+- Fix: `pipeline/sound/sfxcheck.py`, `pipeline/engines/sa3_sfx.py` (whole seconds, trim + fade, noise check and
+  retry), `Sfx.generate_takes` (remakes cached noise takes, skips broken ones). Test `tests/test_sfx_noise.py`.
+  Full suite: 718 passed, 11 skipped. Sample: `.zwork/review/sfx-fix/`. Topic 1 needs its sfx stage re-run
+  after the merge (PENDING.md).
+
+## Editor tab, 16:9 scene by scene, FilmCraft swap tried for real (2026-12-19, branch feat/video-editor-tab)
+
+Stacked on `feat/video-editor` (PR #14); merge that first.
+- FilmCraft 0.21.1 (`C:\Program Files\ArtCraft\FilmCraft`): a scene-by-scene project built by the edit stage,
+  an owner marker added through FilmCraft, s02 redone 1 s longer, then swapped. Frames rendered by
+  `filmcraft-cli render` show the new clip and the later clips moved; the app opens the project. Two fixes:
+  sequence markers now move with the clips, and the clip label follows the new file. Re-run the check with
+  `tools/filmcraft_swap_check.py <repo> <empty folder>` (needs FilmCraft).
+- 16:9 copies: `Landscape` uses `Visuals.by_segment` (clips in `build/<lang>/clips-h/`, `render-h.mp4`). Tried on
+  a copy of `test-claude-room-acoustics-15s`: 3 clips, then 1 of 3 after removing one. Pre-existing: vertical
+  Blender overlays sit cut off at the left of 16:9 copies (worklog BUGS.md).
+- Editor tab (GUI): waveform from FFmpeg peaks drawn with wavesurfer.js 8.1.2 (vendored, BSD-3-Clause), scene
+  regions, drag or click to select, a change in words with aspects script/voice/animation/effects. The brain
+  proposes (`editor.propose`, kept in `lessons/<l>/edits/`); Apply queues `vc edit apply`, which writes the
+  scenes, re-reads lines, rewrites the other language if ticked and rebuilds. Tried live on a copy of Topic 1
+  lesson 02 (claude-cli answered in 4 s; apply with `--no-build` wrote the script and history).
+- Topic 1 render: run c finished 10/10 OK with 0 text fallbacks (run b had stopped on OpenGL scope fallbacks).
+
 ## output/: videos ready to upload (2026-12-19, branch feat/output-folder)
 - Owner's ask: "Let's make an output folder inside video creator folder where all the videos ready to upload are
   stored, and change the routing so future videos are sent there when finished."

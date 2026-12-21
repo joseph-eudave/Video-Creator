@@ -5,6 +5,62 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### Stable Audio chime sounds harsh (clean but shrill)
+- Date: 2026-12-20
+- Status: waiting on review (branch `fix/sfx-harsh-chime`, stacked on `fix/sfx-noise` / PR #17)
+- Owner: Claude (Claude Code); Joseph listens and merges
+- Symptom: of the three test effects made from `fix/sfx-noise` (rise, chime, click), the chime sounded harsh to
+  Joseph although it passed the noise and clipping checks.
+- Cause: the take itself, from the prompt. 90 % of the chime's energy was above 8 kHz and one partial at
+  12.6 kHz held 48 % on its own (centroid 11 kHz; the rise was 6.3 kHz, the click 4.2 kHz). Not aliasing,
+  resampling, the trim or the fade: the model writes 44.1 kHz natively, the take had decayed to -67 dB before
+  the 80 ms fade, and the onset had no click. The prompts "a single bright gentle chime" and "a soft glass bell
+  ding that rings out" are a seed lottery: in 3 seeds each, 3 of 6 takes had 33-78 % of their energy above
+  8 kHz. Settings: steps 8 and cfg 1.0 are right; at cfg 1.0 the negative prompt is skipped entirely
+  (`stable_audio_3/models/dit.py`, guidance only when cfg != 1.0), and cfg 1.5-3.0 makes this distilled model
+  clip (38-56 % of samples at cfg 3.0). A gentle low-pass alone does not rescue such a take (63 % above 8 kHz
+  after a 7 kHz low-pass).
+- Fix: new chime prompts ("a single soft bell chime, warm mid tone, gentle and clear, short ring" and "a gentle
+  music box ding, soft and warm, one note"): 10 of 10 seeds near 2 kHz, under 1 % above 8 kHz. New check
+  `sfxcheck.harsh` (energy share above 8 kHz over 45 %, over 15 % for `chime`; or one tone above 6 kHz with
+  over 5 % of the energy), calibrated on 42 takes of every configured prompt with no false positives. A harsh
+  take is made again with another seed; if all tries are only harsh, the last one gets `sfxcheck.soften` (7 kHz,
+  12 dB per octave, zero phase) and is kept only if it then passes. Cached harsh takes are made again. Chimes
+  sit 3 dB lower in the mix (`audio.sfx.tag_db`). Test: `tests/test_sfx_harsh.py`.
+- Sample for Joseph: `.zwork/review/sfx-harsh/` (all at -20 LUFS): 1 before, 2 before with low-pass only, 3 and 4
+  the new prompts, 0 all four in a row.
+
+### Sound effects sound like harsh noise (Stable Audio 3 lengths)
+- Date: 2026-12-20
+- Status: waiting on review (branch `fix/sfx-noise`; Topic 1 still needs its sfx re-done after the merge)
+- Owner: Claude (Claude Code); Joseph merges and listens
+- Symptom: Joseph: "audio fx sound like a harsh noise". In the ten Topic 1 videos 416 of the 428 effects were
+  bursts of white noise: every whoosh and every pop. Impacts and the riser were fine.
+- Cause: generation, not the mix. Stable Audio 3 Small-SFX was trained with whole-second durations
+  (`stable_audio_3/data/utils.py`: `seconds_total = ceil(samples / rate)`). Asked for 0.5, 0.6, 0.7, 0.75, 1.1,
+  1.2, 1.25, 1.3, 1.8 or 2.2 s it returns white noise clamped at full scale (RMS -1.5 dBFS, crest 1.5 dB, 60-75 %
+  of samples clipped, centroid ~9 kHz, flat envelope), whatever the prompt or seed. At 1, 2 and 3 s it returns
+  the sound asked for (2.5 s worked in two tries). Our whoosh is 1.2 s and pop 0.6 s; impact 2.0 and rise 2.5 s
+  happened to work. Steps (8), cfg (1.0) and the negative prompt were not the cause (the same settings work at
+  whole seconds). The mix (`core/audio.py`) only loudness-matches each effect to voice -14 LU and does not change
+  its spectrum: raw take, sfx stem and final video measured the same centroid and flatness; the variations
+  (`sound/variety.py`) keep the source's sound. The limiter and AAC add nothing.
+- Fix: `pipeline/sound/sfxcheck.py`: `sa3_sfx.py` asks for whole seconds (at least 1) and trims to the wanted
+  length with an 80 ms fade; a take that is clipped (> 2 % samples at full scale) or loud flat noise is made
+  again with another seed (3 tries), then reported failed. The sfx stage remakes cached noise takes in
+  `library/sfx/generated` and never hands a broken take to the mix. Test: `tests/test_sfx_noise.py`.
+  Checked on the GPU: all 14 configured prompts x 2 seeds came out clean, no retries.
+- Sample for Joseph: `.zwork/review/sfx-fix/sfx-before-after-01-en.mp4` (25 s before, 25 s after) and the whole
+  lesson 01 EN remixed `01-sound-is-a-pressure-wave-en-fixed-sfx.mp4` (only the effects changed).
+
+### Vertical Blender overlay clips sit cut off at the left of 16:9 copies
+- Date: 2026-12-19
+- Status: open
+- Owner: unassigned
+- Symptom: in a 16:9 copy (`master-h.mp4`) a Blender scene overlay made for the vertical frame shows at the left
+  edge, partly cut off (seen in `test-claude-room-acoustics-15s`, s02). Not new: the overlay step
+  (`visuals/overlays.py`) places the same clip in both orientations. Fix: render or place overlays per orientation.
+
 ### Publish package holds the master without the brand kit
 - Date: 2026-12-19
 - Status: open (only matters once a brand kit is set; none is today)
@@ -54,6 +110,31 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 - Detail: `topics/sound-is-a-wave`, lesson 02. Add the line and re-voice only that segment.
 
 ## Solved
+
+### FilmCraft swap left markers behind and kept the old clip label
+- Date: 2026-12-19
+- Status: done (`feat/video-editor-tab`, PR #15)
+- Symptom: tried in the real FilmCraft 0.21.1: after a redone scene got longer, the clips after it moved but the
+  sequence markers (per scene, and the owner's own) did not; in the app the swapped clip still showed the old
+  file name.
+- Cause: `editor.swap` only moved track items; FilmCraft keeps markers in `Sequence.markers` and a name on each
+  timeline clip.
+- Fix: markers after the change move with the clips; the clip name follows the new media unless the owner
+  renamed it. Test on a project FilmCraft itself wrote: `tests/fixtures/filmcraft/scene-project-0.21.1.fcproj`.
+
+### Library sound effects: noise slipped through, peak landed late, tests saw the real library
+- Date: 2026-12-20
+- Status: done (branch `feat/sfx-library`)
+- Owner: Claude (Claude Code)
+- Symptom: while building the sound library import, a full-scale hiss passed the broken-sound check; library
+  whooshes would have played their peak about 0.4 s after the cut; a test in a temp folder counted the owner's
+  real packs.
+- Cause: the noise check ran after levelling to -18 dBFS (no longer "loud"); the sync point was stored in the
+  sidecar but the sfx stage never used it; `sfxlib` read the sound library folder from this PC's
+  `pipeline.local.json`. Also SYN in `sfxlib.py` had duplicate `riser` and `pops` keys.
+- Fix: judge the download before levelling (`sfximport.import_source`); place each library sound so its
+  `sync_s` lands on the cut or cue (`Sfx.run`, at most 1.5 s); `tests/conftest.py` pins the sound library to
+  the test's own folder; duplicates removed. Tests: `tests/test_sfx_library.py`.
 
 ### Local-model 3D videos rendered as text slides
 - Date: 2026-12-18

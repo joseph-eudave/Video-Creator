@@ -26,6 +26,7 @@ STEPS = {
     "review_loop": (HERE / "REVIEW_STEP_CARD.md", HERE / "REVIEW_GUIDE.md"),
     "fact_list": (PIPE / "brain" / "FACTLIST_STEP_CARD.md", PIPE / "brain" / "FACTLIST_GUIDE.md"),
     "word_timeline": (PIPE / "core" / "WORD_TIMELINE_STEP_CARD.md", PIPE / "core" / "WORD_TIMELINE_GUIDE.md"),
+    "narrator": (PIPE / "core" / "NARRATOR_STEP_CARD.md", PIPE / "core" / "NARRATOR_GUIDE.md"),
     "beat_grid": (PIPE / "sound" / "BEAT_GRID_STEP_CARD.md", PIPE / "sound" / "BEAT_GRID_GUIDE.md"),
     "house_rules": (PIPE / "visuals" / "HOUSE_RULES_STEP_CARD.md", PIPE / "visuals" / "HOUSE_RULES.md"),
     "animation_style": (PIPE / "visuals" / "STYLE_STEP_CARD.md", PIPE / "visuals" / "STYLE_GUIDE.md"),

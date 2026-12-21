@@ -746,7 +746,13 @@ def board_state(slug: str, lesson: str, lang: str) -> dict:
                     "problems": beats.check([sg]),
                     "preview": _url(prev) if prev.exists() else None,
                     "preview_stale": prev.exists() and prev.stat().st_mtime < f.stat().st_mtime})
+    from core import editor
+    own = editor.voice_override(f.parent, lang)
+    others = sorted(x.stem.split(".", 1)[1] for x in f.parent.glob("script.*.json")
+                    if x.stem.split(".", 1)[1] != lang and _LANG.fullmatch(x.stem.split(".", 1)[1]))
     return {"slug": slug, "lesson": lesson, "lang": lang, "title": sc.get("title"),
+            "voices": [v["name"] for v in editor.voices(lang)], "voice": own.stem if own else "anchor",
+            "other_langs": others,
             "render": _url(render) if render.exists() else None, "segments": out,
             "types": sorted(beats.REQUIRED), "doc": beats.DSL_DOC}
 
@@ -824,9 +830,135 @@ def save_scene(b: dict) -> dict:
         out["job"] = enqueue(f"Preview {lesson} {lang} {sid}",
                              ["scene", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--segment", sid])
     elif action == "remake":
-        out["job"] = enqueue(f"Remake {lesson} {lang} (scene {sid} changed)",
-                             ["build", f"topics/{slug}", "--lesson", lesson, "--lang", lang])
+        also = [x for x in (b.get("also") or []) if isinstance(x, str) and _LANG.fullmatch(x) and x != lang]
+        also = [x for x in also if (f.parent / f"script.{x}.json").exists()]
+        if also:                                       # "redo the Spanish too": that scene is rewritten there first
+            out["job"] = enqueue(f"Redo {lesson} scene {sid}: {lang} + {', '.join(also)}",
+                                 ["edit", "redo", f"topics/{slug}", "--lesson", lesson, "--lang", lang,
+                                  "--segment", sid, "--also", *also])
+        else:
+            out["job"] = enqueue(f"Remake {lesson} {lang} (scene {sid} changed)",
+                                 ["build", f"topics/{slug}", "--lesson", lesson, "--lang", lang])
     return out
+
+
+def set_voice(b: dict) -> dict:
+    """A narrator for the whole video (one voice per video): every line is voiced again, then the video rebuilt."""
+    from core import editor
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    name = str(b.get("voice") or "anchor")
+    if name != "anchor" and name not in {v["name"] for v in editor.voices(lang)}:
+        raise ValueError(f"no narrator '{name}' for {lang}")
+    f = _script_path(slug, lesson, lang)
+    if not f.exists():
+        raise ValueError("no script for that language")
+    return {"job": enqueue(f"New voice for {lesson} {lang}: {name}",
+                           ["edit", "voice", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--voice", name])}
+
+
+# ----------------------------------------------------------------------------- Editor tab (waveform + prompts)
+VENDOR = HERE / "static" / "vendor"           # wavesurfer.js 8.1.2 (BSD-3-Clause), see vendor/README.md
+
+
+def editor_state(slug: str, lesson: str, lang: str) -> dict:
+    """What the Editor tab draws: the finished video, its waveform peaks, the scenes on it (id, start, end, line,
+    beat type, effect), the FilmCraft project's state, narrators, other languages and recent proposals."""
+    from core import editor
+    from engines import filmcraft
+    f = _script_path(slug, lesson, lang)
+    ldir, b = f.parent, f.parent / "build" / lang
+    sc = json.loads(f.read_text(encoding="utf-8-sig"))
+    tim = {t["id"]: t for t in (_read(b / "timing.json", {}) or {}).get("segments", [])}
+    master = b / "master.mp4"
+    scenes = []
+    for sg in sc.get("segments", []):
+        t = tim.get(sg["id"]) or {}
+        st = t.get("start_s")
+        scenes.append({"id": sg["id"], "start": st, "end": None if st is None else round(st + (t.get("fit_s") or 0), 3),
+                       "narration": sg.get("narration", ""), "on_screen": sg.get("on_screen") or [],
+                       "visual": (sg.get("visual") or {}).get("type"), "sfx": sg.get("sfx")})
+    pk = None
+    if master.exists():
+        try:
+            pk = editor.peaks(config.ffmpeg(config.load()), master, b / "edit" / "peaks.json")
+        except Exception as e:                                   # noqa: BLE001 - the tab still works without
+            pk = {"error": str(e)[:200]}
+    proj = b / "edit" / "lesson.fcproj"
+    own = editor.voice_override(ldir, lang)
+    others = sorted(x.stem.split(".", 1)[1] for x in ldir.glob("script.*.json")
+                    if x.stem.split(".", 1)[1] != lang and _LANG.fullmatch(x.stem.split(".", 1)[1]))
+    recent = []
+    for pf in sorted((ldir / editor.EDITS_DIR).glob("*.json"), reverse=True)[:8] if (ldir / editor.EDITS_DIR).is_dir() else []:
+        p = _read(pf, {}) or {}
+        if p.get("lang") == lang:
+            recent.append({"id": p.get("id"), "request": p.get("request"), "note": p.get("note"),
+                           "scenes": p.get("scenes"), "applied": p.get("applied")})
+    return {"slug": slug, "lesson": lesson, "lang": lang, "title": sc.get("title"),
+            "video": _url(master) if master.exists() else None, "peaks": pk, "scenes": scenes,
+            "aspects": list(editor.ASPECTS), "voices": [v["name"] for v in editor.voices(lang)],
+            "voice": own.stem if own else "anchor", "other_langs": others, "recent": recent,
+            "filmcraft": {"project": proj.exists(), "edited": proj.exists() and filmcraft.edited(proj),
+                          "app": bool(_filmcraft_app())}}
+
+
+def edit_ask(b: dict) -> dict:
+    """The owner's change in words for the selected part: the brain proposes, nothing is written yet."""
+    from core import editor
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    f = _script_path(slug, lesson, lang)
+    tim = _read(f.parent / "build" / lang / "timing.json", {}) or {}
+    try:
+        a, z = float(b.get("start", 0)), float(b.get("end", b.get("start", 0)))
+    except (TypeError, ValueError) as e:
+        raise ValueError("bad selection") from e
+    sids = editor.scenes_in(tim, a, z)
+    if not sids:
+        raise ValueError("the selection covers no scene (build the video first)")
+    aspects = [x for x in (b.get("aspects") or []) if x in editor.ASPECTS]
+    return editor.propose(config.load(), f.parent, lang, sids, aspects, str(b.get("prompt") or ""))
+
+
+def edit_apply(b: dict) -> dict:
+    """Apply a proposal: `vc edit apply` writes it, re-reads lines, rewrites the other language if asked and
+    rebuilds; only the changed scenes are voiced and rendered again."""
+    from core import editor
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    f = _script_path(slug, lesson, lang)
+    p = editor.load_proposal(f.parent, str(b.get("id") or ""))
+    if p.get("lang") != lang:
+        raise ValueError("that proposal is for another language")
+    if p.get("applied"):
+        raise ValueError("this proposal was already applied")
+    also = [x for x in (b.get("also") or []) if isinstance(x, str) and _LANG.fullmatch(x) and x != lang
+            and (f.parent / f"script.{x}.json").exists()]
+    args = ["edit", "apply", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--proposal", p["id"]]
+    if also:
+        args += ["--also", *also]
+    if b.get("anyway"):
+        args.append("--anyway")
+    return {"job": enqueue(f"Edit {lesson} {lang}: {p['request'][:60]}" + (f" (+ {', '.join(also)})" if also else ""), args)}
+
+
+def _filmcraft_app() -> str | None:
+    """FilmCraft's own window (filmcraft.exe), next to the filmcraft-cli the edit stage uses."""
+    from engines import filmcraft
+    cli = filmcraft.find_cli(config.load())
+    app = Path(cli).with_name("filmcraft.exe") if cli else None
+    return str(app) if app and app.is_file() else None
+
+
+def open_in_filmcraft(b: dict) -> dict:
+    """Open this lesson's FilmCraft project for hand edits. Edits made there stay: the next build swaps in only
+    the scenes that were redone (engines/filmcraft.update_edited)."""
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    proj = ROOT / "topics" / slug / "lessons" / lesson / "build" / lang / "edit" / "lesson.fcproj"
+    if not proj.exists():
+        raise ValueError("no FilmCraft project yet: build the video (edit stage) first")
+    app = _filmcraft_app()
+    if not app:
+        raise ValueError("FilmCraft is not installed on this PC (engines.editor.filmcraft.cli)")
+    subprocess.Popen([app, str(proj)], close_fds=True)
+    return {"opened": str(proj)}
 
 
 # ----------------------------------------------------------------------------- resume a stopped job
@@ -1311,7 +1443,24 @@ def settings_state(cfg: dict) -> dict:
         "spot_check": cfg.get("publishing", {}).get("spot_check", {}),
         "voice_clean": _voice_clean_state(cfg),
         "output": _output_state(cfg),
+        "narrators": _narrators_state(cfg),
     }
+
+
+def _narrators_state(cfg: dict) -> dict:
+    """Every voice with its es/en 10 s samples, and per language the choices and the one in use
+    (core/narrators.py). Any voice can read any language."""
+    from core import narrators
+    try:
+        vs = narrators.voices(cfg)
+        langs = {lang: {"choices": narrators.choices(cfg, lang), "selected": narrators.selected(cfg, lang)}
+                 for lang in cfg.get("languages", [])}
+        samples = {v["id"]: {lang: narrators.sample_ready(cfg, v["id"], lang) for lang in narrators.SAMPLE_TEXT}
+                   for v in vs}
+    except (KeyError, TypeError):
+        return {"voices": [], "languages": {}}
+    return {"voices": [{"id": v["id"], "lang": v["lang"], "name": v["name"], "samples": samples[v["id"]]} for v in vs],
+            "languages": langs}
 
 
 def _output_state(cfg: dict) -> dict:
@@ -1394,6 +1543,15 @@ def save_settings(body: dict) -> dict:
             if body["voice_clean_device"] not in ("cpu", "cuda"):
                 raise ValueError("voice cleanup runs on cpu or cuda")
             vc["device"] = body["voice_clean_device"]
+    if isinstance(body.get("narrators"), dict):
+        from core import narrators
+        for lang, name in body["narrators"].items():
+            if lang not in cfg.get("languages", []) or not isinstance(name, str):
+                raise ValueError("narrator: unknown language")
+            name = narrators.normalize(name, lang)
+            if name not in narrators.choices(cfg, lang):
+                raise ValueError(f"no narrator '{name}' for {lang}: import it with vc narrator --import")
+            cfg.setdefault("engines", {}).setdefault("voice", {}).setdefault("narrator", {})[lang] = name
     cloud = _cloud_fields(body)
     brain = cfg.setdefault("brain", {})
     prov = cloud.get("provider", (brain.get("cloud") or {}).get("provider"))
@@ -1429,7 +1587,7 @@ def save_settings(body: dict) -> dict:
                  ("brain", "lmstudio_host"), ("brain", "cloud"), ("brain", "models", "cloud"),
                  ("brain", "models", "claude-sdk"), ("qa", "asr_engine"), ("audio", "voice_check", "model"),
                  ("audio", "voice_clean", "enabled"), ("audio", "voice_clean", "strength"), ("audio", "voice_clean", "device"),
-                 ("output", "enabled"), ("output", "folder")):
+                 ("output", "enabled"), ("output", "folder"), ("engines", "voice", "narrator")):
         new, old = cfg, before
         for k in path:
             new, old = (new or {}).get(k), (old or {}).get(k)
@@ -1731,6 +1889,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(video_files(q["slug"][0], q["lesson"][0], q["lang"][0]))
             except (KeyError, ValueError) as e:
                 return self._json({"error": str(e)}, 400)
+        if u.path == "/api/editor":
+            q = parse_qs(u.query)
+            try:
+                return self._json(editor_state(*_ids(q["slug"][0], q["lesson"][0], q["lang"][0])))
+            except (KeyError, ValueError) as e:
+                return self._json({"error": str(e)}, 400)
+        if u.path.startswith("/vendor/"):
+            name = u.path[len("/vendor/"):]
+            f = VENDOR / name
+            if not re.fullmatch(r"[a-z0-9.-]{1,60}\.js", name) or not f.is_file():
+                return self._json({"error": "not found"}, 404)
+            data = f.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return None
         if u.path == "/api/board":
             q = parse_qs(u.query)
             try:
@@ -1782,6 +1958,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "no such job"}, 404)
             text = Path(job["log"]).read_text(encoding="utf-8", errors="replace") if Path(job["log"]).exists() else ""
             return self._json({"status": job["status"], "text": text[-20000:]})
+        if u.path == "/api/voice_sample":                  # a narrator's 10 s sample (library/voices/samples/)
+            from core import narrators
+            q = parse_qs(u.query)
+            vid, lang = q.get("voice", [""])[0], q.get("lang", [""])[0]
+            if lang not in narrators.SAMPLE_TEXT or not re.fullmatch(r"[a-z]{2}/[a-z0-9][a-z0-9_-]{0,31}", vid):
+                return self._json({"error": "bad voice or language"}, 400)
+            return self._file(narrators.sample_file(config.load(), vid, lang))
         if u.path.startswith("/files/"):
             rel = Path(unquote(u.path[len("/files/"):]))
             full = (ROOT / rel).resolve()
@@ -1854,6 +2037,8 @@ class Handler(BaseHTTPRequestHandler):
                 title = "Postiz: " + ("list channels" if b.get("integrations") else
                                       "preview schedule" if b.get("dry_run") else "schedule approved videos")
                 return self._json({"job": enqueue(title, args)})
+            if u.path == "/api/voice_samples":
+                return self._json({"job": enqueue("Narrator samples", ["narrator", "--samples"])})
             if u.path == "/api/thumbs":
                 slug = re.sub(r"[^a-z0-9-]", "", str(b.get("slug", "")))
                 return self._json({"job": enqueue(f"Thumbnails {slug}", ["thumbs", "--topic", slug, "--force"])})
@@ -1871,6 +2056,14 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(retake(b))
             if u.path == "/api/scene":
                 return self._json(save_scene(b))
+            if u.path == "/api/voice":
+                return self._json(set_voice(b))
+            if u.path == "/api/edit/ask":
+                return self._json(edit_ask(b))
+            if u.path == "/api/edit/apply":
+                return self._json(edit_apply(b))
+            if u.path == "/api/edit/filmcraft":
+                return self._json(open_in_filmcraft(b))
             if u.path == "/api/resume":
                 args = resume_args(b)
                 return self._json({"job": enqueue(f"Resume {args[1].split('/')[-1]}"
