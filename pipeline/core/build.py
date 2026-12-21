@@ -131,10 +131,10 @@ def _drama3(ctx: Ctx) -> dict:
 
 
 def anchor_path(cfg: dict, lang: str) -> Path:
-    """The channel narrator for a language (anchor.wav; its transcript is anchor.txt beside it)."""
-    anchors = cfg["engines"]["voice"]["drama3"].get("anchors", {})
-    rel = anchors.get(lang) or anchors.get("default", "library/voices/<lang>/anchor.wav").replace("<lang>", lang)
-    return config.local(rel)
+    """The narrator every line of lang is cloned from (its transcript is the .txt beside it): the one chosen in
+    engines.voice.narrator.<lang> (core/narrators.py, NARRATOR_GUIDE.md), else the channel anchor.wav."""
+    from . import narrators
+    return narrators.path(cfg, lang)
 
 
 def _model_key(m: str | None) -> str | None:
@@ -163,7 +163,11 @@ def voice_languages(cfg: dict) -> list[dict]:
     codes = list(dict.fromkeys([*cfg.get("languages", []), *(v.get("qwen3-tts", {}).get("languages") or {})]))
     out = []
     for c in codes:
-        a = anchor_path(cfg, c)
+        try:
+            a = anchor_path(cfg, c)
+        except RuntimeError:                      # a chosen narrator whose files are missing
+            out.append({"code": c, "ready": False})
+            continue
         out.append({"code": c, "ready": a.exists() and a.with_suffix(".txt").exists()})
     return out
 
