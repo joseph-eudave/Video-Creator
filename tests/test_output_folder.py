@@ -218,3 +218,28 @@ def test_gui_settings_write_the_output_folder_to_the_local_file(tmp_path, monkey
     import pytest
     with pytest.raises(ValueError):
         server.save_settings({"output_folder": "bad|name"})
+
+
+def test_stage_that_fell_back_runs_again_next_build(tmp_path, monkeypatch):
+    """Music fell back to the pad (ACE-Step out of VRAM): no stamp, so the next build tries ACE-Step again."""
+    t = make_topic(tmp_path)
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "load", lambda path=None: {"languages": ["en"]})
+    runs = []
+
+    class Music:
+        name, gpu = "music", False
+
+        def plan(self, ctx, L, lang):
+            return {}, [], []
+
+        def run(self, ctx, L, lang, log):
+            runs.append(L.id)
+            return {"retry": len(runs) == 1}
+    monkeypatch.setattr(build, "STAGES", ["music"])
+    monkeypatch.setitem(build.STAGE_OBJS, "music", Music())
+    monkeypatch.setattr(build, "_spot_check", lambda ctx, lessons: None)
+    lesson = [LESSONS[0]]
+    for _ in range(3):
+        build.build(t, langs=["en"], lessons=lesson)
+    assert len(runs) == 2                     # fell back, ran again and worked, then cached
