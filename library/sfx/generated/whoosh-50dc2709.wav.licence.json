@@ -1,0 +1,23 @@
+{
+ "licence": "stable-audio-community",
+ "commercial_ok": true,
+ "source_url": "https://huggingface.co/stabilityai/stable-audio-3-small-sfx",
+ "engine": "stable-audio-3-small-sfx",
+ "model": "small-sfx",
+ "prompt": "a short soft airy whoosh passing quickly from left to right, clean, no music",
+ "seed": 1106635550,
+ "tags": [
+  "whoosh",
+  "generated"
+ ],
+ "conditions": [
+  "revenue < US$1M incl. affiliates",
+  "register with Stability for commercial use",
+  "show 'Powered by Stability AI' on a related public page (sinwav.es about page)",
+  "outputs may not be used to train other foundation models",
+  "Gemma Terms of Use for the bundled T5Gemma encoder"
+ ],
+ "credit_line": "Powered by Stability AI",
+ "credit_note": "Shown on the sinwav.es about page (see pipeline/sound/SINWAVES_CREDIT.md); set credit_in_description true to also add it to every video description.",
+ "attribution_required": false
+}

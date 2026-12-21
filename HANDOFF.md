@@ -25,6 +25,36 @@
 - Owner steps after the merge: docs/worklog/PENDING.md (approve voice, owner inputs, About section, AI-use box,
   analytics on, Shorts cuts).
 
+## Shorts retention and inauthentic-content research (2026-12-20)
+- Read two YouTube videos and their channels (Tested for Creators: 3,098 AI-cartoon Shorts study; Lumenstick
+  Studio: why animation channels get demonetized) and checked their claims against YouTube's monetization
+  policy page, the 2027 YPP blog post and the GenAI disclosure page. Note:
+  `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`.
+- Main points: substance must differ per video, every video needs a narrative arc, the creator's own insight
+  and voice must be visible; the first frame (sound off) decides the 1K-view jail; posting time does not matter;
+  Shorts revenue needs 10M qualified views per 90 days from 2027-02-01, so long-form is the money route.
+- Nine ranked suggestions are in `docs/worklog/PENDING.md` for Joseph to decide. No pipeline code changed.
+- yt-dlp hit YouTube's bot check; pages were read in the built-in browser instead (BUGS.md).
+
+## MiniMax H3 performance research (2026-12-20)
+- Saved 31 papers, official model/workflow references and community leads with a comparative proposal in `plan/research-minimax-h3-performance.md`.
+- Owner confirmed portrait 1080x1920 and landscape 1920x1080, 32 GB RAM, preference for free commercial-use assets, no identity preservation requirement, and separate text compositing. H3 commercial rights are territory/revenue conditional, so the free-weight preference needs a license check.
+- Owner also confirmed 24 fps, 30-40 second through 10-minute outputs, with model audio and other sources mixed in post. Long outputs should be chained bounded segments with continuity references and reviewed joins; the official template supports about 15 seconds per generation.
+- Initial recommendation: native ComfyUI H3 + official INT8 ConvRot as dense quality baseline; prioritize Sol-Attn and SLA tests, with VEDA still unverified on Ampere. Test H3 latent temporal upscale and LTX-2.5 refinement; treat VDN-H3 and distilled paths as separate experiments. No models or nodes installed.
+- Owner's proposed fast starting point is now in the benchmark plan: Turbo v4 step-600 EMA LoRA strength 1.0, 8 steps, Euler/Beta; test Spectrum alone and paired with Turbo. Public Reddit reports on Spectrum vary, and published speed timings are not RTX 3070 benchmarks. W4A8 needs a confirmed Windows/Ampere kernel path. No connected Reddit AI/Grok tool was available; public Reddit search was used.
+- Pending: confirm duration/fps/audio and benchmark timing after current GPU work; pin revisions and license-check exact assets before adoption. See `docs/worklog/PENDING.md`.
+
+## Educational video studio proposal and prompt research (2026-12-20)
+- Proposal: `plan/proposal-educational-video-pipeline.md`. Maps the 24 workflow/tool/skill sources into a first-class shot plan, continuity bible, storyboard/contact-sheet and animatic GUI, deliberate visual grammar, optional bounded AI inserts, per-shot review, license provenance and cost-per-approved-minute tracking.
+- Roadmap: Phase 9 of `plan/roadmap-v3.md`, split into seven PR-sized stages: baseline/style brief; structured shot plan; storyboard/animatic GUI; continuity/visual grammar; review and prompt evaluation; gated AI insert pilot; profitability/delivery readiness. Exit criteria require measured improvement against baseline before defaults change.
+- Prompt recommendation: separate fact/script planning from shot planning and model-specific render prompts; use schemas, evidence boundaries, single-action shots, a clear camera move, stable visual anchors and benchmarked examples. Research references include official Anthropic/OpenAI prompt docs, Wan 2.2, NVIDIA Video Storyboarding, VideoDirectorGPT, DreamShot and CoAgent.
+- Waiting on Joseph to review proposal and provide accessible example frames/clips plus priority dimensions. No implementation or model download was started.
+
+## Open-source AI video generator research (2026-12-20)
+- Compared video and character-animation models for optional Sinwave inserts on Windows/RTX 3070 8 GB. Full report and sources: `plan/research-open-source-ai-video-generators.md`.
+- Recommendation: evaluate FramePack first for image-to-video (official repo states 6 GB minimum, but >30 GB model download and slow local renders); benchmark Wan 2.2 TI2V-5B next if its exact workflow fits 8 GB. Keep Blender/Manim for precise educational scenes. No software or weights downloaded; wait until Topic 1 GPU work completes and Joseph approves. Exact weights need licence review.
+- The two supplied YouTube Shorts could not be inspected by the research tools, so visual style matching is provisional.
+
 ## All open PRs merged into main (2026-12-20)
 - Merged #14, #15, #17, #18, #19, #20, #16 and #10, in that order (stacked PRs retargeted to main after their
   base). #15 needed the FilmCraft fixture committed (`.gitignore` skipped `*.fcproj`). Conflicts were in the

@@ -34,6 +34,27 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ## Planned
 
+### Authenticity and retention changes (from the Shorts / inauthentic-content research)
+- Date: 2026-12-20
+- Status: proposed; waiting on owner (pick which to build)
+- Owner: Joseph (decision), then Claude
+- Detail: nine ranked changes (owner input per lesson, own-voice narrator, first-frame hook, series format +
+  content similarity check, proof-of-process record, analytics loop, long-form first, disclosure rule, Shorts
+  length). List in `docs/worklog/PENDING.md`, reasons in
+  `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`.
+
+### Shot-directed educational video studio
+- Date: 2026-12-20
+- Status: roadmap drafted; waiting on owner review
+- Owner: Joseph
+- Detail: Phase 9 in `plan/roadmap-v3.md` breaks this into seven PR-sized stages. Full proposal: `plan/proposal-educational-video-pipeline.md`. Model benchmarking remains separately gated on owner approval.
+
+### Optional AI-generated video inserts
+- Date: 2026-12-20
+- Status: research complete; benchmark not started
+- Owner: Joseph (download/install decision)
+- Detail: see `plan/research-open-source-ai-video-generators.md` (24 workflow/tool/skill references added 2026-12-20). Candidate evaluation: FramePack first, Wan 2.2 TI2V-5B next; keep the current deterministic Blender/Manim render as the source for exact teaching visuals. Requires owner approval before any install or model download and a licence check for exact weights.
+
 ### Local-model parity: scene-by-scene writing, model profiles, retrieved examples
 - Date: 2026-12-18
 - Status: waiting on owner (go-ahead)
