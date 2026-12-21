@@ -22,7 +22,15 @@
    "sources": [
     "Penn State (D. Russell), Acoustics and Vibration Animations",
     "HyperPhysics"
-   ]
+   ],
+   "visuals": {
+    "engine": "manim",
+    "file": "scene.py",
+    "class": "AirScene",
+    "orientation": "horizontal",
+    "style": "3d",
+    "renderer": "cairo"
+   }
   },
   {
    "id": "02-frequency-and-period",
