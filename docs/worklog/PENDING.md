@@ -51,13 +51,14 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on review / merge (agents never merge to main)
 
-### Video editor (`feat/video-editor`)
-- Date: 2026-12-18
-- Status: waiting on review (PR not opened yet)
-- Owner: Claude to open the PR when asked; Joseph merges
+### Video editor (`feat/video-editor`, PR #14)
+- Date: 2026-12-18 (opened) / 2026-12-19 (last update)
+- Status: waiting on review (PR #14 opened 2026-12-19 on Joseph's ask; main merged into the branch, no conflicts)
+- Owner: Joseph merges
 - Detail: scene-by-scene render (`core/segclips.py`), narrator per video, redo one scene (+ the other language),
   FilmCraft clip swap that keeps hand edits. Tests `tests/test_video_editor.py`. Not tried with the real FilmCraft
-  CLI. Landscape copies still render whole.
+  CLI. Landscape copies still render whole. Not in the PR: the Editor tab from the plan (waveform selection,
+  prompt changes for script, animation and effects).
 
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18

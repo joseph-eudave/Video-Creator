@@ -70,6 +70,8 @@ WRITE_NATIVE = {
     "properties": {"script": SCRIPT, "glossary_proposed": {"type": "object"}},
 }
 
+NATIVE_SEGMENT = {"type": "object", "required": ["segment"], "properties": {"segment": SEGMENT}}   # core/editor.redo_in
+
 SEGMENT_ID = re.compile(r"s\d{2,3}")
 
 

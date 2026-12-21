@@ -867,7 +867,13 @@ async function loadBoard() {
   if (bd.error) { box.innerHTML = `<span class="sub">${esc(bd.error)}</span>`; return; }
   const frame = sg => bd.render && sg.start_s != null
     ? `<video preload="metadata" muted src="${bd.render}#t=${(sg.start_s + (sg.fit_s || 2) / 2).toFixed(2)}"></video>` : '<div class="sub">not rendered yet</div>';
-  box.innerHTML = `<details><summary class="sub">Beat types: ${bd.types.map(esc).join(', ')} (open for the full list)</summary><pre class="sub" style="white-space:pre-wrap">${esc(bd.doc)}</pre></details>` +
+  const langName = c => ({en: 'English', es: 'Spanish', pt: 'Portuguese', fr: 'French', de: 'German'}[c] || c.toUpperCase());
+  const voiceRow = `<div class="row" style="gap:8px;margin:6px 0 10px;flex-wrap:wrap;align-items:center">
+      <label style="margin:0">Narrator for this whole video</label>
+      <select id="bdVoice">${(bd.voices || ['anchor']).map(v => `<option value="${esc(v)}"${v === bd.voice ? ' selected' : ''}>${v === 'anchor' ? 'channel narrator' : esc(v)}</option>`).join('')}</select>
+      <button class="ghost" id="bdVoiceGo" type="button">Use this voice</button>
+      <span class="sub">every line is read again in the new voice; one line alone can only be re-read</span><span class="sub" id="bdVoiceMsg"></span></div>`;
+  box.innerHTML = voiceRow + `<details><summary class="sub">Beat types: ${bd.types.map(esc).join(', ')} (open for the full list)</summary><pre class="sub" style="white-space:pre-wrap">${esc(bd.doc)}</pre></details>` +
     bd.segments.map(sg => `<div class="scene" data-seg="${esc(sg.id)}">
       <div>${frame(sg)}<div class="sub">${esc(sg.id)}${sg.fit_s ? ' · ' + sg.fit_s.toFixed(1) + ' s' : ''}</div>
         ${sg.preview ? `<div class="sub" style="margin-top:6px">Preview${sg.preview_stale ? ' <span class="flag">(older than the script)</span>' : ''}</div><video controls preload="metadata" src="${sg.preview}"></video>` : ''}</div>
@@ -878,16 +884,31 @@ async function loadBoard() {
         ${sg.problems.map(e => `<div class="err">${esc(e)}</div>`).join('')}
         <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap"><button class="ghost" data-act="save" type="button">Save</button>
           <button class="ghost" data-act="preview" type="button">Preview this scene</button>
-          <button class="go" data-act="remake" type="button">Remake the video</button><span class="sub" data-msg></span></div></div></div>`).join('');
+          <button class="ghost" data-act="reread" type="button">Re-read this line</button>
+          <button class="go" data-act="remake" type="button">Redo this scene</button>
+          ${(bd.other_langs || []).map(o => `<button class="go" data-act="remake" data-also="${esc(o)}" type="button">Redo this scene + ${esc(langName(o))} too</button>`).join('')}
+          <span class="sub" data-msg></span></div></div></div>`).join('');
+  $('#bdVoiceGo').onclick = async () => {
+    const r = await api('/api/voice', {...detailKey, voice: $('#bdVoice').value});
+    $('#bdVoiceMsg').textContent = r.error ? r.error : 'queued: new voice for the whole video';
+    if (r.job) { openJob = r.job; refresh(); }
+  };
   box.querySelectorAll('.scene').forEach(card => {
     const msg = card.querySelector('[data-msg]');
     card.querySelectorAll('textarea').forEach(t => t.oninput = () => { scriptDirty = true; msg.textContent = 'unsaved changes'; });
     card.querySelectorAll('[data-act]').forEach(btn => btn.onclick = async () => {
       const f = n => card.querySelector(`[data-f="${n}"]`).value;
+      if (btn.dataset.act === 'reread') {             // same voice, new take of this one line
+        const r = await api('/api/retake', {...detailKey, lines: [card.dataset.seg]});
+        msg.textContent = r.error ? r.error : 'queued: this line is read again';
+        if (r.job) { openJob = r.job; refresh(); }
+        return;
+      }
       let visual;
       try { visual = JSON.parse(f('visual')); } catch (e) { msg.textContent = 'Visual beat: not valid JSON (' + e.message + ')'; return; }
       const send = async (anyway) => {
         const r = await api('/api/scene', {...detailKey, segment: card.dataset.seg, action: btn.dataset.act, anyway,
+          also: btn.dataset.also ? [btn.dataset.also] : [],
           narration: f('narration'), on_screen: f('on_screen').split('\n'), visual});
         if (r.needs_confirm) {
           if (confirm(`This scene can't be drawn as written; it would show plain text instead:\n\n${(r.visual_problems || []).join('\n')}\n\nKeep it anyway?`)) return send(true);

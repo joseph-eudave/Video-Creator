@@ -150,6 +150,22 @@ Return JSON: {{"script": {{...same structure, "language": "{lang}", narration, u
   "glossary_proposed": {{"english technical term": "the {lang} term you used", "...": "only terms missing from the glossary above"}}}}"""
 
 
+def native_segment(edited: dict, old: dict, script: dict, lang: str) -> str:
+    """The video editor's "redo the other language too": one scene, rewritten from the owner's edited scene."""
+    names = {"es": "Spanish (neutral Latin American, 'tú' register; no voseo, no vosotros)"}
+    near = [s for s in script.get("segments", []) if s.get("id") != old.get("id")]
+    return f"""The owner edited one scene of a lesson in another language. Rewrite the same scene natively in {names.get(lang, lang)}.
+Do not translate word for word: keep the meaning, the segment id "{old.get('id')}", the visual beat (translate only its text and labels; keep expr, tex, values, icon names, image queries and every "demo" recipe exactly), any "math" list exactly, and about the same length as the edited line.
+It must read naturally between the scenes around it, which stay as they are.
+
+EDITED SCENE (the owner's): {json.dumps(edited, ensure_ascii=False)}
+THIS SCENE IN {lang.upper()} BEFORE THE EDIT: {json.dumps(old, ensure_ascii=False)}
+THE OTHER SCENES IN {lang.upper()} (unchanged, for tone and terms): {json.dumps([{"id": s.get("id"), "narration": s.get("narration")} for s in near], ensure_ascii=False)}
+
+VISUALS. {VISUAL_RULE}
+Return JSON: {{"segment": {{"id": "{old.get('id')}", "narration": "...", "on_screen": [...], "visual": {{...}}, "math": [...], "cite": "..."}}}}"""
+
+
 def revise(script: dict, problems: list[str], guidelines_md: str, style: dict | None = None) -> str:
     return f"""Revise this script so it passes every check below. Change as little as possible; keep segment ids and on_screen beats.
 {_style_text(style)}

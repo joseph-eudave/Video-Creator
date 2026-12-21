@@ -174,6 +174,7 @@ def test_visuals_stage_stops_when_a_beat_fell_back_to_text(tmp_path, monkeypatch
         mp4.write_bytes(b"0")
         return mp4
     monkeypatch.setattr(build.Visuals, "render", fake_render)
+    monkeypatch.setattr(build.segclips, "enabled", lambda cfg: False)   # whole-lesson render (tests/test_video_editor.py: by scene)
     logs = []
     with pytest.raises(vr.VisualsBlocked, match="s02 bars: TypeError: boom"):
         build.Visuals().run(_ctx(tmp_path), L, "en", logs.append)

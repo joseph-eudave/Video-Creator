@@ -732,7 +732,13 @@ def board_state(slug: str, lesson: str, lang: str) -> dict:
                     "problems": beats.check([sg]),
                     "preview": _url(prev) if prev.exists() else None,
                     "preview_stale": prev.exists() and prev.stat().st_mtime < f.stat().st_mtime})
+    from core import editor
+    own = editor.voice_override(f.parent, lang)
+    others = sorted(x.stem.split(".", 1)[1] for x in f.parent.glob("script.*.json")
+                    if x.stem.split(".", 1)[1] != lang and _LANG.fullmatch(x.stem.split(".", 1)[1]))
     return {"slug": slug, "lesson": lesson, "lang": lang, "title": sc.get("title"),
+            "voices": [v["name"] for v in editor.voices(lang)], "voice": own.stem if own else "anchor",
+            "other_langs": others,
             "render": _url(render) if render.exists() else None, "segments": out,
             "types": sorted(beats.REQUIRED), "doc": beats.DSL_DOC}
 
@@ -810,9 +816,30 @@ def save_scene(b: dict) -> dict:
         out["job"] = enqueue(f"Preview {lesson} {lang} {sid}",
                              ["scene", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--segment", sid])
     elif action == "remake":
-        out["job"] = enqueue(f"Remake {lesson} {lang} (scene {sid} changed)",
-                             ["build", f"topics/{slug}", "--lesson", lesson, "--lang", lang])
+        also = [x for x in (b.get("also") or []) if isinstance(x, str) and _LANG.fullmatch(x) and x != lang]
+        also = [x for x in also if (f.parent / f"script.{x}.json").exists()]
+        if also:                                       # "redo the Spanish too": that scene is rewritten there first
+            out["job"] = enqueue(f"Redo {lesson} scene {sid}: {lang} + {', '.join(also)}",
+                                 ["edit", "redo", f"topics/{slug}", "--lesson", lesson, "--lang", lang,
+                                  "--segment", sid, "--also", *also])
+        else:
+            out["job"] = enqueue(f"Remake {lesson} {lang} (scene {sid} changed)",
+                                 ["build", f"topics/{slug}", "--lesson", lesson, "--lang", lang])
     return out
+
+
+def set_voice(b: dict) -> dict:
+    """A narrator for the whole video (one voice per video): every line is voiced again, then the video rebuilt."""
+    from core import editor
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    name = str(b.get("voice") or "anchor")
+    if name != "anchor" and name not in {v["name"] for v in editor.voices(lang)}:
+        raise ValueError(f"no narrator '{name}' for {lang}")
+    f = _script_path(slug, lesson, lang)
+    if not f.exists():
+        raise ValueError("no script for that language")
+    return {"job": enqueue(f"New voice for {lesson} {lang}: {name}",
+                           ["edit", "voice", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--voice", name])}
 
 
 # ----------------------------------------------------------------------------- resume a stopped job
@@ -1832,6 +1859,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(retake(b))
             if u.path == "/api/scene":
                 return self._json(save_scene(b))
+            if u.path == "/api/voice":
+                return self._json(set_voice(b))
             if u.path == "/api/resume":
                 args = resume_args(b)
                 return self._json({"job": enqueue(f"Resume {args[1].split('/')[-1]}"

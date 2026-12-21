@@ -215,6 +215,11 @@ class Lesson(Scene):
             self.add(self.title)                                  # hook first: no intro animation
         self.current = None
         self.anchor_on, self.anchor_m, self.akb, self.overlays = False, None, None, []
+        ids = [x["id"] for x in SEGS]
+        # a segment rendered alone (scene-by-scene build, scene board) whose anchor was already on screen in the
+        # segment before: show it at once, as the whole-lesson render would, instead of fading it in again
+        self.anchor_held = bool(ONLY in ANCHOR_IDS and ids.index(ONLY) > 0 and ids[ids.index(ONLY) - 1] in ANCHOR_IDS) \
+            if ONLY in ids else False
         for seg in SEGS:
             if ONLY is None or seg["id"] == ONLY:
                 self.segment(seg)
@@ -707,6 +712,13 @@ class Lesson(Scene):
         for q in [m, *m.submobjects]:
             if is_img(q):
                 q.set_opacity(0)
+        if self.anchor_held:                           # already on screen before this clip starts
+            for q in [m, *m.submobjects]:
+                if is_img(q):
+                    q.set_opacity(1)
+            self.add(m)
+            self.anchor_m, self.anchor_on = m, True
+            return
         self.add(m)
         self.play(*fades(m, True), run_time=0.5 * PACE)
         self.anchor_m, self.anchor_on = m, True
