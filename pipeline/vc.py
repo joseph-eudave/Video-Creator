@@ -13,6 +13,8 @@
     python pipeline/vc.py build topics/fourier --dry-run           show what would run
     python pipeline/vc.py narrator --lang es --candidates 5        native narrator takes to pick from
     python pipeline/vc.py narrator --lang es --pick 3              make take 3 the channel narrator
+    python pipeline/vc.py narrator --lang es --import take.wav --name joseph --use joseph   your own voice
+    python pipeline/vc.py narrator --samples                       10 s es/en sample of every voice (GUI Settings)
     python pipeline/vc.py sfx whoosh --takes 4                    try the sound-effect generator on one tag
 
 Exit codes: 0 ok · 1 a lesson failed · 2 usage.
@@ -58,9 +60,23 @@ def cmd_build(a) -> int:
 
 
 def cmd_narrator(a) -> int:
+    from core import narrators
     cfg = config.load()
     d = cfg["engines"]["voice"]["drama3"]
-    anchor = build._anchor(build.Ctx(cfg, Path("."), {}, [a.lang]), a.lang)
+    if a.samples:
+        if not config.IS_WINDOWS:
+            print("narrator samples need the Windows PC (Drama 3 on the GPU)")
+            return 2
+        made = narrators.make_samples(cfg, force=a.force)
+        left = narrators.samples_todo(cfg)
+        print(f"{len(made)} sample(s) made in {narrators.samples_dir(cfg)}" + (f"; {len(left)} still missing" if left else ""))
+        return 1 if left else 0
+    if not a.lang:
+        print("--lang is needed (except with --samples)")
+        return 2
+    if a.list or a.use or a.import_take:
+        return _narrator_named(a, cfg, narrators)
+    anchor = narrators.channel_anchor(cfg, a.lang)      # --candidates/--pick only ever make the channel anchor
     cand = anchor.parent / "candidates"
     if a.pick is not None:
         takes = sorted(cand.glob("*.wav"))
@@ -92,6 +108,44 @@ def cmd_narrator(a) -> int:
         print(f"FAILED, see {status}")
         return 1
     print(f"\nListen to the takes in {cand}\nthen: python pipeline/vc.py narrator --lang {a.lang} --pick <n>")
+    return 0
+
+
+def _narrator_named(a, cfg, narrators) -> int:
+    """--list, --use NAME, --import TAKE --name NAME (core/narrators.py, NARRATOR_GUIDE.md)."""
+    if a.import_take:
+        if not a.name:
+            print("--import needs --name, e.g. --name joseph")
+            return 2
+        try:
+            r = narrators.import_take(cfg, a.lang, a.name, Path(a.import_take), text=a.text)
+        except (ValueError, RuntimeError, FileNotFoundError) as e:
+            print(f"FAILED: {e}")
+            return 1
+        for f in r["set_aside"]:
+            print(f"old take set aside: {f}")
+        print(f"narrator '{a.name}' for {a.lang}: {r['wav']} ({r['seconds']} s)\ntranscript ({r['txt'].name}), "
+              f"check names and numbers are written as spoken:\n  {r['text']}")
+        for w in r["warnings"]:
+            print(f"warning: {w}")
+        if not a.use:
+            print(f"use it for every {a.lang} video: python pipeline/vc.py narrator --lang {a.lang} --use {a.name}")
+        cfg = config.load()
+    if a.use:
+        try:
+            p = narrators.set_selected(a.lang, a.use, cfg)
+        except ValueError as e:
+            print(f"FAILED: {e}")
+            return 1
+        print(f"{a.lang} narrator: {a.use} (saved in {p.name}). Lessons voiced with another narrator are "
+              "voiced again on their next build.")
+        cfg = config.load()
+    if a.list or not (a.use or a.import_take):
+        cur = narrators.selected(cfg, a.lang)
+        for n in narrators.choices(cfg, a.lang):
+            print(("* " if n == cur else "  ") + n)
+        if cur not in narrators.choices(cfg, a.lang):
+            print(f"* {cur} (chosen, but its files are missing)")
     return 0
 
 
@@ -662,10 +716,16 @@ def main(argv=None) -> int:
     rs.add_argument("--lesson", nargs="+")
     rs.add_argument("--dry-run", action="store_true")
     n = sub.add_parser("narrator", help="choose the channel narrator for a language")
-    n.add_argument("--lang", required=True)
+    n.add_argument("--lang")
     n.add_argument("--candidates", type=int, default=5)
     n.add_argument("--text")
     n.add_argument("--pick", type=int)
+    n.add_argument("--list", action="store_true", help="narrators ready for --lang (* = the one in use)")
+    n.add_argument("--use", metavar="NAME", help="use this narrator for every video in --lang (anchor = channel voice)")
+    n.add_argument("--import", dest="import_take", metavar="TAKE.wav", help="make a narrator from a recorded take")
+    n.add_argument("--name", help="with --import: the narrator's name, e.g. joseph")
+    n.add_argument("--samples", action="store_true", help="make the 10 s es/en sample of every voice (GUI Settings plays them)")
+    n.add_argument("--force", action="store_true", help="with --samples: make them all again")
     p = sub.add_parser("plan", help="split a topic into lessons (brain)")
     p.add_argument("topic", nargs="?", help='the topic in words, e.g. "How vaccines train the immune system"')
     p.add_argument("--from", dest="source", metavar="URL_OR_FILE", help="plan from an article: web address, PDF, .txt/.md")

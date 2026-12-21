@@ -1288,7 +1288,24 @@ def settings_state(cfg: dict) -> dict:
         "asr_model": cfg.get("audio", {}).get("voice_check", {}).get("model") or "small",
         "spot_check": cfg.get("publishing", {}).get("spot_check", {}),
         "voice_clean": _voice_clean_state(cfg),
+        "narrators": _narrators_state(cfg),
     }
+
+
+def _narrators_state(cfg: dict) -> dict:
+    """Every voice with its es/en 10 s samples, and per language the choices and the one in use
+    (core/narrators.py). Any voice can read any language."""
+    from core import narrators
+    try:
+        vs = narrators.voices(cfg)
+        langs = {lang: {"choices": narrators.choices(cfg, lang), "selected": narrators.selected(cfg, lang)}
+                 for lang in cfg.get("languages", [])}
+        samples = {v["id"]: {lang: narrators.sample_ready(cfg, v["id"], lang) for lang in narrators.SAMPLE_TEXT}
+                   for v in vs}
+    except (KeyError, TypeError):
+        return {"voices": [], "languages": {}}
+    return {"voices": [{"id": v["id"], "lang": v["lang"], "name": v["name"], "samples": samples[v["id"]]} for v in vs],
+            "languages": langs}
 
 
 def _voice_clean_state(cfg: dict) -> dict:
@@ -1365,6 +1382,15 @@ def save_settings(body: dict) -> dict:
             if body["voice_clean_device"] not in ("cpu", "cuda"):
                 raise ValueError("voice cleanup runs on cpu or cuda")
             vc["device"] = body["voice_clean_device"]
+    if isinstance(body.get("narrators"), dict):
+        from core import narrators
+        for lang, name in body["narrators"].items():
+            if lang not in cfg.get("languages", []) or not isinstance(name, str):
+                raise ValueError("narrator: unknown language")
+            name = narrators.normalize(name, lang)
+            if name not in narrators.choices(cfg, lang):
+                raise ValueError(f"no narrator '{name}' for {lang}: import it with vc narrator --import")
+            cfg.setdefault("engines", {}).setdefault("voice", {}).setdefault("narrator", {})[lang] = name
     cloud = _cloud_fields(body)
     brain = cfg.setdefault("brain", {})
     prov = cloud.get("provider", (brain.get("cloud") or {}).get("provider"))
@@ -1390,7 +1416,8 @@ def save_settings(body: dict) -> dict:
                  ("engines", "visuals", "manim", "renderer"), ("brain", "chain"), ("brain", "models", "lmstudio"),
                  ("brain", "lmstudio_host"), ("brain", "cloud"), ("brain", "models", "cloud"),
                  ("brain", "models", "claude-sdk"), ("qa", "asr_engine"), ("audio", "voice_check", "model"),
-                 ("audio", "voice_clean", "enabled"), ("audio", "voice_clean", "strength"), ("audio", "voice_clean", "device")):
+                 ("audio", "voice_clean", "enabled"), ("audio", "voice_clean", "strength"), ("audio", "voice_clean", "device"),
+                 ("engines", "voice", "narrator")):
         new, old = cfg, before
         for k in path:
             new, old = (new or {}).get(k), (old or {}).get(k)
@@ -1743,6 +1770,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"error": "no such job"}, 404)
             text = Path(job["log"]).read_text(encoding="utf-8", errors="replace") if Path(job["log"]).exists() else ""
             return self._json({"status": job["status"], "text": text[-20000:]})
+        if u.path == "/api/voice_sample":                  # a narrator's 10 s sample (library/voices/samples/)
+            from core import narrators
+            q = parse_qs(u.query)
+            vid, lang = q.get("voice", [""])[0], q.get("lang", [""])[0]
+            if lang not in narrators.SAMPLE_TEXT or not re.fullmatch(r"[a-z]{2}/[a-z0-9][a-z0-9_-]{0,31}", vid):
+                return self._json({"error": "bad voice or language"}, 400)
+            return self._file(narrators.sample_file(config.load(), vid, lang))
         if u.path.startswith("/files/"):
             rel = Path(unquote(u.path[len("/files/"):]))
             full = (ROOT / rel).resolve()
@@ -1815,6 +1849,8 @@ class Handler(BaseHTTPRequestHandler):
                 title = "Postiz: " + ("list channels" if b.get("integrations") else
                                       "preview schedule" if b.get("dry_run") else "schedule approved videos")
                 return self._json({"job": enqueue(title, args)})
+            if u.path == "/api/voice_samples":
+                return self._json({"job": enqueue("Narrator samples", ["narrator", "--samples"])})
             if u.path == "/api/thumbs":
                 slug = re.sub(r"[^a-z0-9-]", "", str(b.get("slug", "")))
                 return self._json({"job": enqueue(f"Thumbnails {slug}", ["thumbs", "--topic", slug, "--force"])})
