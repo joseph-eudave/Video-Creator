@@ -1,5 +1,14 @@
 # HANDOFF — video creator pipeline
 
+## All open PRs merged into main (2026-12-20)
+- Merged #14, #15, #17, #18, #19, #20, #16 and #10, in that order (stacked PRs retargeted to main after their
+  base). #15 needed the FilmCraft fixture committed (`.gitignore` skipped `*.fcproj`). Conflicts were in the
+  worklog and HANDOFF (kept both), `pipeline/vc.py` command table (kept `output` and `edit`) and the GUI settings
+  (`server.py`, `index.html`: kept both `output` and `narrators`). Main: 806 passed, 11 skipped (`-m "not gpu"`).
+- Not merged: #2-#9, superseded (their work is already in main; see worklog PENDING.md). Close them.
+- The main checkout `D:\projects\Video-Creator` keeps Joseph's uncommitted deletions of `topics/`, `tests/` and
+  `projects/fourier-30s/` (on purpose). Next: re-do Topic 1's sfx stage with the merged fixes once the GPU is free.
+
 ## Sound library: free recorded effects first, Stable Audio as fallback (2026-12-20, branch feat/sfx-library)
 - Joseph: "folder is in library. download sound fx for youtube explainer educational videos". The sound library is
   `library/sfx` (synced, not in git): downloads in `raw/`, normalised copies with licence sidecars in

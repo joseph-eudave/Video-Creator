@@ -10,18 +10,20 @@ behind by a process that has ended (pid 18716); the GPU is free.
 ## Waiting on the owner (Joseph)
 
 ### Topics, tests and output/sound-is-a-wave are in the Recycle Bin (main checkout)
-- Date: 2026-12-20
-- Status: waiting on owner
+- Date: 2026-12-20 (opened) / 2026-12-20 (last update)
+- Status: done (Joseph: deleted on purpose)
 - Owner: Joseph
+- Outcome: Joseph confirmed on 2026-12-20 that the deletions are on purpose. They stay as uncommitted deletions
+  in the main checkout: do not restore them and do not commit them. Run the tests from a separate worktree.
 - Detail: in `D:\projects\Video-Creator` (main), `topics\` (all topics, with their builds), `tests\` and
   `output\sound-is-a-wave\` were moved to the Recycle Bin on 2026-12-20 at 17:12 and 17:20; `git status` shows
   295 tracked files deleted. Not done by the sound library session, and nothing was restored. If it was not
   meant, restore them from the Recycle Bin (right-click, Restore). The lesson 01 build was copied (not moved)
   from the Recycle Bin into the `feat/sfx-library` worktree for the sound sample.
 
-### Sound library: listen to the lesson 01 sample, then merge `feat/sfx-library`
-- Date: 2026-12-20
-- Status: waiting on owner
+### Sound library: listen to the lesson 01 sample
+- Date: 2026-12-20 (opened) / 2026-12-20 (last update)
+- Status: waiting on owner (listen; PR #19 merged into main on 2026-12-20)
 - Owner: Joseph
 - Detail: sample in `output\sound-is-a-wave\` of the main checkout and `.zwork/review/sfx-library/` (phone
   copy). Every effect in it is a recorded library sound (Stable Audio only for tags the library lacks). PR
@@ -32,8 +34,8 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ### Topic 1: re-do the sound effects after the noise fix
 - Date: 2026-12-20
-- Status: waiting on owner (listen to the sample, merge `fix/sfx-noise`)
-- Owner: Joseph to listen and merge; then Claude
+- Status: open (the fixes are in main: PR #17 noise, PR #18 harsh chime, PR #19 sound library, all 2026-12-20)
+- Owner: Claude, once the GPU is free and Joseph has listened to the samples
 - Detail: every whoosh and pop in the ten Topic 1 videos is white noise (BUGS.md, 2026-12-20). After the merge,
   rebuild each lesson and language from the `sfx` stage (`vc build topics\sound-is-a-wave --lang en --stage sfx`,
   then the later stages) so the 37 cached noise takes in `library/sfx/generated` are made again and the videos
@@ -85,34 +87,6 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on review / merge (agents never merge to main)
 
-### Video editor (`feat/video-editor`, PR #14) and Editor tab (`feat/video-editor-tab`, PR #15)
-- Date: 2026-12-18 (opened) / 2026-12-19 (last update)
-- Status: waiting on review (PR #15 is stacked on PR #14: merge #14 first, then #15)
-- Owner: Joseph merges
-- Detail: PR #14: scene-by-scene render, narrator per video, redo one scene (+ the other language), FilmCraft
-  clip swap. PR #15 on top: the swap tried in the real FilmCraft 0.21.1 (CLI and app) with two fixes (markers
-  move, clip label follows the new file), 16:9 copies scene by scene, and the Editor tab (wavesurfer.js
-  waveform, select, change script/voice/animation/effects in words, apply redoes only those scenes, Open in
-  FilmCraft). Tests `tests/test_video_editor.py`; real-FilmCraft check `tools/filmcraft_swap_check.py`.
-
-### Chime harshness fix (`fix/sfx-harsh-chime`)
-- Date: 2026-12-20
-- Status: waiting on review (PR open, stacked on PR #17)
-- Owner: Joseph listens to `.zwork/review/sfx-harsh/` and merges after PR #17
-- Detail: new chime prompts, a harshness check for generated takes, chime -3 dB in the mix (BUGS.md
-  "Stable Audio chime sounds harsh"). If PR #17 is merged first, the branch is rebased on main. The Topic 1
-  sfx re-do above should run after both merges so the chimes are made with the new prompts too.
-
-### output/ folder for videos ready to upload (`feat/output-folder`)
-- Date: 2026-12-19
-- Status: waiting on review (PR #16, not merged)
-- Owner: Claude (built), Joseph (merge)
-- Detail: `pipeline/core/outbox.py` copies every finished video that passed its checks to
-  `output/<topic>/<lesson>-<lang>.mp4` with `-h.mp4` and `-thumb.png`, and writes `READY.md`. Setting `output`
-  (GUI Settings), `vc output [topic]`. Topic 1's 10 videos are already copied to
-  `D:/projects/Video-Creator/output/sound-is-a-wave/`. Until the merge, git in the main checkout lists the
-  thumbnails and READY.md in output/ as untracked: do not commit them. HANDOFF 2026-12-19 "output/".
-
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18
 - Status: waiting on review (not merged)
@@ -125,13 +99,14 @@ behind by a process that has ended (pid 18716); the GPU is free.
 - Owner: Joseph
 - Detail: NeoHorse-1-9B and Nanbeige4.3-3B eval, `plan/local-models-parity.md`, HANDOFF entry for 2026-12-18 evening.
 
-### Old open PRs #2 to #10
-- Date: 2026-12-19 (opened) / 2026-12-19 (last update)
-- Status: waiting on owner (tidy up)
+### Old open PRs #2 to #9 (phases 1-8)
+- Date: 2026-12-19 (opened) / 2026-12-20 (last update)
+- Status: waiting on owner (close them)
 - Owner: Joseph
-- Detail: PRs #2-#9 (phases 1-8) are still open on GitHub, but their work is now all in main (`bec1e86` was
-  merged on 2026-12-19, see Done). Still not in main: PR #10 `feat/run-monitor` (hardware log per stage).
-  Decide on #10; close #2-#9.
+- Detail: not merged because they are superseded: their work is already in main. #2-#8 have no commit that main
+  lacks (GitHub has nothing to merge). #9 `feat/phase8-two-pcs` has one commit main lacks, a merge of
+  `feat/phase7-publishing` into it (281ac29); merging it changes no file in main (checked 2026-12-20). Its real
+  change, `bec1e86`, was merged on 2026-12-19. Each PR is stacked on the one before, not on main. Close #2-#9.
 
 ## Not started
 
@@ -172,6 +147,21 @@ behind by a process that has ended (pid 18716); the GPU is free.
   horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
 
 ## Done
+
+### Merge every open PR into main (#14, #15, #17, #18, #19, #20, #16, #10)
+- Date: 2026-12-20
+- Status: done
+- Owner: Claude (Claude Code), on Joseph's word "Merge everything to main"
+- Detail: merged in this order: #14 video editor, #15 Editor tab (retargeted to main after #14), #17 sfx noise,
+  #18 harsh chime, #19 sound library (both retargeted to main), #20 own-voice narrator, #16 output/ folder, #10
+  hardware monitor (retargeted from `feat/gpu-voice-and-nvenc`, which was already in main). Fixes on the way:
+  #15 CI failed because `.gitignore` skips `*.fcproj`, so the FilmCraft test fixture was never committed; added
+  `!tests/fixtures/filmcraft/*.fcproj` and the file. Conflicts after each merge were in the worklog and
+  HANDOFF.md (kept both sides) and, for #16, in `pipeline/vc.py` (command table: kept `output` and `edit`),
+  `pipeline/gui/server.py` and `gui/static/index.html` (settings: kept both `output` and `narrators`). CI green
+  on every PR before merging; on main after #10, `python -m pytest -m "not gpu"`: 806 passed, 11 skipped.
+  Not merged: #2-#9 (superseded, see above). Branches not in any PR were left alone (`feat/local-web-sources`,
+  `eval/local-models-es`, `fix/own-scene-renderer` and others).
 
 ### Topic 1 (sound-is-a-wave) EN + ES render, Claude brain only
 - Date: 2026-12-19

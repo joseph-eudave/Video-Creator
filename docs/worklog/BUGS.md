@@ -111,6 +111,15 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Solved
 
+### PR #15 CI: FilmCraft test fixture missing
+- Date: 2026-12-20
+- Status: done (merged with PR #15)
+- Owner: Claude (Claude Code)
+- Symptom: `test_swap_on_a_real_filmcraft_project_moves_later_clips_and_markers` failed on CI with
+  FileNotFoundError for `tests/fixtures/filmcraft/scene-project-0.21.1.fcproj`; it passed on Firebat.
+- Cause: `.gitignore` has `*.fcproj` (owner projects), so the fixture existed only on disk.
+- Fix: `!tests/fixtures/filmcraft/*.fcproj` after that rule, and the fixture committed.
+
 ### FilmCraft swap left markers behind and kept the old clip label
 - Date: 2026-12-19
 - Status: done (`feat/video-editor-tab`, PR #15)

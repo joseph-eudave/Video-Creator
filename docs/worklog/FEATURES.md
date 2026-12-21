@@ -4,49 +4,11 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ## In progress / on a branch
 
-### Editor tab: waveform selection, change script/voice/animation/effects in words
-- Date: 2026-12-19
-- Status: waiting on review (`feat/video-editor-tab`, PR #15, stacked on PR #14)
-- Owner: Claude (built), Joseph (merge)
-- Detail: GUI tab Editor + `vc edit ask` / `vc edit apply`. wavesurfer.js 8.1.2 (BSD-3-Clause) vendored in
-  `pipeline/gui/static/vendor/`. Proposals in `lessons/<l>/edits/`; apply redoes only the changed scenes.
-  Also in this PR: 16:9 copies scene by scene (`clips-h/`), FilmCraft swap fixes from the real-app test.
-
-### Sound library: free recorded effects picked before Stable Audio
-- Date: 2026-12-20
-- Status: waiting on review (`feat/sfx-library`, stacked on `fix/sfx-harsh-chime`)
-- Owner: Claude (built), Joseph (listen, merge)
-- Detail: 742 CC0 / royalty-free sounds in `library/sfx/packs/` (Wyzowl SFX Kit, five Kenney packs, four
-  OpenGameArt UI packs, OpenGameArt CC0 ambiences, Sonniss GDC 2026 part 5), each with a licence sidecar;
-  `vc library sources | import | credits`; `library/sfx/CREDITS.md`. The sfx stage takes a fitting library sound
-  first (length, harshness, no wrong-answer sounds), lines up its peak with the cut, and asks Stable Audio 3
-  only for tags with nothing fitting (`audio.sfx.sources: library`). Code `pipeline/sound/sfximport.py`,
-  `sfxlib.py`; tests `tests/test_sfx_library.py`; guide `pipeline/sound/SFX_LIBRARY_GUIDE.md`.
-
-### output/: videos ready to upload
-- Date: 2026-12-19
-- Status: waiting on review (`feat/output-folder`, PR #16)
-- Owner: Claude (built), Joseph (merge)
-- Detail: `core/outbox.py`, called at the end of `build()`; `vc output`; GUI setting and "Ready to upload"
-  button; `vc thumbs` refreshes the thumbnail copy. Tests `tests/test_output_folder.py`.
-
-### Video editor: scene-by-scene render, redo one scene, FilmCraft clip swap
-- Date: 2026-12-18 (opened) / 2026-12-19 (last update)
-- Status: waiting on review (`feat/video-editor`, PR #14)
-- Owner: Claude (built), Joseph (merge)
-- Detail: `core/segclips.py`, `core/editor.py`, `vc edit`, scene board buttons, `engines/filmcraft.update_edited`.
-
 ### Web sources for local models
 - Date: 2026-12-18
 - Status: waiting on review (`feat/local-web-sources`)
 - Owner: Claude (built), Joseph (merge)
 - Detail: `vc research`, `vc new --research` (ddgs or SearXNG), quotes checked against their page.
-
-### Hardware monitor per stage
-- Date: 2026-12-11
-- Status: waiting on review (PR #10 `feat/run-monitor`)
-- Owner: Joseph (merge or close)
-- Detail: GPU/CPU/RAM log joined with stage timings.
 
 ## Planned
 
@@ -77,6 +39,14 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 | Date | Feature | Where |
 |---|---|---|
+| 2026-12-20 | Hardware monitor per stage (GPU/CPU/RAM log joined with stage timings) | PR #10, merged 2026-12-20 |
+| 2026-12-20 | `output/`: finished videos that passed their checks, ready to upload (`vc output`) | PR #16, merged 2026-12-20 |
+| 2026-12-20 | Narrators: recorded voice per language, import or replace a take, 10 s samples in the GUI | PR #20, merged 2026-12-20 |
+| 2026-12-20 | Sound library: free recorded effects in `library/sfx`, picked before Stable Audio | PR #19, merged 2026-12-20 |
+| 2026-12-20 | Sound effects: harsh-take check, warm chime prompts, chime 3 dB lower | PR #18, merged 2026-12-20 |
+| 2026-12-20 | Sound effects: Stable Audio 3 asked for whole seconds; noise takes refused | PR #17, merged 2026-12-20 |
+| 2026-12-20 | Editor tab, 16:9 copies scene by scene, FilmCraft swap tried in the real app | PR #15, merged 2026-12-20 |
+| 2026-12-20 | Video editor: scene-by-scene render, narrator per video, redo one scene, FilmCraft clip swap | PR #14, merged 2026-12-20 |
 | 2026-12-19 | Publishing never sends a post twice after an unclear answer; one `vc publish` at a time (`--clear-pending`) | `bec1e86`, merged 2026-12-19 |
 | 2026-12-19 | Worklog for agents (`docs/worklog/`) | `docs/worklog`, merged 2026-12-19 |
 | 2026-12-19 | Token-efficient output rules in CLAUDE.md | PR #13 |
