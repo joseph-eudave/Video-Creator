@@ -9,10 +9,42 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
 
+### Move to PC_Estudio: copy the ignored files
+- Date: 2026-12-21
+- Status: waiting on owner (copy)
+- Owner: Joseph
+- Detail: PC_Estudio is the main PC from now on. What git ignores, with sizes, paths and steps, is in
+  `plan/pc-estudio-transfer.md`. Joseph's voice recordings exist only on Firebat: copy them first.
+
+### Move to PC_Estudio: seven branches conflict with main
+- Date: 2026-12-21
+- Status: waiting on owner (say which to resolve; Joseph asked to stop on conflicts, so nothing was forced)
+- Owner: Joseph to decide, then Claude
+- Detail: all are pushed. Conflicts against main df110d6:
+  1. `transfer/firebat` (Firebat's uncommitted work): HANDOFF, BUGS, PENDING and `pipeline/core/build.py` (the
+     per-lesson renderer next to PR #21's `cold_open` setting; both can stay). Tests pass on the branch alone. Its
+     PENDING entry asking to decide on the nine suggestions is out of date, since PR #21 built them.
+  2. `feat/output-every-export` (work left uncommitted in `vc-wt-outall`, now committed): five docs and
+     `pipeline/core/outbox.py`. Its tests were not run in this session.
+  3. `fix/own-scene-renderer`: `build.py`. `transfer/firebat` has the same code change without its test.
+  4. `feat/local-web-sources`: CLAUDE.md and `pipeline/vc.py`.
+  5. `test/room-acoustics-phase9`: HANDOFF, BUGS, FEATURES, PROCESS.
+  6. `eval/local-models-es`: HANDOFF.
+  7. `docs/worklog`: HANDOFF, BUGS, PENDING (older worklog entries).
+  "The five-idea stacks patch" was not found on Firebat (project folders, worktrees, Claude scratch folders, past
+  session transcripts). Joseph to say where it is.
+
+### Topic 1 lesson 01 redo (Phase 9): render unfinished
+- Date: 2026-12-21
+- Status: open
+- Owner: Claude, on PC_Estudio
+- Detail: scripts are in main (`build/topic1-lesson01` merged). On Firebat, `vc-wt-lesson1` holds the Blender
+  frames: EN complete, ES stopped at 1,716 of about 5,345 on 2026-12-21 at 00:15. No video was made from them yet.
+
 ### Shorts-retention and inauthentic-content suggestions: built, waiting on review and owner steps
 - Date: 2026-12-20 (opened) / 2026-12-21 (last update)
-- Status: waiting on review (branch `feat/retention-authenticity`, PR opened 2026-12-21, not merged)
-- Owner: Joseph (merge, and the steps only he can do), Claude (built)
+- Status: waiting on owner (PR #21 merged into main on 2026-12-21; only the steps below are left)
+- Owner: Joseph (the steps only he can do), Claude (built)
 - Detail: all nine suggestions from `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`
   are built with tests (see FEATURES.md). Steps only Joseph can do, after the merge:
   1. Listen to his cloned voice (EN and ES); if he approves, `vc narrator --approve joseph --langs en es`.
@@ -163,6 +195,17 @@ behind by a process that has ended (pid 18716); the GPU is free.
   horizontal file for horizontal platforms. See `plan/roadmap-v3.md`.
 
 ## Done
+
+### Firebat to PC_Estudio: push, PR #21 and the clean branches merged
+- Date: 2026-12-21
+- Status: done (conflicting branches: see "Waiting on the owner")
+- Owner: Claude (Claude Code), on Joseph's word "Merge everything into main, including PR #21"
+- Detail: pushed `build/topic1-lesson01`, `docs/worklog`, `fix/visuals-gate-last-run`, `feat/output-every-export` and
+  the new `transfer/firebat`. Merged into main, running ruff and the non-GPU suite on each merged result before the
+  push: PR #21 (872 passed), `fix/visuals-gate-last-run` (875), `build/topic1-lesson01` (875).
+  The 295 deletions in Firebat's main checkout were not committed, as the entry on the Recycle Bin says. The two git
+  stashes stay on Firebat only: `stash@{0}` (editor and web backup, marked as live on their branches) and
+  `stash@{1}` (a changed ES `anchor.wav`; a voice file, and the repo is public).
 
 ### Merge every open PR into main (#14, #15, #17, #18, #19, #20, #16, #10)
 - Date: 2026-12-20

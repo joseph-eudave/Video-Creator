@@ -17,6 +17,15 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Move to PC_Estudio: merge order, and stopping at conflicts
+- Date: 2026-12-21
+- Status: decided
+- Owner: Claude (Claude Code), within Joseph's request
+- Why: `transfer/firebat` and PR #21 change the same lines, so only one could merge cleanly. PR #21 went first because
+  Joseph named it. Joseph asked to stop at conflicts, so branches with one were left alone, including those where only
+  the worklog collides. Rejected: keeping both sides without asking, as was done on 2026-12-20.
+- Uncommitted work in `vc-wt-outall` went to its own branch, not `transfer/firebat`: it starts from an older main.
+
 ### Retention and authenticity: how the nine research suggestions were built
 - Date: 2026-12-21
 - Status: decided (built on `feat/retention-authenticity`, waiting on review)

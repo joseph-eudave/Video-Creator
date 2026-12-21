@@ -1,5 +1,11 @@
 # HANDOFF — video creator pipeline
 
+## Moved from Firebat to PC_Estudio (2026-12-21)
+- PC_Estudio is the main PC. Main has PR #21, the visuals-gate and thumbnail-title fixes and the Topic 1 lesson 01 redo.
+- Files to copy by hand and the steps: `plan/pc-estudio-transfer.md`.
+- Seven pushed branches conflict with main and were not merged, among them `transfer/firebat` (Firebat's uncommitted
+  work) and `feat/output-every-export`. List and reasons: `docs/worklog/PENDING.md`.
+
 ## Retention and authenticity: the nine research suggestions (2026-12-21, branch feat/retention-authenticity)
 - Joseph asked to build all nine suggestions of `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`
   in a worktree (`D:\projects\vc-wt-retention`), with tests, and open a PR without merging. The main checkout was
