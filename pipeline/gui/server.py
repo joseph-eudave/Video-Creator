@@ -198,6 +198,7 @@ def topics_state() -> list[dict]:
                     "hidden": f"{l['id']}|{lang}" in topic.get("hidden_videos", []),
                     "shorts": shorts_made(tdir / "out" / "shorts" / l["id"] / lang),
                     "ready": _rel(outbox.ready_file(ocfg, tdir, l["id"], lang)),
+                    "ready_note": outbox.ready_note(ocfg, tdir, l["id"], lang),
                 }
             from core import owner_input
             lessons.append({"id": l["id"], "title": l.get("title"), "objective": l.get("objective"),

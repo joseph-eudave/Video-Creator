@@ -119,6 +119,30 @@ Stacked on `feat/video-editor` (PR #14); merge that first.
   lesson 02 (claude-cli answered in 4 s; apply with `--no-build` wrote the script and history).
 - Topic 1 render: run c finished 10/10 OK with 0 text fallbacks (run b had stopped on OpenGL scope fallbacks).
 
+## Every final export lands in output/ (2026-12-20, branch feat/output-every-export, on top of PR #16)
+- Owner's ask: "newly exported video outputs, the ones ready to publish, should be on the main output folder,
+  please update everything so this is what happens". Today's two Phase 9 tests had only reached `out/`.
+- One shared function, `outbox.place()` (`pipeline/core/outbox.py`), writes `output/<topic>/<name>`, records it in
+  `ready.json` and rewrites `READY.md`. Callers: Deliver stage (at once, so full builds, `vc build --stage deliver`
+  and Editor tab / `vc edit` re-exports land there), end of `build()` (thumbnail, QA flags, package status, no
+  longer only with the package stage), `vc compile` (`long-<lang>.mp4` + chapters), `vc shorts` (`shorts/`),
+  `vc output <topic> --file <video> [--lesson --lang] [--test] [--name] [--note]` for hand-run, one-off and test
+  renders, `vc output` with no topic for every topic with a delivered video, the legacy
+  `projects/fourier-30s/mux.py`, and the MCP tool `export_video` (vc-review server, step `export`).
+- Nothing is held back. READY.md columns: Checks ("passed", "do not upload yet: <reason>", "TEST render, not for
+  upload"), QA ("look closely (flagged)"), Spot-check, Made by (source and time). Test topics: `test-*`, `bl1-*`
+  (setting `output.test_prefixes`) or `"test": true` in topic.json. 720p phone copies stay in `out/phone/`.
+- Not routed (not final videos): vc3d teardown clips (3D asset previews), review sheets, animatics, scene clips.
+- Agent docs: CLAUDE.md, AGENTS.md, skills make-animated-video and run-topic-e2e, `output/README.md`, new step card
+  `pipeline/core/OUTPUT_STEP_CARD.md` and guide `OUTPUT_GUIDE.md` (served by the MCP server).
+- Tests: `tests/test_output_folder.py` (29, the MCP one skips without the `mcp` package). Full suite green, ruff clean.
+- Done on Firebat: the two Phase 9 videos are in `D:/projects/Video-Creator/output/test-claude-room-acoustics-es-phase9/`
+  and `.../test-lmstudio-room-acoustics-es-phase9/` with cover thumbnails and READY.md (both TEST; LM Studio one
+  flagged). Nothing scheduled in Postiz.
+- Found: at 17:11-17:12 the main checkout's `topics/` folders and `output/sound-is-a-wave/` files were sent to the
+  Windows Recycle Bin by someone else (shell delete). The Phase 9 files were read from there; nothing was restored.
+  See `docs/worklog/PENDING.md`.
+
 ## output/: videos ready to upload (2026-12-19, branch feat/output-folder)
 - Owner's ask: "Let's make an output folder inside video creator folder where all the videos ready to upload are
   stored, and change the routing so future videos are sent there when finished."

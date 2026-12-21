@@ -379,6 +379,11 @@ def make(cfg: dict, media: Path, out_dir: Path, lang: str | None = None, count: 
         entry["sha"] = hashlib.sha256(final.read_bytes()).hexdigest()[:12]
     if not dry_run:
         (out_dir / "shorts.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")
+        try:                                 # Shorts of a topic's video land in output/<topic>/shorts/ (core/outbox.py)
+            from . import outbox
+            outbox.export_shorts(cfg, res, lang, log)
+        except Exception as e:               # noqa: BLE001 - the copy never fails finished Shorts
+            log(f"output: could not copy the Shorts to the output folder: {e}")
     return res
 
 

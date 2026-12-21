@@ -30,7 +30,7 @@ All commands: `vc --help` (`vc.bat` runs `pipeline/vc.py` in `tools/.venv`).
 | `pipeline/` | the code: `brain/` (planning, writing, fact checks), `core/` (build stages, QA, mix, batch, analytics), `visuals/` (Manim beats), `sound/`, `engines/` (Drama 3, Qwen3-TTS fallback, ACE-Step, Stable Audio 3 SFX, FilmCraft, ComfyUI), `publish/` (packages, Postiz, comment inbox), `gui/` |
 | `config/` | `pipeline.json` (engines, paths, formats), series, glossary, scripting guidelines |
 | `topics/<slug>/` | per topic: `topic.json`, `plan.json`, and per lesson `script.<lang>.json`, `facts.json`; builds go to `build/` and `out/` (not committed) |
-| `output/<slug>/` | videos ready to upload, copied when a build finishes and the video passes its checks: `<lesson>-<lang>.mp4`, the 16:9 copy `-h.mp4`, the thumbnail `-thumb.png`, and `READY.md` (not committed; `output/README.md`, `vc output`, setting `output.folder`) |
+| `output/<slug>/` | every final video, whatever made it (build, Editor tab, `vc compile`, `vc shorts`, `vc output --file` for hand-run renders): `<lesson>-<lang>.mp4`, the 16:9 copy `-h.mp4`, the thumbnail `-thumb.png`, `long-<lang>.mp4`, `shorts/`, and `READY.md` with checks, QA flags and test marks (not committed; `output/README.md`, `pipeline/core/OUTPUT_GUIDE.md`, setting `output.folder`) |
 | `library/` | narrator voices, sound effects index, licences |
 | `plan/` | roadmap, architecture, setup guides (Postiz + Cloudflare, analytics, brand) |
 | `research/` | background research notes |
