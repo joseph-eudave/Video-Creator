@@ -763,9 +763,9 @@ class Sfx(Stage):
                 continue
             plan = {t: self._takes_for(name, e, t, n, salt) for t, n in todo.items()}
             from sound import sfxcheck
-            for takes in plan.values():                 # a cached take that is noise (BUGS.md 2026-12-20): make it again
+            for t, takes in plan.items():       # a cached take that is noise or harsh (BUGS.md 2026-12-20): make it again
                 for *_x, o in takes:
-                    if o.exists() and (why := sfxcheck.broken_file(o)):
+                    if o.exists() and (why := sfxcheck.broken_file(o) or sfxcheck.harsh_file(o, t)):
                         log(f"sfx: {o.name} is unusable ({why}); making it again")
                         o.unlink()
                         o.with_name(o.name + ".licence.json").unlink(missing_ok=True)
@@ -803,7 +803,7 @@ class Sfx(Stage):
                 for p, _s, sd, o in takes:
                     if not o.exists():
                         continue
-                    if why := sfxcheck.broken_file(o):
+                    if why := sfxcheck.broken_file(o) or sfxcheck.harsh_file(o, t):
                         log(f"sfx: {o.name} from {name} is unusable ({why}); not used")
                         continue
                     side = o.with_name(o.name + ".licence.json")
@@ -893,6 +893,9 @@ class Sfx(Stage):
                     at = at if w is None else w - 0.03
                 occ.append({"tag": tag, "at_s": round(max(0.0, at), 3), "rel_db": float(c.get("rel_db", rel + 3)),
                             "why": f"cue {sid}", "on_word": c.get("on_word")})
+        trims = sc.get("tag_db") or {}                         # per-tag level trim (a chime rings on: -3 dB)
+        for o in occ:
+            o["rel_db"] = round(o["rel_db"] + float(trims.get(o["tag"], 0.0)), 2)
         counts: dict[str, int] = {}
         for o in occ:
             counts[o["tag"]] = counts.get(o["tag"], 0) + 1

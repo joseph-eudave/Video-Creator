@@ -11,6 +11,14 @@ was such noise: 416 of the 428 effects in the ten videos.
     finish(x, sr, want)   trim a take to the wanted length with a short fade-out (no click at the cut)
     broken(x, sr)         why a take is unusable (clipped, or full-scale noise), or None when it is fine
     broken_file(path)     the same for a 16-bit WAV on disk
+    harsh(x, sr, tag)     why a clean take still sounds harsh (shrill highs, a piercing ringing tone), or None
+    harsh_file(path, tag) the same for a 16-bit WAV on disk
+    soften(x, sr)         a gentle zero-phase low-pass that tames the highs of a harsh take
+
+Why harsh (2026-12-20, BUGS.md "Stable Audio chime sounds harsh"): the test chime passed the noise and clipping
+checks but sounded harsh. 90 % of its energy was above 8 kHz, and one partial at 12.6 kHz held 48 % on its own;
+"a single bright gentle chime" makes such takes on some seeds. Calibrated on 42 takes of every configured prompt
+(3 seeds each): no rise, whoosh, click, pop or impact went over 37 % above 8 kHz or 4 % in one high tone.
 
 Pure numpy and the standard library, so it runs in the Stable Audio venv and in the tests with no GPU or model.
 """
@@ -28,6 +36,12 @@ CLIP_SHARE = 0.02          # more than 2 % clipped samples: the take is broken (
 NOISE_RMS_DB = -12.0       # louder than this RMS (good takes measured -16 to -43 dBFS) ...
 NOISE_FLATNESS = 0.4       # ... with a spectrum this flat (white noise ~0.6-0.75, real effects < 0.25) = noise
 FADE_S = 0.08              # fade-out at the trim point
+HARSH_FROM_HZ = 8000.0     # "highs": the band where shrill and sibilant energy sits
+HARSH_SHARE = 0.45         # more of the energy than this above HARSH_FROM_HZ: harsh (noisy effects reach ~0.37)
+HARSH_SHARE_TAG = {"chime": 0.15}   # tonal tags: a chime should ring in the mids (the good prompts: < 0.01)
+RING_FROM_HZ = 6000.0      # a single tone above this ...
+RING_SHARE = 0.05          # ... holding more of the energy than this (within +-50 Hz): a piercing ringing tone
+SOFTEN_HZ = 7000.0         # soften(): corner of the low-pass, 12 dB per octave above it
 
 
 def model_seconds(want: float) -> float:
@@ -76,6 +90,46 @@ def broken(x, sr: int = 44100) -> str | None:
     return None
 
 
+def _power(m: np.ndarray, sr: int) -> tuple[np.ndarray, np.ndarray]:
+    s = np.abs(np.fft.rfft(m * np.hanning(len(m)))) ** 2
+    return s, np.fft.rfftfreq(len(m), 1.0 / sr)
+
+
+def harsh(x, sr: int = 44100, tag: str | None = None) -> str | None:
+    """Why a take that is not broken still sounds harsh, or None. Too much energy above HARSH_FROM_HZ
+    (HARSH_SHARE, or the stricter HARSH_SHARE_TAG for tonal tags), or one tone above RING_FROM_HZ holding
+    more than RING_SHARE of the energy (a piercing, sibilant ring)."""
+    y = _2d(x)
+    m = y.mean(axis=0)
+    if len(m) < 256:
+        return None
+    s, f = _power(m, sr)
+    total = float(s.sum())
+    if total <= 1e-12:
+        return None
+    hi = float(s[f > HARSH_FROM_HZ].sum()) / total
+    limit = HARSH_SHARE_TAG.get(str(tag or "").lower(), HARSH_SHARE)
+    if hi > limit:
+        return f"harsh highs ({hi:.0%} of the energy above {HARSH_FROM_HZ / 1000:.0f} kHz, limit {limit:.0%})"
+    band = f > RING_FROM_HZ
+    if band.any():
+        i = int(np.argmax(np.where(band, s, 0.0)))
+        ring = float(s[np.abs(f - f[i]) <= 50].sum()) / total
+        if ring > RING_SHARE:
+            return f"piercing ringing tone ({ring:.0%} of the energy at {f[i] / 1000:.1f} kHz)"
+    return None
+
+
+def soften(x, sr: int, corner_hz: float = SOFTEN_HZ) -> np.ndarray:
+    """(channels, samples) through a gentle zero-phase low-pass: 12 dB per octave above corner_hz, nothing
+    changed well below it. For a take that is harsh only in its highs."""
+    y = _2d(x)
+    n = y.shape[-1]
+    f = np.fft.rfftfreq(n, 1.0 / sr)
+    g = 1.0 / np.sqrt(1.0 + (f / float(corner_hz)) ** 4)
+    return np.fft.irfft(np.fft.rfft(y, axis=-1) * g, n=n, axis=-1)
+
+
 def read_wav(path: Path) -> tuple[np.ndarray, int]:
     """(channels, samples) in -1..1 and the rate, for 16-bit WAV (what the generators write)."""
     with wave.open(str(path)) as w:
@@ -94,3 +148,12 @@ def broken_file(path: Path) -> str | None:
     except Exception as ex:                                          # noqa: BLE001
         return f"unreadable ({str(ex)[:80]})"
     return broken(x, sr)
+
+
+def harsh_file(path: Path, tag: str | None = None) -> str | None:
+    """harsh() for a WAV file; a file that cannot be read is left to broken_file()."""
+    try:
+        x, sr = read_wav(Path(path))
+    except Exception:                                                # noqa: BLE001
+        return None
+    return harsh(x, sr, tag)

@@ -6,7 +6,7 @@ needs in one batch, so the model loads once:
     <sa3 venv python> pipeline/engines/sa3_sfx.py --jobs jobs.json
     <sa3 venv python> pipeline/engines/sa3_sfx.py --prompt "a soft airy whoosh" --seconds 1.5 --seed 7 --out x.wav
 
-jobs.json is a list of {"prompt", "seconds", "seed", "out"}; one JSON line {ok, path, seconds, seed} is
+jobs.json is a list of {"prompt", "seconds", "seed", "out", "tag"} (tag optional: stricter harshness limits); one JSON line {ok, path, seconds, seed} is
 printed per job (ok false with an error when one take fails; the others still run), then {done, ok, failed}.
 
 Model: stabilityai/stable-audio-3-small-sfx (433M parameters, 44.1 kHz stereo, up to 120 s, 8 steps, about
@@ -43,7 +43,10 @@ def _jobs(a) -> list[dict]:
         return json.loads(Path(a.jobs).read_text(encoding="utf-8-sig"))
     if not (a.prompt and a.out):
         raise SystemExit("give --jobs jobs.json, or --prompt and --out")
-    return [{"prompt": a.prompt, "seconds": a.seconds, "seed": a.seed, "out": a.out}]
+    one = {"prompt": a.prompt, "seconds": a.seconds, "seed": a.seed, "out": a.out}
+    if getattr(a, "tag", None):
+        one["tag"] = a.tag
+    return [one]
 
 
 def main(argv=None) -> int:
@@ -53,10 +56,12 @@ def main(argv=None) -> int:
     ap.add_argument("--seconds", type=float, default=1.5)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--out")
+    ap.add_argument("--tag", help="the effect tag (chime, whoosh...), for the harshness check")
     ap.add_argument("--model", default="small-sfx", help="a Stable Audio 3 model name: small-sfx (default)")
     ap.add_argument("--steps", type=int, default=8)
     ap.add_argument("--cfg-scale", dest="cfg_scale", type=float, default=1.0)
-    ap.add_argument("--negative", default="music, speech, voice, distortion, clipping")
+    ap.add_argument("--negative", default="music, speech, voice, distortion, clipping",
+                    help="only used when --cfg-scale is not 1.0: at 1.0 the model skips guidance (dit.py)")
     a = ap.parse_args(argv)
     jobs = _jobs(a)
 
@@ -75,8 +80,9 @@ def main(argv=None) -> int:
         seed = int(j.get("seed", 7))
         try:
             # Ask for whole seconds (what the model was trained on) and trim: at other lengths it returns
-            # full-scale noise (sound/sfxcheck.py). A take that still comes out broken is made again.
-            why = None
+            # full-scale noise (sound/sfxcheck.py). A take that comes out broken or harsh is made again; when
+            # every try is only harsh, the last clean one is softened (gentle low-pass) and kept if that fixes it.
+            why, soft = None, None
             for k in range(TRIES):
                 s = seed + 7919 * k
                 audio = model.generate(prompt=j["prompt"], negative_prompt=j.get("negative", a.negative),
@@ -85,8 +91,17 @@ def main(argv=None) -> int:
                 x = sfxcheck.finish(audio[0].detach().to("cpu").float().numpy(), sr, secs)  # (channels, samples)
                 why = sfxcheck.broken(x, sr)
                 if why is None:
+                    why = sfxcheck.harsh(x, sr, j.get("tag"))
+                    if why is not None:
+                        soft = (x, s)
+                if why is None:
                     break
                 print(json.dumps({"retry": str(out), "seed": s, "why": why}), flush=True)
+            if why is not None and soft is not None:
+                x, s = sfxcheck.soften(soft[0], sr), soft[1]
+                why = sfxcheck.broken(x, sr) or sfxcheck.harsh(x, sr, j.get("tag"))
+                if why is None:
+                    print(json.dumps({"softened": str(out), "seed": s}), flush=True)
             if why is not None:
                 raise RuntimeError(f"every take was unusable: {why}")
             out.parent.mkdir(parents=True, exist_ok=True)

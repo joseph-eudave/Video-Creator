@@ -73,6 +73,14 @@ behind by a process that has ended (pid 18716); the GPU is free.
   waveform, select, change script/voice/animation/effects in words, apply redoes only those scenes, Open in
   FilmCraft). Tests `tests/test_video_editor.py`; real-FilmCraft check `tools/filmcraft_swap_check.py`.
 
+### Chime harshness fix (`fix/sfx-harsh-chime`)
+- Date: 2026-12-20
+- Status: waiting on review (PR open, stacked on PR #17)
+- Owner: Joseph listens to `.zwork/review/sfx-harsh/` and merges after PR #17
+- Detail: new chime prompts, a harshness check for generated takes, chime -3 dB in the mix (BUGS.md
+  "Stable Audio chime sounds harsh"). If PR #17 is merged first, the branch is rebased on main. The Topic 1
+  sfx re-do above should run after both merges so the chimes are made with the new prompts too.
+
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18
 - Status: waiting on review (not merged)
