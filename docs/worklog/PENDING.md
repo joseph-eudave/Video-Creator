@@ -25,7 +25,7 @@ behind by a process that has ended (pid 18716); the GPU is free.
      per-lesson renderer next to PR #21's `cold_open` setting; both can stay). Tests pass on the branch alone. Its
      PENDING entry asking to decide on the nine suggestions is out of date, since PR #21 built them.
   2. `feat/output-every-export` (work left uncommitted in `vc-wt-outall`, now committed): five docs and
-     `pipeline/core/outbox.py`. Its tests were not run in this session.
+     `pipeline/core/outbox.py`. Tests pass on the branch alone (739).
   3. `fix/own-scene-renderer`: `build.py`. `transfer/firebat` has the same code change without its test.
   4. `feat/local-web-sources`: CLAUDE.md and `pipeline/vc.py`.
   5. `test/room-acoustics-phase9`: HANDOFF, BUGS, FEATURES, PROCESS.
