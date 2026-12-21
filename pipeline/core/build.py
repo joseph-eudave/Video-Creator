@@ -661,8 +661,8 @@ class Sfx(Stage):
     (engines.fx.generate: Stable Audio 3 Small-SFX; fresh seeds per lesson, kept in library/sfx/generated with a licence sidecar) - and when the video needs
     more than the pool holds it adds small variations (pipeline/sound/variety.py). With no library file and
     no generator, the own procedural one-shots (whoosh, rise, click, pop, impact) are the pool. An unknown tag
-    with none of these is skipped and logged. audio.sfx.sources picks the pool: "both" (default), "library"
-    (library first, generator only when it has none) or "generated" (generator first). Guide and step card:
+    with none of these is skipped and logged. audio.sfx.sources picks the pool: "library" (default: library first,
+    generator only for a tag it has nothing fitting for), "both" or "generated" (generator first). Guide and step card:
     pipeline/sound/SFX_GUIDE.md and pipeline/sound/SFX_STEP_CARD.md."""
     name = "sfx"
     SCRIPTS = {"stable-audio-3-small-sfx": "sa3_sfx.py"}
@@ -691,7 +691,7 @@ class Sfx(Stage):
 
     @staticmethod
     def _sfx_cfg(ctx) -> dict:
-        sc = {"transitions": "whoosh", "rel_db": -14, "variety": True, "sources": "both"}
+        sc = {"transitions": "whoosh", "rel_db": -14, "variety": True, "sources": "library"}
         sc.update({k: v for k, v in (ctx.cfg.get("audio", {}).get("sfx") or {}).items() if not k.startswith("_")})
         return sc
 
@@ -825,16 +825,21 @@ class Sfx(Stage):
         vary_on = bool(sc.get("variety", True))
         want = {t: (n if vary_on else 1) for t, n in counts.items()}
         gens = self._generators(ctx)
-        mode = str(sc.get("sources", "both")).lower()
+        mode = str(sc.get("sources", "library")).lower()
+        self.sync_of: dict[str, float] = {}           # library file -> seconds to its loudest moment (its sidecar)
         lib: dict[str, list] = {}
+        used: set[str] = set()                        # a file serves one tag per video (a pop is not also a click)
         for t, n in want.items():
-            hits = [h for h in sfxlib.find(t, idx=idx)
-                    if not (gens and h["path"].startswith("sfx/generated/"))][:6]
+            # recorded library sounds that fit the tag (length, harshness, no "wrong answer" sounds: sfxlib.fits);
+            # generated takes are left to the generator step below, which makes fresh ones per lesson
+            hits = sfxlib.candidates(t, L.id, max(1, min(n, 12)), idx=idx, exclude=used, recorded_only=bool(gens))
             if hits:
-                hits.sort(key=lambda h: hashlib.sha256((L.id + t + h["path"]).encode()).hexdigest())
-                lib[t] = [(str(config.ROOT / "library" / h["path"]),
+                lib[t] = [(str(sfxlib.resolve(h)),
                            {k: h.get(k) for k in ("licence", "commercial_ok", "source_url", "credit_line") if h.get(k)})
-                          for h in hits[:max(1, n)]]
+                          for h in hits]
+                used |= {p for p, _ in lib[t]}
+                self.sync_of.update({str(sfxlib.resolve(h)): float(h["sync_s"]) for h in hits if h.get("sync_s")})
+                log(f"sfx: {t}: {len(hits)} library sound(s) ({', '.join(sorted({h.get('source') or 'library' for h in hits}))})")
         gen_wants = {t: n for t, n in want.items() if mode != "library" or t not in lib}
         gen = self.generate_takes(ctx, gen_wants, log, salt=L.id, workdir=L.build_dir(lang) / "sfx") if gens else {}
         pools = {}
@@ -869,7 +874,7 @@ class Sfx(Stage):
         occ = []                                               # what plays when, before picking the files
         if kind and kind != "none":
             for sid in order[1:]:
-                occ.append({"tag": kind, "at_s": round(max(0.0, timing[sid]["start_s"] - 0.25), 3),
+                occ.append({"tag": kind, "at_s": round(max(0.0, timing[sid]["start_s"] - TRANSITION_LEAD_S), 3),
                             "rel_db": rel, "why": "transition"})
         for sid, cue in params["cues"]:
             if sid not in timing:
@@ -913,9 +918,10 @@ class Sfx(Stage):
             hints = dict(pool)
             if not vary_on:
                 for o in group:
-                    o["path"] = pool[0][0]
+                    o["path"] = o["src"] = pool[0][0]
                 continue
             for i, (o, (src, seed)) in enumerate(zip(group, variety.plan_occurrences([p for p, _ in pool], len(group), L.id, tag))):
+                o["src"] = src
                 if seed is None:
                     o["path"] = src
                     continue
@@ -927,12 +933,21 @@ class Sfx(Stage):
                 except Exception as ex:                                      # noqa: BLE001
                     log(f"sfx: could not vary {Path(src).name} ({str(ex)[:120]}); using it as is")
                     o["path"] = src
+        for o in occ:                       # a library sound's loudest moment lands on the cut or the cue
+            sync = getattr(self, "sync_of", {}).get(o.get("src") or o.get("path") or "")
+            if sync is not None:
+                moment = o["at_s"] + (TRANSITION_LEAD_S if o["why"] == "transition" else 0.0)
+                o["at_s"] = round(max(0.0, moment - min(sync, MAX_SYNC_S)), 3)
         items = [{"path": o["path"], "at_s": o["at_s"], "rel_db": o["rel_db"], "tag": o["tag"], "why": o["why"]}
                  for o in occ if o.get("path")]
         outs[0].write_text(json.dumps(items, indent=1), encoding="utf-8")
         uniq = len({i["path"] for i in items})
         log(f"sfx: {len(items)} ({', '.join(sorted({i['tag'] for i in items})) or 'none'}), {uniq} different files")
         return {"count": len(items), "different": uniq}
+
+
+TRANSITION_LEAD_S = 0.25   # a transition sound without a known sync point starts this long before the cut
+MAX_SYNC_S = 1.5           # a library sound is moved at most this much earlier to put its peak on the moment
 
 
 def _sfx_timing_inputs(L: Lesson, lang: str, cues: list) -> list[Path]:

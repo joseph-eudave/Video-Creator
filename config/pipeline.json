@@ -579,6 +579,8 @@
   },
   "library": {
     "root": "library",
+    "sound_library": "library/sfx",
+    "_sound_library_doc": "free recorded packs (vc library sources / import / credits, pipeline/sound/SFX_LIBRARY_GUIDE.md): downloads in <sound_library>/raw, normalised copies in <sound_library>/packs/<source> with a licence sidecar per file. Not in git (the owner's library folder is synced between PCs). Point it at another checkout's folder in pipeline.local.json.",
     "index": ".zwork/library-index.json",
     "_index_doc": "built per PC by vc library index (file sizes and times differ between PCs), not in git",
     "licence_policy": "royalty-free",
@@ -617,7 +619,7 @@
       "transitions": "whoosh",
       "rel_db": -14,
       "variety": true,
-      "sources": "both",
+      "sources": "library",
       "tag_db": {
         "chime": -3
       },
@@ -627,7 +629,7 @@
         "transitions": "downbeat",
         "_doc": "an effect within window_s of a music beat moves onto it (Beat This!, else librosa; none installed: nothing moves). transitions: downbeat | beat | off. Cues with on_word stay on their word. Guide: pipeline/sound/BEAT_GRID_GUIDE.md"
       },
-      "_doc": "transitions: whoosh | rise | click | pop | impact | none. variety: every occurrence its own file (takes, then small variations). sources: both (library + generated mixed, default) | library (library first) | generated (generator first). A cue can name a word: {\"tag\": \"pop\", \"on_word\": \"helium\"} (core/wordline.py). tag_db: a level trim in dB per tag, on top of rel_db. Guide: pipeline/sound/SFX_GUIDE.md"
+      "_doc": "transitions: whoosh | rise | click | pop | impact | none. variety: every occurrence its own file (takes, then small variations). sources: library (default since 2026-12-20: a tag with fitting recorded library sounds uses them; Stable Audio makes takes only for tags with none) | both (library + generated mixed) | generated (generator first). A cue can name a word: {\"tag\": \"pop\", \"on_word\": \"helium\"} (core/wordline.py). tag_db: a level trim in dB per tag, on top of rel_db. Guide: pipeline/sound/SFX_GUIDE.md"
     },
     "voice_check": {
       "enabled": true,

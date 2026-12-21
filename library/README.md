@@ -29,9 +29,10 @@ Generated one-shots (Stable Audio 3 Small SFX) are written to `sfx/generated/` w
 
 The library index (`.zwork/library-index.json`, one per PC, not in git) is rebuilt automatically (M4): it lists every file with its tags, duration, loudness and licence, so the agent can search it.
 
-## Free packs to start `sfx/` (CC0, commercial use OK, no credit needed)
+## Sound library (`sfx/`)
 
-- Kenney: Interface Sounds (100 clicks, snaps, confirmations), UI Audio (50), Impact Sounds, Digital Audio: https://kenney.nl/assets/category:Audio
-- Put each pack in its own folder (`sfx/kenney-interface/`, `sfx/kenney-impact/`); folder and file names become search tags.
-- Then run `vc library index` (or FINISH INSTALL.bat). `vc library find impact` shows what a cue would pick.
-- Freesound: filter by CC0; CC-BY files need a `<file>.licence.json` with `attribution_required` and `credit_line`, which then goes into every description that uses them.
+Free recorded packs (CC0, Kenney, OpenGameArt, Wyzowl, Sonniss) are downloaded into `sfx/raw/` and normalised by
+`vc library import all` into `sfx/packs/<source>/`, each file with a `.licence.json` (licence, source, credit).
+A Sonniss part can be unzipped straight into `sfx/`. `sfx/CREDITS.md` lists every source. None of it goes into
+git. The sfx stage picks a fitting library sound first and generates with Stable Audio 3 only when nothing fits.
+Guide: `pipeline/sound/SFX_LIBRARY_GUIDE.md`. `vc library find impact` shows what a cue would pick.

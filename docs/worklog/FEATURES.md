@@ -4,6 +4,17 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ## In progress / on a branch
 
+### Sound library: free recorded effects picked before Stable Audio
+- Date: 2026-12-20
+- Status: waiting on review (`feat/sfx-library`, stacked on `fix/sfx-harsh-chime`)
+- Owner: Claude (built), Joseph (listen, merge)
+- Detail: 742 CC0 / royalty-free sounds in `library/sfx/packs/` (Wyzowl SFX Kit, five Kenney packs, four
+  OpenGameArt UI packs, OpenGameArt CC0 ambiences, Sonniss GDC 2026 part 5), each with a licence sidecar;
+  `vc library sources | import | credits`; `library/sfx/CREDITS.md`. The sfx stage takes a fitting library sound
+  first (length, harshness, no wrong-answer sounds), lines up its peak with the cut, and asks Stable Audio 3
+  only for tags with nothing fitting (`audio.sfx.sources: library`). Code `pipeline/sound/sfximport.py`,
+  `sfxlib.py`; tests `tests/test_sfx_library.py`; guide `pipeline/sound/SFX_LIBRARY_GUIDE.md`.
+
 ### Video editor: scene-by-scene render, redo one scene, FilmCraft clip swap
 - Date: 2026-12-18
 - Status: waiting on review (`feat/video-editor`, PR not opened)

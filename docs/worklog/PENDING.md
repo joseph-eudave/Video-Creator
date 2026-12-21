@@ -16,6 +16,27 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on the owner (Joseph)
 
+### Topics, tests and output/sound-is-a-wave are in the Recycle Bin (main checkout)
+- Date: 2026-12-20
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: in `D:\projects\Video-Creator` (main), `topics\` (all topics, with their builds), `tests\` and
+  `output\sound-is-a-wave\` were moved to the Recycle Bin on 2026-12-20 at 17:12 and 17:20; `git status` shows
+  295 tracked files deleted. Not done by the sound library session, and nothing was restored. If it was not
+  meant, restore them from the Recycle Bin (right-click, Restore). The lesson 01 build was copied (not moved)
+  from the Recycle Bin into the `feat/sfx-library` worktree for the sound sample.
+
+### Sound library: listen to the lesson 01 sample, then merge `feat/sfx-library`
+- Date: 2026-12-20
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: sample in `output\sound-is-a-wave\` of the main checkout and `.zwork/review/sfx-library/` (phone
+  copy). Every effect in it is a recorded library sound (Stable Audio only for tags the library lacks). PR
+  stacked on `fix/sfx-harsh-chime`. Optional by hand (agents may not fetch them): Sonniss GDC 2026 parts 1-4
+  into `library\sfx\`, Kenney RPG Audio and Music Jingles zips into `library\sfx\raw\kenney\`, then
+  `vc library import all`. Guide: `pipeline/sound/SFX_LIBRARY_GUIDE.md`. The old folder
+  `D:\projects\sound-library\src` (21 MB, extracted copies made by the previous session) can be deleted.
+
 ### Topic 1: re-do the sound effects after the noise fix
 - Date: 2026-12-20
 - Status: waiting on owner (listen to the sample, merge `fix/sfx-noise`)
