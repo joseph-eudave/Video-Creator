@@ -4,9 +4,20 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ## In progress / on a branch
 
+### output/: every final export lands there, whatever made it
+- Date: 2026-12-20
+- Status: waiting on review (`feat/output-every-export`, on top of PR #16; see PENDING for the PR number)
+- Owner: Claude (built), Joseph (merge)
+- Detail: one shared function `outbox.place()`. Deliver stage copies the video at once (full builds,
+  `--stage deliver`, Editor tab re-exports); end of build adds thumbnail, QA flags, package status; `vc compile`
+  (`long-<lang>.mp4`), `vc shorts` (`shorts/`), `vc output <topic> --file` for hand-run/one-off/test renders, the
+  legacy `projects/fourier-30s/mux.py`, MCP tool `export_video`. Nothing held back: READY.md says "do not upload
+  yet", "look closely (flagged)" or "TEST render". Step card `pipeline/core/OUTPUT_STEP_CARD.md`, guide
+  `OUTPUT_GUIDE.md`. Tests `tests/test_output_folder.py` (29).
+
 ### output/: videos ready to upload
 - Date: 2026-12-19
-- Status: waiting on review (`feat/output-folder`, PR #16)
+- Status: waiting on review (`feat/output-folder`, PR #16); extended by the entry above
 - Owner: Claude (built), Joseph (merge)
 - Detail: `core/outbox.py`, called at the end of `build()`; `vc output`; GUI setting and "Ready to upload"
   button; `vc thumbs` refreshes the thumbnail copy. Tests `tests/test_output_folder.py`.

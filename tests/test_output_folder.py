@@ -1,4 +1,4 @@
-"""output/<topic>/: finished videos that passed their checks are copied there (core/outbox.py)."""
+"""output/<topic>/: every final video lands there, whatever made it (core/outbox.py)."""
 import json
 import os
 import time
@@ -79,31 +79,49 @@ def test_ready_videos_are_copied_with_16_9_copy_and_thumbnail(tmp_path, monkeypa
     assert not list(dest.glob("*.part"))
 
 
-def test_failed_or_waiting_builds_are_not_copied(tmp_path, monkeypatch):
+def test_failed_or_waiting_builds_are_copied_and_marked_do_not_upload(tmp_path, monkeypatch):
     cfg = cfg_at(tmp_path, monkeypatch)
     t = make_topic(tmp_path)
     rep = report({("01-a", "es"): False})
     rep["lessons"]["02-b"]["en"] = {"ok": False, "waiting": "script not approved yet"}
     r = outbox.export_topic(cfg, t, rep)
     dest = tmp_path / "output" / "my topic"
-    assert not (dest / "01-a-es.mp4").exists() and not (dest / "02-b-en.mp4").exists()
-    assert (dest / "01-a-en.mp4").exists() and (dest / "02-b-es.mp4").exists()
-    assert r["skipped"] == {"01-a-es": "the build did not finish", "02-b-en": "script not approved yet"}
+    assert all((dest / f"{k}.mp4").exists() for k in ("01-a-en", "01-a-es", "02-b-en", "02-b-es"))
+    assert r["flagged"] == {"01-a-es": "the build did not finish", "02-b-en": "script not approved yet"}
+    index = (dest / "READY.md").read_text(encoding="utf-8")
+    assert "do not upload yet: script not approved yet" in index and "| passed |" in index
 
 
-def test_platform_check_failures_are_not_copied(tmp_path, monkeypatch):
+def test_platform_check_failures_are_copied_with_the_reason(tmp_path, monkeypatch):
     cfg = cfg_at(tmp_path, monkeypatch)
     t = make_topic(tmp_path, profiles_ok=False)
     r = outbox.export_topic(cfg, t, report())
-    assert r["exported"] == [] and "under the 60s minimum" in r["skipped"]["01-a-en"]
-    assert not (tmp_path / "output" / "my topic").exists()
+    assert len(r["exported"]) == 4 and "under the 60s minimum" in r["flagged"]["01-a-en"]
+    assert "do not upload yet: platform checks" in (tmp_path / "output" / "my topic" / "READY.md").read_text("utf-8")
 
 
-def test_build_without_the_package_stage_copies_nothing(tmp_path, monkeypatch):
+def test_build_without_the_package_stage_still_copies_the_delivered_video(tmp_path, monkeypatch):
+    """vc build --stage deliver (and Editor re-exports) land in output/ too; no package yet is said in READY.md."""
     cfg = cfg_at(tmp_path, monkeypatch)
     t = make_topic(tmp_path)
-    r = outbox.export_topic(cfg, t, report(stages=("visuals",)))
-    assert r["exported"] == [] and not (tmp_path / "output").exists()
+    for lid in LESSONS:                                              # delivered, packaged later
+        for lang in ("en", "es"):
+            (t / "out" / f"{lid}-{lang}.mp4").write_bytes(b"delivered")
+    import shutil
+    shutil.rmtree(t / "out" / "publish" / "01-a-en")
+    r = outbox.export_topic(cfg, t, report(stages=("deliver",)))
+    assert len(r["exported"]) == 4 and r["flagged"] == {"01-a-en": "no publish package yet"}
+    assert (tmp_path / "output" / "my topic" / "01-a-en.mp4").read_bytes() == b"delivered"
+
+
+def test_no_final_video_is_skipped(tmp_path, monkeypatch):
+    cfg = cfg_at(tmp_path, monkeypatch)
+    t = make_topic(tmp_path)
+    for f in (t / "out" / "publish" / "01-a-en").glob("*.mp4"):
+        f.unlink()
+    r = outbox.export_topic(cfg, t, report())
+    assert r["skipped"] == {"01-a-en": "no final video yet"}
+    assert not (tmp_path / "output" / "my topic" / "01-a-en.mp4").exists()
 
 
 def test_lessons_outside_this_build_are_left_alone(tmp_path, monkeypatch):
@@ -148,7 +166,7 @@ def test_without_horizontal_or_thumbnails_cover_frame_is_used(tmp_path, monkeypa
     assert (dest / "01-a-en-thumb.png").exists() and not (dest / "01-a-en-thumb.jpg").exists()
 
 
-def test_refresh_never_adds_a_video_that_was_not_ready(tmp_path, monkeypatch):
+def test_refresh_never_adds_a_video_that_is_not_there_yet(tmp_path, monkeypatch):
     cfg = cfg_at(tmp_path, monkeypatch)
     t = make_topic(tmp_path)
     assert not outbox.refresh_package(cfg, t / "out" / "publish" / "01-a-en" / "package.json")
@@ -218,3 +236,180 @@ def test_gui_settings_write_the_output_folder_to_the_local_file(tmp_path, monkey
     import pytest
     with pytest.raises(ValueError):
         server.save_settings({"output_folder": "bad|name"})
+
+
+# ----------------------------------------------------------------------------- every writer goes through outbox
+def test_test_topics_are_marked_as_tests(tmp_path, monkeypatch):
+    cfg = cfg_at(tmp_path, monkeypatch)
+    t = make_topic(tmp_path, name="test-room-acoustics-phase9")
+    r = outbox.export_topic(cfg, t, report())
+    assert r["test"] is True
+    index = (tmp_path / "output" / t.name / "READY.md").read_text(encoding="utf-8")
+    assert "TEST topic" in index and "TEST render, not for upload" in index
+    assert "look closely (flagged)" in index                         # QA flags stay visible for tests too
+    led = json.loads((tmp_path / "output" / t.name / "ready.json").read_text(encoding="utf-8"))
+    assert led["files"]["01-a-en.mp4"]["test"] is True
+
+
+def test_topic_json_test_flag_wins_over_the_name(tmp_path, monkeypatch):
+    cfg = cfg_at(tmp_path, monkeypatch)
+    t = make_topic(tmp_path, name="room-acoustics")
+    assert not outbox.is_test(cfg, t)
+    tj = json.loads((t / "topic.json").read_text())
+    (t / "topic.json").write_text(json.dumps({**tj, "test": True}))
+    assert outbox.is_test(cfg, t)
+    t2 = make_topic(tmp_path, name="test-but-real")
+    (t2 / "topic.json").write_text(json.dumps({**tj, "test": False}))
+    assert not outbox.is_test(cfg, t2)
+    assert outbox.is_test({"output": {"test_prefixes": ["exp-"]}}, tmp_path / "topics" / "exp-1")
+
+
+def test_hand_run_render_is_placed_with_vc_output_file(tmp_path, monkeypatch):
+    """A one-off script render: vc output <topic> --file x.mp4 puts it in output/<topic>/ and READY.md."""
+    from types import SimpleNamespace
+    import vc
+    t = make_topic(tmp_path)
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "load", lambda path=None: {})
+    one_off = tmp_path / "scratch" / "room render v3.mp4"
+    one_off.parent.mkdir()
+    one_off.write_bytes(b"one-off")
+    a = SimpleNamespace(topic=str(t), file=str(one_off), lesson=None, lang=None, name=None, test=True, note="tried")
+    assert vc.cmd_output(a) == 0
+    dest = tmp_path / "output" / "my topic"
+    assert (dest / "room render v3.mp4").read_bytes() == b"one-off"
+    index = (dest / "READY.md").read_text(encoding="utf-8")
+    assert "`room render v3.mp4`" in index and "TEST render" in index and "tried" in index
+    # as a lesson's final video it takes the lesson's name and its checks
+    a = SimpleNamespace(topic=str(t), file=str(one_off), lesson="01-a", lang="en", name=None, test=False, note=None)
+    assert vc.cmd_output(a) == 0
+    assert (dest / "01-a-en.mp4").read_bytes() == b"one-off"
+    led = json.loads((dest / "ready.json").read_text(encoding="utf-8"))
+    assert led["files"]["01-a-en.mp4"]["source"] == "script" and led["files"]["01-a-en.mp4"]["checks"] is None
+
+
+def test_vc_output_without_topic_sweeps_every_delivered_topic(tmp_path, monkeypatch, capsys):
+    from types import SimpleNamespace
+    import vc
+    make_topic(tmp_path, name="a topic")
+    make_topic(tmp_path, name="test-b")
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "load", lambda path=None: {})
+    a = SimpleNamespace(topic=None, file=None, lesson=None, lang=None, name=None, test=False, note=None)
+    assert vc.cmd_output(a) == 0
+    assert (tmp_path / "output" / "a topic" / "01-a-en.mp4").exists()
+    assert (tmp_path / "output" / "test-b" / "02-b-es.mp4").exists()
+    assert "(test topic)" in capsys.readouterr().out
+
+
+def test_deliver_stage_puts_the_video_in_output_at_once(tmp_path, monkeypatch):
+    """Every path that delivers (full build, vc build --stage deliver, Editor tab re-export) goes through Deliver."""
+    t = make_topic(tmp_path)
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    b = t / "lessons" / "01-a" / "build" / "en"
+    (b / "master.mp4").write_bytes(b"master")
+    (b / "landscape.json").write_text(json.dumps({"enabled": False}))
+    monkeypatch.setattr(build.audio, "probe_seconds", lambda ff, f: 30.0)
+    monkeypatch.setattr(build.brand, "load", lambda: None)
+    monkeypatch.setattr(build.brand, "finish_params", lambda kit: None)
+    monkeypatch.setattr(build.encode, "video_args", lambda cfg, ff, log=None: [])
+    monkeypatch.setattr(build.config, "profiles", lambda cfg, names: {"tiktok": {"min_s": 0, "max_s": 60}})
+    ctx = build.Ctx(cfg={}, topic_dir=t, topic={}, langs=["en"])
+    L = build.Lesson("01-a", t / "lessons" / "01-a", {"id": "01-a"})
+    info = build.STAGE_OBJS["deliver"].run(ctx, L, "en", log=lambda *_: None)
+    out = tmp_path / "output" / "my topic" / "01-a-en.mp4"
+    assert out.read_bytes() == b"master" and info["output"] == str(out)
+
+
+def test_compile_long_video_lands_in_output(tmp_path, monkeypatch):
+    cfg = cfg_at(tmp_path, monkeypatch)
+    t = make_topic(tmp_path)
+    (t / "out" / "long").mkdir()
+    lv = t / "out" / "long" / "my topic-en.mp4"
+    lv.write_bytes(b"long")
+    (t / "out" / "long" / "my topic-en.chapters.txt").write_text("0:00 Intro\n")
+    dst = outbox.export_long(cfg, t, {"file": str(lv), "problems": [], "left_out": ["02-b"]}, "en",
+                             log=lambda *_: None)
+    assert dst == tmp_path / "output" / "my topic" / "long-en.mp4" and dst.read_bytes() == b"long"
+    assert (dst.parent / "long-en.chapters.txt").exists()
+    index = (dst.parent / "READY.md").read_text(encoding="utf-8")
+    assert "## Other videos" in index and "left out (not built): 02-b" in index
+
+
+def test_shorts_of_a_topic_video_land_in_output_shorts(tmp_path, monkeypatch):
+    cfg = cfg_at(tmp_path, monkeypatch)
+    t = make_topic(tmp_path)
+    sd = t / "out" / "shorts" / "long" / "en"
+    sd.mkdir(parents=True)
+    (sd / "clip-short01-x.mp4").write_bytes(b"short")
+    res = {"source": str(t / "out" / "long" / "my topic-en.mp4"),
+           "clips": [{"file": str(sd / "clip-short01-x.mp4"), "title": "Why rooms ring"}]}
+    made = outbox.export_shorts(cfg, res, "en", log=lambda *_: None)
+    assert made == [tmp_path / "output" / "my topic" / "shorts" / "clip-short01-x.mp4"]
+    assert "Why rooms ring" in (tmp_path / "output" / "my topic" / "READY.md").read_text(encoding="utf-8")
+    # a video outside any topic has no topic folder: nothing is placed
+    assert outbox.export_shorts(cfg, {"source": str(tmp_path / "x.mp4"), "clips": []}) == []
+
+
+def test_every_final_video_writer_calls_the_outbox():
+    """Guard: the code paths that write a final video all hand it to core/outbox.py."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    src = (root / "pipeline" / "core" / "build.py").read_text(encoding="utf-8")
+    deliver = src[src.index("class Deliver("):src.index("class Qa(")]
+    assert "outbox.export(" in deliver and "outbox.export_topic(" in src
+    assert "outbox.export_long(" in (root / "pipeline" / "core" / "compile.py").read_text(encoding="utf-8")
+    assert "outbox.export_shorts(" in (root / "pipeline" / "core" / "shorts.py").read_text(encoding="utf-8")
+    assert "outbox.place_file(" in (root / "pipeline" / "vc.py").read_text(encoding="utf-8")
+
+
+def test_output_place_rejects_folders_in_names(tmp_path, monkeypatch):
+    import pytest
+    cfg = cfg_at(tmp_path, monkeypatch)
+    t = make_topic(tmp_path)
+    f = tmp_path / "v.mp4"
+    f.write_bytes(b"v")
+    with pytest.raises(ValueError):
+        outbox.place(cfg, t, f, "../elsewhere.mp4")
+
+
+def test_mcp_serves_the_export_card_and_places_a_video(tmp_path, monkeypatch):
+    """Any agent, a small local model included, gets the export step card and a tool that places the file."""
+    import pytest
+    pytest.importorskip("mcp.server.mcpserver")
+    from review import mcp_server as m
+    card = m.get_step_card("export")
+    assert "output/<topic>/" in card and "vc output" in card and "--test" in card
+    assert "OUTPUT" in str(m.STEPS["export"][1]) and "One shared function" in m.get_guide("export")
+    t = make_topic(tmp_path, name="test-mcp")
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "load", lambda path=None: {})
+    v = t / "out" / "hand.mp4"
+    v.write_bytes(b"hand")
+    r = m.export_video(str(t), str(v), lesson="01-a", lang="en")
+    assert r["file"].endswith("01-a-en.mp4") and (tmp_path / "output" / "test-mcp" / "01-a-en.mp4").exists()
+    with pytest.raises(ValueError):
+        m.export_video(str(t), str(tmp_path.parent / "elsewhere.mp4"))
+
+
+def test_agent_guides_tell_every_agent_to_export_to_output():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    for f in ("CLAUDE.md", "AGENTS.md", ".claude/skills/make-animated-video/SKILL.md",
+              ".claude/skills/run-topic-e2e/SKILL.md", "output/README.md"):
+        text = (root / f).read_text(encoding="utf-8")
+        assert ("output/" in text or "output\\" in text) and "vc output" in text, f
+
+
+def test_gui_note_says_what_ready_md_says(tmp_path, monkeypatch):
+    cfg = cfg_at(tmp_path, monkeypatch)
+    t = make_topic(tmp_path, profiles_ok=False)
+    assert outbox.ready_note(cfg, t, "01-a", "en") == ""
+    outbox.export_topic(cfg, t, report())
+    assert outbox.ready_note(cfg, t, "01-a", "en").startswith("in output/, do not upload yet: platform checks")
+    t2 = make_topic(tmp_path, name="ok topic")
+    outbox.export_topic(cfg, t2, report())
+    assert outbox.ready_note(cfg, t2, "01-a", "en") == "in output/, ready to upload"
+    t3 = make_topic(tmp_path, name="test-x")
+    outbox.export_topic(cfg, t3, report())
+    assert "TEST render" in outbox.ready_note(cfg, t3, "01-a", "en")

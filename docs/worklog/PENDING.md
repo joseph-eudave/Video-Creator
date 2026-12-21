@@ -52,6 +52,27 @@ Format and rules: `README.md`. Newest first within a section.
 
 ## Waiting on review / merge (agents never merge to main)
 
+### Every final export lands in output/ (`feat/output-every-export`)
+- Date: 2026-12-20
+- Status: waiting on review (PR opened on 2026-12-20, not merged; based on PR #16's branch, merge #16 first)
+- Owner: Claude (built), Joseph (merge)
+- Detail: owner's ask: "newly exported video outputs, the ones ready to publish, should be on the main output
+  folder". All writers of a final video go through `core/outbox.py`; see FEATURES. Today's two Phase 9 test videos
+  were copied to `D:/projects/Video-Creator/output/test-claude-room-acoustics-es-phase9/` and
+  `.../test-lmstudio-room-acoustics-es-phase9/` (marked TEST; the LM Studio one also "look closely"). The MCP test
+  is skipped on Firebat (the `mcp` package is not installed in the system Python or `tools/.venv`).
+
+### Main checkout's topics/ and output/ are in the Recycle Bin
+- Date: 2026-12-20
+- Status: waiting on owner
+- Owner: Joseph
+- Detail: at 17:11-17:12 every folder in `D:/projects/Video-Creator/topics/` (about 50 topics, Topic 1 and both
+  Phase 9 tests included) and the files in `output/sound-is-a-wave/` were sent to the Windows Recycle Bin (a shell
+  delete, not a script: pytest and `shutil` never use the Recycle Bin). Nobody restored them. If it was not on
+  purpose, restore them from the Recycle Bin (select them, "Restore"); git still has the tracked script files,
+  but the renders (`out/`, `build/`) exist only there. The Phase 9 copies in `output/` were read from the Recycle
+  Bin without restoring anything.
+
 ### output/ folder for videos ready to upload (`feat/output-folder`)
 - Date: 2026-12-19
 - Status: waiting on review (PR #16, not merged)

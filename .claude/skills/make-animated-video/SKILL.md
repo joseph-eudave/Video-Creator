@@ -146,7 +146,10 @@ All automatic in `vc build`; know the knobs (in `config/pipeline.json`, per-PC o
 3. Listen to the first 10 seconds and to every demo: voice clear over the music, no clipped words.
 4. Fix, rebuild only the stage that changed (`--stage visuals --force`), check again. Three rounds at most,
    then report what is still wrong.
-5. Hand over: the video ready to upload in `output/<slug>/` (copied by the build when it passed its checks; `vc output topics\<slug>` if it is missing), the package in `out/publish/<lesson>-<lang>/`, what you changed, what the owner should look at
+5. Hand over: the video in `output/<slug>/` (the build copies every final video there; a video you rendered
+   with your own script or a one-off command goes there with
+   `vc output topics\<slug> --file <video.mp4> --lesson <id> --lang <xx>`, add `--test` for a test; step card
+   `pipeline/core/OUTPUT_STEP_CARD.md`), its row in `output/<slug>/READY.md`, the package in `out/publish/<lesson>-<lang>/`, what you changed, what the owner should look at
    (`SPOT-CHECK.md`). The owner approves and publishes.
 
 ## 7. When the brain is a local model (LM Studio, Bionic)

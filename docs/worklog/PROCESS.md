@@ -17,6 +17,19 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Every final video goes to output/, nothing held back; READY.md says what is safe to upload
+- Date: 2026-12-20
+- Status: decided
+- Owner: Joseph ("newly exported video outputs, the ones ready to publish, should be on the main output folder")
+- What: every writer of a final video calls `core/outbox.py` (`place`). A video whose checks failed is copied too,
+  with "do not upload yet: <reason>" in READY.md; QA flags stay ("look closely"); test topics (`test-*`, `bl1-*`,
+  topic.json `"test": true`) and `--test` files say "TEST render, not for upload". 720p phone copies stay in
+  `out/phone/` (review copies, not final videos).
+- Why: a gate that held videos back is why today's re-exports and test renders never showed up in output/.
+  Rejected: a folder watcher (another process to keep alive on two PCs), copying only on a full build with the
+  package stage (misses `--stage deliver`, Editor re-exports, compile, shorts and hand-run renders), a separate
+  test folder (owner asked for output/<topic>/ for tests too).
+
 ### output/ is a copy; the working files stay in topics/<topic>/out/
 - Date: 2026-12-19
 - Status: decided (in the owner's plan for `feat/output-folder`)
