@@ -2152,6 +2152,18 @@ def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | 
                 ok=not failed, failed=len(failed), minutes=report["minutes"])
     if not dry_run:
         _spot_check(ctx, [L for L in todo if any((L.id, lg) not in waiting for lg in langs)])
+        try:                                          # videos that passed their checks -> output/<topic>/ (core/outbox.py)
+            from . import outbox
+            ob = outbox.export_topic(cfg, topic_dir, report)
+            for r in ob.get("exported", []):
+                report["lessons"][r["lesson"]][r["lang"]]["ready"] = str(Path(r["folder"]) / r["files"]["video"])
+            report["output"] = {"folder": ob.get("folder"), "exported": len(ob.get("exported", [])),
+                                "skipped": ob.get("skipped", {})}
+            if ob.get("exported"):
+                print(f"output: {len(ob['exported'])} video(s) ready to upload in {ob['folder']}")
+        except Exception as e:                        # noqa: BLE001 - the copy never fails a finished build
+            report["output"] = {"error": str(e)}
+            print(f"output: could not copy the finished videos: {e}")
         ctx.out_dir.mkdir(parents=True, exist_ok=True)
         (ctx.out_dir / "report.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report

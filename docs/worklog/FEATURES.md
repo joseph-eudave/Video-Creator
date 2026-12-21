@@ -23,6 +23,13 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
   only for tags with nothing fitting (`audio.sfx.sources: library`). Code `pipeline/sound/sfximport.py`,
   `sfxlib.py`; tests `tests/test_sfx_library.py`; guide `pipeline/sound/SFX_LIBRARY_GUIDE.md`.
 
+### output/: videos ready to upload
+- Date: 2026-12-19
+- Status: waiting on review (`feat/output-folder`, PR #16)
+- Owner: Claude (built), Joseph (merge)
+- Detail: `core/outbox.py`, called at the end of `build()`; `vc output`; GUI setting and "Ready to upload"
+  button; `vc thumbs` refreshes the thumbnail copy. Tests `tests/test_output_folder.py`.
+
 ### Video editor: scene-by-scene render, redo one scene, FilmCraft clip swap
 - Date: 2026-12-18 (opened) / 2026-12-19 (last update)
 - Status: waiting on review (`feat/video-editor`, PR #14)

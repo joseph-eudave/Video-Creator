@@ -51,6 +51,19 @@ so nobody re-opens a settled question without new evidence. Newest first within 
   (dulls whooshes and clicks that are fine, and did not rescue the harsh chime); a fixed chime file (the
   owner wants fresh takes per lesson).
 
+### output/ is a copy; the working files stay in topics/<topic>/out/
+- Date: 2026-12-19
+- Status: decided (in the owner's plan for `feat/output-folder`)
+- Owner: Joseph
+- What: finished videos that passed their checks are copied to `output/<topic>/` (vertical, 16:9, thumbnail);
+  nothing is moved, so Postiz, the GUI and `package.json` state keep working unchanged.
+- "Passed its checks" = every stage ran (script approved when asked), every platform length check ok, a publish
+  package exists. QA and script flags do not block the copy (QA never blocks delivery); READY.md marks those
+  videos "look closely" so the spot-check still catches them. Rejected: moving the files (breaks every reader of
+  out/), copying on QA pass only (would keep every flagged video out while it still awaits the owner's own
+  check), a new build stage (its content-hash stamp would skip the copy when the folder setting changes).
+- The video copied is the delivered one (brand kit applied when set), not the package's plain master.
+
 ### Thumbnails: cover frame + title overlay, no image model
 - Date: 2026-12-19
 - Status: decided

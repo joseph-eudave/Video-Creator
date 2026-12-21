@@ -54,6 +54,29 @@ Stacked on `feat/video-editor` (PR #14); merge that first.
   lesson 02 (claude-cli answered in 4 s; apply with `--no-build` wrote the script and history).
 - Topic 1 render: run c finished 10/10 OK with 0 text fallbacks (run b had stopped on OpenGL scope fallbacks).
 
+## output/: videos ready to upload (2026-12-19, branch feat/output-folder)
+- Owner's ask: "Let's make an output folder inside video creator folder where all the videos ready to upload are
+  stored, and change the routing so future videos are sent there when finished."
+- `pipeline/core/outbox.py`: at the end of `build()` (only when the package stage was part of the build) every
+  lesson/language that ran all its stages, passed every platform length check in deliver.json and has a publish
+  package is copied to `output/<topic>/<lesson>-<lang>.mp4`, `-h.mp4` (16:9) and `-thumb.png` (cover frame
+  `-thumb.jpg` until thumbnails exist), plus `READY.md` (title, spot-check status, "look closely" when the package
+  needs attention). The video is the delivered file (`out/<lesson>-<lang>.mp4`, with the brand kit when one is set),
+  else the package copy. Copies go through a `.part` name and are skipped when the target is already current.
+- Working files are not moved: `topics/<topic>/out/` and `out/publish/` stay as they were, so Postiz, the GUI,
+  `vc thumbs` and the analytics keep reading them. Postiz needed no change (it uploads from the packages).
+- Setting `output` in `config/pipeline.json` (`enabled: true`, `folder: "output"`; `{projects}/...` or absolute
+  paths work). GUI Settings has the folder and an on/off switch (written to pipeline.local.json); each topic gets a
+  "Ready to upload" folder button and each video a "in output/, ready to upload" line. `vc output [topic]` copies
+  topics built earlier. `vc thumbs` refreshes the thumbnail of a video already in output/ (never adds a video).
+- `output/` is git-ignored except `output/README.md`. Tests: `tests/test_output_folder.py` (15).
+  `python -m pytest -m "not gpu"`: 727 passed, 11 skipped.
+- Topic 1 (`sound-is-a-wave`, 5 lessons x EN/ES) copied into `D:/projects/Video-Creator/output/sound-is-a-wave/`
+  with this code: 10 videos, 10 16:9 copies, 10 thumbnails. 8 of 10 are marked "look closely (flagged)" in
+  READY.md (package needs_attention: script review flags or QA, e.g. 02 ES failed QA). Nothing was scheduled.
+- Until this branch is merged, the main checkout's `.gitignore` does not cover `output/`: git there lists the
+  thumbnails and READY.md as untracked (the .mp4 files are ignored already). Do not commit them.
+
 ## Local-model 3D videos, Stable Audio 3 on Firebat, voice cleaners (2026-12-18, branch fix/local-model-3d-visuals)
 - Yesterday's LM Studio runs (job logs `.zwork/jobs/20261217-150057-d9a3.log`, `20261218-005553-31b6.log`): the
   model DID pick animated beats (assembly, scene, waveform, spectrum, scope); they failed small checks (one-part

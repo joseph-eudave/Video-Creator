@@ -54,7 +54,8 @@ behind by a process that has ended (pid 18716); the GPU is free.
 - Status: waiting on owner
 - Owner: Joseph
 - Detail: nothing gets scheduled or posted until Joseph has watched the Topic 1 videos (EN and ES). Agents must
-  not call `vc publish` without `--dry-run` until he says yes.
+  not call `vc publish` without `--dry-run` until he says yes. 2026-12-19: all 10 are in
+  `output/sound-is-a-wave/` (with 16:9 copies and thumbnails); `READY.md` there marks 8 as "look closely".
 
 ### Postiz: Cloudflare tunnel token, account, API key, platform sign-ins
 - Date: 2026-12-19
@@ -101,6 +102,16 @@ behind by a process that has ended (pid 18716); the GPU is free.
 - Detail: new chime prompts, a harshness check for generated takes, chime -3 dB in the mix (BUGS.md
   "Stable Audio chime sounds harsh"). If PR #17 is merged first, the branch is rebased on main. The Topic 1
   sfx re-do above should run after both merges so the chimes are made with the new prompts too.
+
+### output/ folder for videos ready to upload (`feat/output-folder`)
+- Date: 2026-12-19
+- Status: waiting on review (PR #16, not merged)
+- Owner: Claude (built), Joseph (merge)
+- Detail: `pipeline/core/outbox.py` copies every finished video that passed its checks to
+  `output/<topic>/<lesson>-<lang>.mp4` with `-h.mp4` and `-thumb.png`, and writes `READY.md`. Setting `output`
+  (GUI Settings), `vc output [topic]`. Topic 1's 10 videos are already copied to
+  `D:/projects/Video-Creator/output/sound-is-a-wave/`. Until the merge, git in the main checkout lists the
+  thumbnails and READY.md in output/ as untracked: do not commit them. HANDOFF 2026-12-19 "output/".
 
 ### Web sources for local models (`feat/local-web-sources`)
 - Date: 2026-12-18

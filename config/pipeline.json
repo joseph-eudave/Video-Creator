@@ -8,6 +8,11 @@
   ],
   "guidelines": "config/scripting-guidelines.md",
   "brand": "plan/brand-direction.md",
+  "output": {
+    "_doc": "Videos ready to upload. When a build finishes, every video that passed its checks is copied to <folder>/<topic>/<lesson>-<lang>.mp4, with its 16:9 copy (-h.mp4) and thumbnail (-thumb.png) next to it; the working files stay in topics/<topic>/out/. folder: relative to the project, {projects}/..., or absolute. pipeline/core/outbox.py",
+    "enabled": true,
+    "folder": "output"
+  },
   "formats": {
     "_doc": "Defaults from plan/duration-research.md. Pick any combination; each lesson is exported for every selected orientation x duration.",
     "orientation": [
