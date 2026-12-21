@@ -1772,14 +1772,17 @@ class Package(Stage):
     name = "package"
 
     def plan(self, ctx, L, lang):
+        from publish import disclosure
         b = L.build_dir(lang)
         pub = ctx.cfg.get("publishing", {})
         params = {"profiles": list(config.profiles(ctx.cfg, ctx.topic.get("profiles"))), "flags": pub.get("flags"),
                   "disclosure": pub.get("disclosure_line", {}).get(lang), "youtube": pub.get("youtube"),
+                  "disclosure_cloned": (pub.get("disclosure_line_cloned") or {}).get(lang),
+                  "narrator": disclosure.narrator_id(ctx.cfg, L.dir, lang),
                   "captions": {"max_chars": 42, "max_lines": 2, "word_timing": "asr", **ctx.cfg.get("captions", {})}}
         outs = [ctx.out_dir / "publish" / f"{L.id}-{lang}" / "package.json"]
         return params, [b / "master.mp4", b / "timing.json", L.script_file(lang), b / "landscape.json",
-                        owner_input.path(L.dir)], outs
+                        owner_input.path(L.dir), L.dir / "voice.json"], outs
 
     @staticmethod
     def caption_cues(timing: dict, script: dict, words: dict | None, opts: dict) -> list[dict]:
@@ -1836,8 +1839,11 @@ class Package(Stage):
         desc = [pk.get("description") or (script.get("objectives") or [""])[0]]
         if sources:
             desc += ["", "Sources:" if lang == "en" else "Fuentes:"] + [f"- {u}" for u in sources]
-        if params["disclosure"]:
-            desc += ["", params["disclosure"]]
+        from publish import disclosure
+        ai = disclosure.decide(ctx.cfg, script, params["narrator"], lang)
+        if ai["line"]:
+            desc += ["", ai["line"]]
+        log(f"package: YouTube AI-use box {'YES: ' + '; '.join(ai['reasons']) if ai['tick'] else 'no'}")
         lj = L.build_dir(lang) / "licences.json"
         credits = sorted({r["credit_line"] for r in (json.loads(lj.read_text(encoding="utf-8"))["records"] if lj.exists() else [])
                           if r.get("credit_line")})
@@ -1855,7 +1861,8 @@ class Package(Stage):
                "captions": f"{L.id}-{lang}.srt", "captions_vtt": f"{L.id}-{lang}.vtt",
                "video_horizontal": video_h.name if video_h else None, "cover": "cover.jpg", "platforms": params["profiles"],
                "youtube": {**(params["youtube"] or {}), "defaultLanguage": lang, "defaultAudioLanguage": lang},
-               "flags": params["flags"], "script_checks_ok": checks.get("ok", True),
+               "flags": {**(params["flags"] or {}), "containsSyntheticMedia": ai["tick"]}, "ai_use": ai,
+               "script_checks_ok": checks.get("ok", True),
                "owner_input": owner,
                "needs_attention": (not checks.get("ok", True)) or bool(checks.get("review_flags")) or not owner["ok"]
                                    or not _read_ok(L.build_dir(lang) / "qa.json") or bool(_voice_flags(L, lang)),

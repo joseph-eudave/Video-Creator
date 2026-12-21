@@ -111,6 +111,12 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     text = text or (source or {}).get("title") or ""
     if not text.strip():
         raise ValueError("give a topic, or a source with a title")
+    from publish import disclosure                 # hard rule: no synthetic narrator giving sensitive advice
+    cat = disclosure.sensitive(f"{text} {search_question or ''}")
+    if cat:
+        raise ValueError(f"'{text}' reads as {cat} advice; a synthetic narrator never gives finance, health, legal or "
+                         "political advice (YouTube does not pay for AI personas on sensitive topics). Reframe it as "
+                         "how the sound or the maths works, or leave it out")
     slug = slug or slugify(text)
     tdir = config.ROOT / "topics" / slug
     if (tdir / "plan.json").exists():
@@ -185,6 +191,11 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
         l["variation"] = variation.with_format(v, fmt, cfg.get("variation", {}).get("fixed_by_series", variation.FIXED))
         l["target_s"] = target
         l["visuals"] = {"engine": "manim-beats", "orientation": orientation, "style": style}
+    for it in items:
+        cat = disclosure.sensitive(f"{it.get('title', '')} {it.get('objective', '')}")
+        if cat:
+            log(f"  WARNING {it.get('title')}: reads as {cat} advice; a synthetic narrator must not give it")
+            it["sensitive"] = cat
     for i, hits in similarity.check_plan(items, similarity.load(config.ROOT)).items():
         items[i]["similar_to"] = hits                 # same substance as a published or earlier lesson
         log(f"  WARNING {items[i]['id']} reads like {hits[0]['topic']}/{hits[0]['lesson']} "

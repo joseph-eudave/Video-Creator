@@ -730,7 +730,8 @@
     "_doc": "package = publish-ready folders; api needs passed audits (YouTube, TikTok)",
     "flags": {
       "selfDeclaredMadeForKids": false,
-      "containsSyntheticMedia": "only_if_imitating_real_person",
+      "containsSyntheticMedia": "auto",
+      "_containsSyntheticMedia_doc": "auto (research 2026-12-20, suggestion 8; pipeline/publish/disclosure.py): YouTube's AI-use box is yes when the narrator is a clone of a real person's voice, when a realistic AI picture or video insert is used, or when an AI music track is the main focus; no otherwise. Postiz cannot set it: the package and READY.md say yes/no and Joseph ticks it in Studio (docs/channel/youtube-studio-steps.md). A synthetic narrator never gives finance, health, legal or political advice (planning stops such a topic)",
       "ai_label": {
         "instagram": true,
         "tiktok": true
@@ -741,6 +742,10 @@
     "disclosure_line": {
       "en": "Narration generated with a synthetic voice.",
       "es": "Narración generada con una voz sintética."
+    },
+    "disclosure_line_cloned": {
+      "en": "Narrated by an AI clone of Joseph's own voice (made with his consent from his recordings).",
+      "es": "Narrado por un clon de IA de la voz de Joseph (hecho con su permiso a partir de sus grabaciones)."
     },
     "youtube": {
       "categoryId": 27,

@@ -32,7 +32,8 @@ This file is the condensed, machine-facing version the pipeline and the agent re
 - 2–3 sources in every description. No AI "expert" personas.
 
 ### Disclosure and audience flags (M8)
-- YouTube: `containsSyntheticMedia` only when a voice/face imitates a real person; animation + synthetic narrator otherwise unlabeled.
+- YouTube AI-use box (`containsSyntheticMedia`, 2026-12-21, `pipeline/publish/disclosure.py`): yes when the narrator is a clone of a real person's voice (Joseph's own included), a realistic AI picture or video insert is used, or AI music is the main focus; no for animation with a generated narrator. Postiz cannot set it: Joseph ticks it in Studio (`docs/channel/youtube-studio-steps.md`).
+- A synthetic narrator never gives finance, health, legal or political advice (planning stops such topics).
 - Instagram / TikTok: apply the AI label by default (realistic-sounding audio; IG cuts reach of undisclosed realistic AI since 2026-12-02).
 - Every description carries the disclosure line ("Narration generated with a synthetic voice.").
 - `selfDeclaredMadeForKids: false`; tone aimed at teens/adults. A kids line would need its own channel.

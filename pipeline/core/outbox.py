@@ -137,8 +137,10 @@ def write_index(cfg: dict, topic_dir: Path) -> Path | None:
              "Copied here when the build finished and the video passed its checks. The working files stay in",
              f"`topics/{topic_dir.name}/out/`. Watch each one before it is scheduled.", "",
              "Owner input: the line, opinion, example or approved rewrite Joseph gave the lesson. A video without",
-             "one is not published (`vc owner` records it; see pipeline/core/owner_input.py).", "",
-             "| Video | 16:9 | Thumbnail | Title | Spot-check | Owner input |", "|---|---|---|---|---|---|"]
+             "one is not published (`vc owner` records it; see pipeline/core/owner_input.py).",
+             "AI-use box: tick YouTube's altered or synthetic content question as shown (YES = a cloned real voice,",
+             "a realistic AI insert or AI music as the main focus). Steps: docs/channel/youtube-studio-steps.md.", "",
+             "| Video | 16:9 | Thumbnail | Title | Spot-check | Owner input | AI-use box |", "|---|---|---|---|---|---|---|"]
     for v in vids:
         lesson, _, lang = v.stem.rpartition("-")
         pkg = _read(topic_dir / "out" / "publish" / v.stem / "package.json")
@@ -148,7 +150,10 @@ def write_index(cfg: dict, topic_dir: Path) -> Path | None:
         title = (pkg.get("title") or "").replace("|", "/")
         own = owner_input.status(topic_dir / "lessons" / lesson)
         own_s = f"yes: {', '.join(own['kinds'])}" if own["ok"] else "MISSING"
-        lines.append(f"| `{v.name}` | {h} | {t} | {title} | {pkg.get('status') or '?'}; {flag} | {own_s} |")
+        ai = pkg.get("ai_use") or {}
+        ai_s = ("YES: " + "; ".join(ai.get("reasons", [])).replace("|", "/")) if ai.get("tick") else \
+            ("no" if ai else "? (rebuild the package)")
+        lines.append(f"| `{v.name}` | {h} | {t} | {title} | {pkg.get('status') or '?'}; {flag} | {own_s} | {ai_s} |")
     f = dest / "READY.md"
     f.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return f
