@@ -108,6 +108,13 @@ behind by a process that has ended (pid 18716); the GPU is free.
   (`SETUP POSTIZ.bat`, tunnel `postiz` -> `postiz.sinwav.es`), create the Postiz account, copy the Public API key
   into `POSTIZ_API_KEY`, and sign in YouTube, TikTok and Instagram in Postiz. Steps: `plan/postiz-cloudflare-setup.md`.
   Also: turn on auto-renew for sinwav.es at Regery (expires 2027-12-01).
+- 2026-12-20: Postiz was down (Docker Desktop stopped). Restarted it: Docker Desktop's `docker-vmm` engine hung on
+  the first launch (VM never answered `_ping`), came up after a forced relaunch; `docker compose up -d` in
+  `D:\projects\postiz`, all 8 containers up (7 healthy, temporal-admin-tools has no health check),
+  localhost:4007 returns 200 (`/auth`), postiz.sinwav.es returns 200. No account created, nothing scheduled.
+- 2026-12-20 (after Firebat restart): Docker Desktop started on its own at boot and the engine answered at once
+  (29.10.2, no hang this time). `docker compose up -d` found all 8 containers already running (restart policy);
+  7 healthy, temporal-admin-tools up (no health check). localhost:4007 returns 200, postiz.sinwav.es returns 200.
 
 ### Local-model parity plan (scene-by-scene writing)
 - Date: 2026-12-18
