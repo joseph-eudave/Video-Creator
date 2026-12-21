@@ -19,6 +19,11 @@ CRITERIA = [
     {"id": "hook", "question": "Do the first 3 seconds show the key idea, already moving, so a viewer stays?",
      "look_at": "contact sheet tiles 1-2, action strip near 0 s",
      "eight": "the first tile already shows the subject and something is changing; no title card, no empty screen"},
+    {"id": "first_frame", "question": "With the sound off, does frame 0 alone show what is happening and why it is "
+                                      "interesting, before a word is said?",
+     "look_at": "frame0.png (the very first frame), contact sheet tile 1",
+     "eight": "frame 0 shows the lesson's most striking picture, not a title, an empty stage or a caption alone; "
+              "a stranger could say what the video is about from it"},
     {"id": "readability", "question": "Can every word on screen be read at phone size, inside the frame?",
      "look_at": "phone sheet",
      "eight": "every label readable on the phone sheet; nothing touches an edge or hides under captions"},

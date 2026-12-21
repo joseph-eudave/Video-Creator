@@ -37,12 +37,15 @@ def prepare(ffmpeg: str, video: Path, out: Path | None = None, visuals_log: Path
     rdir = base / f"round-{len(rec['rounds']) + 1:02d}"
     rdir.mkdir(parents=True, exist_ok=True)
     files = []
+    sheets.first_frame(ffmpeg, video, rdir / "frame0.png")
+    files.append("frame0.png (frame 0, the picture a viewer sees before any sound: judge it with the sound off)")
     sheets.contact_sheet(ffmpeg, video, rdir / "contact.png", n=int(o.get("contact_frames", 24)))
     files.append("contact.png (whole video; tile times in contact.json)")
     sheets.phone_sheet(ffmpeg, video, rdir / "phone.png")
     files.append("phone.png (phone feed size: every word must be readable here)")
     auto = autocheck.run(ffmpeg, video, visuals_log, float(o.get("max_still_s", 6.0)), float(o.get("hook_s", 3.0)),
-                         float(o.get("flicker_jump", 10.0)))
+                         float(o.get("flicker_jump", 10.0)),
+                         float(o.get("first_frame_min_content", autocheck.FIRST_FRAME_MIN)))
     moments = sorted({*[i["at_s"] for i in auto["issues"] if i["check"] == "flicker" and i["at_s"] is not None],
                       *sheets.action_times(ffmpeg, video, int(o.get("strips", 3)))})[:5]
     for k, t in enumerate(moments, 1):

@@ -201,3 +201,59 @@ def test_gui_serves_only_well_formed_sample_requests(tmp_path, monkeypatch):
     assert narrators.sample_file(cfg, "es/joseph", "en").name == "es-joseph.en.wav"
     with pytest.raises(RuntimeError):
         narrators.sample_file(cfg, "es/../../x", "en")
+
+
+# ----------------------------------------------------------------------------- the owner's voice (research 2026-12-20)
+def test_owner_voice_waits_for_his_approval_in_the_shared_config():
+    ov = narrators.owner_voice(config.load())
+    assert ov["name"] == "joseph" and ov["approved_at"] is None          # nobody approved it for him
+
+
+def test_approve_sets_both_languages_from_his_spanish_take_and_revoke_goes_back(tmp_path, monkeypatch):
+    cfg_dir = _gui(tmp_path, monkeypatch)
+    picks = narrators.approve("joseph", ["en", "es"], config.load(), when="2026-12-21T10:00:00")
+    assert picks == {"en": "es/joseph", "es": "joseph"}                  # no English take: the Spanish one reads it
+    local = json.loads((cfg_dir / "pipeline.local.json").read_text())["engines"]["voice"]
+    assert local["narrator"] == {"en": "es/joseph", "es": "joseph"}
+    assert local["owner_voice"] == {"name": "joseph", "approved_at": "2026-12-21T10:00:00", "languages": picks}
+    assert "owner_voice" not in json.loads((cfg_dir / "pipeline.json").read_text())["engines"]["voice"]
+    assert narrators.path(config.load(), "en") == tmp_path / "voices" / "es" / "joseph.wav"
+    _voice(tmp_path / "voices" / "en" / "joseph.wav", "hello")           # his own English take, when he records one
+    assert narrators.approve("joseph", ["en"], config.load())["en"] == "joseph"
+    assert narrators.revoke() == ["en", "es"]
+    v = config.load()["engines"]["voice"]
+    assert v["narrator"] == {"en": "anchor", "es": "anchor"} and v["owner_voice"]["approved_at"] is None
+
+
+def test_approve_is_refused_without_a_take(tmp_path, monkeypatch):
+    _gui(tmp_path, monkeypatch)
+    with pytest.raises(ValueError, match="no take of 'maria'"):
+        narrators.approve("maria", ["es"], config.load())
+    with pytest.raises(ValueError):
+        narrators.approve("anchor", ["es"], config.load())
+
+
+def test_cli_approve(tmp_path, monkeypatch, capsys):
+    import vc
+    _gui(tmp_path, monkeypatch)
+    monkeypatch.setattr(vc, "config", config)
+    assert vc.main(["narrator", "--approve", "joseph", "--langs", "es"]) == 0
+    assert config.load()["engines"]["voice"]["narrator"] == {"es": "joseph"}
+    assert vc.main(["narrator", "--revoke"]) == 0
+    assert config.load()["engines"]["voice"]["narrator"] == {"es": "anchor"}
+    assert "AI-use box" in capsys.readouterr().out
+
+
+def test_cloned_owner_voice_ticks_the_ai_use_box(tmp_path, monkeypatch):
+    from publish import disclosure
+    _gui(tmp_path, monkeypatch)
+    narrators.approve("joseph", ["en", "es"], config.load())
+    cfg = config.load()
+    for lang in ("en", "es"):
+        voice = disclosure.narrator_id(cfg, tmp_path, lang)
+        assert disclosure.decide(cfg, {"segments": []}, voice, lang)["tick"]
+
+
+def test_his_test_folder_is_ignored_by_git():
+    gi = (Path(__file__).resolve().parents[1] / ".gitignore").read_text(encoding="utf-8")
+    assert "library/voices/joseph/" in gi

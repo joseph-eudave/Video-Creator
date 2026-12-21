@@ -30,7 +30,35 @@ from . import brand, config
 
 W, H = 1080, 1920
 MODES = ("fit", "crop")
-DEFAULTS = {"count": 3, "min_s": 20.0, "max_s": 59.0, "mode": "fit", "captions": "auto", "brand": ["watermark"]}
+DEFAULTS = {"count": 3, "min_s": 15.0, "max_s": 90.0, "mode": "fit", "captions": "auto", "brand": ["watermark"]}
+SHORT_MAX_S = 180          # YouTube counts a vertical or square upload up to 3 minutes as a Short
+
+
+def youtube_kind(seconds: float, orientation: str) -> str:
+    """How YouTube will file a lesson's main video: "short" (vertical, at most 3 minutes) or "long" (16:9, or a
+    vertical one over 3 minutes, which YouTube treats as a regular upload)."""
+    return "short" if orientation != "horizontal" and seconds <= SHORT_MAX_S else "long"
+
+
+def from_long(cfg: dict) -> bool:
+    """True when Shorts are cut from the long 16:9 videos (shorts.from_long, default on): the 16:9 video is the
+    main product and the Shorts point back to it."""
+    return bool((cfg.get("shorts") or {}).get("from_long", True))
+
+
+def lessons_to_cut(topic_dir: Path, lang: str) -> list[str]:
+    """Lessons of a topic whose package says they are long-form and want Shorts cut from them."""
+    out = []
+    for f in sorted((Path(topic_dir) / "out" / "publish").glob(f"*-{lang}/package.json")):
+        try:
+            pkg = json.loads(f.read_text(encoding="utf-8-sig"))
+        except (OSError, ValueError):
+            continue
+        if pkg.get("shorts_from_long") and pkg.get("lesson"):
+            out.append(str(pkg["lesson"]))
+    return out
+
+
 END = re.compile(r"[.!?…。！？]['\")\]]*$")
 
 

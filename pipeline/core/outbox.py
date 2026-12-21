@@ -5,6 +5,8 @@ When a build finishes, every lesson and language that passed its checks is copie
     output/<topic>/<lesson>-<lang>.mp4          the vertical video as delivered (out/<lesson>-<lang>.mp4, brand kit on)
     output/<topic>/<lesson>-<lang>-h.mp4        the 16:9 copy, when the topic makes one (out/<lesson>-<lang>-h.mp4)
     output/<topic>/<lesson>-<lang>-thumb.png    the first thumbnail (else the cover frame, -thumb.jpg)
+    output/<topic>/making-of/<lesson>-<lang>/   proof of process: scripts, sources, reviews, owner input, takes,
+                                                logs (core/makingof.py), kept after topics/ is cleaned
 
 The working files stay where they are (topics/<topic>/out/ and out/publish/<lesson>-<lang>/), so Postiz, the GUI
 and everything else that reads them keeps working; output/ is a copy for the owner to pick up and upload.
@@ -24,7 +26,7 @@ import json
 import shutil
 from pathlib import Path
 
-from . import config
+from . import config, owner_input
 
 DEFAULT_FOLDER = "output"
 
@@ -122,6 +124,13 @@ def export(cfg: dict, topic_dir: Path, lesson: str, lang: str, log=print) -> dic
         files["thumbnail"] = name
     if copied:
         log(f"output: {stem} -> {dest}")
+    try:                                                         # proof of process, kept after topics/ is cleaned
+        from . import makingof
+        rec = makingof.write(topic_dir, lesson, lang, dest, log)
+        if rec:
+            files["making_of"] = rec.relative_to(dest).as_posix()
+    except OSError as e:                                         # never stops the video itself
+        log(f"making-of: {stem}: {e}")
     return {"folder": str(dest), "files": files, "needs_attention": bool(pkg.get("needs_attention")),
             "status": pkg.get("status"), "title": pkg.get("title")}
 
@@ -136,7 +145,15 @@ def write_index(cfg: dict, topic_dir: Path) -> Path | None:
     lines = [f"# Ready to upload: {topic_dir.name}", "",
              "Copied here when the build finished and the video passed its checks. The working files stay in",
              f"`topics/{topic_dir.name}/out/`. Watch each one before it is scheduled.", "",
-             "| Video | 16:9 | Thumbnail | Title | Spot-check |", "|---|---|---|---|---|"]
+             "Owner input: the line, opinion, example or approved rewrite Joseph gave the lesson. A video without",
+             "one is not published (`vc owner` records it; see pipeline/core/owner_input.py).",
+             "AI-use box: tick YouTube's altered or synthetic content question as shown (YES = a cloned real voice,",
+             "a realistic AI insert or AI music as the main focus). Steps: docs/channel/youtube-studio-steps.md.",
+             "YouTube: long = a regular upload (16:9, or vertical over 3 minutes), the main product; short = a Short.",
+             "Shorts are cut from the long ones (`vc shorts topics/<topic> --lesson <id> --lang <lang>`).", "",
+             "| Video | 16:9 | Thumbnail | Title | Spot-check | Owner input | AI-use box | YouTube |",
+             "|---|---|---|---|---|---|---|---|"]
+    to_cut = []
     for v in vids:
         lesson, _, lang = v.stem.rpartition("-")
         pkg = _read(topic_dir / "out" / "publish" / v.stem / "package.json")
@@ -144,7 +161,17 @@ def write_index(cfg: dict, topic_dir: Path) -> Path | None:
         t = next((p.name for p in dest.glob(f"{v.stem}-thumb.*") if p.suffix != ".part"), "none")
         flag = "look closely (flagged)" if pkg.get("needs_attention") else "no flags"
         title = (pkg.get("title") or "").replace("|", "/")
-        lines.append(f"| `{v.name}` | {h} | {t} | {title} | {pkg.get('status') or '?'}; {flag} |")
+        own = owner_input.status(topic_dir / "lessons" / lesson)
+        own_s = f"yes: {', '.join(own['kinds'])}" if own["ok"] else "MISSING"
+        ai = pkg.get("ai_use") or {}
+        ai_s = ("YES: " + "; ".join(ai.get("reasons", [])).replace("|", "/")) if ai.get("tick") else \
+            ("no" if ai else "? (rebuild the package)")
+        kind = pkg.get("youtube_format") or "?"
+        if pkg.get("shorts_from_long"):
+            to_cut.append(f"vc shorts topics\\{topic_dir.name} --lesson {lesson} --lang {lang}")
+        lines.append(f"| `{v.name}` | {h} | {t} | {title} | {pkg.get('status') or '?'}; {flag} | {own_s} | {ai_s} | {kind} |")
+    if to_cut:
+        lines += ["", "## Shorts to cut from the long videos", "", "```"] + to_cut + ["```"]
     f = dest / "READY.md"
     f.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return f

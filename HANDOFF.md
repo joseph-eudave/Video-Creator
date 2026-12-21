@@ -1,5 +1,24 @@
 # HANDOFF — video creator pipeline
 
+## Retention and authenticity: the nine research suggestions (2026-12-21, branch feat/retention-authenticity)
+- Joseph asked to build all nine suggestions of `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`
+  in a worktree (`D:\projects\vc-wt-retention`), with tests, and open a PR without merging. The main checkout was
+  not touched (its uncommitted edits and deletions are Joseph's).
+- Commits, one per item: cold open at frame 0 + frame-0 autocheck + hook limit 3 s; owner input per lesson
+  (`vc owner`, publishing holds lessons without it); one format per series + similarity with the last 20
+  (`vc similar`); AI-use box per video (`publish/disclosure.py`) + Studio steps; Joseph's cloned voice behind
+  `vc narrator --approve joseph`; making-of record per video + About text; analytics checkpoints at hour 6 and
+  24 + hits; long 16:9 default (`youtube_mid`, preset `long-first`) with Shorts cut from it and Shorts length
+  following the story (TikTok keeps 60 s).
+- Tests: `python -m pytest -m "not gpu"` 872 passed, 11 skipped; ruff clean. New test files:
+  test_first_frame, test_owner_input, test_series_format, test_disclosure, test_making_of, test_analytics_hits,
+  test_long_first (and additions to test_narrators). Existing Postiz tests got a fixture that marks owner input
+  as given.
+- Not done: no render (the GPU work is Topic 1's sfx redo first). Topic 1 lesson 01 has 0.024 content at frame 0
+  and will fail the new frame-0 check until rebuilt with the cold open.
+- Owner steps after the merge: docs/worklog/PENDING.md (approve voice, owner inputs, About section, AI-use box,
+  analytics on, Shorts cuts).
+
 ## All open PRs merged into main (2026-12-20)
 - Merged #14, #15, #17, #18, #19, #20, #16 and #10, in that order (stacked PRs retargeted to main after their
   base). #15 needed the FilmCraft fixture committed (`.gitignore` skipped `*.fcproj`). Conflicts were in the

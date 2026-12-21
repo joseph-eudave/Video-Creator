@@ -55,7 +55,8 @@ PLAN = {
     "properties": {"lessons": {"type": "array", "minItems": 1, "items": {
         "type": "object", "required": ["title", "objective"],
         "properties": {"id": STR, "title": STR, "objective": STR, "search_question": STR, "hook_idea": STR,
-                       "key_visual": STR, "visual_beats": STRS, "facts_to_verify": STRS}}}},
+                       "key_visual": STR, "cold_open": STR, "summary": STR, "visual_beats": STRS,
+                       "facts_to_verify": STRS}}}},
 }
 
 WRITE_EN = {

@@ -9,6 +9,22 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
 
+### Shorts-retention and inauthentic-content suggestions: built, waiting on review and owner steps
+- Date: 2026-12-20 (opened) / 2026-12-21 (last update)
+- Status: waiting on review (branch `feat/retention-authenticity`, PR opened 2026-12-21, not merged)
+- Owner: Joseph (merge, and the steps only he can do), Claude (built)
+- Detail: all nine suggestions from `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`
+  are built with tests (see FEATURES.md). Steps only Joseph can do, after the merge:
+  1. Listen to his cloned voice (EN and ES); if he approves, `vc narrator --approve joseph --langs en es`.
+     Agents never approve it for him. His recordings stay out of git (`library/voices/joseph/` is ignored).
+  2. Record one line, opinion, example or approved rewrite per lesson: `vc owner topics\<topic> --lesson 01
+     --kind opinion --text "..."` or the GUI review pane. Without it a lesson is held back from publishing.
+  3. Paste the About text (`docs/channel/about.md`) and tick the AI-use box per video as READY.md says;
+     steps in `docs/channel/youtube-studio-steps.md`.
+  4. When posting starts: set `analytics.enabled` in pipeline.local.json and approve an hourly
+     `vc analytics snapshot` scheduled task (SCHEDULED.md, planned).
+  5. Shorts for each long video: `vc shorts topics\<topic> --all-lessons --lang en` (READY.md lists them).
+
 ### Topics, tests and output/sound-is-a-wave are in the Recycle Bin (main checkout)
 - Date: 2026-12-20 (opened) / 2026-12-20 (last update)
 - Status: done (Joseph: deleted on purpose)

@@ -9,7 +9,7 @@ import unicodedata
 from pathlib import Path
 
 from core import config
-from . import facts, glossary, guidelines, prompts, schemas, topic_guides, validate, variation
+from . import facts, glossary, guidelines, prompts, schemas, similarity, topic_guides, validate, variation
 from visuals import beats, house_rules, preflight, styles, visual_gate
 from core import wordline
 from .llm import Brain
@@ -33,8 +33,24 @@ def length_window(cfg: dict, names: list[str] | None) -> tuple[int, int, int]:
     if lo > hi:                                  # incompatible selection: honour the first profile
         p = next(iter(profs.values()))
         lo, hi = p.get("min_s", 0), p.get("max_s", 180)
-    target = min(max(int(sum(p.get("target_s", 60) for p in profs.values()) / len(profs)), lo), hi)
+    # a profile without target_s ("length": "story", YouTube Shorts) has no preferred length: the others
+    # decide, and if none has one the plan's hint is 60 s inside the window
+    ts = [p["target_s"] for p in profs.values() if p.get("target_s")]
+    target = min(max(int(sum(ts) / len(ts)) if ts else 60, lo), hi)
     return lo, target, hi
+
+
+def follows_story(cfg: dict, names: list[str] | None) -> bool:
+    """True when no chosen platform asks for a set length (only "length": "story" profiles, e.g. YouTube Shorts)."""
+    profs = config.profiles(cfg, names)
+    return bool(profs) and not any(p.get("target_s") for p in profs.values())
+
+
+def profiles_orientation(cfg: dict, names: list[str] | None) -> str:
+    """"horizontal" when every chosen platform profile is 16:9 (the default youtube_mid), else "vertical"."""
+    defs = _profile_defs(cfg)
+    orients = {defs[n].get("orientation", "vertical") for n in (names or []) if n in defs}
+    return "horizontal" if orients == {"horizontal"} else "vertical"
 
 
 def _profile_defs(cfg: dict) -> dict[str, dict]:
@@ -111,6 +127,12 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     text = text or (source or {}).get("title") or ""
     if not text.strip():
         raise ValueError("give a topic, or a source with a title")
+    from publish import disclosure                 # hard rule: no synthetic narrator giving sensitive advice
+    cat = disclosure.sensitive(f"{text} {search_question or ''}")
+    if cat:
+        raise ValueError(f"'{text}' reads as {cat} advice; a synthetic narrator never gives finance, health, legal or "
+                         "political advice (YouTube does not pay for AI personas on sensitive topics). Reframe it as "
+                         "how the sound or the maths works, or leave it out")
     slug = slug or slugify(text)
     tdir = config.ROOT / "topics" / slug
     if (tdir / "plan.json").exists():
@@ -129,6 +151,9 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
              "languages": languages or ser.get("languages") or cfg.get("languages", ["en"]),
              "profiles": profiles or cfg["formats"]["platform_profiles"].get("selected", []),
              "creator_note": note, "glossary": {}, "animation_style": style}
+    fmt0 = variation.series_format(ser, series)
+    if fmt0:
+        topic["series_format"] = fmt0
     if scene_style:
         topic["scene_style"] = scene_style
     if source:
@@ -146,8 +171,12 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
             log(f"length preset '{preset}': {n}")
     else:
         lo, target, hi = length_window(cfg, topic["profiles"])
+        orientation = profiles_orientation(cfg, topic["profiles"])
+        if follows_story(cfg, topic["profiles"]):
+            topic["length_follows_story"] = [lo, hi]
         if target_s:                               # older callers: seconds kept inside the platform window
             target = min(max(int(target_s), lo), hi) if lo <= hi else int(target_s)
+    topic["orientation"] = orientation
     lp = cfg.get("planning", {}).get("lessons_per_topic", {})
     n_min, n_max = (lessons, lessons) if lessons else (lp.get("min", 3), lp.get("max", 12))
     _, md = _rules()
@@ -170,6 +199,7 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
     if len(items) > n_max:                         # asked for at most n_max (a local model planned 4 for 1)
         log(f"  planner returned {len(items)} lessons for at most {n_max}; keeping the first {n_max}")
         items = items[:n_max]
+    fmt = variation.series_format(ser, series)
     combos = variation.pick(cfg, config.ROOT / "data" / "variation-history.json", len(items))
     seen = set()
     for i, (l, v) in enumerate(zip(items, combos), start=1):
@@ -178,9 +208,18 @@ def plan_topic(cfg: dict, text: str, slug: str | None = None, lessons: int | Non
             lid += "-b"
         seen.add(lid)
         l["id"] = f"{i:02d}-{lid}"
-        l["variation"] = v
+        l["variation"] = variation.with_format(v, fmt, cfg.get("variation", {}).get("fixed_by_series", variation.FIXED))
         l["target_s"] = target
         l["visuals"] = {"engine": "manim-beats", "orientation": orientation, "style": style}
+    for it in items:
+        cat = disclosure.sensitive(f"{it.get('title', '')} {it.get('objective', '')}")
+        if cat:
+            log(f"  WARNING {it.get('title')}: reads as {cat} advice; a synthetic narrator must not give it")
+            it["sensitive"] = cat
+    for i, hits in similarity.check_plan(items, similarity.load(config.ROOT)).items():
+        items[i]["similar_to"] = hits                 # same substance as a published or earlier lesson
+        log(f"  WARNING {items[i]['id']} reads like {hits[0]['topic']}/{hits[0]['lesson']} "
+            f"({hits[0]['score']:.2f}): \"{hits[0]['summary']}\"; change the story, not the title")
     tdir.mkdir(parents=True, exist_ok=True)
     if source:
         (tdir / "source.txt").write_text(source["text"], encoding="utf-8")
@@ -414,7 +453,14 @@ def write_lesson(cfg: dict, tdir: Path, lesson: dict, langs: list[str], force: b
         wps = float(rules.get("narration_rate_wps", {}).get("en", 2.6))
         budget = int((target - 2.5) * wps)
         log(f"{lesson['id']} en: writing (~{budget} words)")
-        brief = {**lesson, "owner_note": topic["creator_note"]} if topic.get("creator_note") else lesson
+        brief = {**lesson, "owner_note": topic["creator_note"]} if topic.get("creator_note") else dict(lesson)
+        if topic.get("series_format"):             # the series' recognisable opening and structure
+            brief["series_format"] = topic["series_format"]
+        from core import owner_input
+        mine = owner_input.for_writer(ldir)
+        if mine:                                   # the owner's own line, opinion or example, in his words
+            brief["owner_input"] = mine
+            log(f"{lesson['id']} en: {len(mine)} owner input(s) go into the script")
         res = writer.ask_json(prompts.write_en(brief, md, budget, wps, f"target {target}s, window {lo}-{hi}s",
                                                lesson.get("variation", {}), source, STYLE["style"]), prompts.SYSTEM,
                               _schema(schemas.WRITE_EN))

@@ -396,6 +396,10 @@ def apply(ldir: Path, pid: str, anyway: bool = False) -> dict:
         sc["approved"] = {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "by": f"owner (editor, {pid})"}
         sc["approved"]["hash"] = build.script_hash(sc)
         f.write_text(json.dumps(sc, indent=2, ensure_ascii=False), encoding="utf-8")
+        from . import owner_input                       # an approved rewrite is the owner's own input
+        owner_input.add(ldir, "rewrite", f"Editor proposal {pid} ({', '.join(changed)}): "
+                        f"{p.get('request') or 'changes applied'}", lang=lang, segment=changed[0],
+                        by="owner (editor)")
     if p.get("narrator"):
         set_voice(ldir, lang, p["narrator"])
     p["applied"] = time.strftime("%Y-%m-%dT%H:%M:%S")

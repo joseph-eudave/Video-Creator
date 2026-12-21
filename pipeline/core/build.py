@@ -28,7 +28,7 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import audio, brand, cache, config, encode, publish_state, segclips
+from . import audio, brand, cache, config, encode, owner_input, publish_state, segclips, shorts
 from .gpulock import gpu_lock
 
 sys.path.insert(0, str(config.ROOT / "pipeline"))
@@ -1074,6 +1074,11 @@ class Timing(Stage):
         return {"total_s": t["total_s"]}
 
 
+def _cold_open(ctx) -> bool:
+    """hooks.cold_open (default on): the first scene's entrance is not animated, so frame 0 shows its picture."""
+    return bool(ctx.cfg.get("hooks", {}).get("cold_open", True))
+
+
 class Visuals(Stage):
     name = "visuals"
 
@@ -1100,6 +1105,8 @@ class Visuals(Stage):
             params["brand"] = look
         if _renderer(ctx) != "cairo":                 # only then, so Cairo renders made before the toggle stay cached
             params["renderer"] = _renderer(ctx)
+        if _cold_open(ctx):                           # frame 0 already shows the first scene's picture
+            params["cold_open"] = True
         inputs = [f, L.script_file(lang), L.build_dir(lang) / "timing.json", *_demo_wavs(L, lang),
                   config.ROOT / "pipeline" / "visuals" / "live.py", config.ROOT / "pipeline" / "visuals" / "freeform.py",
                   config.ROOT / "pipeline" / "visuals" / "beats.py", config.ROOT / "pipeline" / "core" / "captions.py",
@@ -1211,7 +1218,7 @@ class Visuals(Stage):
                    VC_ASSETS=str(assets) if assets.exists() else "", VC_ONLY=only or "",
                    VC_OVERLAYS=str(b / f"overlays-{name}.json"),
                    VC_CAPTION_CHARS=str(_burned_cues(ctx)["max_chars"]), VC_CAPTION_LINES=str(_burned_cues(ctx)["max_lines"]),
-                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"],
+                   VC_CAPTION_STYLE=_burned_cues(ctx)["style"], VC_COLD_OPEN="1" if _cold_open(ctx) else "0",
                    VC_FALLBACKS=str(b / "logs" / f"fallbacks-{name}.json"))
         words = scene_words(ctx, L, lang, log) if _burn_captions(ctx, orientation) else None
         env["VC_WORDS"] = str(words) if words else ""
@@ -1657,11 +1664,13 @@ def _qa_extras(ctx, L: Lesson, lang: str, res: dict, log) -> None:
     if rv.get("prepare_after_qa", True):
         try:
             from review import loop
-            r = loop.prepare(ctx.ffmpeg(), b / "master.mp4", b / "review", b / "logs" / "visuals.log", rv)
+            hk = ctx.cfg.get("hooks", {})
+            r = loop.prepare(ctx.ffmpeg(), b / "master.mp4", b / "review", b / "logs" / "visuals.log",
+                             {"first_frame_min_content": hk.get("first_frame_min_content", 0.05), **rv})
             res["review"] = r
             auto = json.loads((Path(r["round_dir"]) / "auto.json").read_text(encoding="utf-8"))
             res["warnings"].extend(f"review: {i['check']} at {i['at_s']} s: {i['what']}" for i in auto["issues"]
-                                   if i["check"] in ("flicker", "hook", "still"))
+                                   if i["check"] in ("flicker", "hook", "still", "first_frame"))
             log(f"review: sheets and TASK.md in {r['round_dir']} ({r['issues']} automatic issue(s)); "
                 f"score with: vc review score {b / 'review'} scores.json")
         except Exception as ex:                                             # noqa: BLE001
@@ -1763,13 +1772,17 @@ class Package(Stage):
     name = "package"
 
     def plan(self, ctx, L, lang):
+        from publish import disclosure
         b = L.build_dir(lang)
         pub = ctx.cfg.get("publishing", {})
         params = {"profiles": list(config.profiles(ctx.cfg, ctx.topic.get("profiles"))), "flags": pub.get("flags"),
                   "disclosure": pub.get("disclosure_line", {}).get(lang), "youtube": pub.get("youtube"),
+                  "disclosure_cloned": (pub.get("disclosure_line_cloned") or {}).get(lang),
+                  "narrator": disclosure.narrator_id(ctx.cfg, L.dir, lang),
                   "captions": {"max_chars": 42, "max_lines": 2, "word_timing": "asr", **ctx.cfg.get("captions", {})}}
         outs = [ctx.out_dir / "publish" / f"{L.id}-{lang}" / "package.json"]
-        return params, [b / "master.mp4", b / "timing.json", L.script_file(lang), b / "landscape.json"], outs
+        return params, [b / "master.mp4", b / "timing.json", L.script_file(lang), b / "landscape.json",
+                        owner_input.path(L.dir), L.dir / "voice.json"], outs
 
     @staticmethod
     def caption_cues(timing: dict, script: dict, words: dict | None, opts: dict) -> list[dict]:
@@ -1826,8 +1839,11 @@ class Package(Stage):
         desc = [pk.get("description") or (script.get("objectives") or [""])[0]]
         if sources:
             desc += ["", "Sources:" if lang == "en" else "Fuentes:"] + [f"- {u}" for u in sources]
-        if params["disclosure"]:
-            desc += ["", params["disclosure"]]
+        from publish import disclosure
+        ai = disclosure.decide(ctx.cfg, script, params["narrator"], lang)
+        if ai["line"]:
+            desc += ["", ai["line"]]
+        log(f"package: YouTube AI-use box {'YES: ' + '; '.join(ai['reasons']) if ai['tick'] else 'no'}")
         lj = L.build_dir(lang) / "licences.json"
         credits = sorted({r["credit_line"] for r in (json.loads(lj.read_text(encoding="utf-8"))["records"] if lj.exists() else [])
                           if r.get("credit_line")})
@@ -1837,16 +1853,24 @@ class Package(Stage):
         (d / "title.txt").write_text(title, encoding="utf-8")
         (d / "description.txt").write_text("\n".join(desc) + ("\n\n" + " ".join(tags) if tags else ""), encoding="utf-8")
         checks = script.get("checks", {})
+        owner = owner_input.status(L.dir)
+        yt_kind = shorts.youtube_kind(float(timing.get("total_s") or 0),
+                                      "horizontal" if video_h else L.spec.get("visuals", {}).get("orientation", "vertical"))
+        if not owner["ok"]:
+            log(f"package: {owner['summary']}")
         pkg = {"lesson": L.id, "language": lang, "title": title, "hashtags": tags, "video": video.name,
                "thumbnail_text": pk.get("thumbnail_text"), "thumbnail_prompt": pk.get("thumbnail_prompt"),
                "captions": f"{L.id}-{lang}.srt", "captions_vtt": f"{L.id}-{lang}.vtt",
                "video_horizontal": video_h.name if video_h else None, "cover": "cover.jpg", "platforms": params["profiles"],
                "youtube": {**(params["youtube"] or {}), "defaultLanguage": lang, "defaultAudioLanguage": lang},
-               "flags": params["flags"], "script_checks_ok": checks.get("ok", True),
-               "needs_attention": (not checks.get("ok", True)) or bool(checks.get("review_flags"))
+               "flags": {**(params["flags"] or {}), "containsSyntheticMedia": ai["tick"]}, "ai_use": ai,
+               "script_checks_ok": checks.get("ok", True),
+               "owner_input": owner,
+               "needs_attention": (not checks.get("ok", True)) or bool(checks.get("review_flags")) or not owner["ok"]
                                    or not _read_ok(L.build_dir(lang) / "qa.json") or bool(_voice_flags(L, lang)),
                "voice_flagged_lines": _voice_flags(L, lang),
                "youtube_audio_track": audio_track.name if audio_track else None,
+               "youtube_format": yt_kind, "shorts_from_long": yt_kind == "long" and shorts.from_long(ctx.cfg),
                "status": "awaiting spot-check"}
         pkg = publish_state.write(outs[0], pkg)          # keeps review, thumbnails and Postiz ids from before
         if pkg.get("rebuilt_after_scheduling"):

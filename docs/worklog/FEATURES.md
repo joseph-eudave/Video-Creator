@@ -4,6 +4,28 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ## In progress / on a branch
 
+### Retention and authenticity: owner input, cold open, series format, disclosure, making-of, analytics, long-first
+- Date: 2026-12-21
+- Status: waiting on review (`feat/retention-authenticity`)
+- Owner: Claude (built), Joseph (merge)
+- Detail: from `docs/research/2026-12-20-shorts-retention-and-inauthentic-content.md`.
+  1. Owner input per lesson (`core/owner_input.py`, `vc owner`, GUI review pane); publishing holds a lesson
+     without it (`publishing.owner_input_required`).
+  2. Joseph's cloned voice as narrator once he approves (`vc narrator --approve/--revoke`, writes
+     pipeline.local.json only).
+  3. Cold open: the first beat is on screen at frame 0 (`hooks.cold_open`), frame-0 autocheck
+     (`first_frame_min_content`) and a sound-off rubric question; spoken hook limit 3 s everywhere.
+  4. One format per series (`config/series.json` "format"); variation only picks accent and music mood;
+     `brain/similarity.py` compares each plan with the last 20 published lessons (`vc similar`).
+  5. Making-of record per exported video (`output/<topic>/making-of/`), About text and behind-the-scenes page
+     in `docs/channel/`.
+  6. Analytics: views at hour 6 and 24 (`vc analytics snapshot`), hits at 3x the channel median, plan hints.
+  7. Long 16:9 lesson as the default (`youtube_mid`, preset `long-first`); packages record `youtube_format`;
+     READY.md lists the Shorts to cut; `vc shorts <topic> --all-lessons`.
+  8. AI-use box decided per video (`publish/disclosure.py`: cloned voice, realistic inserts, AI music as the
+     focus); sensitive topics refused at planning.
+  9. YouTube Shorts length follows the story (15 s to 3 min); TikTok keeps its 60 s minimum.
+
 ### Web sources for local models
 - Date: 2026-12-18
 - Status: waiting on review (`feat/local-web-sources`)

@@ -4,6 +4,15 @@
     vc analytics report      weekly report -> data/reports/week-YYYY-Www.md/.json, and data/analytics-weights.json
     vc analytics auth        once: sign in to YouTube Analytics (optional, adds retention / % viewed)
     vc analytics show        last report as text
+    vc analytics snapshot    hourly once posting starts: views at hour 6 and hour 24 of each post (needs
+                             analytics.enabled; set up as a scheduled task then, see docs/worklog/SCHEDULED.md)
+
+Hits (research 2026-12-20, suggestion 6, from a study of 3,098 Shorts): a post's "normal" is the median views of
+the last 20 posts on the same platform before it; a hit is 3x normal or more. Most of a Short's life is decided in
+its first 6 hours, so views are kept at hour 6 and hour 24. The weekly report lists the hits and writes
+data/analytics-plan-hints.json for the weekly lesson-plan task: after a hit, plan the next 5 lessons in that
+series' format with a new twist; don't judge an idea before 10 posts; 20-30 posts with no hit: change the idea,
+not the posting time (time of day and day of week made no difference in the study).
 
 Sources
   Postiz public API (self-hosted works the same): GET /analytics/post/{postId}?date=N for each post the pipeline
@@ -49,7 +58,9 @@ def db() -> sqlite3.Connection:
         pillar TEXT, variation TEXT, title TEXT, scheduled_at TEXT, video_id TEXT);
       CREATE TABLE IF NOT EXISTS metrics (post_id TEXT, metric TEXT, day TEXT, value REAL, source TEXT,
         fetched_at TEXT, PRIMARY KEY (post_id, metric, day, source));
-      CREATE TABLE IF NOT EXISTS aggregation (post_id TEXT, metric TEXT, agg TEXT, PRIMARY KEY (post_id, metric));""")
+      CREATE TABLE IF NOT EXISTS aggregation (post_id TEXT, metric TEXT, agg TEXT, PRIMARY KEY (post_id, metric));
+      CREATE TABLE IF NOT EXISTS checkpoints (post_id TEXT, hour INTEGER, views REAL, taken_at TEXT, late INTEGER,
+        PRIMARY KEY (post_id, hour));""")
     return c
 
 
@@ -199,15 +210,36 @@ def report(log=print) -> dict:
     WEIGHTS.parent.mkdir(parents=True, exist_ok=True)
     WEIGHTS.write_text(json.dumps(new, indent=1), encoding="utf-8")
     top = sorted(rows, key=lambda r: -r["score"])
+    scored = hits(rows)
+    cps = checkpoints(c)
+    hint = plan_hints(scored)
+    (WEIGHTS.parent / "analytics-plan-hints.json").write_text(json.dumps({"week": wk, **hint}, indent=1,
+                                                                         ensure_ascii=False), encoding="utf-8")
     out = {"week": wk, "videos": len(rows), "top": top[:5], "bottom": top[-3:] if len(top) > 5 else [],
            "pillars": {k: {"videos": len(v), "avg_score": round(mean(v), 2)} for k, v in groups["pillar"].items()},
            "axes": {ax: {val: {"videos": len(v), "avg_score": round(mean(v), 2)} for val, v in vals.items()}
                     for ax, vals in axes.items()},
-           "weights": {k: v for k, v in new.items() if k != "base"}}
+           "weights": {k: v for k, v in new.items() if k != "base"},
+           "hits": [{k: r.get(k) for k in ("platform", "lang", "title", "views", "normal", "ratio", "pillar")}
+                    for r in scored if r["hit"]],
+           "checkpoints": {pid: cps[pid] for pid in posts if pid in cps}, "plan_hints": hint}
     REPORTS.mkdir(parents=True, exist_ok=True)
     (REPORTS / f"week-{wk}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
     md = [f"# Sinwave weekly report {wk}", "", f"{len(rows)} videos with data.", "", "## Best videos"]
     md += [f"- {r['score']:.2f} · {r['platform']} {r['lang']} · {r['title']} ({int(r['views'])} views)" for r in top[:5]]
+    md += ["", "## Hits (3x the median of the 20 posts before, same platform)"]
+    md += [f"- {r['ratio']}x · {r['platform']} {r['lang']} · {r['title']} ({int(r['views'])} views, normal "
+           f"{int(r['normal'])})" for r in scored if r["hit"]] or ["- none yet"]
+    md += ["", "## Hour 6 and hour 24 (views)"]
+    md += [f"- {posts[pid]['platform']} {posts[pid]['lang']} · {posts[pid]['title']}: "
+           + ", ".join(f"h{h} {int(v)}" for h, v in sorted(cps[pid].items())) for pid in posts if pid in cps] \
+        or ["- none yet (vc analytics snapshot runs hourly once posting starts)"]
+    md += ["", "## For the weekly lesson plan (data/analytics-plan-hints.json)"]
+    md += [f"- after a hit on {h['platform']} ({h['series'] or 'no series'}: {h['title']}): {h['next']} more lesson(s) "
+           "in that format with a new twist" for h in hint["after_hit"]]
+    md += [f"- {h['platform']}: only {h['posts']} posts, too early to judge the idea" for h in hint["too_early"]]
+    md += [f"- {h['platform']}: {h['posts']} posts and no hit: change the idea, not the posting time"
+           for h in hint["change_idea"]]
     md += ["", "## Series (score: views vs platform median, x engagement, x retention)"]
     md += [f"- {k}: {v['avg_score']} over {v['videos']} videos -> weight {new['pillars'].get(k)}" for k, v in out["pillars"].items()]
     md += ["", "## What the planner changes next week",
@@ -216,6 +248,114 @@ def report(log=print) -> dict:
     (REPORTS / f"week-{wk}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     log(f"analytics: report {wk}, {len(rows)} videos -> {REPORTS / f'week-{wk}.md'}")
     return out
+
+
+# ----------------------------------------------------------------------------- hour 6 / hour 24, hits
+CHECKPOINTS = (6, 24)
+GRACE_H = {6: 6, 24: 12}          # a reading up to this many hours after the checkpoint still counts (marked late)
+HIT_FACTOR = 3.0
+NORMAL_WINDOW = 20
+
+
+def _when(ts: str | None) -> datetime | None:
+    if not ts:
+        return None
+    try:
+        w = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return w if w.tzinfo else w.astimezone()
+
+
+def due_checkpoints(scheduled_at: str | None, now: datetime, done: set[int]) -> list[tuple[int, bool]]:
+    """[(hour, late)] checkpoints to read now: the post is at least `hour` old, not read yet, and not past the grace
+    window. late = read more than one hour after the checkpoint."""
+    w = _when(scheduled_at)
+    if w is None:
+        return []
+    age = (now - w).total_seconds() / 3600
+    return [(h, age > h + 1) for h in CHECKPOINTS if h not in done and h <= age <= h + GRACE_H[h]]
+
+
+def snapshot(now: datetime | None = None, views: dict | None = None, log=print) -> list[dict]:
+    """Record views at hour 6 and hour 24 for every post that reached one. views: {post_id: lifetime views}
+    (default: a fresh pull, then the stored totals). Returns the readings written."""
+    cfg = config.load()
+    if views is None and not cfg.get("analytics", {}).get("enabled"):
+        log("analytics is off (analytics.enabled): turn it on when posting starts")
+        return []
+    now = now or datetime.now(timezone.utc)
+    c = db()
+    if views is None:
+        pull(days=2, log=log)
+        views = _latest(c, "views")
+    rows = c.execute("SELECT post_id, scheduled_at FROM posts").fetchall()
+    out = []
+    for pid, sched in rows:
+        done = {h for (h,) in c.execute("SELECT hour FROM checkpoints WHERE post_id=?", (pid,))}
+        for h, late in due_checkpoints(sched, now, done):
+            if pid not in views:
+                continue
+            c.execute("INSERT OR REPLACE INTO checkpoints VALUES (?,?,?,?,?)",
+                      (pid, h, float(views[pid]), now.isoformat(timespec="seconds"), int(late)))
+            out.append({"post_id": pid, "hour": h, "views": views[pid], "late": late})
+    c.commit()
+    log(f"analytics: {len(out)} checkpoint reading(s)")
+    return out
+
+
+def checkpoints(c) -> dict[str, dict[int, float]]:
+    out: dict[str, dict[int, float]] = defaultdict(dict)
+    for pid, h, v in c.execute("SELECT post_id, hour, views FROM checkpoints"):
+        out[pid][int(h)] = v
+    return out
+
+
+def _median(xs: list[float]) -> float:
+    xs = sorted(xs)
+    n = len(xs)
+    return 0.0 if not n else (xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2)
+
+
+def hits(rows: list[dict], window: int = NORMAL_WINDOW, factor: float = HIT_FACTOR) -> list[dict]:
+    """Each post with its normal (median views of the `window` posts on its platform before it; the first post
+    has none) and whether it is a hit (>= factor x normal). rows: {post_id, platform, scheduled_at, views, ...}."""
+    out = []
+    by_plat = defaultdict(list)
+    for r in rows:
+        by_plat[r["platform"]].append(r)
+    for plat, rs in by_plat.items():
+        rs = sorted(rs, key=lambda r: _when(r.get("scheduled_at")) or datetime.min.replace(tzinfo=timezone.utc))
+        for i, r in enumerate(rs):
+            before = [x["views"] for x in rs[max(0, i - window):i]]
+            normal = _median(before) if before else None
+            out.append({**r, "n_before": len(before), "normal": normal,
+                        "ratio": round(r["views"] / normal, 2) if normal else None,
+                        "hit": bool(normal) and r["views"] >= factor * normal})
+    return out
+
+
+def plan_hints(scored: list[dict]) -> dict:
+    """What the weekly lesson-plan task should do, per platform and series."""
+    hints = {"after_hit": [], "too_early": [], "change_idea": [], "rules": [
+        "after a hit (3x normal), plan the next 5 lessons in that series' format with a new twist",
+        "do not judge an idea before 10 posts",
+        "20-30 posts with no hit: change the idea, not the posting time"]}
+    by_plat = defaultdict(list)
+    for r in scored:
+        by_plat[r["platform"]].append(r)
+    for plat, rs in by_plat.items():
+        n = len(rs)
+        last_hit = max((i for i, r in enumerate(rs) if r["hit"]), default=None)
+        if last_hit is not None and n - 1 - last_hit < 5:
+            h = rs[last_hit]
+            hints["after_hit"].append({"platform": plat, "series": h.get("pillar"), "title": h.get("title"),
+                                       "ratio": h.get("ratio"), "next": 5 - (n - 1 - last_hit)})
+        if n < 10:
+            hints["too_early"].append({"platform": plat, "posts": n})
+        elif n >= 20 and last_hit is None:
+            hints["change_idea"].append({"platform": plat, "posts": n})
+    return hints
 
 
 def weights() -> dict:

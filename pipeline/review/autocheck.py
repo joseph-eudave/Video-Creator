@@ -4,6 +4,9 @@
     black        black picture for 0.6 s or more
     still        nothing on screen changes for too long (more than review.max_still_s, default 6 s)
     hook         nothing changes in the first 3 seconds (viewers decide in the first 3 s)
+    first_frame  frame 0 is nearly empty (only background, a title or a caption): with the sound off a viewer
+                 cannot tell what is happening. Share of frame 0 that differs from its background colour, under
+                 hooks.first_frame_min_content (default 0.05)
     layout       text cut off or overlapping, as reported by the scene renderer in logs/visuals.log
 
 FFmpeg only. One pass reads brightness for every frame (signalstats); freezedetect finds still stretches.
@@ -13,7 +16,11 @@ from __future__ import annotations
 
 import re
 import subprocess
+from collections import Counter
 from pathlib import Path
+
+FIRST_FRAME_MIN = 0.05          # Topic 1 lesson 01 review copy: 0.024 at frame 0 (title + caption), 0.089 at 1.5 s
+FRAME_SIDE = 96                 # frame 0 is read as a 96 x 96 grey picture
 
 
 def _stderr(ffmpeg: str, args: list[str]) -> str:
@@ -68,6 +75,23 @@ def parse_black(text: str) -> list[tuple[float, float]]:
     return [(float(a), float(b)) for a, b in re.findall(r"black_start:([\d.]+) black_end:([\d.]+)", text)]
 
 
+def content_share(gray: bytes, tolerance: int = 12) -> float:
+    """Share of the pixels (8-bit grey) that differ from the most common value, the background, by more than
+    `tolerance`. An empty navy stage with a title and a caption line is about 0.02; a picture is far more."""
+    if not gray:
+        return 0.0
+    bg = Counter(gray).most_common(1)[0][0]
+    return sum(1 for v in gray if abs(v - bg) > tolerance) / len(gray)
+
+
+def first_frame_share(ffmpeg: str, video: Path) -> float | None:
+    """content_share of frame 0, or None when ffmpeg can't read it."""
+    r = subprocess.run([ffmpeg, "-hide_banner", "-v", "error", "-i", str(video), "-frames:v", "1",
+                        "-vf", f"scale={FRAME_SIDE}:{FRAME_SIDE}", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                       capture_output=True)
+    return content_share(r.stdout) if r.returncode == 0 and r.stdout else None
+
+
 def layout_issues(visuals_log: Path | None) -> list[str]:
     if not visuals_log or not Path(visuals_log).exists():
         return []
@@ -78,8 +102,15 @@ def layout_issues(visuals_log: Path | None) -> list[str]:
 
 def issues_from(yavg: list[tuple[float, float]], freezes: list[tuple[float, float | None]],
                 blacks: list[tuple[float, float]], total_s: float, layout: list[str],
-                max_still_s: float = 6.0, hook_s: float = 3.0, flicker_jump: float = 10.0) -> list[dict]:
+                max_still_s: float = 6.0, hook_s: float = 3.0, flicker_jump: float = 10.0,
+                first_frame: float | None = None, first_frame_min: float = FIRST_FRAME_MIN) -> list[dict]:
     out = []
+    if first_frame is not None and first_frame < first_frame_min:
+        out.append({"check": "first_frame", "severity": "error", "at_s": 0.0, "until_s": 0.0,
+                    "what": f"frame 0 is nearly empty ({first_frame:.0%} of it differs from the background, "
+                            f"under {first_frame_min:.0%}): with the sound off nothing says what is happening",
+                    "fix": "open on the lesson's most striking picture, already on screen at frame 0 (hooks.cold_open, "
+                           "the plan's cold_open); explain it afterwards"})
     for e in flicker_events(yavg, flicker_jump):
         out.append({"check": "flicker", "severity": "error", "at_s": e["at_s"], "until_s": e["until_s"],
                     "what": f"brightness jumps up and down ({e['frames']} frame(s))",
@@ -105,7 +136,7 @@ def issues_from(yavg: list[tuple[float, float]], freezes: list[tuple[float, floa
 
 
 def run(ffmpeg: str, video: Path, visuals_log: Path | None = None, max_still_s: float = 6.0,
-        hook_s: float = 3.0, flicker_jump: float = 10.0) -> dict:
+        hook_s: float = 3.0, flicker_jump: float = 10.0, first_frame_min: float = FIRST_FRAME_MIN) -> dict:
     from .sheets import duration
     total = duration(ffmpeg, video)
     yavg = parse_yavg(_stdout(ffmpeg, ["-i", str(video), "-an", "-vf", "scale=160:-2,signalstats,metadata=print:file=-",
@@ -115,6 +146,9 @@ def run(ffmpeg: str, video: Path, visuals_log: Path | None = None, max_still_s: 
                                          "-f", "null", "-"]))
     blk = parse_black(_stderr(ffmpeg, ["-i", str(video), "-an", "-vf", "blackdetect=d=0.6:pix_th=0.04:pic_th=0.98",
                                        "-f", "null", "-"]))
-    issues = issues_from(yavg, frz, blk, total, layout_issues(visuals_log), max_still_s, hook_s, flicker_jump)
+    ff = first_frame_share(ffmpeg, video)
+    issues = issues_from(yavg, frz, blk, total, layout_issues(visuals_log), max_still_s, hook_s, flicker_jump,
+                         ff, first_frame_min)
     return {"video": str(video), "duration_s": round(total, 3), "frames_read": len(yavg),
+            "first_frame_content": None if ff is None else round(ff, 4),
             "ok": not any(i["severity"] == "error" for i in issues), "issues": issues}

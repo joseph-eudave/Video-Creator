@@ -199,8 +199,11 @@ def topics_state() -> list[dict]:
                     "shorts": shorts_made(tdir / "out" / "shorts" / l["id"] / lang),
                     "ready": _rel(outbox.ready_file(ocfg, tdir, l["id"], lang)),
                 }
+            from core import owner_input
             lessons.append({"id": l["id"], "title": l.get("title"), "objective": l.get("objective"),
-                            "variation": l.get("variation"), "langs": langs})
+                            "variation": l.get("variation"), "langs": langs,
+                            "owner": {**owner_input.status(tdir / "lessons" / l["id"]),
+                                      "entries": owner_input.entries(tdir / "lessons" / l["id"])[-5:]}})
         spot = (tdir / "out" / "publish" / "SPOT-CHECK.md")
         out.append({"slug": tdir.name, "topic": topic.get("topic", tdir.name), "languages": topic.get("languages"),
                     "script_review": bool(topic.get("script_review")),
@@ -1673,6 +1676,18 @@ def _ids(slug, lesson, lang) -> tuple[str, str, str]:
     return slug, lesson, lang
 
 
+def add_owner_input(b: dict) -> dict:
+    """Record the owner's line, opinion, example or rewrite for a lesson (core/owner_input.py)."""
+    from core import owner_input
+    slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
+    ldir = ROOT / "topics" / slug / "lessons" / lesson
+    kind = str(b.get("kind") or "line")
+    if kind not in owner_input.KINDS:
+        raise ValueError("unknown kind")
+    owner_input.add(ldir, kind, str(b.get("text") or ""), lang=lang, by="owner (gui)")
+    return owner_input.status(ldir)
+
+
 def set_package_status(slug: str, lesson: str, lang: str, status: str, note: str) -> dict:
     slug, lesson, lang = _ids(slug, lesson, lang)
     f = ROOT / "topics" / slug / "out" / "publish" / f"{lesson}-{lang}" / "package.json"
@@ -2046,6 +2061,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(set_primary_thumb(b["slug"], b["lesson"], b["lang"], str(b["name"])))
             if u.path == "/api/cancel":
                 return self._json(cancel(str(b.get("id", ""))))
+            if u.path == "/api/owner_input":
+                return self._json(add_owner_input(b))
             if u.path == "/api/review":
                 return self._json(set_package_status(b["slug"], b["lesson"], b["lang"], b["status"], b.get("note", "")))
             if u.path == "/api/settings":

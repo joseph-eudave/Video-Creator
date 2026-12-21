@@ -71,8 +71,10 @@ def cmd_narrator(a) -> int:
         left = narrators.samples_todo(cfg)
         print(f"{len(made)} sample(s) made in {narrators.samples_dir(cfg)}" + (f"; {len(left)} still missing" if left else ""))
         return 1 if left else 0
+    if a.approve or a.revoke:
+        return _narrator_owner(a, cfg, narrators)
     if not a.lang:
-        print("--lang is needed (except with --samples)")
+        print("--lang is needed (except with --samples, --approve and --revoke)")
         return 2
     if a.list or a.use or a.import_take:
         return _narrator_named(a, cfg, narrators)
@@ -108,6 +110,26 @@ def cmd_narrator(a) -> int:
         print(f"FAILED, see {status}")
         return 1
     print(f"\nListen to the takes in {cand}\nthen: python pipeline/vc.py narrator --lang {a.lang} --pick <n>")
+    return 0
+
+
+def _narrator_owner(a, cfg, narrators) -> int:
+    """--approve NAME: the owner heard the clone test and says yes; --revoke: back to the channel anchor."""
+    langs = a.langs or ([a.lang] if a.lang else ["en", "es"])
+    if a.revoke:
+        done = narrators.revoke(langs if (a.langs or a.lang) else None)
+        print(f"back to the channel anchor for {', '.join(done)}; the next build voices those videos again")
+        return 0
+    try:
+        picks = narrators.approve(a.approve, langs, cfg)
+    except ValueError as e:
+        print(f"FAILED: {e}")
+        return 1
+    for lang, v in picks.items():
+        print(f"{lang}: narrator {v}")
+    print("Approved. Every new build in these languages is read by the clone; videos it reads tick YouTube's "
+          "AI-use box (READY.md says so). Already-built videos are voiced again on their next build. "
+          "Undo: vc narrator --revoke")
     return 0
 
 
@@ -320,6 +342,19 @@ def cmd_shorts(a) -> int:
     """Cut a long video (a file, or a topic's compiled long video / one lesson's video) into vertical Shorts."""
     from core import shorts
     src = Path(a.source)
+    if getattr(a, "all_lessons", False):
+        if not src.is_dir():
+            print("--all-lessons needs a topic folder")
+            return 1
+        ids = shorts.lessons_to_cut(src.resolve(), a.lang)
+        if not ids:
+            print("no lesson of this topic is packaged as long-form with Shorts to cut")
+            return 0
+        rc = 0
+        for lid in ids:
+            print(f"lesson {lid}:")
+            rc |= cmd_shorts(argparse.Namespace(**{**vars(a), "all_lessons": False, "lesson": lid}))
+        return rc
     if src.is_dir():
         media = shorts.source_of(src.resolve(), a.lang, a.lesson)
         out_dir = src.resolve() / "out" / "shorts" / (a.lesson or "long") / a.lang
@@ -721,6 +756,9 @@ def cmd_analytics(a) -> int:
     if a.action == "pull":
         analytics.pull(days=a.days)
         return 0
+    if a.action == "snapshot":
+        analytics.snapshot()
+        return 0
     if a.action == "report":
         r = analytics.report()
         print(json.dumps({k: r[k] for k in ("week", "videos", "pillars")}, indent=1))
@@ -749,6 +787,51 @@ def cmd_publish(a) -> int:
                        (["--clear-pending"] if a.clear_pending else []))
 
 
+def cmd_owner(a) -> int:
+    """The owner's own part in a lesson (core/owner_input.py): record it, or show what is there."""
+    from core import owner_input
+    ldir = _lesson_dir(Path(a.topic), a.lesson)
+    if ldir is None:
+        return 2
+    if a.text:
+        try:
+            e = owner_input.add(ldir, a.kind, a.text, lang=a.lang, segment=a.segment, by="owner (cli)")
+        except (ValueError, FileNotFoundError) as ex:
+            print(f"FAILED: {ex}")
+            return 1
+        print(f"recorded {e['kind']} for {ldir.name}: {e['text']}")
+        if e["kind"] in owner_input.FOR_WRITER and (ldir / "script.en.json").exists():
+            print("the script is already written: rewrite it (vc write ... --force) or work the line in with vc edit ask")
+    st = owner_input.status(ldir)
+    print(st["summary"])
+    return 0 if st["ok"] else 1
+
+
+def cmd_similar(a) -> int:
+    """Each lesson's summary in a plan against the last 20 published and the lessons before it (brain/similarity.py)."""
+    from brain import similarity
+    plan = json.loads((Path(a.topic) / "plan.json").read_text(encoding="utf-8-sig"))
+    lessons = plan.get("lessons", [])
+    hits = similarity.check_plan(lessons, similarity.load(config.ROOT), a.window, a.threshold)
+    for i, lesson in enumerate(lessons):
+        mark = "  REPEAT?" if i in hits else ""
+        print(f"{lesson.get('id')}: {similarity.summary_of(lesson)}{mark}")
+        for h in hits.get(i, []):
+            print(f"    {h['score']:.2f} {h['topic']}/{h['lesson']}: {h['summary']}")
+    return 1 if hits else 0
+
+
+def _lesson_dir(topic: Path, lesson: str) -> Path | None:
+    """topics/<t>/lessons/<id>, where lesson is the full id or its number prefix ("01")."""
+    root = topic / "lessons"
+    hits = [d for d in sorted(root.iterdir()) if d.is_dir() and (d.name == lesson or d.name.startswith(f"{lesson}-"))] \
+        if root.is_dir() else []
+    if len(hits) != 1:
+        print(f"no single lesson '{lesson}' in {root}" + (f": {', '.join(h.name for h in hits)}" if hits else ""))
+        return None
+    return hits[0]
+
+
 def cmd_thumbs(a) -> int:
     from publish import thumbs
     return thumbs.run(a.topic, a.force, a.engine)
@@ -761,7 +844,8 @@ def cmd_review(a) -> int:
     if a.action == "prepare":
         cfg = config.load()
         res = loop.prepare(config.ffmpeg(cfg), Path(a.path), Path(a.out) if a.out else None,
-                           Path(a.visuals_log) if a.visuals_log else None, rv)
+                           Path(a.visuals_log) if a.visuals_log else None,
+                           {"first_frame_min_content": cfg.get("hooks", {}).get("first_frame_min_content", 0.05), **rv})
     else:
         if not a.scores:
             print("vc review score <review dir> <scores.json>")
@@ -838,6 +922,17 @@ def main(argv=None) -> int:
     rs.add_argument("--lang", nargs="+")
     rs.add_argument("--lesson", nargs="+")
     rs.add_argument("--dry-run", action="store_true")
+    sm = sub.add_parser("similar", help="does a lesson repeat one already published? (summary vs the last 20)")
+    sm.add_argument("topic")
+    sm.add_argument("--window", type=int, default=20)
+    sm.add_argument("--threshold", type=float, default=0.6)
+    ow = sub.add_parser("owner", help="record your own line, opinion, example or rewrite for a lesson (needed to publish)")
+    ow.add_argument("topic")
+    ow.add_argument("--lesson", required=True, help="lesson id or its number, e.g. 01")
+    ow.add_argument("--kind", default="line", choices=["line", "opinion", "example", "rewrite", "approval"])
+    ow.add_argument("--text", help="what you add, in your own words; leave out to see what is recorded")
+    ow.add_argument("--lang", help="the language it is written in (en, es)")
+    ow.add_argument("--segment", help="the scene it belongs to, e.g. s04")
     n = sub.add_parser("narrator", help="choose the channel narrator for a language")
     n.add_argument("--lang")
     n.add_argument("--candidates", type=int, default=5)
@@ -849,6 +944,10 @@ def main(argv=None) -> int:
     n.add_argument("--name", help="with --import: the narrator's name, e.g. joseph")
     n.add_argument("--samples", action="store_true", help="make the 10 s es/en sample of every voice (GUI Settings plays them)")
     n.add_argument("--force", action="store_true", help="with --samples: make them all again")
+    n.add_argument("--approve", metavar="NAME", help="OWNER ONLY, after the listen test: this cloned voice reads every video "
+                                                    "in --langs (default en es)")
+    n.add_argument("--revoke", action="store_true", help="back to the generated channel anchor (undo --approve)")
+    n.add_argument("--langs", nargs="+", help="with --approve/--revoke: the languages (default en es)")
     p = sub.add_parser("plan", help="split a topic into lessons (brain)")
     p.add_argument("topic", nargs="?", help='the topic in words, e.g. "How vaccines train the immune system"')
     p.add_argument("--from", dest="source", metavar="URL_OR_FILE", help="plan from an article: web address, PDF, .txt/.md")
@@ -960,7 +1059,7 @@ def main(argv=None) -> int:
     ib = sub.add_parser("inbox", help="YouTube comments with drafted replies; posts only what you approved (M8)")
     ib.add_argument("action", choices=["fetch", "list", "send"])
     an = sub.add_parser("analytics", help="stats from Postiz/YouTube, weekly report, planner weights (M9)")
-    an.add_argument("action", choices=["pull", "report", "show", "auth"])
+    an.add_argument("action", choices=["pull", "report", "show", "auth", "snapshot"])
     an.add_argument("--days", type=int, default=30)
     ba = sub.add_parser("batch", help="queue topics and run them unattended (M7)")
     ba.add_argument("action", choices=["add", "list", "remove", "run"])
@@ -995,6 +1094,8 @@ def main(argv=None) -> int:
     sh.add_argument("source", help="a video file, or a topic folder (its compiled long video, or --lesson's video)")
     sh.add_argument("--lang", default="en", help="spoken language (auto = detect)")
     sh.add_argument("--lesson", help="with a topic: cut this lesson's video instead of the long one")
+    sh.add_argument("--all-lessons", action="store_true",
+                    help="with a topic: cut every lesson packaged as long-form (shorts.from_long)")
     sh.add_argument("--count", type=int, help="how many Shorts (default: shorts.count in the config)")
     sh.add_argument("--mode", choices=["fit", "crop"], help="fit: whole frame over a blurred fill; crop: the centre")
     sh.add_argument("--out", help="folder for the clips (default: next to the video, or the topic's out/shorts)")
@@ -1025,7 +1126,7 @@ def main(argv=None) -> int:
     if a.local:
         os.environ["VC_LOCAL_ONLY"] = "1"
     return {"build": cmd_build, "narrator": cmd_narrator, "plan": cmd_plan,
-            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs,
+            "write": cmd_write, "check": cmd_check, "eval": cmd_eval, "compile": cmd_compile, "output": cmd_output, "shorts": cmd_shorts, "new": cmd_new, "resume": cmd_resume, "guides": cmd_guides, "blender": cmd_blender, "trellis": cmd_trellis, "image": cmd_image, "scene": cmd_scene, "edit": cmd_edit, "source": cmd_source, "backlog": cmd_backlog, "batch": cmd_batch, "metrics": cmd_metrics, "analytics": cmd_analytics, "inbox": cmd_inbox, "library": cmd_library, "sfx": cmd_sfx, "publish": cmd_publish, "thumbs": cmd_thumbs, "owner": cmd_owner, "similar": cmd_similar,
             "retake": cmd_retake, "health": cmd_health, "install": cmd_install,
             "review": cmd_review, "facts": cmd_facts, "words": cmd_words, "styles": cmd_styles,
             "visuals-report": cmd_visuals_report}[a.cmd](a)
