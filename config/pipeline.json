@@ -244,6 +244,11 @@
   ],
   "engines": {
     "voice": {
+      "owner_voice": {
+        "_doc": "research 2026-12-20, suggestion 2: Joseph's own voice, cloned with Drama 3, as the channel narrator in English and Spanish once HE approves the listen test. Only Joseph runs `vc narrator --approve joseph` (it writes approved_at and engines.voice.narrator.en/es into this PC's pipeline.local.json); until then every video keeps the generated anchor. The anchor stays the fallback: `vc narrator --revoke` (or --lang xx --use anchor) goes back. Videos read by the clone tick YouTube's AI-use box and say so in the description (pipeline/publish/disclosure.py). His takes never leave his PCs (gitignored)",
+        "name": "joseph",
+        "approved_at": null
+      },
       "default": "drama3",
       "fallback": null,
       "_fallback_doc": "engine that voices the whole lesson when the default one fails, e.g. \"qwen3-tts\" once it is set up (pipeline/engines/qwen3_tts.py); null = no fallback",

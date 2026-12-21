@@ -30,3 +30,15 @@ Tools: `vc narrator`, `vc build <topic> --stage voice`. Guide: `NARRATOR_GUIDE.m
 - Never commit, upload or attach a named narrator's take or transcript.
 - One narrator per language per topic. A voice from another language keeps its accent: only on the owner's choice.
 - `--pick` and `--candidates` only make the channel `anchor.wav`; they never touch a named narrator.
+
+## The owner's own voice as the channel narrator (research 2026-12-20, suggestion 2)
+
+Only Joseph does step 2; an agent never approves for him.
+
+1. **Listen.** Joseph plays the clone test (`library/voices/joseph/es/tests/`, the GUI Settings samples).
+2. **Approve.** `vc narrator --approve joseph` (English and Spanish; `--langs es` for one). Without an English take
+   of his own, his Spanish take reads English and its accent carries over; a later `--import` of an English take
+   and `--approve joseph --langs en` switches English to it.
+3. **Build.** The next build voices those languages again. The package ticks YouTube's AI-use box and the
+   description says the voice is his AI clone (`pipeline/publish/disclosure.py`); READY.md shows YES.
+4. **Undo.** `vc narrator --revoke` goes back to the generated anchor, which stays as the fallback.

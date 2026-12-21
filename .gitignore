@@ -57,6 +57,8 @@ library/voices/*/*.txt
 library/voices/*/old/
 library/voices/*/takes/
 library/voices/samples/
+# the owner's own voice test folder (takes, clone tests): a real person's recordings, never in git
+library/voices/joseph/
 
 # ---- Test runs still in use (local only) ----
 RESUME SINE WAVE.bat

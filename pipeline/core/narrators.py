@@ -221,6 +221,79 @@ def import_take(cfg: dict, lang: str, name: str, src: Path, text: str | None = N
     return {"wav": wav, "txt": txt, "seconds": round(dur, 2), "text": said, "set_aside": moved, "warnings": warn}
 
 
+# ----------------------------------------------------------------------------- the owner's own voice
+def owner_voice(cfg: dict) -> dict:
+    """engines.voice.owner_voice: {"name": "joseph", "approved_at": null | "YYYY-MM-DD..."}."""
+    return dict(cfg.get("engines", {}).get("voice", {}).get("owner_voice") or {})
+
+
+def owner_take(cfg: dict, name: str, lang: str) -> str | None:
+    """The voice id to read `lang` with: the owner's take in that language if there is one, else his take in
+    another language (its accent carries over), Spanish first. None when no take is ready."""
+    if name in _ready_names(cfg, lang):
+        return name
+    for ref in ["es", *[x for x in languages(cfg) if x not in ("es", lang)]]:
+        if name in _ready_names(cfg, ref):
+            return f"{ref}/{name}"
+    return None
+
+
+def _write_local(update) -> Path:
+    import json
+    p = config.ROOT / "config" / "pipeline.local.json"
+    local = json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
+    update(local)
+    p.write_text(json.dumps(local, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return p
+
+
+def approve(name: str, langs: list[str], cfg: dict | None = None, when: str | None = None) -> dict:
+    """The owner approved the listen test: his cloned voice reads every video in `langs`. Records approved_at and
+    sets engines.voice.narrator.<lang> in this PC's pipeline.local.json. Refused when no take of his is ready.
+    Returns {lang: voice id}."""
+    cfg = cfg or config.load()
+    if not NAME.fullmatch(name or "") or name == CHANNEL:
+        raise ValueError("give the owner's narrator name, e.g. joseph")
+    picks = {}
+    for lang in langs:
+        if not re.fullmatch(r"[a-z]{2}", lang or ""):
+            raise ValueError("bad language")
+        v = owner_take(cfg, name, lang)
+        if v is None:
+            raise ValueError(f"no take of '{name}' is ready on this PC: import it first with "
+                             f"vc narrator --lang es --import <take.wav> --name {name}")
+        picks[lang] = v
+    when = when or time.strftime("%Y-%m-%dT%H:%M:%S")
+
+    def upd(local):
+        voice = local.setdefault("engines", {}).setdefault("voice", {})
+        ov = voice.setdefault("owner_voice", {})
+        ov.update(name=name, approved_at=when, languages={**(ov.get("languages") or {}), **picks})
+        voice.setdefault("narrator", {}).update(picks)
+    _write_local(upd)
+    return picks
+
+
+def revoke(langs: list[str] | None = None) -> list[str]:
+    """Back to the generated channel anchor for `langs` (default: every language the approval covered)."""
+    cfg = config.load()
+    ov = owner_voice(cfg)
+    langs = langs or list((ov.get("languages") or {}).keys()) or ["en", "es"]
+
+    def upd(local):
+        voice = local.setdefault("engines", {}).setdefault("voice", {})
+        nar = voice.setdefault("narrator", {})
+        for lang in langs:
+            nar[lang] = CHANNEL
+        o = voice.setdefault("owner_voice", {})
+        left = {k: v for k, v in (o.get("languages") or {}).items() if k not in langs}
+        o["languages"] = left
+        if not left:
+            o["approved_at"] = None
+    _write_local(upd)
+    return langs
+
+
 # ----------------------------------------------------------------------------- 10 s samples for the GUI
 SAMPLE_TEXT = {
     "es": ("El sonido es una onda de presión: el aire se aprieta y se afloja muy rápido. "

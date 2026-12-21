@@ -71,8 +71,10 @@ def cmd_narrator(a) -> int:
         left = narrators.samples_todo(cfg)
         print(f"{len(made)} sample(s) made in {narrators.samples_dir(cfg)}" + (f"; {len(left)} still missing" if left else ""))
         return 1 if left else 0
+    if a.approve or a.revoke:
+        return _narrator_owner(a, cfg, narrators)
     if not a.lang:
-        print("--lang is needed (except with --samples)")
+        print("--lang is needed (except with --samples, --approve and --revoke)")
         return 2
     if a.list or a.use or a.import_take:
         return _narrator_named(a, cfg, narrators)
@@ -108,6 +110,26 @@ def cmd_narrator(a) -> int:
         print(f"FAILED, see {status}")
         return 1
     print(f"\nListen to the takes in {cand}\nthen: python pipeline/vc.py narrator --lang {a.lang} --pick <n>")
+    return 0
+
+
+def _narrator_owner(a, cfg, narrators) -> int:
+    """--approve NAME: the owner heard the clone test and says yes; --revoke: back to the channel anchor."""
+    langs = a.langs or ([a.lang] if a.lang else ["en", "es"])
+    if a.revoke:
+        done = narrators.revoke(langs if (a.langs or a.lang) else None)
+        print(f"back to the channel anchor for {', '.join(done)}; the next build voices those videos again")
+        return 0
+    try:
+        picks = narrators.approve(a.approve, langs, cfg)
+    except ValueError as e:
+        print(f"FAILED: {e}")
+        return 1
+    for lang, v in picks.items():
+        print(f"{lang}: narrator {v}")
+    print("Approved. Every new build in these languages is read by the clone; videos it reads tick YouTube's "
+          "AI-use box (READY.md says so). Already-built videos are voiced again on their next build. "
+          "Undo: vc narrator --revoke")
     return 0
 
 
@@ -906,6 +928,10 @@ def main(argv=None) -> int:
     n.add_argument("--name", help="with --import: the narrator's name, e.g. joseph")
     n.add_argument("--samples", action="store_true", help="make the 10 s es/en sample of every voice (GUI Settings plays them)")
     n.add_argument("--force", action="store_true", help="with --samples: make them all again")
+    n.add_argument("--approve", metavar="NAME", help="OWNER ONLY, after the listen test: this cloned voice reads every video "
+                                                    "in --langs (default en es)")
+    n.add_argument("--revoke", action="store_true", help="back to the generated channel anchor (undo --approve)")
+    n.add_argument("--langs", nargs="+", help="with --approve/--revoke: the languages (default en es)")
     p = sub.add_parser("plan", help="split a topic into lessons (brain)")
     p.add_argument("topic", nargs="?", help='the topic in words, e.g. "How vaccines train the immune system"')
     p.add_argument("--from", dest="source", metavar="URL_OR_FILE", help="plan from an article: web address, PDF, .txt/.md")
