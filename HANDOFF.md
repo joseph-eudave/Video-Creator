@@ -1,5 +1,11 @@
 # HANDOFF — video creator pipeline
 
+## Audit: what PC_Estudio renders with (2026-12-21)
+- The Topic 1 rebuild used main at 60131d0 (42 commits behind) and scripts from before the 3D style picker. The old
+  scripts are the main reason the picture did not improve; the update alone will not change it.
+- The main checkout is now at 5cb0639. Nothing was re-rendered. Fixes to approve: `docs/worklog/PENDING.md`, first
+  entry under "Waiting on the owner". Causes: `docs/worklog/BUGS.md`.
+
 ## Moved from Firebat to PC_Estudio (2026-12-21)
 - PC_Estudio is the main PC. Main has PR #21, the visuals-gate and thumbnail-title fixes and the Topic 1 lesson 01 redo.
 - Files to copy by hand and the steps: `plan/pc-estudio-transfer.md`.

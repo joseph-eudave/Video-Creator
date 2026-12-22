@@ -19,6 +19,17 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### PC_Estudio's main checkout moved to 5cb0639
+- Date: 2026-12-21
+- Status: done
+- Owner: Claude (Claude Code), on Joseph's request
+- What: fast-forward from 60131d0. All uncommitted work was first saved on the local branch
+  `backup/pc-estudio-before-main-20261221` (not pushed). Lesson 01's older ES script and review, and the ES glossary
+  proposals in `topic.json`, now live only there; main's versions replaced them. The ACE-Step memory fix stays as an
+  uncommitted edit until `fix/topic1-rebuild` is merged.
+- Lesson 01 in main is the Phase 9 redo: it needs its Blender frames (Firebat, or a long render) before it can build.
+- Worklog notes not in main yet: uncommitted edits in the `quirky-albattani-521ffb` worktree, and `feat/hpf-topic`.
+
 ### Resolving the seven conflicting branches: keep both sides, show the code merges first
 - Date: 2026-12-21
 - Status: decided

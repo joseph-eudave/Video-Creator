@@ -9,12 +9,32 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
 
+### Why the Topic 1 rebuild looks the same: fixes to approve before any re-render
+- Date: 2026-12-21
+- Status: waiting on owner (no re-render until Joseph says so)
+- Owner: Joseph (yes), then Claude
+- Detail: audit of the PC_Estudio renders of 2026-12-21 (causes in BUGS.md). Proposed order:
+  1. Merge `fix/setup-pc-estudio` (clean merge) and `fix/topic1-rebuild` (one conflict, in a test file). Do not
+     merge `feat/shorts-retention`: it is a second build of what PR #21 already put in main, and it conflicts.
+  2. Close the two gate holes: a script with no recorded style is checked against the default (3D), and an image or
+     illustration that could not be found counts as a text fallback.
+  3. Rewrite the scripts of lessons 02-05 (EN, then ES) in the 3D style with guideline 1.1. Re-rendering the
+     present scripts on new code would give nearly the same pictures.
+  4. Wire Sand3D (`tools/vc3d`) models into the scene beats; merge `feat/code2image` for the illustration beat.
+  5. Install ACE Music V1 Flash and the voice-clean environment here, then switch both on for this PC.
+  6. Render one 15 to 30 s pilot for Joseph before any full lesson.
+- The Spanish build of 2026-12-21 stopped at 17:47 in lesson 02 visuals, when its session ended. No ES video exists.
+
 ### Move to PC_Estudio: copy the ignored files
 - Date: 2026-12-21
 - Status: waiting on owner (copy)
 - Owner: Joseph
 - Detail: PC_Estudio is the main PC from now on. What git ignores, with sizes, paths and steps, is in
   `plan/pc-estudio-transfer.md`. Joseph's voice recordings exist only on Firebat: copy them first.
+- Checked on PC_Estudio 2026-12-21. Still missing: Joseph's voice (both folders), ACE Music V1 Flash (weights and
+  environment), voice-clean environment (`speech-enhance-test`), Kenney and Sonniss sound packs, the lesson 01 Blender
+  frames, LM Studio Qwen3.5-9B. Present: Drama 3, audio.cpp, Stable Audio 3, ACE-Step 1.5, Blender 5.3, Wyzowl and
+  OpenGameArt sounds, `library/models`.
 
 ### Pilot render before the full video (the last of the five stack ideas)
 - Date: 2026-12-21

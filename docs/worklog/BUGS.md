@@ -5,6 +5,27 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### Topic 1 rebuilt with no visible gain: old scripts pass the 3D style gate
+- Date: 2026-12-21
+- Status: open (fix proposed in PENDING.md)
+- Owner: Claude, after Joseph's yes
+- Symptom: Joseph: "the video quality has not gone up". The five EN videos are text cards, icons and flat graphs.
+- Cause: the EN scripts are from before the style picker (committed 2026-12-17) and were reused. They record no
+  `animation_style`, so `visual_report.style_of` returns None and only the text share is checked, not the 40 % of 3D
+  beats. Of 219 EN segments, 11 are Blender scenes and 1 is in the 3D style. The check is the same in main.
+- Also: the code was main at 60131d0 plus a local ACE-Step edit, run from the main checkout, not from the
+  `quirky-albattani-521ffb` worktree.
+
+### A picture that was not found is drawn as text and nothing reports it
+- Date: 2026-12-21
+- Status: open (fix proposed in PENDING.md)
+- Owner: Claude, after Joseph's yes
+- Symptom: lesson 01 shows "Speaker cone" and "Space" as plain words; the build says 0 fallbacks and
+  `vc visuals-report` lists those beats as "animated".
+- Cause: `b_image` in `visuals/lesson_scene.py` (also used by `b_illustration`) calls `b_statement` without
+  `note_fallback` when there is no picture and no icon. Topic 1 EN has 3 image beats and 8 illustration beats; no
+  picture was found or drawn for any of them.
+
 ### Two different spoken-hook limits in config
 - Date: 2026-12-20 (opened) / 2026-12-21 (last update)
 - Status: done (PR #21, merged into main on 2026-12-21)
