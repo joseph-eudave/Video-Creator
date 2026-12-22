@@ -65,7 +65,9 @@ is there for a future style with its own engine (for example Motion Canvas for 2
 - CLI: `vc new "topic" --style manim`, `vc plan "topic" --style 2d`. Without `--style`, the default from config.
 - The style is saved in `topic.json` (`animation_style`), in each lesson's plan (`visuals.style`) and in each
   script (`animation_style`). A lesson's own style wins, so one lesson can differ by editing plan.json.
-- Topics planned before styles existed have none; they keep the old menu and only the text-share limit applies.
+- Topics planned before styles existed have none: the build checks them against the default style (3D) and stops them,
+  so rewrite the lesson, or record `"animation_style"` in its script if the old look is wanted.
+- An image or illustration with no picture found and no icon counts as a text fallback and stops the build.
 
 ## Adding or changing a style (config/pipeline.json)
 
