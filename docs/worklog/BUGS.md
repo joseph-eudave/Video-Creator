@@ -5,6 +5,15 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### ComfyUI kept the GPU after drawing a picture
+- Date: 2026-12-21
+- Status: done
+- Owner: Claude (Claude Code)
+- Symptom: after one Ideogram 4.6 picture, ComfyUI held 5.6 GB of the 8 GB card, so the next voice, music or
+  render stage would have run short.
+- Fix: `engines/comfyui.py` `run()` calls ComfyUI's `/free` after every local picture (1 GB left afterwards).
+  Test: `tests/test_quality_gates.py`.
+
 ### Topic 1 rebuilt with no visible gain: old scripts pass the 3D style gate
 - Date: 2026-12-21
 - Status: open (fix proposed in PENDING.md)
