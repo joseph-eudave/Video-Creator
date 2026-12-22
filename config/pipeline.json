@@ -328,6 +328,8 @@
     },
     "music": {
       "default": "ace-step-1.5",
+      "_doc_prompt": "what ACE Music / ACE-Step is asked for, in every video; empty: the lesson's mood picks a caption below. GUI: Settings, Music prompt. Owner's choice 2026-12-21: chill tech house",
+      "prompt": "chill tech house, 120 bpm, warm rolling bassline, soft four on the floor kick, crisp closed hats, light shakers, muted chord stabs, airy pads, relaxed late night groove, instrumental, no vocals",
       "ace-music-flash": {
         "_doc": "ACE Music V1 Flash (huggingface.co/ACE-Music/ACE-Music-V1-Flash, weights 2026-12-12), replaces ACE-Step 1.5. Licence checked 2026-12-14: ACE Music v1 Flash Community License: commercial use allowed while yearly revenue (with affiliates) stays under US$500k, then tell support@acemusic.ai within 30 days and get a written licence; Outputs need no credit; never train other models on its Outputs; a product we give others that runs it must show 'ACE Music' linked to acemusic.ai. Code Apache-2.0. Setup: git clone the code repo to {projects}/ACE-Music-V1-Flash, uv sync --extra vllm (Python 3.13), hf download config.json lm-int4 dit decoder into its models folder. 8 GB RTX 30: INT4 language model + ACEMUSIC_LOW_VRAM + ACEMUSIC_SPLIT_VOCAB (set in build.acemusic_command; env here overrides).",
         "licence": "ace-music-v1-flash-community",

@@ -579,6 +579,8 @@ class Music(Stage):
         m = ctx.cfg["engines"].get("music", {})
         params = {"engine": m.get("default", "pad"), "mood": self._mood(ctx, L),
                   "seed": int(hashlib.sha256(L.id.encode()).hexdigest()[:6], 16)}
+        if m.get("prompt") and params["engine"] in ("ace-music-flash", "ace-step-1.5"):
+            params["prompt"] = m["prompt"]                      # the owner's own words (GUI, Settings) replace the mood
         outs = [] if params["mood"] == "none" else [b / "music.wav"]
         return params, [b / "timing.json"], outs
 
@@ -624,14 +626,22 @@ class Music(Stage):
         uv = shutil.which("uv")
         if not (root and root.exists() and uv):
             raise RuntimeError(f"ACE-Step checkout not found at {root} (or uv missing)")
-        caption = a.get("captions", {}).get(params["mood"], f"{params['mood']} instrumental background music, "
-                                            "soft, unobtrusive, no vocals, for an educational video")
+        caption = music_caption(a, params)
         cmd = [uv, "run", "--project", str(root), "python", str(config.ROOT / "pipeline" / "engines" / "acestep_bed.py"),
                "--root", str(root), "--caption", caption, "--duration", f"{seconds:.1f}",
                "--seed", str(params["seed"] % 100000), "--out", str(out)]
         _stream(cmd, log, cwd=root)
         log(f"music: ACE-Step, {params['mood']}, {seconds:.0f}s")
         return {"engine": "ace-step-1.5", "mood": params["mood"], "seconds": seconds}
+
+
+def music_caption(a: dict, params: dict) -> str:
+    """What the music model is asked for: the owner's prompt, else the mood's caption. Never vocals under a narrator."""
+    if params.get("prompt"):
+        p = params["prompt"].rstrip(" .,")
+        return p if "no vocals" in p.lower() else p + ", instrumental, no vocals"
+    return a.get("captions", {}).get(params["mood"], f"{params['mood']} instrumental background music, "
+                                     "soft, unobtrusive, no vocals, for an educational video")
 
 
 def music_licence(engine: str) -> dict:
@@ -664,8 +674,7 @@ def acemusic_command(a: dict, params: dict, seconds: float, out: Path) -> tuple[
         raise RuntimeError(f"ACE Music python not found at {py} (see engines.music.ace-music-flash._doc)")
     if not (models / "dit").is_dir():
         raise RuntimeError(f"ACE Music models not found in {models}")
-    caption = a.get("captions", {}).get(params["mood"], f"{params['mood']} instrumental background music, "
-                                        "soft, unobtrusive, no vocals, for an educational video")
+    caption = music_caption(a, params)
     runs = out.parent / "acemusic-runs"
     cmd = [str(py), "-m", "acemusic.generate", "--models", str(models), "--caption", caption,
            "--duration", f"{min(seconds, 600.0):.1f}", "--seed", str(params["seed"] % 100000), "--out", str(runs),
@@ -1271,14 +1280,14 @@ class Visuals(Stage):
 
 VISUAL_TOOLS = [config.ROOT / "pipeline" / "visuals" / n for n in ("assets.py", "overlays.py", "raster_icons.py")] + \
     [config.ROOT / "pipeline" / "engines" / n for n in ("blender_shot.py", "blender_turntable.py", "effectcraft_title.py",
-                                                                   "blender_spec.py", "blender_scene.py", "notation.py",
+                                                                   "blender_spec.py", "blender_scene.py", "air.py", "notation.py",
                                                                    "comfy_images.py", "assembly_spec.py",
                                                                    "blender_assembly.py")]
 ACCENT_HEX = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B"}      # same as visuals/lesson_scene.py
 STAGE_BG = "#0F1726"                                                          # lesson_scene.BG: icons are flattened on it
 SCENE_PX = (960, 960)                                                         # Blender scene beats: square clips
 ASSEMBLY_PX = (864, 1152)                                                     # 3D assembly beats: a tall 3:4 clip
-WIDE_PX = (1536, 864)                                                         # both, in a lesson made for 16:9
+WIDE_PX = (1920, 1080)                                                        # both, in a lesson made for 16:9
 
 
 def clip_px(L: Lesson, kind: str) -> tuple[int, int]:

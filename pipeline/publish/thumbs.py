@@ -46,6 +46,10 @@ from visuals import thumbnail                                 # noqa: E402
 LICENCES = comfyui.LICENCES                  # image models' licences: one gate for thumbnails and scene images
 DEFAULT_STYLE = ("bold clean educational illustration, one clear subject, high contrast, deep navy background, "
                  "amber and teal accents, cinematic light")
+# lessons in the 3D style: the thumbnail looks like the animations inside the video (owner's choice 2026-12-21)
+STYLE_3D = ("Clean photorealistic 3D render in the look of an educational animation: matte dark grey objects with soft "
+            "studio light, hundreds of small glowing spheres of air in steel blue, amber where they bunch up and deep blue "
+            "where they spread out, plain very dark navy background (#0B1726), no floor, no people, one clear subject")
 TEXT_STYLE = ("YouTube thumbnail. Headline text, spelled exactly, with all accents: \"{text}\". Huge heavy sans-serif "
               "letters, off-white with an amber highlight, on the {side} third, readable at small size. "
               "No other text, no watermark, no logo.")
@@ -91,12 +95,23 @@ def with_script_packaging(pkg_file: Path, pkg: dict) -> dict:
     return {**pkg, **{k: pk[k] for k in ("thumbnail_prompt", "thumbnail_text") if pk.get(k) and not pkg.get(k)}}
 
 
+def look(pkg_file: Path, pkg: dict, t: dict) -> dict:
+    """The style for this lesson: STYLE_3D when its script was written in the 3D style, else the channel's."""
+    f = pkg_file.parents[3] / "lessons" / str(pkg.get("lesson")) / f"script.{pkg.get('language', 'en')}.json"
+    try:
+        three_d = json.loads(f.read_text(encoding="utf-8")).get("animation_style") == "3d"
+    except (OSError, ValueError):
+        three_d = False
+    return {**t, "style": t.get("style_3d") or STYLE_3D} if three_d else t
+
+
 def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
     d = pkg_file.parent
     pkg = json.loads(pkg_file.read_text(encoding="utf-8"))
     if pkg.get("thumbnails") and not force:
         return pkg["thumbnails"]
     pkg = with_script_packaging(pkg_file, pkg)
+    t = look(pkg_file, pkg, t)
     if not pkg.get("thumbnail_prompt"):
         log(f"thumbnails: {d.name}: the script has no thumbnail_prompt; using the title as the subject")
     engine = t["engine"]

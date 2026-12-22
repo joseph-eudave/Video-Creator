@@ -15,12 +15,20 @@ Conventions (see .claude/skills/blender-animation/references/blender-5-api.md fo
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
 import bpy
 from bpy_extras import anim_utils
 from mathutils import Euler, Vector
+
+COLOUR_OF = {"push": "#FF9F1C", "pull": "#6AA9FF"}          # an air pulse's label: high, low pressure
+PLAY_MM = 9.0                                              # a playing cone's travel (models are in millimetres)
+
+
+sys.path.insert(0, str(Path(__file__).parent))             # air.py, next to this file
+
 
 # ------------------------------------------------------------------ helpers
 def lin(hexc: str, a: float = 1.0):
@@ -392,6 +400,7 @@ class Scene:
         global BLEND
         BLEND = "DITHERED" if self.style == "3d" else "BLENDED"
         self.last = spec["frames"]
+        self.moving = []                              # called with the second of each frame (air, a playing cone)
         self.objs = []                                # (item, object, radius) for arrows
 
     def xy(self, at, depth=0.0):
@@ -486,13 +495,131 @@ class Scene:
 
     # -------------------------------------------------------------- items
     def build(self):
+        self.waves = [self.air(it) for it in self.s["items"] if it["kind"] == "air"]
         for it in self.s["items"]:
-            if it["kind"] == "arrow":
+            if it["kind"] in ("arrow", "air"):
                 continue
             self.objs.append(self.item(it))
         for it in self.s["items"]:
             if it["kind"] == "arrow":
                 self.arrow(it)
+
+    def air(self, it):
+        """Particles in a box with a sound wave crossing them (air.py), drawn as one mesh moved every frame."""
+        import numpy as np
+
+        import air
+        (x0, y0), (x1, y1) = self.xy(it["box"][:2])[:2], self.xy(it["box"][2:])[:2]
+        wave = air.Wave(it["wave"], x1 - x0, self.last / self.s["fps"], it["start"])
+        n, r = it["count"], it["size"] * self.S / 2
+        rest = air.places(n) * (x1 - x0, y1 - y0, 1.5) + (x0, y0, -1.2)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=r)
+        ball = bpy.context.object
+        bv = np.array([v.co for v in ball.data.vertices])
+        bf = np.array([p.vertices for p in ball.data.polygons])
+        bpy.data.objects.remove(ball)
+        verts = (rest[:, None, :] + bv[None]).reshape(-1, 3)
+        faces = (bf[None] + np.arange(n)[:, None, None] * len(bv)).reshape(-1, 3)
+        me = bpy.data.meshes.new("air")
+        me.from_pydata(verts.tolist(), [], faces.tolist())
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        col = me.color_attributes.new("p", "FLOAT_COLOR", "POINT")
+        link(bpy.data.objects.new("air", me)).data.materials.append(self.air_material())
+        calm, high, low = (np.array(lin(c)) for c in ("#7F92B0", "#FF9F1C", "#2F6BFF"))
+        swing = np.random.default_rng(3).uniform(0, 2 * np.pi, n)
+        d = rest[:, 0] - x0
+
+        def step(t):
+            p = wave.pressure(d, t)[:, None]
+            tint = calm + np.where(p > 0, (high - calm) * p, (low - calm) * -p)
+            here = rest.copy()
+            here[:, 0] += wave.shift(d, t) + 0.02 * np.sin(2.1 * t + swing)      # air is never quite still
+            here[:, 1] += 0.02 * np.cos(1.7 * t + swing)
+            me.vertices.foreach_set("co", (here[:, None, :] + bv[None]).astype("f").ravel())
+            col.data.foreach_set("color", np.repeat(tint, len(bv), 0).astype("f").ravel())
+            me.update()
+        self.moving.append(step)
+        if it["track"]:
+            self.track(it["track"], wave, x0, x0 + 0.52 * (x1 - x0), y0 + 0.55 * (y1 - y0), y1, r)
+        if it["graph"]:
+            self.graph(it["graph"], wave, x0, x1, y0 - self.S * 0.17)
+        if it["mark"]:
+            ob = make_text(it["mark"], self.S * 0.1, "3d", COLOUR_OF[it["wave"]], "toon")
+            ob.location = (x0, y1 + self.S * 0.08, 0.5)
+
+            def follow(t):
+                at = wave.pulse_at(t)
+                ob.hide_render = at is None
+                half = ob.dimensions.x / 2
+                ob.location.x = max(x0 + half, min(x1 - half, x0 + (at or 0)))
+            self.moving.append(follow)
+        return wave
+
+    def air_material(self):
+        m = bpy.data.materials.new("air")
+        nt = m.node_tree
+        for nd in list(nt.nodes):
+            if nd.type != "OUTPUT_MATERIAL":
+                nt.nodes.remove(nd)
+        at, em = nt.nodes.new("ShaderNodeVertexColor"), nt.nodes.new("ShaderNodeEmission")
+        at.layer_name = "p"
+        nt.links.new(at.outputs["Color"], em.inputs["Color"])
+        nt.links.new(em.outputs[0], nt.nodes.get("Material Output").inputs["Surface"])
+        return m
+
+    def track(self, text, wave, x0, x, y, top, r):
+        """One particle to follow: it swings about a ring that marks its resting place."""
+        big, z, hexc = r * 2.6, 0.75, "#4FD1A5"
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=big, segments=32, ring_count=16)
+        dot = bpy.context.object
+        bpy.ops.mesh.primitive_torus_add(major_radius=big * 1.5, minor_radius=big * 0.13, location=(x, y, z))
+        for ob, c in ((dot, hexc), (bpy.context.object, "#F4F1EA")):
+            for p in ob.data.polygons:
+                p.use_smooth = True
+            ob.data.materials.append(material(c, "toon" if ob is dot else "flat", "track"))
+        curve_line("leader", [(x, y + big * 1.7, z), (x, top + self.S * 0.03, z)], self.S * 0.004, "#F4F1EA", "flat")
+        lab = make_text(text, self.S * 0.06, "2d", hexc, "flat")
+        lab.location = (x, top + self.S * 0.075, z)
+
+        def step(t):
+            dot.location = (x + float(wave.shift(x - x0, t)), y, z)
+        self.moving.append(step)
+
+    def graph(self, text, wave, x0, x1, y):
+        """The pressure along the box, right under it: a hill sits where the particles bunch up."""
+        import numpy as np
+        xs = np.linspace(x0, x1, 160)
+        flat = [(float(x), y, 0.1) for x in xs]
+        curve_line("rest", [flat[0], flat[-1]], self.S * 0.003, "#5C6B85", "flat")
+        ob = curve_line("pressure", flat, self.S * 0.008, "#F4F1EA", "flat")
+        pts = ob.data.splines[0].points
+        lab = make_text(text, self.S * 0.055, "2d", "#F4F1EA", "flat")
+        lab.data.align_x = "RIGHT"
+        lab.location = (x0 - self.S * 0.04, y, 0.1)
+
+        def step(t):
+            p = wave.pressure(xs - x0, t)
+            pts.foreach_set("co", np.stack([xs, y + p * self.S * 0.085, xs * 0 + 0.1, xs * 0 + 1], 1).astype("f").ravel())
+            ob.data.update_tag()
+        self.moving.append(step)
+
+    def play(self, model, it):
+        """A speaker model's cone, dust cap and coil move with the first air item's wave (a tone without one)."""
+        import air
+        wave = self.waves[0] if self.waves else air.Wave("play", 8.0, self.last / self.s["fps"], it["start_frame"] / 24)
+        parts = [(o, o.location.z, 1.0 if "surround" not in o.name and "spider" not in o.name else 0.5)
+                 for o in model.children_recursive if re.match(r"explode_(cone|dust_cap|voice_coil|surround|spider)", o.name)]
+        if not parts:
+            print("[blender_scene] play: this model has no cone to move", flush=True)
+
+        def step(t):
+            for o, z, k in parts:
+                o.location.z = z + PLAY_MM * k * float(wave.drive(t - wave.t0))
+        self.moving.append(step)
+
+    def on_frame(self, scene, *_):
+        for f in self.moving:
+            f((scene.frame_current - 1) / self.s["fps"])
 
     def item(self, it):
         x, y, z, k = self.xy(it["at"], it["depth"])
@@ -620,6 +747,8 @@ class Scene:
     def motion(self, ob, it):
         mv = it["motion"]
         f1 = it["start_frame"] + it["enter_frames"]
+        if mv == "play":
+            return self.play(ob, it)
         if mv == "none" or f1 >= self.last:
             return
         fps = self.s["fps"]
@@ -661,6 +790,8 @@ def main():
     sc.setup()
     sc.build()
     sc.camera_move()
+    if sc.moving:
+        bpy.app.handlers.frame_change_pre.append(sc.on_frame)
     print(f"[blender_scene] {spec['style']} scene: {len(spec['items'])} items, {spec['frames']} frames", flush=True)
     bpy.ops.render.render(animation=True)
 

@@ -236,3 +236,30 @@ def test_a_label_moves_above_its_item_when_text_sits_under_it_and_a_model_keeps_
     assert bs.normalize(scene(items=[model, under]), 4, 960, 960)["items"][0]["label_above"] is True
     assert bs.normalize(scene(items=[model, {**under, "at": [0, 0.9]}]), 4, 960, 960)["items"][0]["label_above"] is False
     assert bs.turn([65, 0, 25]) == [65, 0, 25] and bs.turn("up") == [0, 0, 0]
+
+
+def test_a_sound_wave_bunches_the_air_without_carrying_it():
+    np = pytest.importorskip("numpy")
+    from engines import air
+    d = np.linspace(0, 8, 400)
+    w = air.Wave("play", 8.0, 6.0)
+    path = np.array([w.shift(d, t) for t in np.arange(0, 6, 0.05)])
+    assert np.abs(path).max() <= w.amp + 1e-9 < 0.05 * 8 and abs(path.mean()) < 0.1 * w.amp    # swings about its place
+    assert (np.diff(d + path, axis=1) > 0).all()                                               # nobody overtakes
+    p, gap = w.pressure(d, 2.0), np.diff(d + w.shift(d, 2.0))
+    assert p.max() > 0.95 and gap[np.argmax(p)] < gap[np.argmin(p)]                            # high pressure = closer
+    push, pull = air.Wave("push", 8.0, 6.0, 0.4), air.Wave("pull", 8.0, 6.0, 0.4)
+    assert push.pressure(d, 3.0).min() > -1e-6 and pull.pressure(d, 3.0).max() < 1e-6
+    assert abs(d[np.argmax(push.pressure(d, 3.0))] - push.pulse_at(3.0)) < 0.1 and push.pulse_at(0.1) is None
+    assert set(bs.AIR_WAVES) == set(air.WAVES)
+
+
+def test_air_is_checked_and_filled_in_and_a_speaker_is_never_a_shape():
+    air = {"kind": "air", "wave": "play", "count": 99999, "box": [1, 1, 0, 0], "graph": "presión"}
+    assert bs.check(scene(style="3d", items=[air])) == []
+    assert any("3d" in e for e in bs.check(scene(items=[air])))
+    assert any("wave" in e for e in bs.check(scene(style="3d", items=[{**air, "wave": "loud"}])))
+    o = bs.normalize(scene(style="3d", items=[air]), 6, 1920, 1080)["items"][0]
+    assert o["count"] == 3000 and o["box"][2] > o["box"][0] and o["graph"] == "presión" and o["mark"] == ""
+    ball = {"kind": "shape", "shape": "cylinder", "label": "altavoz"}
+    assert any("woofer" in e for e in bs.check(scene(style="3d", items=[ball])))

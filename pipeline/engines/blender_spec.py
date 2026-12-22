@@ -33,12 +33,14 @@ MAX_ITEMS = 12
 
 STYLES = ("2d", "2.5d", "3d")
 KINDS = {"shape": [], "text": ["text"], "icon": ["name"], "image": ["query"], "model": ["model"],
-         "line": ["points"], "arrow": ["from", "to"]}
+         "line": ["points"], "arrow": ["from", "to"], "air": ["wave"]}
+AIR_WAVES = ("none", "play", "push", "pull")            # air.WAVES (numpy stays out of this module)
+SPEAKER = re.compile(r"\b(loud ?speaker|speaker|(sub)?woofer|altavoz|parlante|bocina)\b", re.I)
 SHAPES_2D = ("circle", "square", "rounded", "triangle", "star", "ring", "hexagon", "pill")
 SOLIDS = ("sphere", "cube", "cylinder", "cone", "torus", "coin", "block")
 SHAPES = SHAPES_2D + SOLIDS
 ENTERS = ("pop", "fade", "grow", "drop", "slide_left", "slide_right", "slide_up", "draw", "none")
-MOTIONS = ("none", "spin", "float", "pulse", "bounce", "orbit")
+MOTIONS = ("none", "spin", "float", "pulse", "bounce", "orbit", "play")
 CAMERAS = ("static", "push_in", "pull_out", "pan_left", "pan_right", "rise", "orbit")
 FINISHES = ("flat", "toon", "soft", "metal", "glass")
 COLOURS = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B", "blue": "#6AA9FF", "yellow": "#FFD23F",
@@ -46,7 +48,7 @@ COLOURS = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B", "blue": "#
            "gray": "#9AA6B8", "dark": "#1C2638", "gold": "#E8B04B", "green": "#4FD1A5", "red": "#FF6B6B"}
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 DEFAULT_FINISH = {"2d": "flat", "2.5d": "flat", "3d": "toon"}
-DEFAULT_SIZE = {"shape": 0.3, "text": 0.12, "icon": 0.3, "image": 0.6, "model": 0.6, "line": 0.02, "arrow": 0.02}
+DEFAULT_SIZE = {"shape": 0.3, "text": 0.12, "icon": 0.3, "image": 0.6, "model": 0.6, "line": 0.02, "arrow": 0.02, "air": 0.016}
 DEFAULT_ENTER = {"line": "draw", "arrow": "draw", "text": "fade", "image": "fade", "model": "pop"}
 # 3d lighting: a Poly Haven HDRI (CC0) lights the objects and fills reflections; the background stays transparent.
 # word -> (Poly Haven id, world strength). Checked against api.polyhaven.com on 2026-12-13.
@@ -68,14 +70,20 @@ DOC = """  {"type":"scene","style":"2d|2.5d|3d","camera":"static","label":"optio
        {"kind":"text","text":"max 6 words"}            {"kind":"icon","name":"iconify id, as in icon beats"}
        {"kind":"image","query":"Wikimedia search"}     {"kind":"model","model":"2-3 words, e.g. vintage car"}
             (our own measured models, best for audio gear: "dynamic microphone", "woofer"); "turn":[x,y,z] degrees
-            turns a model: it stands upright, a woofer lies face up, [65,0,25] shows its cone
+            turns a model: it stands upright, a woofer lies face up, [65,0,25] shows its cone, [0,90,-37] points it
+            right with the cone in view. A speaker is always the model "woofer", never a shape.
+       {"kind":"air","wave":"play|push|pull|none","box":[x0,y0,x1,y1],"count":900}   (3d only: hundreds of air
+            particles with the real sound wave crossing them; use it whenever the topic is sound in air. play: a tone;
+            push: one compression; pull: one rarefaction. amber = high pressure, blue = low. Options: "track":"label"
+            marks one particle that only swings in place, "graph":"label" draws the pressure curve under the box,
+            "mark":"WORD" follows the pulse. Put it right of a woofer with "motion":"play": its cone drives the wave)
        {"kind":"line","points":[[-0.8,-0.5],[0,0.4],[0.8,0.1]]}   (2-12 points; draws itself)
        {"kind":"arrow","from":0,"to":2}                (item indices; draws itself)
      and optionally on any item: "at":[x,y] (-1..1, 0,0 is the centre), "size" (0.05-1 of the short side),
      "color" (amber, mint, coral, blue, yellow, purple, ink, muted, gold or #hex), "label" (max 4 words, under it),
      "depth" (2.5d: 0 front .. 3 back), "enter" (pop, fade, grow, drop, slide_left, slide_right, slide_up, draw,
      none), "start" (0-0.9: when it enters, as a fraction of the segment), "motion" (spin, float, pulse, bounce,
-     orbit), "finish" (3d: toon, soft, metal, glass)."""
+     orbit, play: a woofer's cone moves), "finish" (3d: toon, soft, metal, glass)."""
 
 
 def schema() -> dict:
@@ -88,7 +96,7 @@ def schema() -> dict:
         "from": {"type": "integer"}, "to": {"type": "integer"}, "at": pt, "size": {"type": "number"},
         "depth": {"type": "number"}, "color": {"type": "string"}, "label": {"type": "string"},
         "enter": {"enum": list(ENTERS)}, "start": {"type": "number"}, "motion": {"enum": list(MOTIONS)},
-        "finish": {"enum": list(FINISHES)}}}
+        "finish": {"enum": list(FINISHES)}, "wave": {"enum": list(AIR_WAVES)}}}
     return {"style": {"enum": list(STYLES)}, "camera": {"enum": list(CAMERAS)}, "light": {"enum": list(LIGHT_WORDS)},
             "items": {"type": "array", "items": item, "minItems": 1, "maxItems": MAX_ITEMS}}
 
@@ -130,6 +138,13 @@ def check(beat: dict) -> list[str]:
                 errs.append(f"{where} ({k}) needs {f}")
         if k == "shape" and it.get("shape") not in SHAPES:
             errs.append(f"{where}: shape {it.get('shape')!r} is not one of {', '.join(SHAPES)}")
+        if k == "air":
+            if it.get("wave") not in AIR_WAVES:
+                errs.append(f"{where}: wave {it.get('wave')!r} is not one of {', '.join(AIR_WAVES)}")
+            if beat.get("style", "2d") != "3d":
+                errs.append(f"{where}: air needs style 3d")
+        if k == "shape" and SPEAKER.search(str(it.get("label") or "")):
+            errs.append(f'{where}: a speaker is the realistic model, not a shape: {{"kind": "model", "model": "woofer"}}')
         if k == "text" and len(str(it.get("text", "")).split()) > 8:
             errs.append(f"{where}: text over 8 words")
         if k == "arrow":
@@ -223,7 +238,7 @@ def normalize(beat: dict, seconds: float, w: int, h: int, assets: dict | None = 
         camera = "push_in"
     frames = max(24, min(int(round(_num(seconds, 1, 15, 4) * FPS)), 15 * FPS))
     raw = [it for it in (beat.get("items") or []) if isinstance(it, dict) and it.get("kind") in KINDS][:MAX_ITEMS]
-    placed = [it for it in raw if it["kind"] not in ("arrow", "line")]
+    placed = [it for it in raw if it["kind"] not in ("arrow", "line", "air")]
     items = []
     for i, it in enumerate(raw):
         k = it["kind"]
@@ -257,6 +272,14 @@ def normalize(beat: dict, seconds: float, w: int, h: int, assets: dict | None = 
         elif k == "line":
             o["points"] = [[_num(p[0], -1, 1, 0), _num(p[1], -1, 1, 0)] for p in it.get("points", [])
                            if isinstance(p, (list, tuple)) and len(p) == 2][:12]
+        elif k == "air":
+            o["wave"] = it.get("wave") if it.get("wave") in AIR_WAVES else "play"
+            b = [_num(v, -1.1, 1.1, 0.0) for v in it.get("box") or []]
+            o["box"] = b if len(b) == 4 and b[2] - b[0] > 0.2 and b[3] - b[1] > 0.1 else [-0.5, -0.45, 1.0, 0.6]
+            o["count"] = int(_num(it.get("count"), 50, 3000, 900))
+            o["start"] = round(_num(it.get("start"), 0, 0.9, 0.0) * frames / FPS, 3)
+            o.update({f: str(it.get(f) or "")[:40] for f in ("track", "graph", "mark")})
+            o.update(enter="none", start_frame=1)
         elif k == "arrow":
             o["from"], o["to"] = it.get("from"), it.get("to")
         if k in ("icon", "image", "model") and not (o.get("file") and Path(o["file"]).exists()):
@@ -306,7 +329,7 @@ def key(spec: dict) -> str:
             it["file"] = hashlib.sha256(Path(f).read_bytes()).hexdigest()[:16]
     if raw.get("hdri") and Path(raw["hdri"]).is_file():
         raw["hdri"] = hashlib.sha256(Path(raw["hdri"]).read_bytes()).hexdigest()[:16]
-    raw["script"] = hashlib.sha256(SCRIPT.read_bytes()).hexdigest()[:12]
+    raw["script"] = hashlib.sha256(SCRIPT.read_bytes() + SCRIPT.with_name("air.py").read_bytes()).hexdigest()[:12]
     return hashlib.sha256(json.dumps(raw, sort_keys=True).encode()).hexdigest()[:16]
 
 
