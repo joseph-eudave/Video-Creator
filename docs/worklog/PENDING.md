@@ -20,6 +20,8 @@ behind by a process that has ended (pid 18716); the GPU is free.
      Not written yet: lessons 02-05 and all Spanish scripts.
   3. Done on PC_Estudio: ACE Music V1 Flash and voice cleanup installed, tested and switched on in this PC's settings.
   4. Pilot: `topics/test-sound-wave-3d-pilot` (first 4 segments, EN), output in `output/test-sound-wave-3d-pilot/`.
+     Third render sent to Joseph 2026-12-21 (the first two had framing and timing bugs, see BUGS.md). Channel voice;
+     his own waits for `vc narrator --approve joseph`. The lower third of the frame is still empty.
   5. Next, after his yes: full lesson 01 EN, then his check, then lessons 02-05 and ES.
 - Open: main is ahead of GitHub and not pushed until the pilot is checked.
 - Old topics deleted on Joseph's yes (2026-12-21), moved to the Recycle Bin on PC_Estudio: `topics/` sound-is-a-wave,
