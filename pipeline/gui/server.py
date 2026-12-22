@@ -51,9 +51,10 @@ def store() -> "jobs.Store":
 
 
 # ----------------------------------------------------------------------------- jobs (one at a time, kept on disk)
-def enqueue(title: str, args: list[str]) -> str:
+def enqueue(title: str, args: list[str], after: float | None = None) -> str:
+    """Add a job at the end of the queue; after: not before this time (topics scheduler "start at")."""
     JOBS_DIR.mkdir(parents=True, exist_ok=True)
-    jid = store().add(title, args, JOBS_DIR)["id"]
+    jid = store().add(title, args, JOBS_DIR, after=after)["id"]
     WAKE.set()
     return jid
 
@@ -322,8 +323,8 @@ def check_new_topic(cfg: dict, b: dict) -> list[str]:
             if f.suffix.lower() not in (".pdf", ".txt", ".md", ".html", ".htm") or not f.is_file():
                 raise ValueError("article: give a web address (https://...) or the path of a PDF, .txt, .md or .html file")
             args += ["--from", str(f.resolve())]
-    if b.get("note"):
-        args += ["--note", str(b["note"])[:500]]
+    if b.get("note"):                              # your angle, or a scheduled batch's custom instructions
+        args += ["--note", " ".join(str(b["note"]).split())[:1500]]
     presets = {p.get("id") for p in cfg.get("formats", {}).get("gui_duration_presets", [])}
     if b.get("preset"):
         if b["preset"] not in presets:
@@ -356,6 +357,8 @@ def check_new_topic(cfg: dict, b: dict) -> list[str]:
         args += ["--search-question", str(b["search_question"])[:200]]
     if b.get("review_script"):
         args += ["--review-script"]
+    if b.get("scripts_only"):                             # topics scheduler: plan + write, nothing rendered
+        args += ["--scripts-only"]
     if b.get("guide"):
         from brain import topic_guides
         gid = str(b["guide"])
@@ -363,6 +366,71 @@ def check_new_topic(cfg: dict, b: dict) -> list[str]:
             raise ValueError(f"unknown topic guide '{gid}'")
         args += ["--guide", gid]
     return args
+
+
+# ----------------------------------------------------------------------------- topics scheduler (Topics tab)
+def _batch_jobs() -> list[dict]:
+    """Waiting batches of scripts, in queue order (they share the GUI queue with every other job)."""
+    out = []
+    for n, j in enumerate(store().queued(), 1):
+        args = [str(a) for a in j["args"]]
+        if "--scripts-only" in args:
+            out.append({"id": j["id"], "title": j["title"], "place": n, "after": j.get("after"),
+                        "slug": _job_topic(args[1:] if args[:1] == ["--local"] else args)})
+    return out
+
+
+def _taken_slugs() -> set[str]:
+    """Topic folders that waiting jobs will make: a new batch never picks one of them."""
+    taken = set()
+    for j in store().queued():
+        args = [str(a) for a in j["args"]]
+        if "--slug" in args:
+            taken.add(args[args.index("--slug") + 1])
+    return taken
+
+
+def topics_catalog() -> dict:
+    """The Topics tab: every topic that can be queued as a batch of scripts, and the batches waiting."""
+    from core import topic_schedule
+    cat = topic_schedule.catalog(config.load())
+    return {**cat, "waiting": _batch_jobs(), "max_instructions": topic_schedule.MAX_INSTRUCTIONS,
+            "max_ahead_days": topic_schedule.MAX_AHEAD_DAYS}
+
+
+def topic_batch(b: dict, now: float | None = None) -> dict:
+    """Queue one batch of scripts (or, with preview, only show the command and the folder it would make)."""
+    from core import topic_schedule
+    bt = topic_schedule.make_batch(config.load(), b, check_new_topic, taken=_taken_slugs(), now=now)
+    out = {"title": bt["title"], "slug": bt["slug"], "after": bt["after"], "command": "vc " + " ".join(bt["args"])}
+    if b.get("preview"):
+        return {**out, "preview": True}
+    jid = enqueue(bt["title"], bt["args"], after=bt["after"])
+    place = next((n for n, j in enumerate(store().queued(), 1) if j["id"] == jid), None)
+    return {**out, "job": jid, "place": place}
+
+
+def topic_list(b: dict) -> dict:
+    """Add a topic to the list, or take one you added off it."""
+    from core import topic_schedule
+    if b.get("action") == "add":
+        topic_schedule.save_mine(b)
+    elif b.get("action") == "remove":
+        if not topic_schedule.remove_mine(str(b.get("id", ""))):
+            raise ValueError("only topics you added (My topics) can be removed")
+    else:
+        raise ValueError("action: add or remove")
+    return topics_catalog()
+
+
+def job_after(b: dict) -> dict:
+    """New start time for a waiting job: start_at HH:MM / YYYY-MM-DDTHH:MM, or empty for "when its turn comes"."""
+    from core import topic_schedule
+    after = topic_schedule.start_time(b.get("start_at"))
+    if not store().set_after(str(b.get("id", "")), after):
+        raise ValueError("only a waiting job can get a start time (this one has started or ended)")
+    WAKE.set()
+    return {"ok": True, "after": after}
 
 
 # ----------------------------------------------------------------------------- topic guides
@@ -629,6 +697,7 @@ def queue_view(jobs: list[dict]) -> list[dict]:
     order = {"running": 0, "cancelling": 0, "queued": 1}
     rows = [{"id": j["id"], "title": j.get("title"), "status": j["status"], "place": place.get(j["id"]),
              "created": j.get("created"), "started": j.get("started"), "finished": j.get("finished"),
+             "after": j.get("after") if j["status"] == "queued" else None,
              "error": (j.get("error") or "")[:200]} for j in jobs]
     return sorted(rows, key=lambda r: (order.get(r["status"], 2), r["place"] or 0,
                                        -(r["finished"] or r["started"] or r["created"] or 0)))
@@ -1072,7 +1141,16 @@ def carry_on(job: dict) -> tuple[str, list[str]] | None:
     if args[0] not in RESUMABLE:
         return None
     slug = _job_topic(args)
-    if slug and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,80}", slug) and (ROOT / "topics" / slug / "plan.json").is_file():
+    planned = bool(slug and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,80}", slug) and (ROOT / "topics" / slug / "plan.json").is_file())
+    if planned and (args[0] == "write" or (args[0] == "new" and "--scripts-only" in args)):
+        # a script job (vc write, or a scheduled batch of scripts) carries on writing; it never starts a build
+        new = ["write", f"topics/{slug}"]
+        for flag in ("--lesson", "--lang"):
+            vals = _flag_values(args, flag)
+            if vals:
+                new += [flag, *vals]
+        return f"Carry on writing: {slug}", new
+    if planned:
         new = ["resume", f"topics/{slug}"]
         for flag in ("--lesson", "--lang"):
             vals = _flag_values(args, flag)
@@ -1094,7 +1172,7 @@ def job_form(jid: str) -> dict:
     args = [str(a) for a in job["args"]]
     kind = args[0] if args else ""
     out = {"id": job["id"], "title": job["title"], "status": job["status"], "kind": kind, "editable": False,
-           "command": "vc " + " ".join(args)}
+           "command": "vc " + " ".join(args), "after": job.get("after")}
     if job["status"] != "queued":
         return out
     if kind == "new":
@@ -1106,6 +1184,7 @@ def job_form(jid: str) -> dict:
             "profiles": _flag_values(args, "--profile"), "languages": _flag_values(args, "--lang"),
             "series": one("--series"), "search_question": one("--search-question"),
             "review_script": "--review-script" in args, "guide": one("--guide"), "slug": one("--slug"),
+            "scripts_only": "--scripts-only" in args,
             # the animation style picked in the New topic form: kept through an edit (it was dropped before
             # 2026-12-18, so an edited job fell back to the config default)
             "style": one("--style")})
@@ -1142,7 +1221,10 @@ def edit_job(b: dict) -> dict:
         new = check_new_topic(config.load(), f)
         if f.get("slug") and re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,80}", str(f["slug"])):
             new += ["--slug", str(f["slug"])]
-        title = f"New topic: {f.get('topic') or 'from ' + str(f.get('source'))[-80:]}"
+        if "--scripts-only" in new:                       # a scheduled batch keeps its title kind
+            title = f"Scripts: {str(f.get('topic') or '')[:70]} ({_flag_values(new, '--lessons')[0]} scripts)"
+        else:
+            title = f"New topic: {f.get('topic') or 'from ' + str(f.get('source'))[-80:]}"
         args = new
     elif kind in ("build", "resume", "write"):
         ch = form["choices"]
@@ -1888,6 +1970,8 @@ class Handler(BaseHTTPRequestHandler):
             cfg = config.load()
             return self._json({"settings": settings_state(cfg), "topics": topics_state(), "jobs": jobs_view(store().recent(20)),
                                "chat": _read(CHAT_LOG, [])[-30:]})
+        if u.path == "/api/topic_catalog":
+            return self._json(topics_catalog())
         if u.path == "/api/backlog":
             return self._json(_read(ROOT / "data" / "backlog.json", {"candidates": []}))
         if u.path == "/api/brand":
@@ -2013,6 +2097,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"job": enqueue(f"New topic: {what}", args)})
             if u.path == "/api/backlog":
                 return self._json({"job": enqueue("Refresh topic backlog", ["backlog"])})
+            if u.path == "/api/topic_batch":
+                return self._json(topic_batch(b))
+            if u.path == "/api/topic_catalog":
+                return self._json(topic_list(b))
+            if u.path == "/api/job_after":
+                return self._json(job_after(b))
             if u.path == "/api/queue":
                 from core import batch
                 act = b.get("action")

@@ -9,6 +9,16 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
 
+### Topics scheduler: merge, then try one batch on PC_Estudio
+- Date: 2026-12-22
+- Status: waiting on owner
+- Owner: Joseph (merge and first try), Claude (fixes)
+- Detail: branch `feat/topic-scheduler` (PR to main). It touches `core/jobs.py`, `gui/server.py`,
+  `gui/static/index.html`, `review/mcp_server.py` and `vc.py` (`--scripts-only` on `vc new`). PC_Estudio's 41 unpushed
+  commits were not visible from the cloud; if they touch the same lines, merge by hand. After the merge: reload the
+  GUI, open Topics, queue one small batch (e.g. "What a high-pass filter does", 2 scripts, EN) and read the scripts in
+  Create. The first open of the job table adds the `after` column by itself. Nothing was run with the real brain.
+
 ### New 3D version of Topic 1: check the pilot, then one lesson
 - Date: 2026-12-21
 - Status: waiting on owner (watch the pilot)

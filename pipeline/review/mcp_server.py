@@ -32,6 +32,7 @@ STEPS = {
     "animation_style": (PIPE / "visuals" / "STYLE_STEP_CARD.md", PIPE / "visuals" / "STYLE_GUIDE.md"),
     "export": (PIPE / "core" / "OUTPUT_STEP_CARD.md", PIPE / "core" / "OUTPUT_GUIDE.md"),
     "code2image": (PIPE / "visuals" / "CODE2IMAGE_STEP_CARD.md", PIPE / "visuals" / "CODE2IMAGE_GUIDE.md"),
+    "topic_scheduler": (PIPE / "core" / "TOPIC_SCHEDULER_STEP_CARD.md", PIPE / "core" / "TOPIC_SCHEDULER_GUIDE.md"),
 }
 
 server = MCPServer(
@@ -41,8 +42,9 @@ server = MCPServer(
                   "follow it (review_prepare, look at the pictures, review_score, fix the fix list, repeat). For a "
                   "script: style_check (animation style; get_step_card('animation_style')), house_rules_check, facts_check (facts_draft first if there is no fact list), words for cue "
                   "times after voicing. Every final video you render goes to output/<topic>/: get_step_card('export'); "
-                  "export_video places one made outside vc build. Never invent a source; never raise a score to make "
-                  "a video pass."),
+                  "export_video places one made outside vc build. To write a batch of scripts for a topic: "
+                  "get_step_card('topic_scheduler'), topic_list, topic_batch (preview first). Never invent a source; "
+                  "never raise a score to make a video pass."),
 )
 
 
@@ -55,7 +57,7 @@ def _safe(path: str) -> Path:
 
 
 @server.tool(description="Read this first. step: review_loop, fact_list, word_timeline, beat_grid, house_rules, "
-                         "animation_style, export or code2image.")
+                         "animation_style, export, code2image or topic_scheduler.")
 def get_step_card(step: str = "review_loop") -> str:
     if step not in STEPS:
         raise ValueError(f"step must be one of {', '.join(STEPS)}")
@@ -224,6 +226,44 @@ def code2image_add(topic: str, job: str, png: str, source: str = "") -> dict:
     if j is None:
         raise ValueError(f"no job {job!r}; run code2image_todo first")
     return code2image.add(cfg, config.ROOT / "library", j["prompt"], _safe(png), _safe(source) if source else None)
+
+
+@server.tool(description="Topics scheduler (get_step_card('topic_scheduler') first): the topics that can be queued as "
+                         "a batch of scripts, with their group, default scripts per batch, languages, guide, briefs and "
+                         "where they came from. find: words to look for; tests: include test topics.")
+def topic_list(find: str = "", tests: bool = False) -> list[dict]:
+    from core import topic_schedule
+    words = find.lower().split()
+    keep = ("id", "topic", "group", "lessons", "languages", "guide", "series", "briefs_ok", "instructions", "from",
+            "made", "blocked")
+    return [{k: t.get(k) for k in keep} for t in topic_schedule.catalog(config.load())["topics"]
+            if (tests or not t["test"]) and all(w in (t["topic"] + " " + t["group"]).lower() for w in words)]
+
+
+@server.tool(description="Queue one batch of scripts for a topic (plan + write + fact-check every script; nothing is "
+                         "voiced or rendered) in the GUI job queue. topic_id from topic_list, or topic as text. "
+                         "lessons: scripts in the batch (0 = the topic's default). languages: e.g. ['en','es'] (empty "
+                         "= the topic's). instructions: your custom instructions (omit = the topic's default ones). "
+                         "start_at: HH:MM or YYYY-MM-DDTHH:MM local time, empty = when its turn comes. preview=True "
+                         "(the default) only shows the command and the folder; set preview=False to queue it. The GUI "
+                         "(GUI.bat) runs the queue; a batch queued while it is closed waits for it.")
+def topic_batch(topic_id: str = "", topic: str = "", lessons: int = 0, languages: list[str] | None = None,
+                instructions: str | None = None, start_at: str = "", preview: bool = True) -> dict:
+    from gui import server as gui
+    form = {"id": topic_id, "topic": topic, "start_at": start_at, "preview": preview}
+    if lessons:
+        form["lessons"] = max(1, min(12, int(lessons)))
+    if languages:
+        form["languages"] = languages
+    if instructions is not None:
+        form["instructions"] = instructions
+    return gui.topic_batch(form)
+
+
+@server.tool(description="Batches of scripts waiting in the GUI queue: place in line, start time, topic folder.")
+def topic_batches_waiting() -> list[dict]:
+    from gui import server as gui
+    return gui._batch_jobs()
 
 
 if __name__ == "__main__":

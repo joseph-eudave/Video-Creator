@@ -542,6 +542,14 @@ def cmd_new(a) -> int:
     print()
     from brain import llm
     llm.release_lmstudio()
+    if getattr(a, "scripts_only", False):             # topics scheduler: a batch of scripts, nothing rendered
+        failed = [l["lesson"] for l in rep["lessons"] if "error" in l]
+        rel = tdir.relative_to(config.ROOT)
+        print(f"scripts only: {len(rep['lessons']) - len(failed)} of {len(rep['lessons'])} lesson(s) written in {rel}; "
+              f"nothing was voiced or rendered. Build them later with: vc build {rel}")
+        for f in failed:
+            print(f"FAIL {f}: not written (vc write {rel} --lesson {f} tries it again)")
+        return 1 if failed else 0
     return cmd_build(argparse.Namespace(topic=str(tdir), lang=None, lesson=None, stage=None, force=False, dry_run=False))
 
 
@@ -1094,6 +1102,8 @@ def main(argv=None) -> int:
     nw.add_argument("--guide", help="topic guide id from config/topic-guides (default: picked from the topic's words)")
     nw.add_argument("--scene-style", choices=["2d", "2.5d", "3d"],
                     help="the look of Blender scene beats that don't name one (default: 2d)")
+    nw.add_argument("--scripts-only", action="store_true",
+                    help="plan and write the scripts, then stop: nothing is voiced or rendered (topics scheduler)")
     nw.add_argument("--review-script", action="store_true",
                     help="stop after writing: voice and render a lesson only once you approved its script in the GUI")
     bl = sub.add_parser("blender", help="render a scene beat (JSON file) with Blender and make a preview video")

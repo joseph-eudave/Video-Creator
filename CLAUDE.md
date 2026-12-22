@@ -21,6 +21,7 @@ python -m ruff check .                 # lint (rule set grows over time, see pyp
 vc build topics\x --dry-run      # what would run, nothing rendered (Windows)
 vc build topics\x --lang es --stage visuals   # one stage of one language
 vc new "topic" --lessons 3             # plan + write + build
+vc new "topic" --lessons 3 --scripts-only --slug x-batch-1 --note "..."   # a batch of scripts, no build (GUI Topics tab)
 vc compile topics\x --lang en   # long-form video with YouTube chapters from the horizontal copies
 vc eval --lang en                      # golden-set eval of the brain (uses Claude); compare before/after a prompt change
 python pipeline\gui\server.py          # local GUI on http://127.0.0.1:8765
@@ -40,7 +41,7 @@ vc research "question" --ask "..." --brain lmstudio   # web search + read pages 
 vc new "topic" --research              # plan and write from the top web pages, credited (brain/websearch.py)
 ```
 
-Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules, animation style and export (to `output/`) are served to any
+Step cards and guides for the review loop, fact list, word timeline, beat grid, house rules, animation style, export (to `output/`) and the topics scheduler (batches of scripts) are served to any
 agent by the MCP server `pipeline/review/mcp_server.py`
 (`claude mcp add vc-review -- tools\.venv\Scripts\python.exe pipeline\review\mcp_server.py`).
 
