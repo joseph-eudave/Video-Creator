@@ -182,6 +182,22 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Solved
 
+### 3D scenes came out tiny in 16:9, upside down, and the first frame was blank
+- Date: 2026-12-21
+- Status: solved
+- Owner: Claude (Claude Code)
+- Symptom: first pilot of the new pipeline: objects about 15 % of the frame wide in an empty picture, "speaker cone"
+  printed across "push, pull, repeat", unreadable part labels, a ball missing at the start, nothing at frame 0.
+- Cause: Blender clips were always 3:4 or square, also in a 16:9 lesson; the camera left room for any angle; models were
+  turned twice (magnet up); a part with a "slide" stayed hidden until its slide; clips opened 0.5 s late with a fade;
+  Freestyle outlined the small label letters.
+- Second round (same pilot): the cold-open flag also applied to the scene's wait, so scene 1 lasted one frame and the
+  picture ran 5.3 s ahead of the voice; clips ended 0.5 s early, a blank gap before every cut. The build now stops when
+  a rendered scene is shorter than its narration (`segclips.check_length`), and clips hold their last picture.
+- Fix: `core/build.py` `clip_px()`, `lesson_scene.clip_box()`, `assembly_spec.fit_box(yaws=)` and `NUDGE`,
+  `blender_spec.clear_labels()` and `turn`, `blender_assembly.py` "words" collection, `overlays.py` "cold".
+  Tests: `tests/test_assembly.py`, `tests/test_blender_scene.py`, `tests/test_toolbox_v2.py`.
+
 ### PR #15 CI: FilmCraft test fixture missing
 - Date: 2026-12-20
 - Status: done (merged with PR #15)

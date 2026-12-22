@@ -259,3 +259,10 @@ def test_mcp_serves_the_style_card_and_tools(tmp_path):
     finally:
         f.unlink()
     assert r["style"] == "2d" and any("show only text" in e for e in r["errors"]) and r["type_spellings_fixed"]
+
+
+def test_a_scene_shorter_than_its_narration_stops_the_build():
+    from core import segclips as sc
+    sc.check_length("s01", 5.2, 5.3)
+    with pytest.raises(RuntimeError, match="s01"):
+        sc.check_length("s01", 0.03, 5.3)

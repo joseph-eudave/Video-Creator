@@ -278,6 +278,7 @@ class Lesson(Scene):
             note_fallback(sid, beat.get("type"), f"{type(e).__name__}: {e}")
             self.swap(fit(T((seg.get("on_screen") or [""])[0] or beat.get("text") or title_text_fallback(seg),
                             40, INK, BOLD)), 0.6)
+        self.instant = 0                                           # a wait is a play too: it keeps its length
         self.inspect(sid)
         if self.live_update is not None and sid in DEMO_T:
             start, dur = DEMO_T[sid]
@@ -884,7 +885,7 @@ class Lesson(Scene):
         """A picture of an idea from the local image model; without one, the icon or the label (b_image)."""
         self.b_image(b, budget)
 
-    def overlay_slot(self, kind, w, h, label=None) -> bool:
+    def overlay_slot(self, kind, w, h, label=None, tall=1.0) -> bool:
         """Leave a box empty for a clip the visuals stage lays over the render (overlays.py) and note where and
         when. False when no clip was prepared for this segment (the beat then falls back to Manim)."""
         sid = self.seg_now["id"]
@@ -893,7 +894,7 @@ class Lesson(Scene):
         self.clear_stage()
         lab = T(label, 34, INK, BOLD) if label else None
         aspect = w / h
-        h = min(h, room() - (lab.height + 0.3 if lab else 0))
+        h = min(h, room() * tall - (lab.height + 0.3 if lab else 0))
         w = min(w, h * aspect)                         # keep the clip's shape when the captions leave less room
         centre = C() + (UP * (lab.height + 0.3) / 2 if lab else 0)
         x0, y0 = centre[0] - w / 2, centre[1] + h / 2
@@ -913,8 +914,13 @@ class Lesson(Scene):
         """Box for this segment's Blender clip in the clip's own shape: a wide clip takes the whole stage."""
         clip = ASSETS.get("overlays", {}).get(self.seg_now["id"]) or {}
         aspect = (clip.get("w") or w0) / (clip.get("h") or h0)
-        w = min(STAGE_W * (1.0 if aspect > 1.2 else 0.95), STAGE_H * (1.0 if aspect > 1.2 else share) * aspect)
+        w = min(STAGE_W * (1.0 if aspect > 1.2 else 0.95), STAGE_H * (1.2 if aspect > 1.2 else share) * aspect)
         return w, w / aspect
+
+    def wide(self) -> float:
+        """A wide clip may reach past the stage, under the title and the source line: its edges are empty air."""
+        clip = ASSETS.get("overlays", {}).get(self.seg_now["id"]) or {}
+        return 1.2 if FLOOR is None and (clip.get("w") or 1) / (clip.get("h") or 1) > 1.2 else 1.0
 
     def b_object(self, b, budget):
         side = min(STAGE_W * 0.9, STAGE_H * 0.78)
@@ -927,7 +933,7 @@ class Lesson(Scene):
     def b_scene(self, b, budget):
         """A Blender scene (engines/blender_spec.py) laid over a square box. Without Blender or a render: the
         scene's icons in a row, else its label or first text as a statement."""
-        if self.overlay_slot("scene", *self.clip_box(960, 960, 0.8), b.get("label")):
+        if self.overlay_slot("scene", *self.clip_box(960, 960, 0.8), b.get("label"), tall=self.wide()):
             return
         items = [i for i in b.get("items") or [] if isinstance(i, dict)]
         names = [i["name"] for i in items if i.get("kind") == "icon" and i.get("name")][:4]
@@ -941,7 +947,7 @@ class Lesson(Scene):
     def b_assembly(self, b, budget):
         """A 3D assembly (engines/assembly_spec.py, toon parts that drop in and snap together) over a tall box.
         Without Blender or a render: its caption words as a statement, else the label."""
-        if self.overlay_slot("assembly", *self.clip_box(864, 1152, 0.82), b.get("label")):
+        if self.overlay_slot("assembly", *self.clip_box(864, 1152, 0.82), b.get("label"), tall=self.wide()):
             return
         words = [str(c.get("text")) for c in b.get("captions") or [] if isinstance(c, dict) and c.get("text")]
         self.b_statement({"text": b.get("label") or " · ".join(words[:3]) or short_text(self.seg_now)}, budget)
