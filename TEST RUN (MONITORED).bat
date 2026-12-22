@@ -1,10 +1,10 @@
 @echo off
 rem Builds a topic while logging GPU/CPU/RAM every 3 s, then writes a per-stage report (time, heat, VRAM, RAM).
-rem Usage: TEST RUN (MONITORED).bat [topic folder]   default: topics\fourier   (needs no Claude login)
+rem Usage: TEST RUN (MONITORED).bat [topic folder]   default: topics\sound-is-a-wave-3d   (needs no Claude login)
 setlocal
 cd /d "%~dp0"
 set "TOPIC=%~1"
-if "%TOPIC%"=="" set "TOPIC=topics\fourier"
+if "%TOPIC%"=="" set "TOPIC=topics\sound-is-a-wave-3d"
 for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "STAMP=%%t"
 for /f %%t in ('powershell -NoProfile -Command "Get-Date -Format s"') do set "SINCE=%%t"
 set "RUN=.zwork\runs\%STAMP%"

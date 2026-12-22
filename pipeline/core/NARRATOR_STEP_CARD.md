@@ -1,6 +1,6 @@
 # Step card: use a recorded voice as the narrator
 
-**Goal:** every video in one language read in a recorded person's voice, cloned by Drama 3.
+**Goal:** every video, in every language, read in a recorded person's voice, cloned by Drama 3.
 
 **Input:** a WAV of 15-25 s, one speaker, in that language, and that person's consent.
 **Output:** `library/voices/<lang>/<name>.wav` + `<name>.txt`, chosen in `engines.voice.narrator.<lang>`.
@@ -20,15 +20,15 @@ Tools: `vc narrator`, `vc build <topic> --stage voice`. Guide: `NARRATOR_GUIDE.m
 6. **Check the words.** The voice check (faster-whisper) must hear every line right.
 7. **Make the samples.** `vc narrator --samples` (or the GUI button). The owner plays the 10 s Spanish and English
    sample of every voice in GUI Settings. Use the new narrator only after a yes.
-8. **Choose it.** `vc narrator --lang <lang> --use <name>` (another language's voice: `--use es/joseph`), or GUI Settings. `vc narrator --lang <lang> --list`
+8. **Choose it.** `vc narrator --use <name>` (an exact take: `--use es/joseph`), or GUI Settings. It is set for every language. `vc narrator --lang <lang> --list`
    shows `*` next to the one in use.
-9. **Build.** The next build voices that language again.
+9. **Build.** The next build voices the lessons again.
 
 ## Rules
 - Never overwrite or delete a take in `library/voices/`: replacing goes through `--import`, which sets the old one
   aside.
 - Never commit, upload or attach a named narrator's take or transcript.
-- One narrator per language per topic. A voice from another language keeps its accent: only on the owner's choice.
+- One narrator for every language. A voice from another language keeps its accent.
 - `--pick` and `--candidates` only make the channel `anchor.wav`; they never touch a named narrator.
 
 ## The owner's own voice as the channel narrator (research 2026-12-20, suggestion 2)
@@ -36,7 +36,7 @@ Tools: `vc narrator`, `vc build <topic> --stage voice`. Guide: `NARRATOR_GUIDE.m
 Only Joseph does step 2; an agent never approves for him.
 
 1. **Listen.** Joseph plays the clone test (`library/voices/joseph/es/tests/`, the GUI Settings samples).
-2. **Approve.** `vc narrator --approve joseph` (English and Spanish; `--langs es` for one). Without an English take
+2. **Approve.** `vc narrator --approve joseph` (every language; `--langs es` for one). Without an English take
    of his own, his Spanish take reads English and its accent carries over; a later `--import` of an English take
    and `--approve joseph --langs en` switches English to it.
 3. **Build.** The next build voices those languages again. The package ticks YouTube's AI-use box and the

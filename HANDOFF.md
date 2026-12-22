@@ -1,5 +1,12 @@
 # HANDOFF — video creator pipeline
 
+## New pipeline on PC_Estudio: pilot of the 3D Topic 1 (2026-12-21)
+- Merged locally: setup-pc-estudio, topic1-rebuild, code2image, plus the picture gates, Sand3D objects in scenes and the
+  local Ideogram 4.6 for thumbnails and illustrations. Main here is ahead of GitHub until Joseph has seen the pilot.
+- ACE Music V1 Flash (`{projects}/ACE-Music-V1-Flash`) and voice cleanup (`{projects}/resemble-enhance`) are installed,
+  tested and on for this PC. The first ACE run compiles for about 5 minutes; that is cached afterwards.
+- State and next step: `docs/worklog/PENDING.md`, first entry under "Waiting on the owner".
+
 ## Audit: what PC_Estudio renders with (2026-12-21)
 - The Topic 1 rebuild used main at 60131d0 (42 commits behind) and scripts from before the 3D style picker. The old
   scripts are the main reason the picture did not improve; the update alone will not change it.

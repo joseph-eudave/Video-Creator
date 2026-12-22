@@ -5,7 +5,8 @@ Guide: NARRATOR_GUIDE.md (this folder). Step card: NARRATOR_STEP_CARD.md.
 A narrator is <name>.wav (the reference take Drama 3 clones) plus <name>.txt (its exact transcript) in
 library/voices/<lang>/. "anchor" is the original channel narrator (anchor.wav, made with `vc narrator --pick`).
 engines.voice.narrator.<lang> picks one for every video in that language; unset or "anchor" = anchor.wav.
-Set it with `vc narrator --lang es --use joseph` or in GUI Settings (both write pipeline.local.json).
+Set it with `vc narrator --use joseph` or in GUI Settings (both write pipeline.local.json). Choosing a voice sets it
+for every language at once (the owner's choice, 2026-12-21; see everywhere()).
 
 Every voice has an id "<its language>/<name>" (en/anchor, es/anchor, es/joseph). Any voice can be chosen for any
 language (the owner's choice, 2026-12-20): a plain name means that language's own voice, "es/joseph" for English
@@ -128,20 +129,32 @@ def normalize(value: str, lang: str) -> str:
     return name if ref == lang else str(value)
 
 
-def set_selected(lang: str, name: str, cfg: dict | None = None) -> Path:
-    """Write engines.voice.narrator.<lang> into this PC's pipeline.local.json (keeps every other key)."""
-    import json
-    cfg = cfg or config.load()
-    if not re.fullmatch(r"[a-z]{2}", lang or ""):
-        raise ValueError("bad language")
-    name = normalize(name, lang)
-    if name not in choices(cfg, lang):
-        raise ValueError(f"no narrator '{name}' for {lang}; ready: {', '.join(choices(cfg, lang)) or 'none'}")
-    p = config.ROOT / "config" / "pipeline.local.json"
-    local = json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else {}
-    local.setdefault("engines", {}).setdefault("voice", {}).setdefault("narrator", {})[lang] = name
-    p.write_text(json.dumps(local, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    return p
+def everywhere(cfg: dict, value: str, lang: str = "en") -> dict[str, str]:
+    """One voice for every language: {lang: narrator}. value is a voice id, or a plain name looked for in lang first.
+    Where a named narrator has a take of their own in a language, that take reads it (same person, no accent)."""
+    vid = str(value) if "/" in str(value) else owner_take(cfg, str(value), lang)
+    ready = [v["id"] for v in voices(cfg)]
+    ref, _, name = (vid or "").rpartition("/")
+    ref = ref or lang
+    if f"{ref}/{name}" not in ready:
+        raise ValueError(f"no narrator '{value}'; ready: {', '.join(ready) or 'none'}")
+    more = cfg["engines"]["voice"].get("qwen3-tts", {}).get("languages") or {}       # languages a topic could add
+    return {x: name if x == ref or (name != CHANNEL and f"{x}/{name}" in ready) else f"{ref}/{name}"
+            for x in dict.fromkeys([*languages(cfg), *more])}
+
+
+def in_use(cfg: dict) -> str | None:
+    """The voice id that reads every language, or None when languages still have different voices."""
+    ids = ["/".join(split(selected(cfg, x), x)) for x in cfg.get("languages", [])]
+    names = {i.rpartition("/")[2] for i in ids}
+    return ids[0] if len(set(ids)) == 1 or (len(names) == 1 and CHANNEL not in names) else None
+
+
+def set_selected(name: str, lang: str = "en", cfg: dict | None = None) -> Path:
+    """Write the voice for every language into this PC's pipeline.local.json (keeps every other key)."""
+    picks = everywhere(cfg or config.load(), name, lang)
+    return _write_local(lambda local: local.setdefault("engines", {}).setdefault("voice", {})
+                        .setdefault("narrator", {}).update(picks))
 
 
 def trim_cmd(src: Path, dst: Path, pad_s: float = 0.15) -> list[str]:

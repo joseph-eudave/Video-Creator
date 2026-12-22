@@ -1,7 +1,7 @@
 """Video editor: change a finished video without remaking all of it.
 
 Rules (the owner's picks, 2026-12):
-  - Voice: a new narrator applies to the whole video (one voice per video, never mixed). One part can only be
+  - Voice: a new narrator applies to the whole video in every language (one voice, never mixed). One part can only be
     re-read (`vc retake`, same voice, new take).
   - Redo a scene: only the language being edited changes. "Redo the Spanish too" rewrites that one scene in the
     other language from the edited one (a native rewrite by the brain, not a word-for-word translation).
@@ -24,7 +24,7 @@ from pathlib import Path
 
 from . import cache, config
 
-VOICE_FILE = "voice.json"            # in the lesson folder: {"es": "maria"}; no entry = the channel narrator
+VOICE_FILE = "voice.json"            # in the lesson folder: {"es": "maria", "en": "es/maria"}; no entry = the channel narrator
 NAME = re.compile(r"[A-Za-z0-9_-]{1,40}")
 TICKS = 254016000000                 # FilmCraft time unit per second (as in its .fcproj files)
 
@@ -35,14 +35,31 @@ def voices_dir(lang: str) -> Path:
 
 
 def voices(lang: str) -> list[dict]:
-    """Narrators for a language: library/voices/<lang>/<name>.wav with its transcript <name>.txt beside it.
-    "anchor" is the channel narrator (the default)."""
-    d = voices_dir(lang)
-    out = []
-    for w in sorted(d.glob("*.wav")) if d.is_dir() else []:
-        if w.with_suffix(".txt").exists() and NAME.fullmatch(w.stem):
-            out.append({"name": w.stem, "default": w.stem == "anchor", "path": str(w)})
-    return out
+    """Narrators that can read a language: library/voices/<lang>/<name>.wav with its transcript <name>.txt beside it,
+    then the takes of other languages and the generated voices as "<their lang>/<name>". Plain "anchor" is the
+    channel narrator (the default): whatever Settings has chosen."""
+    own, rest = [], []
+    root = voices_dir(lang).parent
+    for d in sorted(root.iterdir()) if root.is_dir() else []:
+        if not (d.is_dir() and re.fullmatch(r"[a-z]{2}", d.name)):
+            continue
+        for w in sorted(d.glob("*.wav")):
+            if not (w.with_suffix(".txt").exists() and NAME.fullmatch(w.stem)):
+                continue
+            if d.name == lang:
+                own.append({"name": w.stem, "default": w.stem == "anchor", "path": str(w)})
+            if d.name != lang or w.stem == "anchor":
+                rest.append({"name": f"{d.name}/{w.stem}", "default": False, "path": str(w)})
+    return own + rest
+
+
+def voice_name(ldir: Path, lang: str) -> str:
+    """The voice set for this video as voices() names it, "anchor" when it is the channel's."""
+    try:
+        name = json.loads((Path(ldir) / VOICE_FILE).read_text(encoding="utf-8")).get(lang)
+    except (OSError, ValueError):
+        return "anchor"
+    return name if voice_override(ldir, lang) else "anchor"
 
 
 def voice_override(ldir: Path, lang: str) -> Path | None:
@@ -51,34 +68,41 @@ def voice_override(ldir: Path, lang: str) -> Path | None:
         name = json.loads((Path(ldir) / VOICE_FILE).read_text(encoding="utf-8")).get(lang)
     except (OSError, ValueError):
         return None
-    if not name or not NAME.fullmatch(str(name)) or name == "anchor":
+    ref, _, stem = str(name or "").rpartition("/")
+    if name == "anchor" or not NAME.fullmatch(stem) or not re.fullmatch(r"[a-z]{2}", ref or lang):
         return None
-    w = voices_dir(lang) / f"{name}.wav"
+    w = voices_dir(ref or lang) / f"{stem}.wav"
     return w if w.exists() and w.with_suffix(".txt").exists() else None
 
 
 def set_voice(ldir: Path, lang: str, name: str | None) -> dict:
-    """Use `name` for the whole video in `lang` (None or "anchor": back to the channel narrator). Every line is
-    voiced again on the next build: the voice cache key holds the narrator's hash."""
+    """Use `name` (as voices(lang) lists it) for the whole video in every language (None or "anchor": back to the
+    channel narrator). Every line is voiced again on the next build: the voice cache key holds the narrator's hash.
+    A narrator's own take in a language reads that language."""
     if not re.fullmatch(r"[a-z]{2}", lang or ""):
         raise ValueError("bad language")
+    langs = list(dict.fromkeys([lang, *config.load().get("languages", []),
+                                *(x.stem.split(".", 1)[1] for x in Path(ldir).glob("script.??.json"))]))
     if name and name != "anchor":
-        if not NAME.fullmatch(name) or name not in {v["name"] for v in voices(lang)}:
+        if name not in {v["name"] for v in voices(lang)}:
             raise ValueError(f"no narrator '{name}' for {lang}: put {name}.wav and {name}.txt in library/voices/{lang}/")
     f = Path(ldir) / VOICE_FILE
     try:
         cur = json.loads(f.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         cur = {}
-    if name and name != "anchor":
-        cur[lang] = name
-    else:
-        cur.pop(lang, None)
+    ref, _, stem = (name or "anchor").rpartition("/")
+    for x in langs:
+        if name and name != "anchor":
+            own = stem != "anchor" and stem in {v["name"] for v in voices(x)}
+            cur[x] = stem if own else f"{ref or lang}/{stem}"
+        else:
+            cur.pop(x, None)
     if cur:
         f.write_text(json.dumps(cur, indent=1) + "\n", encoding="utf-8")
     else:
         f.unlink(missing_ok=True)
-    return {"lang": lang, "voice": cur.get(lang, "anchor")}
+    return {"lang": lang, "voice": cur.get(lang, "anchor"), "languages": langs}
 
 
 # ----------------------------------------------------------------------------- redo a scene in another language

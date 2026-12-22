@@ -18,21 +18,21 @@ agents after you: keep the worklog current.
 ```
 python -m pytest                       # fast tests, no GPU/Manim/FFmpeg/Claude needed (CI runs these on Windows)
 python -m ruff check .                 # lint (rule set grows over time, see pyproject.toml)
-vc build topics\fourier --dry-run      # what would run, nothing rendered (Windows)
-vc build topics\fourier --lang es --stage visuals   # one stage of one language
+vc build topics\x --dry-run      # what would run, nothing rendered (Windows)
+vc build topics\x --lang es --stage visuals   # one stage of one language
 vc new "topic" --lessons 3             # plan + write + build
-vc compile topics\fourier --lang en   # long-form video with YouTube chapters from the horizontal copies
+vc compile topics\x --lang en   # long-form video with YouTube chapters from the horizontal copies
 vc eval --lang en                      # golden-set eval of the brain (uses Claude); compare before/after a prompt change
 python pipeline\gui\server.py          # local GUI on http://127.0.0.1:8765
-vc facts topics\fourier\lessons\01 --draft   # fact list to source (brain/FACTLIST_STEP_CARD.md)
-vc words topics\fourier\lessons\01   # word times and on_word cue times of a built lesson
+vc facts topics\x\lessons\01 --draft   # fact list to source (brain/FACTLIST_STEP_CARD.md)
+vc words topics\x\lessons\01   # word times and on_word cue times of a built lesson
 vc review prepare <master.mp4>         # contact sheet, phone sheet, action strips, automatic checks
 vc review score <review dir> scores.json   # record a round; pass = every criterion >= 8 (review/REVIEW_STEP_CARD.md)
 vc styles                              # animation styles (3d default, 2d, manim) and which this PC can render
-vc output topics\fourier              # put every final video of a topic into output\fourier (+ READY.md)
-vc output topics\fourier --file x.mp4 --lesson 01 --lang es [--test]   # a hand-run or one-off render
-vc visuals-report topics\fourier       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
-vc edit voice topics\x --lesson L --lang es --voice NAME   # narrator for the whole video (core/editor.py)
+vc output topics\x              # put every final video of a topic into output\x (+ READY.md)
+vc output topics\x --file x.mp4 --lesson 01 --lang es [--test]   # a hand-run or one-off render
+vc visuals-report topics\x       # why a video shows text: planned beats, text-only beats, render fallbacks (visuals/STYLE_STEP_CARD.md)
+vc edit voice topics\x --lesson L --lang es --voice NAME   # narrator for the whole video, in every language (core/editor.py)
 vc edit redo topics\x --lesson L --lang en --segment s03 --also es   # redo one scene (+ the Spanish), scene-by-scene render
 vc edit ask topics\x --lesson L --lang en --start 12 --end 18 --aspects script effects --prompt "shorter"   # proposal only
 vc edit apply topics\x --lesson L --lang en --proposal ID --also es   # apply it; only the changed scenes are redone

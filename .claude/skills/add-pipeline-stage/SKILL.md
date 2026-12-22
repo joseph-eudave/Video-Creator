@@ -19,7 +19,7 @@ Stages live in `pipeline/core/build.py` and run in the order of `STAGE_OBJS`.
    `core/publish_state.py`.
 5. Add it to `STAGE_OBJS` in the right position, and to the stage list in `CLAUDE.md`.
 6. Tests: a unit test for any pure logic you add (put it in a small module that imports without Manim/FFmpeg).
-7. `vc build topics\fourier --dry-run` shows the stage in the plan on the Windows PC.
+7. `vc build topics\x --dry-run` shows the stage in the plan on the Windows PC.
 
 Look for an existing open-source tool first (FFmpeg filters, WhisperX, OpenTimelineIO, ...) and record the
 licence check in the PR.

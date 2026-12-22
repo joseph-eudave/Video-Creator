@@ -19,6 +19,27 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### One narrator for every language
+- Date: 2026-12-21
+- Status: done
+- Owner: Joseph (decision), Claude
+- Decision: Joseph: "use the same voice for every language when selecting a voice". GUI Settings has one narrator list;
+  `vc narrator --use` and the Editor's per-video voice also set every language (`core/narrators.py` `everywhere()`).
+  A narrator's own take in a language is used where there is one. This replaces one narrator per language.
+- Effect: a per-video voice change rebuilds every language of that lesson that was already built. The generated
+  English and Spanish channel voices are two voices; choosing either one now uses it for both languages.
+
+### Thumbnails and illustrations use the local Ideogram 4.6
+- Date: 2026-12-21
+- Status: done
+- Owner: Joseph (decision), Claude
+- Decision: Joseph uses the open weights in his own ComfyUI, not the paid Comfy.org node. Engine
+  `ideogram-4.6-local`, workflow `config/comfy/ideogram46_local_api.json` (the official template).
+- Licence: titled "Non-Commercial", but section 2(b) allows commercial use while yearly revenue, affiliates
+  included, is under US$1M. Keep records that show it, and do not train competing models on the pictures.
+- The first picture took 3 min 26 s on the RTX 3070, model loading included. The paid node stays available as
+  `ideogram-4.6`.
+
 ### PC_Estudio's main checkout moved to 5cb0639
 - Date: 2026-12-21
 - Status: done

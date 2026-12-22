@@ -9,21 +9,25 @@ behind by a process that has ended (pid 18716); the GPU is free.
 
 ## Waiting on the owner (Joseph)
 
-### Why the Topic 1 rebuild looks the same: fixes to approve before any re-render
+### New 3D version of Topic 1: check the pilot, then one lesson
 - Date: 2026-12-21
-- Status: waiting on owner (no re-render until Joseph says so)
-- Owner: Joseph (yes), then Claude
-- Detail: audit of the PC_Estudio renders of 2026-12-21 (causes in BUGS.md). Proposed order:
-  1. Merge `fix/setup-pc-estudio` (clean merge) and `fix/topic1-rebuild` (one conflict, in a test file). Do not
-     merge `feat/shorts-retention`: it is a second build of what PR #21 already put in main, and it conflicts.
-  2. Close the two gate holes: a script with no recorded style is checked against the default (3D), and an image or
-     illustration that could not be found counts as a text fallback.
-  3. Rewrite the scripts of lessons 02-05 (EN, then ES) in the 3D style with guideline 1.1. Re-rendering the
-     present scripts on new code would give nearly the same pictures.
-  4. Wire Sand3D (`tools/vc3d`) models into the scene beats; merge `feat/code2image` for the illustration beat.
-  5. Install ACE Music V1 Flash and the voice-clean environment here, then switch both on for this PC.
-  6. Render one 15 to 30 s pilot for Joseph before any full lesson.
-- The Spanish build of 2026-12-21 stopped at 17:47 in lesson 02 visuals, when its session ended. No ES video exists.
+- Status: waiting on owner (watch the pilot)
+- Owner: Joseph (watch, listen, decide), then Claude
+- Detail: Joseph said "do all six steps" and asked for one lesson with the new pipeline before the rest.
+  1. Done: `fix/setup-pc-estudio`, `fix/topic1-rebuild` and `feat/code2image` merged locally; both gate holes closed;
+     Sand3D objects in Blender scenes. `feat/shorts-retention` left out (second build of PR #21).
+  2. Done: new topic `topics/sound-is-a-wave-3d` (5 lessons planned), lesson 01 EN written in the 3D style.
+     Not written yet: lessons 02-05 and all Spanish scripts.
+  3. Done on PC_Estudio: ACE Music V1 Flash and voice cleanup installed, tested and switched on in this PC's settings.
+  4. Pilot: `topics/test-sound-wave-3d-pilot` (first 4 segments, EN), output in `output/test-sound-wave-3d-pilot/`.
+  5. Next, after his yes: full lesson 01 EN, then his check, then lessons 02-05 and ES.
+- Open: main is ahead of GitHub and not pushed until the pilot is checked.
+- Old topics deleted on Joseph's yes (2026-12-21), moved to the Recycle Bin on PC_Estudio: `topics/` sound-is-a-wave,
+  fourier, what-is-a-sine-wave and what-does-a-high-pass-filter-do, and `output/` sound-is-a-wave and
+  what-does-a-high-pass-filter-do. Do not restore them. The other small topics (`bl1-*`, `test-*`, `como-*`...) stay:
+  he was not asked about those.
+- His voice: Joseph heard the samples on 2026-12-21 ("sounds great in both languages"). Still his to run:
+  `vc narrator --approve joseph`.
 
 ### Move to PC_Estudio: copy the ignored files
 - Date: 2026-12-21
@@ -31,9 +35,9 @@ behind by a process that has ended (pid 18716); the GPU is free.
 - Owner: Joseph
 - Detail: PC_Estudio is the main PC from now on. What git ignores, with sizes, paths and steps, is in
   `plan/pc-estudio-transfer.md`. Joseph's voice recordings exist only on Firebat: copy them first.
-- Checked on PC_Estudio 2026-12-21. Still missing: Joseph's voice (both folders), ACE Music V1 Flash (weights and
-  environment), voice-clean environment (`speech-enhance-test`), Kenney and Sonniss sound packs, the lesson 01 Blender
-  frames, LM Studio Qwen3.5-9B. Present: Drama 3, audio.cpp, Stable Audio 3, ACE-Step 1.5, Blender 5.3, Wyzowl and
+- Checked on PC_Estudio 2026-12-21. Joseph's voice is now here (`library/voices/es/`, not in git). Still missing:
+  Kenney and Sonniss sound packs (optional), the lesson 01 Blender frames, LM Studio Qwen3.5-9B. Installed here
+  instead of copied: ACE Music V1 Flash, the voice-clean environment (`{projects}/resemble-enhance`). Present: Drama 3, audio.cpp, Stable Audio 3, ACE-Step 1.5, Blender 5.3, Wyzowl and
   OpenGameArt sounds, `library/models`.
 
 ### Pilot render before the full video (the last of the five stack ideas)

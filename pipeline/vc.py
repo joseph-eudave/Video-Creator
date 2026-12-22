@@ -73,10 +73,11 @@ def cmd_narrator(a) -> int:
         return 1 if left else 0
     if a.approve or a.revoke:
         return _narrator_owner(a, cfg, narrators)
-    if not a.lang:
-        print("--lang is needed (except with --samples, --approve and --revoke)")
+    if not a.lang and not (a.use and not a.import_take):
+        print("--lang is needed (except with --use, --samples, --approve and --revoke)")
         return 2
     if a.list or a.use or a.import_take:
+        a.lang = a.lang or "en"
         return _narrator_named(a, cfg, narrators)
     anchor = narrators.channel_anchor(cfg, a.lang)      # --candidates/--pick only ever make the channel anchor
     cand = anchor.parent / "candidates"
@@ -115,7 +116,7 @@ def cmd_narrator(a) -> int:
 
 def _narrator_owner(a, cfg, narrators) -> int:
     """--approve NAME: the owner heard the clone test and says yes; --revoke: back to the channel anchor."""
-    langs = a.langs or ([a.lang] if a.lang else ["en", "es"])
+    langs = a.langs or ([a.lang] if a.lang else narrators.languages(cfg))
     if a.revoke:
         done = narrators.revoke(langs if (a.langs or a.lang) else None)
         print(f"back to the channel anchor for {', '.join(done)}; the next build voices those videos again")
@@ -151,15 +152,15 @@ def _narrator_named(a, cfg, narrators) -> int:
         for w in r["warnings"]:
             print(f"warning: {w}")
         if not a.use:
-            print(f"use it for every {a.lang} video: python pipeline/vc.py narrator --lang {a.lang} --use {a.name}")
+            print(f"use it for every video, in every language: python pipeline/vc.py narrator --lang {a.lang} --use {a.name}")
         cfg = config.load()
     if a.use:
         try:
-            p = narrators.set_selected(a.lang, a.use, cfg)
+            p = narrators.set_selected(a.use, a.lang, cfg)
         except ValueError as e:
             print(f"FAILED: {e}")
             return 1
-        print(f"{a.lang} narrator: {a.use} (saved in {p.name}). Lessons voiced with another narrator are "
+        print(f"narrator for every language: {a.use} (saved in {p.name}). Lessons voiced with another narrator are "
               "voiced again on their next build.")
         cfg = config.load()
     if a.list or not (a.use or a.import_take):
@@ -597,6 +598,12 @@ def cmd_retake(a) -> int:
     return cmd_build(argparse.Namespace(topic=a.topic, lang=[a.lang], lesson=[a.lesson], stage=None, force=False, dry_run=False))
 
 
+def _built_in(ldir: Path, lang: str) -> list[str]:
+    """The other languages this lesson was already built in: a new voice is for them too."""
+    return sorted(x.stem.split(".", 1)[1] for x in ldir.glob("script.??.json")
+                  if x.stem.split(".", 1)[1] != lang and (ldir / "build" / x.stem.split(".", 1)[1]).is_dir())
+
+
 def cmd_edit(a) -> int:
     """Video editor (core/editor.py): a narrator for the whole video, or redo one scene (and the other language)."""
     from core import editor
@@ -649,6 +656,8 @@ def cmd_edit(a) -> int:
                     print(f"redo {other} {sid}: {e}")
                     return 1
             langs.append(other)
+        if r["narrator"]:
+            langs += [x for x in _built_in(ldir, a.lang) if x not in langs]
         if a.no_build or not (r["changed"] or r["reread"] or r["narrator"]):
             return 0
         return cmd_build(argparse.Namespace(topic=a.topic, lang=langs, lesson=[a.lesson], stage=None, force=False,
@@ -659,7 +668,8 @@ def cmd_edit(a) -> int:
         except ValueError as e:
             print(f"voice: {e}")
             return 1
-        print(f"{a.lang} narrator for this video: {r['voice']} (every line is voiced again)")
+        print(f"narrator for this video in {', '.join(r['languages'])}: {r['voice']} (every line is voiced again)")
+        langs += _built_in(ldir, a.lang)
     else:
         if not a.segment:
             print("redo needs --segment")
@@ -1035,15 +1045,15 @@ def main(argv=None) -> int:
     n.add_argument("--text")
     n.add_argument("--pick", type=int)
     n.add_argument("--list", action="store_true", help="narrators ready for --lang (* = the one in use)")
-    n.add_argument("--use", metavar="NAME", help="use this narrator for every video in --lang (anchor = channel voice)")
+    n.add_argument("--use", metavar="NAME", help="use this narrator for every video in every language (anchor = the channel voice of --lang)")
     n.add_argument("--import", dest="import_take", metavar="TAKE.wav", help="make a narrator from a recorded take")
     n.add_argument("--name", help="with --import: the narrator's name, e.g. joseph")
     n.add_argument("--samples", action="store_true", help="make the 10 s es/en sample of every voice (GUI Settings plays them)")
     n.add_argument("--force", action="store_true", help="with --samples: make them all again")
     n.add_argument("--approve", metavar="NAME", help="OWNER ONLY, after the listen test: this cloned voice reads every video "
-                                                    "in --langs (default en es)")
+                                                    "in --langs (default: every language)")
     n.add_argument("--revoke", action="store_true", help="back to the generated channel anchor (undo --approve)")
-    n.add_argument("--langs", nargs="+", help="with --approve/--revoke: the languages (default en es)")
+    n.add_argument("--langs", nargs="+", help="with --approve/--revoke: the languages (default: every language)")
     p = sub.add_parser("plan", help="split a topic into lessons (brain)")
     p.add_argument("topic", nargs="?", help='the topic in words, e.g. "How vaccines train the immune system"')
     p.add_argument("--from", dest="source", metavar="URL_OR_FILE", help="plan from an article: web address, PDF, .txt/.md")
