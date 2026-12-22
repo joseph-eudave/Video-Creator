@@ -164,7 +164,7 @@ def test_visuals_stage_stops_a_text_only_script_before_rendering(tmp_path, monke
 
 
 def test_visuals_stage_stops_when_a_beat_fell_back_to_text(tmp_path, monkeypatch):
-    L = _lesson(tmp_path, {"segments": [seg(1, "plot", expr="x"), seg(2, "bars", labels=["a"], values=[1])]})
+    L = _lesson(tmp_path, {"animation_style": "manim", "segments": [seg(1, "plot", expr="x"), seg(2, "bars", labels=["a"], values=[1])]})
 
     def fake_render(self, ctx, L, lang, log, orient, media, name):
         (L.build_dir(lang) / "logs" / f"fallbacks-{name}.json").write_text(

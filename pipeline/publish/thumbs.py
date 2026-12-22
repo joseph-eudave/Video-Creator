@@ -12,7 +12,10 @@ Ming renders scene + title in one image (owner choice: Ming is strong at text). 
 included. If ComfyUI is not running, the cover frame is used and our overlay draws the title.
 
 Config (config/pipeline.json -> engines.thumbnails):
-  engine        "ming-image-0.2" (MIT, default) | "minimax-h3-image" (licence gate: opt-in only)
+  engine        "ideogram-4.6" (owner choice 2026-12-21): Comfy.org partner node, paid per picture. Key, quality and
+                  max_paid_per_run come from engines.images (engines/comfy_images.py); a package the cap leaves
+                  out keeps no thumbnail and is done on the next run
+                | "ming-image-0.2" (MIT, local) | "minimax-h3-image" (licence gate: opt-in only)
                 | "comfy-core-t2i": config/comfy/core_t2i_api.json, core ComfyUI nodes only, any checkpoint;
                   set its file, steps, cfg, licence and source_url in workflow_values (licence gate applies)
   comfyui_url   "http://127.0.0.1:8188"
@@ -26,6 +29,7 @@ Config (config/pipeline.json -> engines.thumbnails):
 from __future__ import annotations
 
 import json
+import os
 import random
 import sys
 from pathlib import Path
@@ -34,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "pipeline"))
 
 from core import config                                       # noqa: E402
-from engines import comfyui                                   # noqa: E402
+from engines import comfy_images, comfyui                     # noqa: E402
 from visuals import thumbnail                                 # noqa: E402
 
 LICENCES = comfyui.LICENCES                  # image models' licences: one gate for thumbnails and scene images
@@ -52,7 +56,8 @@ def _cfg() -> dict:
                        "minimax-h3-image": "config/comfy/minimax_h3_image_api.json"},
          "style": DEFAULT_STYLE, "size": [1280, 720], "accent": "#FF9F1C"}
     t.update(cfg.get("engines", {}).get("thumbnails", {}))
-    return t
+    im = comfy_images.settings(cfg)                 # one key, quality and spending cap for every paid picture
+    return {**{k: im[k] for k in ("quality", "api_key_env", "max_paid_per_run")}, **t}
 
 
 _licence_info = comfyui.licence_info
@@ -98,24 +103,39 @@ def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
         log(f"thumbnails: engine {engine} ({lic}) is blocked by the licence gate; using ming-image-0.2")
         engine = "ming-image-0.2"
     wf_path = ROOT / t["workflows"].get(engine, "")
+    paid = comfy_images.paid({"engine": engine})
+    api_key = os.environ.get(t.get("api_key_env") or "COMFY_ORG_API_KEY", "").strip() if paid else ""
     raw_dir = d / ".thumbs"
     bases: list[Path] = []
     source = engine
-    if wf_path.is_file() and comfyui.alive(t["comfyui_url"]):
+    if wf_path.is_file() and (api_key or not paid) and comfyui.alive(t["comfyui_url"]):
+        n, cap = int(t["variants"]), int(t.get("max_paid_per_run", 3))
+        if paid and comfy_images.PAID["bought"] + n > cap:
+            log(f"thumbnails: {d.name}: left for the next run, {n} more pictures would pass the limit of {cap} per run "
+                "(engines.images.max_paid_per_run)")
+            return []
         wf = json.loads(wf_path.read_text(encoding="utf-8"))
         w, h = t["size"]
         gw, gh = (w // 16) * 16 + (16 if w % 16 else 0), (h // 16) * 16 + (16 if h % 16 else 0)
-        for i in range(int(t["variants"])):
+        for i in range(n):
             side = "left" if i % 2 == 0 else "right"
             neg = "misspelled text, extra text, watermark, logo, blurry" if t["model_text"] else "text, letters, watermark, logo, blurry"
             vals = {"prompt": _prompt(pkg, t, t["model_text"], side), "negative": neg,
                     "width": gw, "height": gh, "seed": random.randint(1, 2**31 - 1),
                     **{k: v for k, v in ((t.get("workflow_values") or {}).get(engine) or {}).items()
                        if k not in ("licence", "source_url") and not k.startswith("_")}}
-            bases += comfyui.run(t["comfyui_url"], comfyui.fill(wf, vals), raw_dir, f"{engine}_{i + 1}_")[:1]
+            if engine.startswith("ideogram"):           # no negative input: say it in the prompt
+                vals.update(prompt=f"{vals['prompt']} Avoid: {neg}.", size=comfy_images.ideogram_size(w, h),
+                            quality=t.get("quality") or "low")
+            if paid:
+                comfy_images.PAID["bought"] += 1        # counted before the call: a failed call may still bill
+            bases += comfyui.run(t["comfyui_url"], comfyui.fill(wf, vals), raw_dir, f"{engine}_{i + 1}_",
+                                 extra_data={"api_key_comfy_org": api_key} if paid else None)[:1]
             log(f"thumbnails: {d.name} variant {i + 1} from {engine}")
     else:
-        why = "workflow file missing: " + str(wf_path.relative_to(ROOT)) if not wf_path.is_file() else "ComfyUI not running"
+        why = "workflow file missing: " + str(wf_path.relative_to(ROOT)) if not wf_path.is_file() else \
+            f"{engine} is paid and the {t.get('api_key_env')} environment variable is not set" if paid and not api_key \
+            else "ComfyUI not running"
         cover = d / pkg.get("cover", "cover.png")
         if not cover.is_file():
             log(f"thumbnails: {d.name}: {why} and no cover frame; skipped")

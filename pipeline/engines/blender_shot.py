@@ -46,12 +46,37 @@ DESCRIBERS = {"vintage", "old", "new", "modern", "antique", "retro", "classic", 
               "shiny", "rusty", "broken", "round", "square", "low", "high", "poly", "view", "shot", "cutaway", "inside"}
 
 
+OBJECTS = Path(__file__).resolve().parents[2] / "tools" / "vc3d" / "examples"
+
+
+def find_object(words: str, root: Path | None = None) -> dict | None:
+    """Our own measured Sand3D model (tools/vc3d) when the words name it: its GLB, only if its verify report passed.
+    Every naming word must belong to the object, so "condenser microphone" never gets the dynamic one."""
+    want = set(re.findall(r"[a-z0-9]+", str(words).lower())) - DESCRIBERS - {"a", "an", "the", "of", "3d", "model"}
+    for sheet in sorted((root or OBJECTS).glob("*/refsheet.json")):
+        d = sheet.parent
+        title = json.loads(sheet.read_text(encoding="utf-8")).get("title", "").split("(")[0]
+        name = re.findall(r"[a-z0-9]+", title.lower())
+        nouns = {name[-1], d.name.split("_")[-1]} if name else set()
+        if not want & nouns or want - set(name) - set(d.name.split("_")):
+            continue
+        glb, rep = d / "out" / f"{d.name}.glb", d / "out" / "verify" / "report.json"
+        if glb.is_file() and rep.is_file() and json.loads(rep.read_text(encoding="utf-8")).get("pass") is True:
+            return {"id": d.name, "gltf": str(glb), "record": {
+                "path": str(glb), "licence": "original (modelled in code)", "commercial_ok": True, "engine": "sand3d",
+                "source_url": f"tools/vc3d/examples/{d.name}/refsheet.json", "name": title.strip()}}
+    return None
+
+
 def find_model(words: str, lib: Path, get) -> dict | None:
-    """Best Poly Haven model for the words (name, tags, categories); downloaded as 1k glTF. None if nothing fits:
+    """Our own checked object (find_object) first, else the best Poly Haven model for the words (name, tags, categories); downloaded as 1k glTF. None if nothing fits:
     the model's name must share a word that names the object, not only a describing word (DESCRIBERS)."""
     want = set(re.findall(r"[a-z0-9]+", str(words).lower())) - {"a", "an", "the", "of", "3d", "model"}
     if not want:
         return None
+    own = find_object(words)
+    if own:
+        return own
     idx_f = lib / "models" / "polyhaven" / "_assets.json"
     if idx_f.exists():
         assets = json.loads(idx_f.read_text(encoding="utf-8"))

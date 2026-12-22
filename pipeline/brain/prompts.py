@@ -122,7 +122,8 @@ LESSON: {json.dumps(lesson, ensure_ascii=False)}
 LENGTH: about {budget_words} words in total ({wps} words per second; {profile_note}). Do not exceed it by more than 10 %.
 STYLE FOR THIS VIDEO: hook style "{variation.get('hook_style', 'question')}", pacing "{variation.get('pacing', 'brisk')}".{source_block(source, "write")}
 
-First write 3 different hooks (each one sentence, at most 8 words), then pick the strongest.
+Before writing, settle the "editorial" plan: the viewer's problem, the promise the hook makes, the question it opens and the answer the last teaching beat gives. Each beat must add something new; at most two rehooks, and only when they bring a real complication or consequence.
+First write 3 different hooks (each one sentence, at most 8 words), then pick the strongest on relevance, specificity, support in the facts and whether the script delivers it; not on curiosity alone.
 SERIES FORMAT: if the lesson has "series_format", open and build it the way that format says (its "one_second" is what the viewer sees first); the substance is this lesson's own.
 OWNER INPUT: if the lesson has "owner_input", each entry is the channel owner's own line, opinion or real example from his production work. Use every one in the narration, in his words (trim only to fit the rules), where it fits the idea; it is what makes this video his, so never drop it or invent more of it.
 COLD OPEN: segment s01's visual is the lesson's "cold_open" picture (or, if it has none, its key_visual). It is on screen from frame 0, before a word is said, and keeps moving while the hook is spoken; the narration explains it afterwards. Never a statement, a title or an empty stage in s01.
@@ -143,6 +144,9 @@ SCRIPTING GUIDELINES (follow them; the validator checks the header rules):
 Return JSON:
 {{"hooks": ["...", "...", "..."], "chosen_hook": 0,
   "script": {{"version": "1.0", "project": "{lesson['id']}", "title": "...", "language": "en",
+    "editorial": {{"viewer_problem": "...", "promise": "...", "learning_outcome": "...", "story_question": "...",
+                  "resolution": "the answer the script gives", "humor_device": "none|analogy|incongruity|understatement|callback|personification",
+                  "cta": "one useful action, or empty", "next_video_hook": "at most 12 words about a real related lesson, or empty"}},
     "audience": "...", "objectives": ["the single objective"],
     "segments": [{{"id": "s01", "kind": "intro|teach|recap", "narration": "...",
                    "on_screen": ["what the animation shows during this line"],
@@ -220,10 +224,11 @@ SCRIPT: {json.dumps(script, ensure_ascii=False)}{source_block(source, "review")}
 1. List every factual claim (numbers, names, dates, definitions, formulas, cause and effect). For each, say if it is correct, wrong or uncertain, and give a fix when it is not correct.
 2. Flag tone problems: hype, slang, casualness, filler, anything removable without loss.
 3. Check that it teaches exactly one idea and that the last line is a takeaway.
+4. Check the promise: the opening question is answered in the narration, every beat adds information, the mechanism is explained and not only announced, any humour serves the idea, and limits that change the meaning are said. List each failure in "promise", with the fix.
 
 Return JSON:
 {{"claims": [{{"segment": "s02", "claim": "...", "verdict": "correct|wrong|uncertain", "fix": "...", "cite": "publication or organisation that states it, e.g. NASA, 2023 or Wikipedia, Sine wave; never describe how you checked it; omit for computed numbers"}}],
-  "tone": ["segment: problem"], "removable": ["segment: words that add nothing"],
+  "tone": ["segment: problem"], "removable": ["segment: words that add nothing"], "promise": ["segment: problem; fix"],
   "one_idea": true, "takeaway_ok": true, "sources": ["URLs that confirm the claims"]}}"""
 
 

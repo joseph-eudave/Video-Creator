@@ -104,7 +104,7 @@ REVIEW = {
             "type": "object", "required": ["segment", "claim", "verdict"],
             "properties": {"segment": STR, "claim": STR, "verdict": {"enum": ["correct", "wrong", "uncertain"]},
                            "fix": STR, "cite": STR}}},
-        "tone": STRS, "removable": STRS, "one_idea": {"type": "boolean"}, "takeaway_ok": {"type": "boolean"},
+        "tone": STRS, "removable": STRS, "promise": STRS, "one_idea": {"type": "boolean"}, "takeaway_ok": {"type": "boolean"},
         "sources": STRS,
     },
 }

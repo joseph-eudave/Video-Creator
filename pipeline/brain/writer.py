@@ -359,10 +359,10 @@ def flagged(rv: dict) -> list[dict]:
 
 
 def review_fixes(rv: dict) -> list[str]:
-    """The reviewer's findings as revision instructions: claims not marked correct, tone, removable words."""
+    """The reviewer's findings as revision instructions: claims not marked correct, tone, removable words, promise."""
     return ([f"{c.get('segment')}: '{c.get('claim')}' is {c.get('verdict')}; fix: {c.get('fix') or 'remove it'}"
              for c in flagged(rv)] + [f"tone: {t}" for t in rv.get("tone", [])] +
-            [f"remove: {r}" for r in rv.get("removable", [])])
+            [f"remove: {r}" for r in rv.get("removable", [])] + [f"promise: {p}" for p in rv.get("promise", [])])
 
 
 def _fact_check(writer: Brain, reviewer: Brain, script: dict, result: dict, ask, lang: str, rules: dict, md: str,

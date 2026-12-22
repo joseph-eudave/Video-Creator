@@ -499,9 +499,10 @@
     },
     "thumbnails": {
       "_doc": "owner choice 2026-12-07: local ComfyUI. Export each workflow with 'Export (API)' into config/comfy/ and type {{prompt}} {{negative}} {{width}} {{height}} where those values go. See config/comfy/README.txt.",
-      "engine": "ming-image-0.2",
+      "engine": "ideogram-4.6",
       "comfyui_url": "http://127.0.0.1:8188",
       "workflows": {
+        "ideogram-4.6": "config/comfy/ideogram46_api.json",
         "ming-image-0.2": "config/comfy/ming_image_api.json",
         "minimax-h3-image": "config/comfy/minimax_h3_image_api.json",
         "comfy-core-t2i": "config/comfy/core_t2i_api.json"

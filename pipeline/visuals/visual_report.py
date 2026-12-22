@@ -30,12 +30,12 @@ def _vis(cfg: dict) -> dict:
     return (cfg or {}).get("engines", {}).get("visuals", {})
 
 
-def style_of(cfg: dict, script: dict, lesson_spec: dict | None = None, topic: dict | None = None) -> dict | None:
-    """The style a script was written for: the script's own record, then the lesson plan, then the topic.
-    None for scripts written before styles existed."""
+def style_of(cfg: dict, script: dict, lesson_spec: dict | None = None, topic: dict | None = None) -> dict:
+    """The style a script is checked against: the script's own record, then the lesson plan, then the topic, else the
+    default. With no record the check used to be skipped, so five Topic 1 lessons rendered as text (2026-12-21)."""
     sid = (script.get("animation_style") or ((lesson_spec or {}).get("visuals") or {}).get("style")
            or (topic or {}).get("animation_style"))
-    return styles.resolve(cfg, sid) if sid else None
+    return styles.resolve(cfg, sid)
 
 
 def fallbacks(build_dir: Path, name: str | None = None) -> list[dict]:
@@ -68,9 +68,7 @@ def before_render(cfg: dict, script: dict, lesson_spec: dict | None = None, topi
         st = style_of(cfg, script, lesson_spec, topic)
     except styles.StyleError as e:
         return errs + [str(e)]
-    if st is not None:
-        errs += [e for e in visual_gate.check(script, st) if e not in errs]
-    return errs
+    return errs + [e for e in visual_gate.check(script, st) if e not in errs]
 
 
 def after_render(cfg: dict, build_dir: Path, name: str | None = None) -> tuple[list[dict], bool]:
@@ -98,7 +96,7 @@ def lesson_report(cfg: dict, ldir: Path, lang: str, topic: dict | None = None, l
     try:
         st = style_of(cfg, script, lesson_spec, topic)
         gate = visual_gate.check(script, st)
-        sname = st["id"] if st else "(none recorded)"
+        sname = st["id"]
     except styles.StyleError as e:
         gate, sname = [str(e)], script.get("animation_style") or "?"
     checks = script.get("checks") or {}

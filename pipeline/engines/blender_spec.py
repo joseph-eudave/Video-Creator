@@ -67,6 +67,7 @@ DOC = """  {"type":"scene","style":"2d|2.5d|3d","camera":"static","label":"optio
        {"kind":"shape","shape":"circle|square|rounded|triangle|star|ring|hexagon|pill|sphere|cube|cylinder|cone|torus|coin|block"}
        {"kind":"text","text":"max 6 words"}            {"kind":"icon","name":"iconify id, as in icon beats"}
        {"kind":"image","query":"Wikimedia search"}     {"kind":"model","model":"2-3 words, e.g. vintage car"}
+            (our own measured models, best for audio gear: "dynamic microphone", "woofer")
        {"kind":"line","points":[[-0.8,-0.5],[0,0.4],[0.8,0.1]]}   (2-12 points; draws itself)
        {"kind":"arrow","from":0,"to":2}                (item indices; draws itself)
      and optionally on any item: "at":[x,y] (-1..1, 0,0 is the centre), "size" (0.05-1 of the short side),

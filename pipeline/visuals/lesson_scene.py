@@ -861,6 +861,8 @@ class Lesson(Scene):
         if g is None:
             if b.get("icon"):
                 return self.b_icon({"name": b["icon"], "label": b.get("label")}, budget)
+            note_fallback(self.seg_now["id"], b.get("type"), "no picture found for "
+                          + repr(str(b.get("query") or b.get("prompt") or "")[:80]))
             return self.b_statement({"text": b.get("label") or short_text(self.seg_now)}, budget)
         if lab is not None:
             g = Group(lab, *g.submobjects).arrange(DOWN, buff=0.25).move_to(C())
