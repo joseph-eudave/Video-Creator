@@ -82,3 +82,13 @@ def test_our_own_object_is_used_only_when_named_and_verified(tmp_path):
 def test_a_broken_promise_reaches_the_revision():
     assert writer.review_fixes({"claims": [], "promise": ["s09: question never answered; fix: say it"]}) == [
         "promise: s09: question never answered; fix: say it"]
+
+
+def test_the_local_ideogram_is_the_default_free_and_fills_its_workflow():
+    t = thumbs._cfg()
+    assert t["engine"] == comfy_images.settings(CFG)["engine"] == "ideogram-4.6-local"
+    assert not comfy_images.paid({"engine": t["engine"]}) and comfyui.licence_ok(t["engine"], t)[0]
+    wf = json.loads((config.ROOT / t["workflows"][t["engine"]]).read_text(encoding="utf-8"))
+    g = comfyui.fill(wf, {"prompt": "air", "width": 1280, "height": 720, "seed": 5})
+    assert "{{" not in json.dumps(g) and g["17"]["inputs"]["width"] == 1280 and g["11"]["inputs"]["noise_seed"] == 5
+    assert all(v[0] in g for n in g.values() for v in n["inputs"].values() if isinstance(v, list))

@@ -12,7 +12,9 @@ Ming renders scene + title in one image (owner choice: Ming is strong at text). 
 included. If ComfyUI is not running, the cover frame is used and our overlay draws the title.
 
 Config (config/pipeline.json -> engines.thumbnails):
-  engine        "ideogram-4.6" (owner choice 2026-12-21): Comfy.org partner node, paid per picture. Key, quality and
+  engine        "ideogram-4.6-local" (owner choice 2026-12-21): the open weights in the local ComfyUI, free; needs
+                  yearly revenue under US$1M (engines/comfyui.py LICENCES)
+                | "ideogram-4.6": Comfy.org partner node, paid per picture. Key, quality and
                   max_paid_per_run come from engines.images (engines/comfy_images.py); a package the cap leaves
                   out keeps no thumbnail and is done on the next run
                 | "ming-image-0.2" (MIT, local) | "minimax-h3-image" (licence gate: opt-in only)

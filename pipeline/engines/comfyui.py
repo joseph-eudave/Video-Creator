@@ -27,6 +27,12 @@ LICENCES = {"ming-image-0.2": {"licence": "MIT", "source_url": "https://huggingf
             # commercial licence as confirmed for Comfy Cloud, "pending" for local ComfyUI (owner's call).
             "ideogram-4.6": {"licence": "ideogram-tos-output-owned", "source_url": "https://ideogram.ai/legal/tos",
                              "paid": True},
+            # read 2026-12-21 (github.com/ideogram-oss/ideogram4.6): titled "Non-Commercial Model Agreement" (2026-12-09), but
+            # section 2(b) allows commercial use of the model and its pictures while yearly revenue, affiliates included,
+            # is under US$1M; keep records that show it; do not train competing models on the pictures.
+            "ideogram-4.6-local": {"licence": "ideogram-4.6-small-business (revenue under US$1M)",
+                                   "source_url": "https://github.com/ideogram-oss/ideogram4.6/blob/main/model_licenses/"
+                                                 "LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL"},
             "minimax-h3-image": {"licence": "minimax-h3-image-community", "source_url": "https://huggingface.co/MiniMaxAI"},
             # core ComfyUI nodes + any checkpoint: its licence comes from engines.thumbnails.workflow_values
             "comfy-core-t2i": {"licence": "unknown", "source_url": None}}
