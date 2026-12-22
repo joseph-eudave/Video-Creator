@@ -47,9 +47,11 @@ LICENCES = comfyui.LICENCES                  # image models' licences: one gate 
 DEFAULT_STYLE = ("bold clean educational illustration, one clear subject, high contrast, deep navy background, "
                  "amber and teal accents, cinematic light")
 # lessons in the 3D style: the thumbnail looks like the animations inside the video (owner's choice 2026-12-21)
-STYLE_3D = ("Clean photorealistic 3D render in the look of an educational animation: matte dark grey objects with soft "
-            "studio light, hundreds of small glowing spheres of air in steel blue, amber where they bunch up and deep blue "
-            "where they spread out, plain very dark navy background (#0B1726), no floor, no people, one clear subject")
+STYLE_3D = ("Clean 3D render in the look of an educational animation: matte dark grey objects with soft even studio "
+            "light, plain flat very dark navy background (#0B1726), no floor, no people, one clear subject. Where air is "
+            "shown, it is a wide block of hundreds of small solid matte balls hanging still, all the same size: upright "
+            "stripes of tightly packed amber balls between stripes of widely spaced blue balls. No spray, no beams, "
+            "no rays, no glow, no sparks, no trails")
 TEXT_STYLE = ("YouTube thumbnail. Headline text, spelled exactly, with all accents: \"{text}\". Huge heavy sans-serif "
               "letters, off-white with an amber highlight, on the {side} third, readable at small size. "
               "No other text, no watermark, no logo.")
