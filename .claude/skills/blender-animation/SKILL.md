@@ -87,6 +87,9 @@ word times when `words.json` has them, else by character share) or a 0-1 fractio
   and writes `report.json` (parts out of frame, ignoring a part still on its way in and, in a close shot, every
   part but the target; parts overlapping). Out of frame pulls the camera back (zoom 1.25, then 1.55) before the
   full render; overlaps are logged as `checks` on the clip. `--mode render` writes `f_%04d.png`.
+- Sound in air: a 3d scene with an `air` item (`engines/air.py`: up to 3000 particles, the real travelling wave, `track`,
+  `graph`, `mark`) and a `woofer` model with `"motion": "play"`, whose cone moves in step. A speaker is always the
+  realistic model; `check()` refuses a shape labelled speaker, altavoz, parlante, bocina or woofer.
 - Models take `"turn": [x, y, z]` in degrees (scene and assembly). Our woofer lies face up: `[65, 0, 25]` shows its
   cone in a scene, `[0, 90, 0]` points it right in an assembly. Several short slides (0.6 or less) make a part wiggle.
 - Styles: `toon` (cel bands, black Freestyle outlines) and `flat` (soft bands, thin grey lines). A topic guide

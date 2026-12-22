@@ -22,6 +22,10 @@ behind by a process that has ended (pid 18716); the GPU is free.
   4. Pilot: `topics/test-sound-wave-3d-pilot` (first 4 segments, EN), output in `output/test-sound-wave-3d-pilot/`.
      Third render sent to Joseph 2026-12-21 (the first two had framing and timing bugs, see BUGS.md). Channel voice;
      his own waits for `vc narrator --approve joseph`. The lower third of the frame is still empty.
+     His changes (2026-12-21): realistic speaker everywhere, denser and more descriptive animation, chill tech house,
+     a music prompt in the GUI, an Ideogram thumbnail in the style of the animations, next test in Spanish. All built in.
+     His cloned voice is the default narrator for every future video (his words, 2026-12-21; set in GUI Settings here,
+     a per-PC setting: choose it again on another PC).
   5. Next, after his yes: full lesson 01 EN, then his check, then lessons 02-05 and ES.
 - Open: main is ahead of GitHub and not pushed until the pilot is checked.
 - Old topics deleted on Joseph's yes (2026-12-21), moved to the Recycle Bin on PC_Estudio: `topics/` sound-is-a-wave,
