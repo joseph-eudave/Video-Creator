@@ -26,6 +26,9 @@ behind by a process that has ended (pid 18716); the GPU is free.
      a music prompt in the GUI, an Ideogram thumbnail in the style of the animations, next test in Spanish. All built in.
      His cloned voice is the default narrator for every future video (his words, 2026-12-21; set in GUI Settings here,
      a per-PC setting: choose it again on another PC).
+     Spanish test built 2026-12-21 (36 s, `output/test-sound-wave-3d-pilot/`) and sent with three Ideogram thumbnails;
+     waiting for his verdict. Ideogram draws air as a spray unless told it hangs still in stripes (`STYLE_3D` in
+     `publish/thumbs.py`), and still packs some blue stripes too tightly: look at every thumbnail before using it.
   5. Next, after his yes: full lesson 01 EN, then his check, then lessons 02-05 and ES.
 - Open: main is ahead of GitHub and not pushed until the pilot is checked.
 - Old topics deleted on Joseph's yes (2026-12-21), moved to the Recycle Bin on PC_Estudio: `topics/` sound-is-a-wave,
