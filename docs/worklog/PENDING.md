@@ -16,11 +16,15 @@ behind by a process that has ended (pid 18716); the GPU is free.
 - Detail: PC_Estudio is the main PC from now on. What git ignores, with sizes, paths and steps, is in
   `plan/pc-estudio-transfer.md`. Joseph's voice recordings exist only on Firebat: copy them first.
 
-### Find the five-idea stacks patch
+### Pilot render before the full video (the last of the five stack ideas)
 - Date: 2026-12-21
-- Status: waiting on owner (say where it is)
-- Owner: Joseph
-- Detail: not found on Firebat (project folders, worktrees, Claude scratch folders, past session transcripts).
+- Status: open
+- Owner: unassigned
+- Detail: the "five-idea stacks patch" is no longer missing. The five ideas are in Joseph's Claude doc "Animation and
+  video stacks to learn from, December 2026". No separate patch file was found; commit 24951b7 (in main) looks like
+  the applied patch: review loop, fact list gate and word-timed cues, plus beat grid and house rules. The per-sentence
+  voice cache is in the voice stage (one WAV per segment, redone only when its text or engine changes). Not found in
+  the pipeline: rendering a short pilot (one frame or 15 to 30 s) for approval before the full video.
 
 ### Try `vc research` against the real web
 - Date: 2026-12-21
