@@ -196,7 +196,23 @@ def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
     return out
 
 
-def run(topic: str | None = None, force=False, engine: str | None = None, log=print) -> int:
+def pick(pkg_file: Path, n: int, log=print) -> bool:
+    """The owner's choice: variant n goes first (it is the one published and copied to output/). Draws nothing."""
+    names = [f"thumb_{i}.png" for i in range(1, 10) if (pkg_file.parent / f"thumb_{i}.png").is_file()]
+    first = f"thumb_{n}.png"
+    if first not in names:
+        log(f"thumbnails: {pkg_file.parent.name}: there is no {first}")
+        return False
+    pkg = json.loads(pkg_file.read_text(encoding="utf-8"))
+    pkg["thumbnails"] = [first] + [x for x in names if x != first]
+    pkg.setdefault("thumbnail_source", next((r.get("engine") for r in pkg.get("licences") or []
+                                             if r.get("path") == "thumb_*.png"), "cover-frame"))
+    pkg_file.write_text(json.dumps(pkg, indent=2, ensure_ascii=False), encoding="utf-8")
+    log(f"thumbnails: {pkg_file.parent.name}: {first} is the chosen one")
+    return True
+
+
+def run(topic: str | None = None, force=False, engine: str | None = None, log=print, choose: int | None = None) -> int:
     t = _cfg()
     if engine:
         t["engine"] = engine
@@ -208,7 +224,7 @@ def run(topic: str | None = None, force=False, engine: str | None = None, log=pr
     n = 0
     for f in files:
         try:
-            n += bool(make(f, t, force, log))
+            n += pick(f, choose, log) if choose else bool(make(f, t, force, log))
         except comfyui.ComfyError as e:
             log(f"thumbnails: {f.parent.name}: {e}")
             continue
@@ -227,8 +243,9 @@ def main(argv=None) -> int:
     ap.add_argument("--topic")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--engine", choices=sorted(LICENCES))
+    ap.add_argument("--pick", type=int)
     a = ap.parse_args(argv)
-    return run(a.topic, a.force, a.engine)
+    return run(a.topic, a.force, a.engine, choose=a.pick)
 
 
 if __name__ == "__main__":

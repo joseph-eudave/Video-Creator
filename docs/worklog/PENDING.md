@@ -26,8 +26,12 @@ behind by a process that has ended (pid 18716); the GPU is free.
      a music prompt in the GUI, an Ideogram thumbnail in the style of the animations, next test in Spanish. All built in.
      His cloned voice is the default narrator for every future video (his words, 2026-12-21; set in GUI Settings here,
      a per-PC setting: choose it again on another PC).
-     Spanish test built 2026-12-21 (36 s, `output/test-sound-wave-3d-pilot/`) and sent with three Ideogram thumbnails;
-     waiting for his verdict. Ideogram draws air as a spray unless told it hangs still in stripes (`STYLE_3D` in
+     Spanish test built 2026-12-21 (36 s, `output/test-sound-wave-3d-pilot/`) with three Ideogram thumbnails: he called it
+     excellent. Vertical version (1080x1920, `output/test-sound-wave-3d-vertical/`): excellent too, thumbnail 1 chosen; one
+     text overlap fixed with `vc edit redo --segment s02` (1.6 min, the other four clips byte-identical).
+     Reusable 3D models, his request: `library/models/own/` (woofer, microphone, human ear; README there).
+     Chosen thumbnail: `vc thumbs --topic X --pick N`; a touch-up rebuild now keeps it.
+     TRELLIS.2's weights are not on PC_Estudio; downloading them needs his yes. Ideogram draws air as a spray unless told it hangs still in stripes (`STYLE_3D` in
      `publish/thumbs.py`), and still packs some blue stripes too tightly: look at every thumbnail before using it.
   5. Next, after his yes: full lesson 01 EN, then his check, then lessons 02-05 and ES.
 - Open: main is ahead of GitHub and not pushed until the pilot is checked.
