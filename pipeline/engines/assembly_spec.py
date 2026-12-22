@@ -28,6 +28,8 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
+from engines.blender_spec import SPEAKER
+
 SCRIPT = Path(__file__).with_name("blender_assembly.py")
 FPS = 24
 STYLES = ("toon", "flat")
@@ -54,7 +56,7 @@ DOC = """  {"type":"assembly","style":"toon|flat","label":"optional caption unde
        "at":[x,y,z] (where it ends up; z up, 0,0,0 the centre), "color":"amber|mint|coral|blue|steel|copper|...|#hex",
        "material":"matte|metal|glass|glow|rubber", "label":"max 3 words", "model":"2-3 words (shape model only:
        one main object from the CC0 library, or our "woofer" / "dynamic microphone"), "turn":[x,y,z] (model only,
-       degrees; a woofer lies face up, [0,90,0] faces right)}
+       degrees; a woofer lies face up, [0,90,0] faces right; a model keeps its real materials)}
      moves (max 16): {"part":"lid","do":"drop|snap|slide|explode|swap","at":WHEN,
        "from":[x,y,z] (snap/slide: where it starts, default a little out), "material":"metal" (swap only),
        "back":true (explode: come back together)}  explode with "part":"all" moves every part out from the centre.
@@ -142,6 +144,10 @@ def check(beat: dict, narration: str | None = None) -> list[str]:
             errs.append(f"part id {p.get('id')!r}: use a short lowercase word (a-z, 0-9, _)")
         if p.get("shape") not in SHAPES:
             errs.append(f"part {p.get('id')}: shape {p.get('shape')!r} is not one of {', '.join(SHAPES)}")
+        name = f"{p.get('id')} {p.get('label') or ''}".replace("_", " ")
+        if p.get("shape") != "model" and SPEAKER.search(name):
+            errs.append(f"part {p.get('id')}: a speaker is the realistic model, not a {p.get('shape')}: "
+                        '"shape": "model", "model": "woofer"')
         if p.get("shape") == "model" and not str(p.get("model") or "").strip():
             errs.append(f"part {p.get('id')}: a model part needs \"model\" (2-3 words)")
     if len(set(ids)) != len(ids):

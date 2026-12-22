@@ -322,3 +322,10 @@ def test_a_one_part_assembly_goes_back_to_the_writer():
     two = {"type": "assembly", "parts": [{"id": "disc", "shape": "disc", "at": [0, 0, 0]},
                                          {"id": "coil", "shape": "ring", "at": [0, 0, 2]}]}
     assert not any("at least two" in e for e in assembly_spec.check(two))
+
+
+def test_a_speaker_part_must_be_the_realistic_model():
+    parts = [{"id": "speaker", "shape": "disc"}, {"id": "air", "shape": "sphere", "at": [1, 0, 0]}]
+    assert any("woofer" in e for e in A.check({"type": "assembly", "parts": parts}))
+    parts[0].update(shape="model", model="woofer")
+    assert not any("realistic" in e for e in A.check({"type": "assembly", "parts": parts}))

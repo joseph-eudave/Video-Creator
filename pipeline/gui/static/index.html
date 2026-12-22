@@ -341,6 +341,8 @@
             <select id="setMusic"><option value="ace-music-flash">ACE Music V1 Flash (GPU)</option><option value="ace-step-1.5">ACE-Step 1.5 (GPU)</option><option value="pad">Procedural pad</option><option value="none">No music</option></select></div>
           <div><label for="setMusicDb">Music under the voice (dB)</label><input id="setMusicDb" type="number" min="-40" max="-6" step="1"></div>
         </div>
+        <label for="setMusicPrompt">Music prompt (what ACE Music plays: style, tempo, instruments; empty = picked from the lesson's mood)</label>
+        <textarea id="setMusicPrompt" rows="2" maxlength="400" placeholder="chill tech house, 120 bpm, warm rolling bassline, soft kick"></textarea>
         <label for="setNarrator">Narrator (one voice for every language; it keeps its accent in the others)</label>
         <select id="setNarrator"></select>
         <div id="setVoices" style="margin-top:6px"></div>
@@ -467,7 +469,7 @@ function initForms() {
   const out = st.output || {}; $('#setOutFolder').value = out.folder || 'output'; $('#setOutOn').value = out.enabled === false ? 'off' : 'on';
   $('#setOutPath').textContent = out.path ? `On this PC: ${out.path}` : '';
   SAVED_BRAIN = brainFields();
-  $('#setMusic').value = st.music; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx; $('#setRenderer').value = st.renderer || 'cairo'; $('#setImgSrc').value = st.image_source || 'auto'; $('#setImgNote').textContent = st.code2image ? ('Code2Image (Apache-2.0): ' + (st.code2image.ready ? 'skill installed, ' + st.code2image.why : st.code2image.why) + '. Guide: pipeline/visuals/CODE2IMAGE_GUIDE.md') : '';
+  $('#setMusic').value = st.music; $('#setMusicPrompt').value = st.music_prompt || ''; $('#setMusicDb').value = st.music_rel_db; $('#setSfx').value = st.sfx; $('#setRenderer').value = st.renderer || 'cairo'; $('#setImgSrc').value = st.image_source || 'auto'; $('#setImgNote').textContent = st.code2image ? ('Code2Image (Apache-2.0): ' + (st.code2image.ready ? 'skill installed, ' + st.code2image.why : st.code2image.why) + '. Guide: pipeline/visuals/CODE2IMAGE_GUIDE.md') : '';
   { const vc = st.voice_clean || {}; $('#setClean').value = vc.enabled ? 'on' : 'off';
     $('#setCleanStrength').value = vc.strength ?? 1; $('#setCleanPct').textContent = Math.round((vc.strength ?? 1) * 100) + '%';
     $('#setCleanNote').textContent = vc.ready ? ('runs on the ' + (vc.device === 'cuda' ? 'GPU' : 'CPU') + '; the original takes are kept')
@@ -1269,7 +1271,7 @@ $('#makeSamples').onclick = async () => {
 };
 $('#saveSettings').onclick = async () => {
   const r = await api('/api/settings', {languages: picked($('#setLangs')), profiles_selected: picked($('#setProfiles')),
-    music: $('#setMusic').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value, renderer: $('#setRenderer').value, image_source: $('#setImgSrc').value,
+    music: $('#setMusic').value, music_prompt: $('#setMusicPrompt').value, music_rel_db: +$('#setMusicDb').value, sfx: $('#setSfx').value, renderer: $('#setRenderer').value, image_source: $('#setImgSrc').value,
     voice_clean_enabled: $('#setClean').value === 'on', voice_clean_strength: +$('#setCleanStrength').value,
     asr_engine: $('#setAsr').value, asr_model: $('#setAsrModel').value,
     output_folder: $('#setOutFolder').value.trim(), output_enabled: $('#setOutOn').value === 'on',

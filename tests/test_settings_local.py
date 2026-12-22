@@ -79,3 +79,12 @@ def test_open_folder_stays_inside_topics(tmp_path, monkeypatch):
             server.open_folder(*bad)
     with pytest.raises(ValueError):                                              # not built yet
         server.open_folder("t1", "l1", "en", "build")
+
+
+def test_gui_music_prompt_goes_to_the_local_file(tmp_path, monkeypatch):
+    cfg_dir = setup(tmp_path, monkeypatch)
+    state = server.save_settings({"music_prompt": "  chill tech house,\n120 bpm " + "x" * 500})
+    assert state["music_prompt"].startswith("chill tech house, 120 bpm x") and len(state["music_prompt"]) == 400
+    local = json.loads((cfg_dir / "pipeline.local.json").read_text())
+    assert local == {"engines": {"music": {"prompt": state["music_prompt"]}}}
+    assert server.save_settings({"music_prompt": ""})["music_prompt"] == ""       # empty: the mood picks again

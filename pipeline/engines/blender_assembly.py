@@ -169,7 +169,12 @@ class Assembly:
         ls.linestyle.thickness = px
         fs.crease_angle = math.radians(140)
         world = bpy.data.worlds.new("w")
-        world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.0
+        world.node_tree.nodes["Background"].inputs["Color"].default_value = lin("#8FA3C8")
+        world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.8    # toon parts are emission: unlit
+        for loc, watts in (((-3, -4, 4), 260), ((4, -3, 2), 120), ((0, 4, 3), 160)):          # for the real model
+            ob = link(bpy.data.objects.new("light", bpy.data.lights.new("light", "AREA")))
+            ob.data.energy, ob.data.size, ob.location = watts, 3, loc
+            ob.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         sc.world = world
         cam = link(bpy.data.objects.new("cam", bpy.data.cameras.new("cam")))
         cam.data.sensor_fit = "VERTICAL"
@@ -227,7 +232,11 @@ class Assembly:
                     body.scale = (p["dims"][0] / 1.0, p["dims"][1] / 1.0, p["dims"][2] / (0.28 if p["shape"] == "torus" else 0.14))
             body.parent = root
             body.location = (0, 0, 0)
-            set_material(body, toon(p["color"], self.style, f"m_{p['id']}", p["material"]))
+            if p.get("file"):                                # the real object keeps its own look, no cartoon outline
+                for o in body.children_recursive:
+                    self.words.objects.link(o)
+            else:
+                set_material(body, toon(p["color"], self.style, f"m_{p['id']}", p["material"]))
             kids = [body]
             for m in self.s["moves"]:
                 if m["part"] == p["id"] and m["do"] == "swap":
@@ -372,7 +381,7 @@ class Assembly:
             ob = link(bpy.data.objects.new("caption", cu))
             self.words.objects.link(ob)
             ob.parent = self.cam
-            ob.location = (0, half_h * 0.74, -2.0)                 # top of the frame, clear of the parts
+            ob.location = (0, half_h * 0.68, -2.0)                 # top of the frame, clear of the parts
             width = len(c["text"]) * cu.size * 0.62
             if width > 2 * half_h * aspect * 0.9:
                 k = 2 * half_h * aspect * 0.9 / width

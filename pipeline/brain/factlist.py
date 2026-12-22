@@ -34,7 +34,7 @@ SKIP_KEYS = {"expr", "terms", "tex", "code", "x", "colors", "highlight", "notes"
 # Toolbox v2 3D beats (scene, assembly) carry layout numbers: positions, sizes, paths, camera shots and
 # part moves. They are where things sit on screen, never facts. Timeline "at" (a year) stays a fact.
 LAYOUT_TYPES = {"scene", "assembly"}
-LAYOUT_KEYS = {"at", "size", "points", "from", "to", "start", "end", "depth", "style", "rotate", "turn", "scale",
+LAYOUT_KEYS = {"at", "size", "points", "from", "to", "start", "end", "depth", "style", "rotate", "turn", "box", "count", "scale",
                "shots", "moves"}
 SMALL = 10
 TOL = 0.01

@@ -1437,6 +1437,7 @@ def settings_state(cfg: dict) -> dict:
         "project_presets": project_presets(cfg),
         "styles": _styles(cfg),
         "music": cfg.get("engines", {}).get("music", {}).get("default"),
+        "music_prompt": cfg.get("engines", {}).get("music", {}).get("prompt") or "",
         "renderer": cfg.get("engines", {}).get("visuals", {}).get("manim", {}).get("renderer", "cairo"),
         "image_source": cfg.get("engines", {}).get("images", {}).get("source") or "auto",
         "code2image": _code2image_state(cfg),
@@ -1526,6 +1527,8 @@ def save_settings(body: dict) -> dict:
         cfg["formats"]["platform_profiles"]["selected"] = [x for x in body["profiles_selected"] if x in known]
     if "music" in body and body["music"] in ("ace-music-flash", "ace-step-1.5", "pad", "none"):
         cfg["engines"]["music"]["default"] = body["music"]
+    if "music_prompt" in body:
+        cfg["engines"]["music"]["prompt"] = " ".join(str(body["music_prompt"] or "").split())[:400]
     if "music_rel_db" in body:
         cfg.setdefault("audio", {})["music_rel_db"] = max(-40.0, min(-6.0, float(body["music_rel_db"])))
     if "image_source" in body:
@@ -1594,7 +1597,7 @@ def save_settings(body: dict) -> dict:
         if body["asr_model"] not in ASR_SIZES:
             raise ValueError("speech model size: " + ", ".join(ASR_SIZES))
         cfg.setdefault("audio", {}).setdefault("voice_check", {})["model"] = body["asr_model"]
-    for path in (("languages",), ("formats", "platform_profiles", "selected"), ("engines", "music", "default"),
+    for path in (("languages",), ("formats", "platform_profiles", "selected"), ("engines", "music", "default"), ("engines", "music", "prompt"),
                  ("audio", "music_rel_db"), ("audio", "sfx", "transitions"),
                  ("engines", "visuals", "manim", "renderer"), ("engines", "images", "source"), ("brain", "chain"), ("brain", "models", "lmstudio"),
                  ("brain", "lmstudio_host"), ("brain", "cloud"), ("brain", "models", "cloud"),

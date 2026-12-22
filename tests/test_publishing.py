@@ -359,3 +359,14 @@ def test_only_one_publish_run_at_a_time(cfg, tmp_path, monkeypatch):
     finally:
         other.release()
     assert postiz.run(c, log=lambda *_: None) == 0 and len(sent) == 1
+
+
+def test_a_3d_lesson_gets_a_thumbnail_in_the_look_of_its_animations(tmp_path):
+    from publish import thumbs
+    f = tmp_path / "t" / "out" / "publish" / "l1-es" / "package.json"
+    les = tmp_path / "t" / "lessons" / "l1"
+    les.mkdir(parents=True)
+    pkg, t = {"lesson": "l1", "language": "es"}, {"style": "channel"}
+    assert thumbs.look(f, pkg, t)["style"] == "channel"
+    (les / "script.es.json").write_text('{"animation_style": "3d"}', encoding="utf-8")
+    assert thumbs.look(f, pkg, t)["style"] == thumbs.STYLE_3D

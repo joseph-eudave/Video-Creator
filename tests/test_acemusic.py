@@ -80,3 +80,13 @@ def test_gui_offers_ace_music():
     assert 'value="ace-music-flash"' in html
     src = (ROOT / "pipeline" / "gui" / "server.py").read_text(encoding="utf-8")
     assert '"ace-music-flash", "ace-step-1.5", "pad", "none"' in src
+
+
+def test_the_owners_music_prompt_replaces_the_mood(tmp_path):
+    L = type("L", (), {"id": "l1", "spec": {}, "build_dir": lambda self, lang: tmp_path})()
+    music = {"default": "ace-music-flash", "prompt": "chill tech house, 120 bpm."}
+    plan = lambda m: build.STAGE_OBJS["music"].plan(build.Ctx({"engines": {"music": m}}, tmp_path, {}, ["en"]), L, "en")[0]  # noqa: E731
+    p = plan(music)
+    assert build.music_caption({}, p) == "chill tech house, 120 bpm, instrumental, no vocals"
+    assert "prompt" not in plan({**music, "prompt": ""}) and "prompt" not in plan({**music, "default": "pad"})
+    assert build.music_caption({"captions": {"calm": "pads"}}, {"mood": "calm"}) == "pads"
