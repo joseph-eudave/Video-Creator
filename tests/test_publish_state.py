@@ -74,3 +74,24 @@ def test_write_merges_with_the_file_on_disk(tmp_path):
     publish_state.write(f, dict(FRESH))
     on_disk = json.loads(f.read_text(encoding="utf-8"))
     assert on_disk["postiz"] == {"youtube": {"post": "x"}} and on_disk["status"] == "awaiting spot-check"
+
+
+def test_a_touched_up_video_keeps_the_chosen_thumbnail_until_its_words_change():
+    old = {**FRESH, "thumbnail_text": "El aire no vuela", "thumbnails": ["thumb_2.png", "thumb_1.png"],
+           "thumbnail_source": "ideogram-4.6-local"}
+    new = {**FRESH, "thumbnail_text": "El aire no vuela"}
+    assert publish_state.merge(old, new)["thumbnails"] == ["thumb_2.png", "thumb_1.png"]
+    assert "thumbnails" not in publish_state.merge(old, {**new, "thumbnail_text": "Otra cosa"})
+    assert "thumbnails" not in publish_state.merge({**old, "thumbnail_source": "cover-frame"}, new)
+
+
+def test_the_owner_picks_a_thumbnail(tmp_path):
+    from publish import thumbs
+    f = tmp_path / "package.json"
+    f.write_text(json.dumps({"licences": [{"path": "thumb_*.png", "engine": "ideogram-4.6-local"}], "postiz": {"a": 1}}))
+    for i in (1, 2, 3):
+        (tmp_path / f"thumb_{i}.png").write_bytes(b"x")
+    assert thumbs.pick(f, 2) and not thumbs.pick(f, 7)
+    got = json.loads(f.read_text(encoding="utf-8"))
+    assert got["thumbnails"] == ["thumb_2.png", "thumb_1.png", "thumb_3.png"] and got["postiz"] == {"a": 1}
+    assert got["thumbnail_source"] == "ideogram-4.6-local"

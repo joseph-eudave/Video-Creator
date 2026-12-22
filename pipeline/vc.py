@@ -940,7 +940,10 @@ def _lesson_dir(topic: Path, lesson: str) -> Path | None:
 
 def cmd_thumbs(a) -> int:
     from publish import thumbs
-    return thumbs.run(a.topic, a.force, a.engine)
+    if a.pick and not a.topic:
+        print("thumbnails: --pick needs --topic")
+        return 2
+    return thumbs.run(a.topic, a.force, a.engine, choose=a.pick)
 
 
 def cmd_review(a) -> int:
@@ -1205,6 +1208,7 @@ def main(argv=None) -> int:
     pb.add_argument("--clear-pending", action="store_true",
                     help="after checking the Postiz calendar: let posts with an unknown outcome be sent again")
     th = sub.add_parser("thumbs", help="make thumbnails with local ComfyUI (pipeline/publish/thumbs.py)")
+    th.add_argument("--pick", type=int, help="use variant N of --topic (1-3) as the thumbnail; draws nothing")
     th.add_argument("--topic")
     th.add_argument("--force", action="store_true")
     th.add_argument("--engine", choices=["ming-image-0.2", "minimax-h3-image"])

@@ -8,7 +8,8 @@ merge() keeps those keys from the existing file. A rebuild means the video chang
 goes back to "awaiting spot-check" and the earlier review is kept in review_history. When some platforms were
 already scheduled, their Postiz ids stay (they are never posted again) and the package is flagged, because
 those posts still use the old upload; the platforms still missing wait for a new approval, so an unreviewed
-video never goes out. Thumbnails are made from the script, so a rebuild drops them (kept in
+video never goes out. Drawn thumbnails stay while the title and the thumbnail's words and idea are the same (one scene
+redone keeps the owner's pick); otherwise, or when they are cover frames, a rebuild drops them (kept in
 previous_thumbnails) and the next publish run makes fresh ones.
 """
 
@@ -21,6 +22,7 @@ from pathlib import Path
 # Keys written after the build (GUI review, thumbs.py, postiz.py). The build never owns them.
 KEPT_KEYS = ("postiz", "privacy", "licences", "review_note", "reviewed_at", "review_history")
 THUMB_KEYS = ("thumbnails", "thumbnail_source")
+THUMB_FROM = ("title", "thumbnail_text", "thumbnail_prompt", "thumbnail_prompts")     # what a thumbnail is drawn from
 REVIEWED = ("approved", "needs fix", "rejected")
 
 
@@ -41,7 +43,9 @@ def merge(old: dict | None, new: dict, now: str | None = None) -> dict:
             out[k] = old[k]
     stamp = now or time.strftime("%Y-%m-%dT%H:%M:%S")
     if any(old.get(k) for k in THUMB_KEYS):
-        out["previous_thumbnails"] = {k: old[k] for k in THUMB_KEYS if k in old}
+        thumbs = {k: old[k] for k in THUMB_KEYS if k in old}
+        same = all(old.get(k) == new.get(k) for k in THUMB_FROM) and old.get("thumbnail_source") not in (None, "cover-frame")
+        out.update(thumbs if same else {"previous_thumbnails": thumbs})
     status = old.get("status")
     if old.get("postiz"):
         out["rebuilt_after_scheduling"] = stamp

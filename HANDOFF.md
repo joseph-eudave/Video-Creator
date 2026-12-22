@@ -2,7 +2,8 @@
 
 ## New pipeline on PC_Estudio: pilot of the 3D Topic 1 (2026-12-21)
 - Merged locally: setup-pc-estudio, topic1-rebuild, code2image, plus the picture gates, Sand3D objects in scenes and the
-  local Ideogram 4.6 for thumbnails and illustrations. Main here is ahead of GitHub until Joseph has seen the pilot.
+  local Ideogram 4.6 for thumbnails and illustrations. Main here is ahead of GitHub; Joseph approved the look of the
+  horizontal and vertical Spanish tests on 2026-12-21, pushing still needs his yes.
 - ACE Music V1 Flash (`{projects}/ACE-Music-V1-Flash`) and voice cleanup (`{projects}/resemble-enhance`) are installed,
   tested and on for this PC. The first ACE run compiles for about 5 minutes; that is cached afterwards.
 - State and next step: `docs/worklog/PENDING.md`, first entry under "Waiting on the owner".

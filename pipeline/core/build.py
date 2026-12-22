@@ -1927,6 +1927,7 @@ class Package(Stage):
             log(f"package: {owner['summary']}")
         pkg = {"lesson": L.id, "language": lang, "title": title, "hashtags": tags, "video": video.name,
                "thumbnail_text": pk.get("thumbnail_text"), "thumbnail_prompt": pk.get("thumbnail_prompt"),
+               **({"thumbnail_prompts": pk["thumbnail_prompts"]} if pk.get("thumbnail_prompts") else {}),
                "captions": f"{L.id}-{lang}.srt", "captions_vtt": f"{L.id}-{lang}.vtt",
                "video_horizontal": video_h.name if video_h else None, "cover": "cover.jpg", "platforms": params["profiles"],
                "youtube": {**(params["youtube"] or {}), "defaultLanguage": lang, "defaultAudioLanguage": lang},
