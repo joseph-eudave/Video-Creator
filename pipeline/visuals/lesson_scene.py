@@ -249,6 +249,7 @@ class Lesson(Scene):
         FLOOR = cap.cap_top + 0.25 if cap else None
         if cap:
             self.add(cap)
+        self.seg_now = seg                                         # citation() asks whether this clip fills the frame
         cite = self.citation(seg.get("cite"), cap)
         if cite is not None:
             self.add(cite)
@@ -333,6 +334,8 @@ class Lesson(Scene):
             t.next_to(cap, UP, buff=0.18)
         else:
             t.move_to(UP * (CAP_Y + 0.6))
+        if self.fills_frame():                                     # clear of the scene and its pressure curve
+            t.to_corner(DL, buff=0.15)
         return z(t, 10)
 
     def caption(self, text):
