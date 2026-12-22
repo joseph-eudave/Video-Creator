@@ -158,7 +158,8 @@ def _anchor(ctx: Ctx, lang: str, L: Lesson | None = None) -> Path:
 
 def voice_languages(cfg: dict) -> list[dict]:
     """Languages a topic could use, each with whether its narrator voice exists yet. A language without one
-    needs `vc narrator --lang xx --candidates 5` and `--pick N` first; never clone across languages."""
+    needs a narrator chosen for every language (core/narrators.py everywhere()), or `vc narrator --lang xx --candidates 5`
+    and `--pick N` first."""
     v = cfg.get("engines", {}).get("voice", {})
     codes = list(dict.fromkeys([*cfg.get("languages", []), *(v.get("qwen3-tts", {}).get("languages") or {})]))
     out = []

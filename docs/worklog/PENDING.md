@@ -21,8 +21,13 @@ behind by a process that has ended (pid 18716); the GPU is free.
   3. Done on PC_Estudio: ACE Music V1 Flash and voice cleanup installed, tested and switched on in this PC's settings.
   4. Pilot: `topics/test-sound-wave-3d-pilot` (first 4 segments, EN), output in `output/test-sound-wave-3d-pilot/`.
   5. Next, after his yes: full lesson 01 EN, then his check, then lessons 02-05 and ES.
-- Open: main is ahead of GitHub and not pushed until the pilot is checked. Old lessons are NOT deleted: Joseph said
-  "delete all the lessons" but has not said which topics, and they hold FilmCraft projects.
+- Open: main is ahead of GitHub and not pushed until the pilot is checked.
+- Old topics deleted on Joseph's yes (2026-12-21), moved to the Recycle Bin on PC_Estudio: `topics/` sound-is-a-wave,
+  fourier, what-is-a-sine-wave and what-does-a-high-pass-filter-do, and `output/` sound-is-a-wave and
+  what-does-a-high-pass-filter-do. Do not restore them. The other small topics (`bl1-*`, `test-*`, `como-*`...) stay:
+  he was not asked about those.
+- His voice: Joseph heard the samples on 2026-12-21 ("sounds great in both languages"). Still his to run:
+  `vc narrator --approve joseph`.
 
 ### Move to PC_Estudio: copy the ignored files
 - Date: 2026-12-21

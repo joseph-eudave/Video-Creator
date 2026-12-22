@@ -751,11 +751,10 @@ def board_state(slug: str, lesson: str, lang: str) -> dict:
                     "preview": _url(prev) if prev.exists() else None,
                     "preview_stale": prev.exists() and prev.stat().st_mtime < f.stat().st_mtime})
     from core import editor
-    own = editor.voice_override(f.parent, lang)
     others = sorted(x.stem.split(".", 1)[1] for x in f.parent.glob("script.*.json")
                     if x.stem.split(".", 1)[1] != lang and _LANG.fullmatch(x.stem.split(".", 1)[1]))
     return {"slug": slug, "lesson": lesson, "lang": lang, "title": sc.get("title"),
-            "voices": [v["name"] for v in editor.voices(lang)], "voice": own.stem if own else "anchor",
+            "voices": [v["name"] for v in editor.voices(lang)], "voice": editor.voice_name(f.parent, lang),
             "other_langs": others,
             "render": _url(render) if render.exists() else None, "segments": out,
             "types": sorted(beats.REQUIRED), "doc": beats.DSL_DOC}
@@ -847,7 +846,7 @@ def save_scene(b: dict) -> dict:
 
 
 def set_voice(b: dict) -> dict:
-    """A narrator for the whole video (one voice per video): every line is voiced again, then the video rebuilt."""
+    """A narrator for the whole video in every language: every line is voiced again, then the video rebuilt."""
     from core import editor
     slug, lesson, lang = _ids(b.get("slug"), b.get("lesson"), b.get("lang"))
     name = str(b.get("voice") or "anchor")
@@ -856,7 +855,7 @@ def set_voice(b: dict) -> dict:
     f = _script_path(slug, lesson, lang)
     if not f.exists():
         raise ValueError("no script for that language")
-    return {"job": enqueue(f"New voice for {lesson} {lang}: {name}",
+    return {"job": enqueue(f"New voice for {lesson}, every language: {name}",
                            ["edit", "voice", f"topics/{slug}", "--lesson", lesson, "--lang", lang, "--voice", name])}
 
 
@@ -888,7 +887,6 @@ def editor_state(slug: str, lesson: str, lang: str) -> dict:
         except Exception as e:                                   # noqa: BLE001 - the tab still works without
             pk = {"error": str(e)[:200]}
     proj = b / "edit" / "lesson.fcproj"
-    own = editor.voice_override(ldir, lang)
     others = sorted(x.stem.split(".", 1)[1] for x in ldir.glob("script.*.json")
                     if x.stem.split(".", 1)[1] != lang and _LANG.fullmatch(x.stem.split(".", 1)[1]))
     recent = []
@@ -900,7 +898,7 @@ def editor_state(slug: str, lesson: str, lang: str) -> dict:
     return {"slug": slug, "lesson": lesson, "lang": lang, "title": sc.get("title"),
             "video": _url(master) if master.exists() else None, "peaks": pk, "scenes": scenes,
             "aspects": list(editor.ASPECTS), "voices": [v["name"] for v in editor.voices(lang)],
-            "voice": own.stem if own else "anchor", "other_langs": others, "recent": recent,
+            "voice": editor.voice_name(ldir, lang), "other_langs": others, "recent": recent,
             "filmcraft": {"project": proj.exists(), "edited": proj.exists() and filmcraft.edited(proj),
                           "app": bool(_filmcraft_app())}}
 
@@ -1460,18 +1458,21 @@ def settings_state(cfg: dict) -> dict:
 
 
 def _narrators_state(cfg: dict) -> dict:
-    """Every voice with its es/en 10 s samples, and per language the choices and the one in use
-    (core/narrators.py). Any voice can read any language."""
+    """Every voice with its es/en 10 s samples, the one that reads every language ("selected", None while languages
+    still differ) and what each language uses now (core/narrators.py)."""
     from core import narrators
     try:
         vs = narrators.voices(cfg)
-        langs = {lang: {"choices": narrators.choices(cfg, lang), "selected": narrators.selected(cfg, lang)}
-                 for lang in cfg.get("languages", [])}
+        langs = {lang: narrators.selected(cfg, lang) for lang in cfg.get("languages", [])}
+        try:
+            one = narrators.in_use(cfg)
+        except RuntimeError:                             # a hand-typed name that is not a narrator name
+            one = None
         samples = {v["id"]: {lang: narrators.sample_ready(cfg, v["id"], lang) for lang in narrators.SAMPLE_TEXT}
                    for v in vs}
     except (KeyError, TypeError):
-        return {"voices": [], "languages": {}}
-    return {"voices": [{"id": v["id"], "lang": v["lang"], "name": v["name"], "samples": samples[v["id"]]} for v in vs],
+        return {"voices": [], "languages": {}, "selected": None}
+    return {"selected": one, "voices": [{"id": v["id"], "lang": v["lang"], "name": v["name"], "samples": samples[v["id"]]} for v in vs],
             "languages": langs}
 
 
@@ -1560,15 +1561,10 @@ def save_settings(body: dict) -> dict:
             if body["voice_clean_device"] not in ("cpu", "cuda"):
                 raise ValueError("voice cleanup runs on cpu or cuda")
             vc["device"] = body["voice_clean_device"]
-    if isinstance(body.get("narrators"), dict):
+    if body.get("narrator"):                                  # one voice, every language
         from core import narrators
-        for lang, name in body["narrators"].items():
-            if lang not in cfg.get("languages", []) or not isinstance(name, str):
-                raise ValueError("narrator: unknown language")
-            name = narrators.normalize(name, lang)
-            if name not in narrators.choices(cfg, lang):
-                raise ValueError(f"no narrator '{name}' for {lang}: import it with vc narrator --import")
-            cfg.setdefault("engines", {}).setdefault("voice", {}).setdefault("narrator", {})[lang] = name
+        cfg["engines"]["voice"]["narrator"] = {**(cfg["engines"]["voice"].get("narrator") or {}),
+                                               **narrators.everywhere(cfg, str(body["narrator"]))}
     cloud = _cloud_fields(body)
     brain = cfg.setdefault("brain", {})
     prov = cloud.get("provider", (brain.get("cloud") or {}).get("provider"))

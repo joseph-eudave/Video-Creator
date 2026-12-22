@@ -89,7 +89,7 @@ For one lesson, put `scene.py` next to the scripts and point `plan.json` at it:
 {"id": "fourier-30s", "visuals": {"engine": "manim", "file": "scene.py", "class": "Fourier", "orientation": "vertical"}}
 ```
 
-Copy the contract from `topics/fourier/lessons/fourier-30s/scene.py`: read `VC_LANG`, `VC_SCRIPT` and
+Copy the contract from `.claude/skills/make-animated-video/scene-example.py`: read `VC_LANG`, `VC_SCRIPT` and
 `VC_TIMING` from the environment, and give each segment exactly its `fit_s` seconds, so the picture follows
 the voice after the pace and timing stages. Render with `tools\.venv` (Manim 0.22.1). While working:
 

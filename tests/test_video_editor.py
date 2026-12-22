@@ -208,19 +208,23 @@ def voices(tmp_path, monkeypatch):
 
 
 def test_voices_and_a_voice_for_the_whole_video(tmp_path, voices):
-    assert [(v["name"], v["default"]) for v in editor.voices("es")] == [("anchor", True), ("maria", False)]
+    assert [(v["name"], v["default"]) for v in editor.voices("es")] == [("anchor", True), ("maria", False), ("es/anchor", False)]
+    assert [v["name"] for v in editor.voices("en")] == ["es/anchor", "es/maria"]
     ldir = tmp_path / "l1"
     ldir.mkdir()
     assert editor.voice_override(ldir, "es") is None
-    assert editor.set_voice(ldir, "es", "maria") == {"lang": "es", "voice": "maria"}
+    assert editor.set_voice(ldir, "es", "maria") == {"lang": "es", "voice": "maria", "languages": ["es", "en"]}
     assert editor.voice_override(ldir, "es") == voices / "es" / "maria.wav"
-    assert editor.voice_override(ldir, "en") is None
+    assert editor.voice_override(ldir, "en") == voices / "es" / "maria.wav"   # the same voice in every language
+    assert (editor.voice_name(ldir, "es"), editor.voice_name(ldir, "en")) == ("maria", "es/maria")
     ctx = build.Ctx({"engines": {"voice": {"drama3": {}}}}, tmp_path, {}, ["es"])
     assert build._anchor(ctx, "es", build.Lesson("l1", ldir, {})) == voices / "es" / "maria.wav"
     with pytest.raises(ValueError):
         editor.set_voice(ldir, "es", "notext")
     with pytest.raises(ValueError):
         editor.set_voice(ldir, "es", "../../secret")
+    editor.set_voice(ldir, "en", "es/anchor")                              # the generated voice, for this video
+    assert editor.voice_override(ldir, "es") == voices / "es" / "anchor.wav"
     editor.set_voice(ldir, "es", "anchor")                                 # back to the channel narrator
     assert editor.voice_override(ldir, "es") is None and not (ldir / "voice.json").exists()
 
@@ -394,7 +398,7 @@ def gui(tmp_path, monkeypatch, voices):
 
 def test_board_offers_voices_and_the_other_language(gui):
     st = server.board_state("filters", "l1", "es")
-    assert st["voices"] == ["anchor", "maria"] and st["voice"] == "anchor" and st["other_langs"] == ["en"]
+    assert st["voices"] == ["anchor", "maria", "es/anchor"] and st["voice"] == "anchor" and st["other_langs"] == ["en"]
 
 
 def test_redo_with_the_other_language_queues_vc_edit(gui):

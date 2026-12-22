@@ -341,8 +341,8 @@
             <select id="setMusic"><option value="ace-music-flash">ACE Music V1 Flash (GPU)</option><option value="ace-step-1.5">ACE-Step 1.5 (GPU)</option><option value="pad">Procedural pad</option><option value="none">No music</option></select></div>
           <div><label for="setMusicDb">Music under the voice (dB)</label><input id="setMusicDb" type="number" min="-40" max="-6" step="1"></div>
         </div>
-        <label>Narrator per language (any voice can read any language; a voice from another language keeps its accent)</label>
-        <div class="grid2" id="setNarrators"></div>
+        <label for="setNarrator">Narrator (one voice for every language; it keeps its accent in the others)</label>
+        <select id="setNarrator"></select>
         <div id="setVoices" style="margin-top:6px"></div>
         <button class="btn" id="makeSamples" type="button" style="margin-top:4px">Make missing voice samples (GPU, Drama 3)</button>
         <label for="setClean">Voice cleanup (takes the high AI hiss off each voice line; Resemble Enhance denoiser, MIT)</label>
@@ -474,11 +474,9 @@ function initForms() {
                                               : 'not set up on this PC yet (see pipeline/engines/voice_clean.py)'; }
   { const nr = st.narrators || {voices: [], languages: {}};
     const label = id => { const [l, n] = id.includes('/') ? id.split('/') : ['', id]; return (n === 'anchor' ? 'channel voice' : n) + (l ? ` (${l} take)` : ''); };
-    $('#setNarrators').innerHTML = Object.entries(nr.languages).map(([l, n]) =>
-      `<div><label style="margin-top:0">${esc(l.toUpperCase())} videos</label><select data-lang="${esc(l)}">` + n.choices.map(c =>
-        `<option value="${esc(c)}" ${c === n.selected ? 'selected' : ''}>${esc(label(c))}</option>`).join('') +
-      (n.choices.includes(n.selected) ? '' : `<option value="" selected disabled>${esc(n.selected)} (files missing)</option>`) +
-      `</select></div>`).join('');
+    const now = Object.entries(nr.languages).map(([l, n]) => `${l.toUpperCase()}: ${label(n)}`).join(', ');
+    $('#setNarrator').innerHTML = (nr.voices.some(v => v.id === nr.selected) ? '' : `<option value="" selected disabled>${nr.selected ? esc(label(nr.selected)) + ' (files missing)' : 'not one voice yet (' + esc(now) + ')'}</option>`) +
+      nr.voices.map(v => `<option value="${esc(v.id)}" ${v.id === nr.selected ? 'selected' : ''}>${esc(label(v.id))}</option>`).join('');
     $('#setVoices').innerHTML = nr.voices.map(v => `<div style="display:flex;gap:8px;align-items:center;margin:3px 0">
       <span style="min-width:180px">${esc(label(v.id))}</span>` + ['es', 'en'].map(l => v.samples[l]
         ? `<button class="btn" type="button" data-play="${esc(v.id)}|${l}">&#9654; ${l.toUpperCase()} 10 s</button>`
@@ -928,10 +926,10 @@ async function loadBoard() {
     ? `<video preload="metadata" muted src="${bd.render}#t=${(sg.start_s + (sg.fit_s || 2) / 2).toFixed(2)}"></video>` : '<div class="sub">not rendered yet</div>';
   const langName = c => ({en: 'English', es: 'Spanish', pt: 'Portuguese', fr: 'French', de: 'German'}[c] || c.toUpperCase());
   const voiceRow = `<div class="row" style="gap:8px;margin:6px 0 10px;flex-wrap:wrap;align-items:center">
-      <label style="margin:0">Narrator for this whole video</label>
+      <label style="margin:0">Narrator for this whole video, every language</label>
       <select id="bdVoice">${(bd.voices || ['anchor']).map(v => `<option value="${esc(v)}"${v === bd.voice ? ' selected' : ''}>${v === 'anchor' ? 'channel narrator' : esc(v)}</option>`).join('')}</select>
       <button class="ghost" id="bdVoiceGo" type="button">Use this voice</button>
-      <span class="sub">every line is read again in the new voice; one line alone can only be re-read</span><span class="sub" id="bdVoiceMsg"></span></div>`;
+      <span class="sub">every line is read again in the new voice, in each language already built; one line alone can only be re-read</span><span class="sub" id="bdVoiceMsg"></span></div>`;
   box.innerHTML = voiceRow + `<details><summary class="sub">Beat types: ${bd.types.map(esc).join(', ')} (open for the full list)</summary><pre class="sub" style="white-space:pre-wrap">${esc(bd.doc)}</pre></details>` +
     bd.segments.map(sg => `<div class="scene" data-seg="${esc(sg.id)}">
       <div>${frame(sg)}<div class="sub">${esc(sg.id)}${sg.fit_s ? ' · ' + sg.fit_s.toFixed(1) + ' s' : ''}</div>
@@ -1275,7 +1273,7 @@ $('#saveSettings').onclick = async () => {
     voice_clean_enabled: $('#setClean').value === 'on', voice_clean_strength: +$('#setCleanStrength').value,
     asr_engine: $('#setAsr').value, asr_model: $('#setAsrModel').value,
     output_folder: $('#setOutFolder').value.trim(), output_enabled: $('#setOutOn').value === 'on',
-    narrators: Object.fromEntries([...document.querySelectorAll('#setNarrators select')].filter(x => x.value).map(x => [x.dataset.lang, x.value])),
+    narrator: $('#setNarrator').value,
     ...brainFields(), cloud_api_key: $('#setCloudKey').value.trim()});
   $('#setMsg').innerHTML = r.error ? `<span class="err">${esc(r.error)}</span>` : '<span style="color:var(--mint)">✓ Saved. Health and new jobs use these now.</span>';
   if (!r.error) { $('#setCloudKey').value = ''; refresh(true); loadHealth(); }

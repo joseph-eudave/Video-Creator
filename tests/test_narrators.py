@@ -146,25 +146,45 @@ def _gui(tmp_path, monkeypatch):
 def test_gui_narrator_choice_goes_to_the_local_file(tmp_path, monkeypatch):
     cfg_dir = _gui(tmp_path, monkeypatch)
     st = server.settings_state(config.load())
-    assert st["narrators"]["languages"]["es"] == {"choices": ["anchor", "joseph"], "selected": "anchor"}
+    assert st["narrators"]["languages"] == {"en": "anchor", "es": "anchor"} and st["narrators"]["selected"] is None
     assert [v["id"] for v in st["narrators"]["voices"]] == ["es/anchor", "es/joseph"]
     assert st["narrators"]["voices"][1]["samples"] == {"es": False, "en": False}
-    st = server.save_settings({"narrators": {"es": "es/joseph", "en": "es/joseph"}})
-    assert st["narrators"]["languages"]["es"]["selected"] == "joseph"
-    assert st["narrators"]["languages"]["en"]["selected"] == "es/joseph"
+    server.save_settings({"narrator": ""})                               # nothing chosen: nothing changes
+    st = server.save_settings({"narrator": "es/joseph"})                 # one pick, every language
+    assert st["narrators"]["languages"] == {"es": "joseph", "en": "es/joseph"}
+    assert st["narrators"]["selected"] == "es/joseph"
     assert json.loads((cfg_dir / "pipeline.local.json").read_text())["engines"]["voice"]["narrator"] == \
         {"es": "joseph", "en": "es/joseph"}
     with pytest.raises(ValueError, match="no narrator 'nobody'"):
-        server.save_settings({"narrators": {"es": "nobody"}})
+        server.save_settings({"narrator": "nobody"})
 
 
 def test_cli_use_writes_the_local_file(tmp_path, monkeypatch):
     cfg_dir = _gui(tmp_path, monkeypatch)
-    narrators.set_selected("es", "joseph")
-    assert config.load()["engines"]["voice"]["narrator"]["es"] == "joseph"
+    import vc
+    monkeypatch.setattr(vc, "config", config)
+    assert vc.main(["narrator", "--use", "joseph"]) == 0                 # no --lang: found by its name
+    assert config.load()["engines"]["voice"]["narrator"] == {"es": "joseph", "en": "es/joseph"}
+    narrators.set_selected("anchor", "es")                               # one generated voice, not one per language
+    assert config.load()["engines"]["voice"]["narrator"] == {"es": "anchor", "en": "es/anchor"}
     assert "narrator" not in json.loads((cfg_dir / "pipeline.json").read_text())["engines"]["voice"]
     with pytest.raises(ValueError):
-        narrators.set_selected("es", "nobody")
+        narrators.set_selected("nobody", "es")
+
+
+def test_one_voice_for_every_language_prefers_the_persons_own_take(tmp_path):
+    for f in ("en/anchor", "es/anchor", "es/joseph"):
+        _voice(tmp_path / "voices" / f"{f}.wav")
+    cfg = _cfg(tmp_path, {"en": "anchor", "es": "anchor"})
+    assert narrators.in_use(cfg) is None                                 # two different generated voices
+    cfg["engines"]["voice"]["qwen3-tts"] = {"languages": {"pt": "Portuguese"}}
+    assert narrators.everywhere(cfg, "es/joseph") == {"en": "es/joseph", "es": "joseph", "pt": "es/joseph"}
+    assert narrators.everywhere(cfg, "en/anchor")["es"] == "en/anchor"
+    _voice(tmp_path / "voices" / "en" / "joseph.wav")
+    picks = narrators.everywhere(cfg, "es/joseph")
+    assert picks["en"] == "joseph" and picks["pt"] == "es/joseph"
+    cfg["engines"]["voice"]["narrator"] = picks
+    assert narrators.in_use(cfg) == "en/joseph"
 
 
 def test_samples_are_made_per_voice_and_follow_the_take(tmp_path, monkeypatch):

@@ -19,6 +19,16 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### One narrator for every language
+- Date: 2026-12-21
+- Status: done
+- Owner: Joseph (decision), Claude
+- Decision: Joseph: "use the same voice for every language when selecting a voice". GUI Settings has one narrator list;
+  `vc narrator --use` and the Editor's per-video voice also set every language (`core/narrators.py` `everywhere()`).
+  A narrator's own take in a language is used where there is one. This replaces one narrator per language.
+- Effect: a per-video voice change rebuilds every language of that lesson that was already built. The generated
+  English and Spanish channel voices are two voices; choosing either one now uses it for both languages.
+
 ### Thumbnails and illustrations use the local Ideogram 4.6
 - Date: 2026-12-21
 - Status: done

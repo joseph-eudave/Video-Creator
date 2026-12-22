@@ -22,8 +22,13 @@ every cloned line worse.
 `engines.voice.narrator.<lang>` in `config/pipeline.local.json` names the narrator for every video in that
 language. Unset or `anchor` = the channel voice. Set it with:
 
-- `vc narrator --lang es --use joseph`
-- GUI Settings, "Narrator per language".
+- `vc narrator --use joseph`
+- GUI Settings, "Narrator".
+
+Choosing a voice sets it for every language at once (the owner's choice, 2026-12-21). If that narrator has a take of
+their own in a language, that take reads it; otherwise their other take does and the accent carries over. The Editor
+tab and `vc edit voice` work the same way for one video: the voice changes in every language, and each language that
+was already built is built again.
 
 The voice stage hashes the take, so changing the narrator (or replacing its take) voices those lessons again on
 their next build. A narrator that is chosen but missing stops the build with a message. It never falls back to

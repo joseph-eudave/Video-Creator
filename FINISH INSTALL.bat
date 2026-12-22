@@ -8,5 +8,5 @@ where uv >nul 2>nul && uv pip install --python "%PY%" pedalboard faster-whisper 
 "%PY%" "%PROJ%pipeline\vc.py" library index
 echo.
 echo Check (nothing is rendered):
-"%PY%" "%PROJ%pipeline\vc.py" build "%PROJ%topics\fourier" --dry-run
+"%PY%" "%PROJ%pipeline\vc.py" build "%PROJ%topics\sound-is-a-wave-3d" --dry-run
 pause
