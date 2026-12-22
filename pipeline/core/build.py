@@ -1290,10 +1290,16 @@ ASSEMBLY_PX = (864, 1152)                                                     # 
 WIDE_PX = (1920, 1080)                                                        # both, in a lesson made for 16:9
 
 
-def clip_px(L: Lesson, kind: str) -> tuple[int, int]:
+TALL_PX = (1080, 1920)                                                        # a vertical scene with a climbing wave
+
+
+def clip_px(L: Lesson, kind: str, beat: dict | None = None) -> tuple[int, int]:
     """Size of a Blender clip: the shape of the video it goes in, so the picture fills it."""
     if (L.spec.get("visuals") or {}).get("orientation") == "horizontal":
         return WIDE_PX
+    from engines.blender_spec import climbs
+    if any(climbs(it) for it in (beat or {}).get("items") or []):
+        return TALL_PX
     return ASSEMBLY_PX if kind == "assembly" else SCENE_PX
 
 
@@ -1389,7 +1395,7 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
                                            lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
             elif b.get("type") == "scene":
                 # each segment is rendered on its own, so its clip opens at its first frame
-                clip = blender_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0)), *clip_px(L, "scene"), lib,
+                clip = blender_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0)), *clip_px(L, "scene", b), lib,
                                            assets.http_get,
                                            lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
             elif b.get("type") == "assembly":

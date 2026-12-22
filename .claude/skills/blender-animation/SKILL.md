@@ -90,6 +90,11 @@ word times when `words.json` has them, else by character share) or a 0-1 fractio
 - Sound in air: a 3d scene with an `air` item (`engines/air.py`: up to 3000 particles, the real travelling wave, `track`,
   `graph`, `mark`) and a `woofer` model with `"motion": "play"`, whose cone moves in step. A speaker is always the
   realistic model; `check()` refuses a shape labelled speaker, altavoz, parlante, bocina or woofer.
+- Vertical (9:16): give the `air` item `"dir": "up"` (woofer below with `"turn": [40,0,0]`, `human ear` above); the scene
+  then fills the frame. Keep everything between y -0.62 and 0.95: title above, burned captions and app buttons below.
+- Our own reusable models live in `library/models/own/<words>/` (README there): woofer, microphone, human ear. Look there
+  first. A new one from a picture: `tools/vc3d/relief/picture_to_model.py` (front views) or `vc trellis` (all sides).
+- Never render in Blender while ComfyUI is drawing: the card runs out and ComfyUI's server dies. Use the GPU lock.
 - Models take `"turn": [x, y, z]` in degrees (scene and assembly). Our woofer lies face up: `[65, 0, 25]` shows its
   cone in a scene, `[0, 90, 0]` points it right in an assembly. Several short slides (0.6 or less) make a part wiggle.
 - Styles: `toon` (cel bands, black Freestyle outlines) and `flat` (soft bands, thin grey lines). A topic guide

@@ -47,8 +47,8 @@ LICENCES = comfyui.LICENCES                  # image models' licences: one gate 
 DEFAULT_STYLE = ("bold clean educational illustration, one clear subject, high contrast, deep navy background, "
                  "amber and teal accents, cinematic light")
 # lessons in the 3D style: the thumbnail looks like the animations inside the video (owner's choice 2026-12-21)
-STYLE_3D = ("Clean 3D render in the look of an educational animation: matte dark grey objects with soft even studio "
-            "light, plain flat very dark navy background (#0B1726), no floor, no people, one clear subject. Where air is "
+STYLE_3D = ("Striking 3D render in the look of an educational animation: matte dark grey objects, dramatic studio light "
+            "with a strong rim light, plain flat very dark navy background (#0B1726), no floor, no people, one clear subject. Where air is "
             "shown, it is a wide block of hundreds of small solid matte balls hanging still, all the same size: upright "
             "stripes of tightly packed amber balls between stripes of widely spaced blue balls. No spray, no beams, "
             "no rays, no glow, no sparks, no trails")
@@ -98,13 +98,29 @@ def with_script_packaging(pkg_file: Path, pkg: dict) -> dict:
 
 
 def look(pkg_file: Path, pkg: dict, t: dict) -> dict:
-    """The style for this lesson: STYLE_3D when its script was written in the 3D style, else the channel's."""
-    f = pkg_file.parents[3] / "lessons" / str(pkg.get("lesson")) / f"script.{pkg.get('language', 'en')}.json"
+    """What this lesson changes: STYLE_3D when its script is in the 3D style; a 9:16 picture when the video exists only
+    in vertical; packaging.thumbnail_prompts (a list) gives each variant its own idea."""
+    topic = pkg_file.parents[3]
+    f = topic / "lessons" / str(pkg.get("lesson")) / f"script.{pkg.get('language', 'en')}.json"
+    script, plan = _json(f), _json(topic / "plan.json")
+    t = dict(t)
+    if script.get("animation_style") == "3d":
+        t["style"] = t.get("style_3d") or STYLE_3D
+    ideas = [p for p in (script.get("packaging") or {}).get("thumbnail_prompts") or [] if isinstance(p, str) and p.strip()]
+    if ideas:
+        t["prompts"] = ideas
+    spec = next((x for x in plan.get("lessons") or [] if x.get("id") == pkg.get("lesson")), {})
+    if (spec.get("visuals") or {}).get("orientation") == "vertical" and not pkg.get("video_horizontal"):
+        t.update(size=[1080, 1920], draw=[720, 1280])          # drawn at the 16:9 pixel count (8 GB card), then enlarged
+    return t
+
+
+def _json(f: Path) -> dict:
     try:
-        three_d = json.loads(f.read_text(encoding="utf-8")).get("animation_style") == "3d"
+        d = json.loads(f.read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
-        three_d = False
-    return {**t, "style": t.get("style_3d") or STYLE_3D} if three_d else t
+        return {}
+    return d if isinstance(d, dict) else {}
 
 
 def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
@@ -134,12 +150,13 @@ def make(pkg_file: Path, t: dict, force=False, log=print) -> list[str]:
                 "(engines.images.max_paid_per_run)")
             return []
         wf = json.loads(wf_path.read_text(encoding="utf-8"))
-        w, h = t["size"]
+        w, h = t.get("draw") or t["size"]
         gw, gh = (w // 16) * 16 + (16 if w % 16 else 0), (h // 16) * 16 + (16 if h % 16 else 0)
         for i in range(n):
-            side = "left" if i % 2 == 0 else "right"
+            side = "top" if h > w else "left" if i % 2 == 0 else "right"
+            idea = {**pkg, "thumbnail_prompt": t["prompts"][i % len(t["prompts"])]} if t.get("prompts") else pkg
             neg = "misspelled text, extra text, watermark, logo, blurry" if t["model_text"] else "text, letters, watermark, logo, blurry"
-            vals = {"prompt": _prompt(pkg, t, t["model_text"], side), "negative": neg,
+            vals = {"prompt": _prompt(idea, t, t["model_text"], side), "negative": neg,
                     "width": gw, "height": gh, "seed": random.randint(1, 2**31 - 1),
                     **{k: v for k, v in ((t.get("workflow_values") or {}).get(engine) or {}).items()
                        if k not in ("licence", "source_url") and not k.startswith("_")}}
