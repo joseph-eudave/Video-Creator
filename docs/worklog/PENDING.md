@@ -167,10 +167,28 @@ behind by a process that has ended (pid 18716); the GPU is free.
   `output/sound-is-a-wave/` (with 16:9 copies and thumbnails); `READY.md` there marks 8 as "look closely".
 
 ### Postiz: Cloudflare tunnel token, account, API key, platform sign-ins
-- Date: 2026-12-19
-- Status: waiting on owner
+- Date: 2026-12-19 (opened) / 2026-12-21 (last update)
+- Status: waiting on owner (API key, developer apps, channel sign-ins)
 - Owner: Joseph
-- Detail: Postiz already runs in Docker on this PC. Still to do, all by Joseph: paste the Cloudflare tunnel token
+- 2026-12-21, move to PC_Estudio: Postiz runs in Docker in `F:\projects\postiz` (installed there on 2026-12-07 but
+  stopped; its database was empty). All 8 containers up, 7 healthy, localhost:4007 returns 200, no GPU assigned.
+  postiz.sinwav.es returns 502. The `Cloudflared` service on PC_Estudio runs, but Cloudflare refuses its
+  registration (1,392 failures, 0 connections), so its saved token is probably out of date. Not checked: the tunnel in
+  the Cloudflare dashboard, and Firebat (it did not answer on port 4007 from here). Nothing changed on Firebat.
+- 2026-12-21, 19:43: Joseph replaced the token; PC_Estudio now has 4 tunnel connections. postiz.sinwav.es loads from
+  PC_Estudio, but only for part of the requests: of 10, 4 returned 200 (all 4 counted by this PC's tunnel) and 6
+  returned 502. The 502s must come from another connector on the same tunnel, most likely Firebat with its Postiz down.
+- 2026-12-21, later: move done. Joseph reports the Postiz image on Firebat deleted and the tunnel service stopped (not
+  checked on Firebat). postiz.sinwav.es returned 200 on 20 of 20 requests, all counted by PC_Estudio's tunnel.
+  If 502s come back, check that `Cloudflared` on Firebat did not start again after a restart.
+- 2026-12-21, account created; new sign-ups turned off (`DISABLE_REGISTRATION: 'true'`, checked) and empty
+  `INSTAGRAM_APP_ID` / `INSTAGRAM_APP_SECRET` lines added in `F:\projects\postiz\docker-compose.yaml` (copy from before:
+  `docker-compose.yaml.bak-20261221`). Do not run `SETUP POSTIZ.bat` again: it rebuilds that file from `.orig` and
+  would drop these edits and the client ids. Docker Desktop now starts at sign-in. `POSTIZ_API_KEY` is not set yet.
+  Next, Joseph: developer apps for YouTube, Instagram (standalone login) and TikTok, ids and secrets into that file,
+  `docker compose up -d`, Add Channel. TikTok's audit rules refuse tools that only post to one's own accounts, so
+  public Direct Post is unlikely to be approved.
+- Detail (written on Firebat, "this PC" = Firebat): Postiz already runs in Docker on this PC. Still to do, all by Joseph: paste the Cloudflare tunnel token
   (`SETUP POSTIZ.bat`, tunnel `postiz` -> `postiz.sinwav.es`), create the Postiz account, copy the Public API key
   into `POSTIZ_API_KEY`, and sign in YouTube, TikTok and Instagram in Postiz. Steps: `plan/postiz-cloudflare-setup.md`.
   Also: turn on auto-renew for sinwav.es at Regery (expires 2027-12-01).
