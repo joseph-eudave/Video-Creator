@@ -898,7 +898,8 @@ class Lesson(Scene):
         centre = C() + (UP * (lab.height + 0.3) / 2 if lab else 0)
         x0, y0 = centre[0] - w / 2, centre[1] + h / 2
         px = config.pixel_width / config.frame_width
-        self.overlays.append({"sid": sid, "kind": kind, "t0": round(self.renderer.time, 3),
+        cold = COLD_OPEN and self.seg_t0 == 0 and sid == SEGS[0]["id"]        # there at frame 0, no fade in
+        self.overlays.append({"sid": sid, "kind": kind, "t0": 0.0 if cold else round(self.renderer.time, 3), "cold": cold,
                               "t1": round(self.seg_t0 + DUR[sid], 3),
                               "x": round((x0 + config.frame_width / 2) * px), "y": round((config.frame_height / 2 - y0) * px),
                               "w": round(w * px), "h": round(h * px)})
@@ -907,6 +908,13 @@ class Lesson(Scene):
             self.play(FadeIn(lab, shift=UP * 0.1), run_time=0.4 * PACE)
             self.current = lab
         return True
+
+    def clip_box(self, w0, h0, share) -> tuple[float, float]:
+        """Box for this segment's Blender clip in the clip's own shape: a wide clip takes the whole stage."""
+        clip = ASSETS.get("overlays", {}).get(self.seg_now["id"]) or {}
+        aspect = (clip.get("w") or w0) / (clip.get("h") or h0)
+        w = min(STAGE_W * (1.0 if aspect > 1.2 else 0.95), STAGE_H * (1.0 if aspect > 1.2 else share) * aspect)
+        return w, w / aspect
 
     def b_object(self, b, budget):
         side = min(STAGE_W * 0.9, STAGE_H * 0.78)
@@ -919,8 +927,7 @@ class Lesson(Scene):
     def b_scene(self, b, budget):
         """A Blender scene (engines/blender_spec.py) laid over a square box. Without Blender or a render: the
         scene's icons in a row, else its label or first text as a statement."""
-        side = min(STAGE_W * 0.95, STAGE_H * 0.8)
-        if self.overlay_slot("scene", side, side, b.get("label")):
+        if self.overlay_slot("scene", *self.clip_box(960, 960, 0.8), b.get("label")):
             return
         items = [i for i in b.get("items") or [] if isinstance(i, dict)]
         names = [i["name"] for i in items if i.get("kind") == "icon" and i.get("name")][:4]
@@ -934,9 +941,7 @@ class Lesson(Scene):
     def b_assembly(self, b, budget):
         """A 3D assembly (engines/assembly_spec.py, toon parts that drop in and snap together) over a tall box.
         Without Blender or a render: its caption words as a statement, else the label."""
-        h = STAGE_H * 0.82
-        w = min(STAGE_W * 0.95, h * 864 / 1152)
-        if self.overlay_slot("assembly", w, w * 1152 / 864, b.get("label")):
+        if self.overlay_slot("assembly", *self.clip_box(864, 1152, 0.82), b.get("label")):
             return
         words = [str(c.get("text")) for c in b.get("captions") or [] if isinstance(c, dict) and c.get("text")]
         self.b_statement({"text": b.get("label") or " · ".join(words[:3]) or short_text(self.seg_now)}, budget)

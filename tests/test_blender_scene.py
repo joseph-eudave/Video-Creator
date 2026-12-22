@@ -228,3 +228,11 @@ def test_turntables_are_lit_by_the_studio_hdri_and_it_is_in_their_cache_key(tmp_
     k1 = blender_shot.key(spec)
     hdr.write_bytes(b"b")
     assert spec["hdri"] == str(hdr) and blender_shot.key(spec) != k1
+
+
+def test_a_label_moves_above_its_item_when_text_sits_under_it_and_a_model_keeps_its_turn():
+    model = {"kind": "shape", "shape": "circle", "at": [0, 0.05], "size": 0.55, "label": "speaker cone"}
+    under = {"kind": "text", "text": "push, pull, repeat", "at": [0, -0.75]}
+    assert bs.normalize(scene(items=[model, under]), 4, 960, 960)["items"][0]["label_above"] is True
+    assert bs.normalize(scene(items=[model, {**under, "at": [0, 0.9]}]), 4, 960, 960)["items"][0]["label_above"] is False
+    assert bs.turn([65, 0, 25]) == [65, 0, 25] and bs.turn("up") == [0, 0, 0]

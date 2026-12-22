@@ -19,6 +19,7 @@ Toon shading, outlines (Freestyle), the in-frame and overlap checks and the effe
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import math
 import re
@@ -36,6 +37,7 @@ MOVES = ("drop", "snap", "slide", "explode", "swap")
 CAMERAS = ("static", "orbit", "macro", "push_in", "pull_out")
 EFFECTS = ("glow", "spark", "current")
 MATERIALS = ("matte", "metal", "glass", "glow", "rubber")
+NUDGE = 0.6                                  # a slide this short moves a part already in the picture
 MAX_PARTS, MAX_MOVES, MAX_SHOTS, MAX_EFFECTS, MAX_CAPTIONS = 12, 16, 4, 6, 6
 COLOURS = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B", "blue": "#6AA9FF", "yellow": "#FFD23F",
            "purple": "#B38CFF", "ink": "#F4F1EA", "muted": "#9AA6B8", "gold": "#E8B04B", "steel": "#8E9AAF",
@@ -51,11 +53,13 @@ DOC = """  {"type":"assembly","style":"toon|flat","label":"optional caption unde
        capsule|wedge|model","size":[w,d,h] (or one number; 0.1-2, the whole build fits about 2 wide),
        "at":[x,y,z] (where it ends up; z up, 0,0,0 the centre), "color":"amber|mint|coral|blue|steel|copper|...|#hex",
        "material":"matte|metal|glass|glow|rubber", "label":"max 3 words", "model":"2-3 words (shape model only:
-       one main object from the CC0 library)"}
+       one main object from the CC0 library, or our "woofer" / "dynamic microphone"), "turn":[x,y,z] (model only,
+       degrees; a woofer lies face up, [0,90,0] faces right)}
      moves (max 16): {"part":"lid","do":"drop|snap|slide|explode|swap","at":WHEN,
        "from":[x,y,z] (snap/slide: where it starts, default a little out), "material":"metal" (swap only),
        "back":true (explode: come back together)}  explode with "part":"all" moves every part out from the centre.
-       A part with no drop, snap or slide is there from the start.
+       A part with no drop, snap or slide is there from the start; so is one whose first slide starts 0.6 or less
+       from its place (a push, a wiggle: more slides on the same part move it out and back).
      shots (max 4): {"camera":"static|orbit|macro|push_in|pull_out","target":"part id or all","at":WHEN}
      effects (max 6): {"kind":"glow|spark|current","part":"id","to":"id (current: flows from part to to)","at":WHEN}
      captions (max 6): {"text":"1-3 BOLD WORDS","at":WHEN}
@@ -277,15 +281,25 @@ def fit_distance(radius: float, w: int, h: int, margin: float = 0.95) -> float:
     return radius / math.sin(min(half_v, half_h)) * margin
 
 
-def fit_box(lo: list[float], hi: list[float], w: int, h: int, pitch: float = 22.0, margin: float = 1.1) -> float:
+def fit_box(lo: list[float], hi: list[float], w: int, h: int, pitch: float = 22.0, margin: float = 1.1,
+            yaws=None) -> float:
     """How far a 50 mm camera stands so this box fills the frame without leaving it: width and height are fitted
     on their own (a tall stack in a wide frame, a flat disc in a tall one) instead of one ball around the
     diagonal, which left exploded parts small. The near side of the box is closer than its centre: that depth is
-    added. margin > 1 keeps a little air around the parts."""
+    added. margin > 1 keeps a little air around the parts. yaws: the only angles (degrees) the shot is seen from; a
+    row of parts then fills a wide frame, where "any yaw" left it at half the width."""
     half_v = math.atan(SENSOR / 2 / LENS)
     half_h = math.atan(SENSOR / 2 * (w / max(1, h)) / LENS)
     ex, ey, ez = [max(0.05, (b - a) / 2) for a, b in zip(lo, hi)]
     rxy, p = math.hypot(ex, ey), math.radians(pitch)
+    if yaws:
+        need = 0.0
+        for y in map(math.radians, yaws):
+            for sx, sy, sz in itertools.product((-ex, ex), (-ey, ey), (-ez, ez)):       # each corner, seen by the camera
+                x, back = sx * math.cos(y) + sy * math.sin(y), sy * math.cos(y) - sx * math.sin(y)
+                near, up = sz * math.sin(p) - back * math.cos(p), sz * math.cos(p) + back * math.sin(p)
+                need = max(need, near + margin * max(abs(x) / math.tan(half_h), abs(up) / math.tan(half_v)))
+        return need
     across = rxy                                          # any yaw: the widest the footprint gets on screen
     up = ez * math.cos(p) + rxy * math.sin(p)
     depth = rxy * math.cos(p) + ez * math.sin(p)
@@ -335,7 +349,9 @@ def camera_keys(shots: list[dict], parts: list[dict], frames: int, w: int, h: in
             lo, hi = _bounds(parts + spread(parts))
         c = [(a + b) / 2 for a, b in zip(lo, hi)]
         yaw, pitch = -30.0, 22.0
-        base = fit_box(lo, hi, w, h, pitch=10.0 if s["camera"] == "macro" else pitch) * zoom
+        turn_to = {"orbit": 70, "macro": 12}.get(s["camera"], 0)
+        base = fit_box(lo, hi, w, h, pitch=10.0 if s["camera"] == "macro" else pitch,
+                       yaws=[yaw + turn_to * i / 7 for i in range(8)]) * zoom
         a = {"yaw": yaw, "pitch": pitch, "dist": base}
         b = dict(a)
         cam = s["camera"]
@@ -377,6 +393,8 @@ def normalize(beat: dict, seconds: float, w: int, h: int, narration: str = "", s
             f = (assets.get("models") or {}).get(str(p.get("model") or ""))
             if f and Path(f).exists():
                 o["file"] = str(f)
+                v = p.get("turn") if isinstance(p.get("turn"), (list, tuple)) and len(p["turn"]) == 3 else (0, 0, 0)
+                o["turn"] = [_num(a, -360, 360, 0.0) for a in v]
             else:                                     # offline / not found: a rounded block stands in
                 o["shape"] = "block"
         parts.append(o)
@@ -400,7 +418,9 @@ def normalize(beat: dict, seconds: float, w: int, h: int, narration: str = "", s
     for p in parts:
         first = min((m["frame"] for m in moves if m["part"] == p["id"] and m["do"] in ("drop", "snap", "slide")),
                     default=None)
-        p["appear"] = first if p["id"] in entered else 1
+        nudged = any(m["part"] == p["id"] and m["frame"] == first and m["do"] == "slide" and m.get("from")
+                     and math.dist(m["from"], p["at"]) <= NUDGE for m in moves)
+        p["appear"] = first if p["id"] in entered and not nudged else 1
     shots = []
     for s in [s for s in beat.get("shots") or [] if isinstance(s, dict) and s.get("camera") in CAMERAS][:MAX_SHOTS]:
         tgt = s.get("target") if s.get("target") in ids else "all"
