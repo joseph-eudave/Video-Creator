@@ -23,7 +23,7 @@ def test_projects_token_and_root_token(projects):
 
 def test_old_studio_paths_still_resolve(projects):
     assert config.local("F:/projects/video creator/library") == config.ROOT / "library"
-    assert config.local("F:\\projects\\audio.cpp\\build") == projects / "audio.cpp" / "build"
+    assert config.local("F:\\projects\\no-such-tool\\build") == projects / "no-such-tool" / "build"
 
 
 def test_projects_dir_from_local_settings(tmp_path, monkeypatch):
