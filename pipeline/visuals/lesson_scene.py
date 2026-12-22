@@ -334,7 +334,7 @@ class Lesson(Scene):
             t.next_to(cap, UP, buff=0.18)
         else:
             t.move_to(UP * (CAP_Y + 0.6))
-        if self.fills_frame():                                     # clear of the scene and its pressure curve
+        if ORIENT != "vertical" and self.fills_frame():            # clear of the scene and its pressure curve
             t.to_corner(DL, buff=0.15)
         return z(t, 10)
 
@@ -923,9 +923,11 @@ class Lesson(Scene):
         return w, w / aspect
 
     def fills_frame(self) -> bool:
-        """A wide clip takes the whole 16:9 frame, title and source line included: the scene leaves them room."""
+        """A clip in the shape of the frame (16:9, or 9:16 in a vertical video) takes all of it, title, source line and
+        captions included: the scene leaves them room."""
         clip = ASSETS.get("overlays", {}).get(self.seg_now["id"]) or {}
-        return FLOOR is None and (clip.get("w") or 1) / (clip.get("h") or 1) > 1.2
+        aspect = (clip.get("w") or 1) / (clip.get("h") or 1)
+        return aspect < 0.6 if ORIENT == "vertical" else FLOOR is None and aspect > 1.2
 
     def b_object(self, b, budget):
         side = min(STAGE_W * 0.9, STAGE_H * 0.78)

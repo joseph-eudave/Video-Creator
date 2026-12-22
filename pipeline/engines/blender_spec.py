@@ -76,7 +76,9 @@ DOC = """  {"type":"scene","style":"2d|2.5d|3d","camera":"static","label":"optio
             particles with the real sound wave crossing them; use it whenever the topic is sound in air. play: a tone;
             push: one compression; pull: one rarefaction. amber = high pressure, blue = low. Options: "track":"label"
             marks one particle that only swings in place, "graph":"label" draws the pressure curve under the box,
-            "mark":"WORD" follows the pulse. Put it right of a woofer with "motion":"play": its cone drives the wave)
+            "mark":"WORD" follows the pulse. Put it right of a woofer with "motion":"play": its cone drives the wave.
+            In a vertical video use "dir":"up": woofer at the bottom with "turn":[40,0,0], the wave climbs, the
+            curve runs beside it and the scene takes the whole 9:16 frame; the model "human ear" is a listener)
        {"kind":"line","points":[[-0.8,-0.5],[0,0.4],[0.8,0.1]]}   (2-12 points; draws itself)
        {"kind":"arrow","from":0,"to":2}                (item indices; draws itself)
      and optionally on any item: "at":[x,y] (-1..1, 0,0 is the centre), "size" (0.05-1 of the short side),
@@ -141,6 +143,8 @@ def check(beat: dict) -> list[str]:
         if k == "air":
             if it.get("wave") not in AIR_WAVES:
                 errs.append(f"{where}: wave {it.get('wave')!r} is not one of {', '.join(AIR_WAVES)}")
+            if it.get("dir", "right") not in ("right", "up"):
+                errs.append(f"{where}: dir {it['dir']!r} is not right or up")
             if beat.get("style", "2d") != "3d":
                 errs.append(f"{where}: air needs style 3d")
         if k == "shape" and SPEAKER.search(str(it.get("label") or "")):
@@ -227,6 +231,11 @@ def clear_labels(items: list[dict], w: int, h: int) -> None:
                                and abs(t["at"][0] - o["at"][0]) < 0.6 for t in texts)
 
 
+def climbs(it) -> bool:
+    """An air item whose wave goes up: a scene with one is made for the whole 9:16 frame (core/build.clip_px)."""
+    return isinstance(it, dict) and it.get("kind") == "air" and it.get("dir") == "up"
+
+
 def normalize(beat: dict, seconds: float, w: int, h: int, assets: dict | None = None) -> dict:
     """The full render spec blender_scene.py reads: every default filled, numbers clamped, times in frames,
     colours as hex, files resolved (assets: {"icons": {name: png}, "images": {query: path}, "models": {words: gltf}}).
@@ -276,6 +285,7 @@ def normalize(beat: dict, seconds: float, w: int, h: int, assets: dict | None = 
             o["wave"] = it.get("wave") if it.get("wave") in AIR_WAVES else "play"
             b = [_num(v, -1.1, 1.1, 0.0) for v in it.get("box") or []]
             o["box"] = b if len(b) == 4 and b[2] - b[0] > 0.2 and b[3] - b[1] > 0.1 else [-0.5, -0.45, 1.0, 0.6]
+            o["dir"] = "up" if climbs(it) else "right"
             o["count"] = int(_num(it.get("count"), 50, 3000, 900))
             o["start"] = round(_num(it.get("start"), 0, 0.9, 0.0) * frames / FPS, 3)
             o.update({f: str(it.get(f) or "")[:40] for f in ("track", "graph", "mark")})

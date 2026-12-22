@@ -370,3 +370,17 @@ def test_a_3d_lesson_gets_a_thumbnail_in_the_look_of_its_animations(tmp_path):
     assert thumbs.look(f, pkg, t)["style"] == "channel"
     (les / "script.es.json").write_text('{"animation_style": "3d"}', encoding="utf-8")
     assert thumbs.look(f, pkg, t)["style"] == thumbs.STYLE_3D
+
+
+def test_a_vertical_only_lesson_gets_a_tall_thumbnail_and_an_idea_per_variant(tmp_path):
+    from publish import thumbs
+    f = tmp_path / "t" / "out" / "publish" / "l1-es" / "package.json"
+    les = tmp_path / "t" / "lessons" / "l1"
+    les.mkdir(parents=True)
+    (les / "script.es.json").write_text('{"packaging": {"thumbnail_prompts": ["an ear", "a wave", ""]}}', encoding="utf-8")
+    (tmp_path / "t" / "plan.json").write_text(
+        '{"lessons": [{"id": "l1", "visuals": {"orientation": "vertical"}}]}', encoding="utf-8")
+    pkg, t = {"lesson": "l1", "language": "es"}, {"style": "channel", "size": [1280, 720]}
+    got = thumbs.look(f, pkg, t)
+    assert got["size"] == [1080, 1920] and got["prompts"] == ["an ear", "a wave"] and t["size"] == [1280, 720]
+    assert thumbs.look(f, {**pkg, "video_horizontal": "l1-es-h.mp4"}, t)["size"] == [1280, 720]

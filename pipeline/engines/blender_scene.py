@@ -510,6 +510,9 @@ class Scene:
 
         import air
         (x0, y0), (x1, y1) = self.xy(it["box"][:2])[:2], self.xy(it["box"][2:])[:2]
+        up = it.get("dir") == "up"                      # the wave climbs: everything below is laid out along (a, c)
+        if up:
+            x0, y0, x1, y1 = y0, x0, y1, x1             # a = along the wave, c = across it; swapped back on the way out
         wave = air.Wave(it["wave"], x1 - x0, self.last / self.s["fps"], it["start"])
         n, r = it["count"], it["size"] * self.S / 2
         rest = air.places(n) * (x1 - x0, y1 - y0, 1.5) + (x0, y0, -1.2)
@@ -518,7 +521,8 @@ class Scene:
         bv = np.array([v.co for v in ball.data.vertices])
         bf = np.array([p.vertices for p in ball.data.polygons])
         bpy.data.objects.remove(ball)
-        verts = (rest[:, None, :] + bv[None]).reshape(-1, 3)
+        order = [1, 0, 2] if up else [0, 1, 2]
+        verts = (rest[:, None, order] + bv[None]).reshape(-1, 3)
         faces = (bf[None] + np.arange(n)[:, None, None] * len(bv)).reshape(-1, 3)
         me = bpy.data.meshes.new("air")
         me.from_pydata(verts.tolist(), [], faces.tolist())
@@ -535,21 +539,24 @@ class Scene:
             here = rest.copy()
             here[:, 0] += wave.shift(d, t) + 0.02 * np.sin(2.1 * t + swing)      # air is never quite still
             here[:, 1] += 0.02 * np.cos(1.7 * t + swing)
-            me.vertices.foreach_set("co", (here[:, None, :] + bv[None]).astype("f").ravel())
+            me.vertices.foreach_set("co", (here[:, None, order] + bv[None]).astype("f").ravel())
             col.data.foreach_set("color", np.repeat(tint, len(bv), 0).astype("f").ravel())
             me.update()
         self.moving.append(step)
         if it["track"]:
-            self.track(it["track"], wave, x0, x0 + 0.52 * (x1 - x0), y0 + 0.55 * (y1 - y0), y1, r)
+            self.track(it["track"], wave, x0, x0 + 0.52 * (x1 - x0), y0 + 0.55 * (y1 - y0),
+                       y0 if up and it["graph"] else y1, r, up)         # the curve takes the right side
         if it["graph"]:
-            self.graph(it["graph"], wave, x0, x1, y0 - self.S * 0.17)
+            self.graph(it["graph"], wave, x0, x1, y1 + self.S * 0.12 if up else y0 - self.S * 0.17, up)
         if it["mark"]:
-            ob = make_text(it["mark"], self.S * 0.1, "3d", COLOUR_OF[it["wave"]], "toon")
-            ob.location = (x0, y1 + self.S * 0.08, 0.5)
+            ob = make_text(it["mark"], self.S * (0.08 if up else 0.1), "3d", COLOUR_OF[it["wave"]], "toon")
+            ob.location = ((y0 + y1) / 2, x1 + self.S * 0.09, 0.5) if up else (x0, y1 + self.S * 0.08, 0.5)
 
             def follow(t):
                 at = wave.pulse_at(t)
                 ob.hide_render = at is None
+                if up:                                  # a word is wide: it heads the column, the colour ties it in
+                    return
                 half = ob.dimensions.x / 2
                 ob.location.x = max(x0 + half, min(x1 - half, x0 + (at or 0)))
             self.moving.append(follow)
@@ -567,39 +574,50 @@ class Scene:
         nt.links.new(em.outputs[0], nt.nodes.get("Material Output").inputs["Surface"])
         return m
 
-    def track(self, text, wave, x0, x, y, top, r):
+    def track(self, text, wave, x0, x, y, top, r, up=False):
         """One particle to follow: it swings about a ring that marks its resting place."""
+        def at(a, c):
+            return (c, a, z) if up else (a, c, z)
         big, z, hexc = r * 2.6, 0.75, "#4FD1A5"
         bpy.ops.mesh.primitive_uv_sphere_add(radius=big, segments=32, ring_count=16)
         dot = bpy.context.object
-        bpy.ops.mesh.primitive_torus_add(major_radius=big * 1.5, minor_radius=big * 0.13, location=(x, y, z))
+        bpy.ops.mesh.primitive_torus_add(major_radius=big * 1.5, minor_radius=big * 0.13, location=at(x, y))
         for ob, c in ((dot, hexc), (bpy.context.object, "#F4F1EA")):
             for p in ob.data.polygons:
                 p.use_smooth = True
             ob.data.materials.append(material(c, "toon" if ob is dot else "flat", "track"))
-        curve_line("leader", [(x, y + big * 1.7, z), (x, top + self.S * 0.03, z)], self.S * 0.004, "#F4F1EA", "flat")
-        lab = make_text(text, self.S * 0.06, "2d", hexc, "flat")
-        lab.location = (x, top + self.S * 0.075, z)
+        side = 1 if top > y else -1
+        curve_line("leader", [at(x, y + side * big * 1.7), at(x, top + side * self.S * 0.03)], self.S * 0.004, "#F4F1EA", "flat")
+        lab = make_text("\n".join(text.split(" ")) if up else text, self.S * 0.06, "2d", hexc, "flat")
+        lab.location = at(x, top + side * self.S * (0.05 if up else 0.075))
+        if up:                                          # beside the column, one word a line
+            lab.data.align_x = "LEFT" if side > 0 else "RIGHT"
 
         def step(t):
-            dot.location = (x + float(wave.shift(x - x0, t)), y, z)
+            dot.location = at(x + float(wave.shift(x - x0, t)), y)
         self.moving.append(step)
 
-    def graph(self, text, wave, x0, x1, y):
-        """The pressure along the box, right under it: a hill sits where the particles bunch up."""
+    def graph(self, text, wave, x0, x1, y, up=False):
+        """The pressure along the box, right under it (beside it with `up`): a hill sits where particles bunch up."""
         import numpy as np
         xs = np.linspace(x0, x1, 160)
-        flat = [(float(x), y, 0.1) for x in xs]
+        z = 2.0 if up else 0.1                          # in front of the speaker's rim
+        flat = [(y, float(x), z) if up else (float(x), y, 0.1) for x in xs]
         curve_line("rest", [flat[0], flat[-1]], self.S * 0.003, "#5C6B85", "flat")
         ob = curve_line("pressure", flat, self.S * 0.008, "#F4F1EA", "flat")
         pts = ob.data.splines[0].points
         lab = make_text(text, self.S * 0.055, "2d", "#F4F1EA", "flat")
-        lab.data.align_x = "RIGHT"
-        lab.location = (x0 - self.S * 0.04, y, 0.1)
+        if up:
+            lab.location = (y, x1 + self.S * 0.05, z)
+        else:
+            lab.data.align_x = "RIGHT"
+            lab.location = (x0 - self.S * 0.04, y, 0.1)
 
         def step(t):
             p = wave.pressure(xs - x0, t)
-            pts.foreach_set("co", np.stack([xs, y + p * self.S * 0.085, xs * 0 + 0.1, xs * 0 + 1], 1).astype("f").ravel())
+            a, c = xs, y + p * self.S * 0.085
+            pts.foreach_set("co", np.stack([c, a, xs * 0 + z, xs * 0 + 1] if up else
+                                           [a, c, xs * 0 + 0.1, xs * 0 + 1], 1).astype("f").ravel())
             ob.data.update_tag()
         self.moving.append(step)
 

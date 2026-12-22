@@ -263,3 +263,29 @@ def test_air_is_checked_and_filled_in_and_a_speaker_is_never_a_shape():
     assert o["count"] == 3000 and o["box"][2] > o["box"][0] and o["graph"] == "presión" and o["mark"] == ""
     ball = {"kind": "shape", "shape": "cylinder", "label": "altavoz"}
     assert any("woofer" in e for e in bs.check(scene(style="3d", items=[ball])))
+
+
+def test_a_climbing_wave_makes_a_scene_for_the_whole_vertical_frame():
+    from core import build
+    air = {"kind": "air", "wave": "play", "dir": "up"}
+    beat = scene(style="3d", items=[air])
+    assert bs.check(beat) == [] and bs.normalize(beat, 6, 1080, 1920)["items"][0]["dir"] == "up"
+    assert any("dir" in e for e in bs.check(scene(style="3d", items=[{**air, "dir": "down"}])))
+    tall, wide = (type("L", (), {"spec": {"visuals": {"orientation": o}}})() for o in ("vertical", "horizontal"))
+    assert build.clip_px(tall, "scene", beat) == (1080, 1920) and build.clip_px(wide, "scene", beat) == build.WIDE_PX
+    assert build.clip_px(tall, "scene", scene(style="3d", items=[{**air, "dir": "right"}])) == build.SCENE_PX
+
+
+def test_our_own_models_are_found_by_their_words(tmp_path):
+    import json
+
+    from engines import blender_shot as shot
+    d = tmp_path / "models" / "own" / "human_ear"
+    d.mkdir(parents=True)
+    (d / "model.glb").write_bytes(b"x")
+    (d / "licence.json").write_text(json.dumps({"licence": "MIT", "commercial_ok": True}), encoding="utf-8")
+    assert shot.made_model({"human", "ear"}, tmp_path)["id"] == "human_ear"
+    assert shot.made_model({"grey", "ear"}, tmp_path) and not shot.made_model({"rabbit", "ear"}, tmp_path)
+    assert shot.made_model({"grey"}, tmp_path) is None
+    (d / "licence.json").write_text(json.dumps({"licence": "?", "commercial_ok": False}), encoding="utf-8")
+    assert shot.made_model({"ear"}, tmp_path) is None

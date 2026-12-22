@@ -68,13 +68,25 @@ def find_object(words: str, root: Path | None = None) -> dict | None:
     return None
 
 
+def made_model(want: set, lib: Path) -> dict | None:
+    """A model generated on this PC and kept by name: library/models/own/<name>/model.glb + licence.json, when every
+    word names it ("human ear" -> human_ear)."""
+    for lic in sorted((lib / "models" / "own").glob("*/licence.json")):
+        d = lic.parent
+        if want - DESCRIBERS and want <= set(d.name.split("_")) | DESCRIBERS and (d / "model.glb").is_file():
+            rec = json.loads(lic.read_text(encoding="utf-8"))
+            if rec.get("commercial_ok") is True:
+                return {"id": d.name, "gltf": str(d / "model.glb"), "record": {**rec, "path": str(d)}}
+    return None
+
+
 def find_model(words: str, lib: Path, get) -> dict | None:
     """Our own checked object (find_object) first, else the best Poly Haven model for the words (name, tags, categories); downloaded as 1k glTF. None if nothing fits:
     the model's name must share a word that names the object, not only a describing word (DESCRIBERS)."""
     want = set(re.findall(r"[a-z0-9]+", str(words).lower())) - {"a", "an", "the", "of", "3d", "model"}
     if not want:
         return None
-    own = find_object(words)
+    own = find_object(words) or made_model(want, lib)
     if own:
         return own
     idx_f = lib / "models" / "polyhaven" / "_assets.json"
