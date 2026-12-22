@@ -33,7 +33,7 @@ def filter_graph(jobs_: list[dict]) -> str:
         w, h = int(j["w"]) // 2 * 2, int(j["h"]) // 2 * 2
         fade_out = max(0.0, dur - FADE)
         parts.append(f"[{i}:v]format=rgba,scale={w}:{h}:force_original_aspect_ratio=decrease,"
-                     f"trim=duration={dur:.3f},fade=t=in:st=0:d={FADE}:alpha=1,"
+                     f"trim=duration={dur:.3f}," + ("" if j.get("cold") else f"fade=t=in:st=0:d={FADE}:alpha=1,") +
                      f"fade=t=out:st={fade_out:.3f}:d={FADE}:alpha=1,setpts=PTS-STARTPTS+{float(j['t0']):.3f}/TB[o{i}]")
         x = f"{int(j['x'])}+({w}-overlay_w)/2"
         y = f"{int(j['y'])}+({h}-overlay_h)/2"

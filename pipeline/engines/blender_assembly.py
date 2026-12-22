@@ -162,6 +162,8 @@ class Assembly:
         fs = vl.freestyle_settings
         ls = fs.linesets[0] if fs.linesets else fs.linesets.new("lines")
         ls.select_by_visibility = True
+        self.words = bpy.data.collections.new("words")            # labels and captions: an outline eats small letters
+        ls.select_by_collection, ls.collection, ls.collection_negation = True, self.words, "EXCLUSIVE"
         ls.select_silhouette = ls.select_border = ls.select_crease = True
         ls.linestyle.color = lin(colour)[:3]
         ls.linestyle.thickness = px
@@ -217,7 +219,7 @@ class Assembly:
             root.location = p["at"]
             if p.get("file"):
                 body = make_model(p["file"], max(p["dims"]))
-                body.rotation_euler = (math.radians(90), 0, 0)
+                body.rotation_euler = [math.radians(a) for a in p["turn"]]        # the importer made it Z-up, as here
             else:
                 body = mesh_shape(p["shape"])
                 body.scale = [d * (1.0 if p["shape"] != "gear" else 1.0) for d in p["dims"]]
@@ -251,11 +253,13 @@ class Assembly:
         cu = bpy.data.curves.new("label", "FONT")
         cu.body = p["label"]
         cu.align_x, cu.align_y = "CENTER", "BOTTOM"
-        cu.size = max(0.07, min(0.16, max(p["dims"]) * 0.22))
+        view = min(k["dist"] for k in self.s["camera"]) * 24 / 50           # height the closest camera sees there
+        cu.size = max(0.07, min(0.16, max(p["dims"]) * 0.22), view * 0.065)
         f = self.font()
         if f:
             cu.font = f
         ob = link(bpy.data.objects.new(f"label_{p['id']}", cu))
+        self.words.objects.link(ob)
         ob.parent = root
         ob.location = (0, 0, p["dims"][2] / 2 + 0.08)
         tr = ob.constraints.new("TRACK_TO")
@@ -366,6 +370,7 @@ class Assembly:
             if f:
                 cu.font = f
             ob = link(bpy.data.objects.new("caption", cu))
+            self.words.objects.link(ob)
             ob.parent = self.cam
             ob.location = (0, half_h * 0.74, -2.0)                 # top of the frame, clear of the parts
             width = len(c["text"]) * cu.size * 0.62

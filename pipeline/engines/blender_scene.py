@@ -20,7 +20,7 @@ from pathlib import Path
 
 import bpy
 from bpy_extras import anim_utils
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 # ------------------------------------------------------------------ helpers
 def lin(hexc: str, a: float = 1.0):
@@ -320,7 +320,7 @@ def make_model(path, size):
             if o.parent == root:
                 o.location -= (lo + hi) / 2
         root.scale = (k, k, k)
-    root.rotation_euler.x = math.radians(90)         # glTF is Y-up; our screen up is +Y, camera on +Z
+    root.rotation_euler.x = math.radians(-90)        # the importer makes it Z-up; our screen up is +Y, camera on +Z
     return root
 
 
@@ -515,6 +515,8 @@ class Scene:
             r = max(pw, ph) / 2
         elif kind == "model":
             ob = make_model(it["file"], r * 2)
+            turn = Euler([math.radians(a) for a in it["turn"]]).to_matrix()      # in the model's own Z-up axes
+            ob.rotation_euler = (ob.rotation_euler.to_matrix() @ turn).to_euler()
         elif kind == "line":
             pts = [(*self.xy(p, it["depth"])[:2], z + 0.01) for p in it["points"]]
             rad = it["size"] * self.S / 2 * k              # size = line thickness as a fraction of the short side
@@ -524,7 +526,7 @@ class Scene:
         ob.location = (x, y, z)
         home = Vector((x, y, z))                       # read later by arrows: ob.location can be re-evaluated
         if it.get("label"):
-            self.label(it, x, y - r - self.S * 0.07 * k, z, k)
+            self.label(it, x, y + (r + self.S * 0.07 * k) * (1 if it.get("label_above") else -1), z, k)
         self.reveal(ob, it)
         self.motion(ob, it)
         return it, ob, r, home

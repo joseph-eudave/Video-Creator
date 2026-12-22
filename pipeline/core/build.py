@@ -1274,8 +1274,16 @@ VISUAL_TOOLS = [config.ROOT / "pipeline" / "visuals" / n for n in ("assets.py", 
                                                                    "blender_assembly.py")]
 ACCENT_HEX = {"amber": "#FF9F1C", "mint": "#4FD1A5", "coral": "#FF6B6B"}      # same as visuals/lesson_scene.py
 STAGE_BG = "#0F1726"                                                          # lesson_scene.BG: icons are flattened on it
-SCENE_PX = 960                                                                # Blender scene beats: square clips
+SCENE_PX = (960, 960)                                                         # Blender scene beats: square clips
 ASSEMBLY_PX = (864, 1152)                                                     # 3D assembly beats: a tall 3:4 clip
+WIDE_PX = (1536, 864)                                                         # both, in a lesson made for 16:9
+
+
+def clip_px(L: Lesson, kind: str) -> tuple[int, int]:
+    """Size of a Blender clip: the shape of the video it goes in, so the picture fills it."""
+    if (L.spec.get("visuals") or {}).get("orientation") == "horizontal":
+        return WIDE_PX
+    return ASSEMBLY_PX if kind == "assembly" else SCENE_PX
 
 
 def assembly_style(ctx: Ctx) -> str | None:
@@ -1357,8 +1365,10 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
     from engines import assembly_spec, blender_shot, blender_spec, effectcraft_title, notation
     timing = _read_json(tpath) if tpath.exists() else {}
     starts = word_starts(L, lang)
+    first_sid = next((s.get("id") for s in L.script(lang).get("segments", [])), None)
     for seg in sc.get("segments", []):
         b, sid = seg.get("visual") or {}, seg.get("id")
+        opens = 0.0 if sid == first_sid and _cold_open(ctx) else 0.5      # when the clip opens in its segment
         clip = None
         try:
             if b.get("type") == "title" and b.get("text"):
@@ -1369,15 +1379,15 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
                 clip = blender_shot.render(ctx.cfg, b, lib, icon, assets.http_get,
                                            lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
             elif b.get("type") == "scene":
-                # the box opens after the previous beat fades out (~0.4 s): end the scene before the segment does
-                clip = blender_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - 0.5), SCENE_PX, SCENE_PX, lib,
+                # the box opens after the previous beat fades out (~0.4 s; "opens"): end the scene before the segment does
+                clip = blender_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - opens), *clip_px(L, "scene"), lib,
                                            assets.http_get,
                                            lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
             elif b.get("type") == "assembly":
                 # moves land on their words: the clip opens ~0.5 s into the segment, the take after the lead-in
-                clip = assembly_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - 0.5), *ASSEMBLY_PX, lib,
+                clip = assembly_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - opens), *clip_px(L, "assembly"), lib,
                                             narration=seg.get("narration", ""), starts=starts.get(sid),
-                                            offset=0.5 - float(timing.get("lead_in_s", 0.15)),
+                                            offset=opens - float(timing.get("lead_in_s", 0.15)),
                                             style=assembly_style(ctx), get=assets.http_get,
                                             lock=lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log=log)
             elif b.get("type") == "score":

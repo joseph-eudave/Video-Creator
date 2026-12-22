@@ -213,7 +213,7 @@ def test_prepare_assets_renders_assembly_beats_on_their_words(monkeypatch, tmp_p
     ctx = type("Ctx", (), {"cfg": {}, "topic": {}})()
     man = build.prepare_assets(ctx, L(), "en", log=lambda *_: None)
     assert man["overlays"]["s01"]["kind"] == "assembly" and (seen["w"], seen["h"]) == build.ASSEMBLY_PX
-    assert seen["seconds"] == 5.5 and seen["starts"] == [0.2, 0.5] and seen["offset"] == pytest.approx(0.35)
+    assert seen["seconds"] == 6.0 and seen["starts"] == [0.2, 0.5] and seen["offset"] == pytest.approx(-0.15)  # cold open
     assert seen["narration"] == NARR and seen["style"] == "flat"
     assert any(p.name == "blender_assembly.py" for p in build.VISUAL_TOOLS)
 
@@ -253,7 +253,7 @@ def test_exploded_parts_fill_more_of_the_frame_than_the_old_ball_fit():
     assert A.fit_box(lo, hi, 1080, 1920) < old * 0.85
     shots = [{"camera": "pull_out", "target": "all", "frame": 1}]
     cam = A.camera_keys(shots, parts, 100, 1080, 1920, moves=[{"part": "all", "do": "explode", "frame": 10}])
-    assert cam[1]["dist"] == pytest.approx(A.fit_box(lo, hi, 1080, 1920), rel=1e-3)   # pull-out ends at the fit
+    assert cam[1]["dist"] == pytest.approx(A.fit_box(lo, hi, 1080, 1920, yaws=[-30]), rel=1e-3)   # pull-out ends at the fit
 
 
 def test_box_fit_follows_the_frame_shape():
@@ -261,6 +261,52 @@ def test_box_fit_follows_the_frame_shape():
     assert A.fit_box(*tall, 1920, 1080) == pytest.approx(A.fit_box(*tall, 1080, 1920), rel=1e-6)
     flat = A.fit_box([-1.0, -1.0, -0.05], [1.0, 1.0, 0.05], 1080, 1920)
     assert flat > A.fit_box([-1.0, -1.0, -0.05], [1.0, 1.0, 0.05], 1920, 1080)   # a wide disc needs more room in a tall frame
+
+
+def test_a_row_of_parts_fills_a_wide_frame():
+    row = ([-1.5, -0.3, -0.3], [1.5, 0.3, 0.3])
+    assert A.fit_box(*row, 1536, 864, yaws=[-30]) < A.fit_box(*row, 1536, 864) * 0.8
+
+
+def test_a_nudged_part_is_there_from_the_start_and_a_model_can_be_turned(tmp_path):
+    glb = tmp_path / "w.glb"
+    glb.write_bytes(b"x")
+    beat = {"type": "assembly", "parts": [
+        {"id": "spk", "shape": "model", "model": "woofer", "turn": [0, 90, 0]},
+        {"id": "air", "shape": "sphere", "at": [1, 0, 0]}, {"id": "far", "shape": "sphere", "at": [0, 0, 1]}],
+        "moves": [{"part": "air", "do": "slide", "at": 0.5, "from": [0.8, 0, 0]},
+                  {"part": "far", "do": "slide", "at": 0.5, "from": [-2, 0, 1]}]}
+    spk, air, far = A.normalize(beat, 4, 1536, 864, "", assets={"models": {"woofer": str(glb)}})["parts"]
+    assert spk["turn"] == [0, 90, 0] and air["appear"] == 1 and far["appear"] > 1
+
+
+@pytest.mark.parametrize("orientation, sid, size, seconds", [
+    ("horizontal", "s01", "WIDE_PX", 6.0), ("vertical", "s02", "ASSEMBLY_PX", 5.5)])
+def test_clips_take_the_shape_of_the_video_and_the_first_one_opens_at_frame_0(monkeypatch, tmp_path, orientation, sid,
+                                                                            size, seconds):
+    import visuals.assets as assets_mod
+    from core import build
+    from engines import comfy_images
+    seen = []
+    monkeypatch.setattr(A, "render", lambda cfg, beat, s, w, h, lib, **kw: seen.append((s, (w, h))))
+    monkeypatch.setattr(build, "assembly_style", lambda ctx: "toon")
+    monkeypatch.setattr(assets_mod, "prepare", lambda sc, lib, log: {"icons": {}, "images": {}, "records": []})
+    monkeypatch.setattr(comfy_images, "wanted", lambda sc: [])
+    (tmp_path / "timing.json").write_text(json.dumps({"segments": [{"id": s, "fit_s": 6.0} for s in ("s01", "s02")]}))
+
+    class L:
+        spec = {"visuals": {"orientation": orientation}}
+        dir = tmp_path
+
+        def script(self, lang):
+            return {"segments": [{"id": s, "narration": NARR, "visual": MIC} for s in ("s01", "s02")]}
+
+        def build_dir(self, lang):
+            return tmp_path
+
+    ctx = type("Ctx", (), {"cfg": {}, "topic": {}})()
+    build.prepare_assets(ctx, L(), "en", log=lambda *_: None, only=sid)       # one scene alone, as a redo renders it
+    assert seen == [(seconds, getattr(build, size))]
 
 
 def test_a_one_part_assembly_goes_back_to_the_writer():

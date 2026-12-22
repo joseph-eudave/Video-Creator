@@ -67,7 +67,8 @@ DOC = """  {"type":"scene","style":"2d|2.5d|3d","camera":"static","label":"optio
        {"kind":"shape","shape":"circle|square|rounded|triangle|star|ring|hexagon|pill|sphere|cube|cylinder|cone|torus|coin|block"}
        {"kind":"text","text":"max 6 words"}            {"kind":"icon","name":"iconify id, as in icon beats"}
        {"kind":"image","query":"Wikimedia search"}     {"kind":"model","model":"2-3 words, e.g. vintage car"}
-            (our own measured models, best for audio gear: "dynamic microphone", "woofer")
+            (our own measured models, best for audio gear: "dynamic microphone", "woofer"); "turn":[x,y,z] degrees
+            turns a model: it stands upright, a woofer lies face up, [65,0,25] shows its cone
        {"kind":"line","points":[[-0.8,-0.5],[0,0.4],[0.8,0.1]]}   (2-12 points; draws itself)
        {"kind":"arrow","from":0,"to":2}                (item indices; draws itself)
      and optionally on any item: "at":[x,y] (-1..1, 0,0 is the centre), "size" (0.05-1 of the short side),
@@ -193,6 +194,24 @@ def _auto_at(i: int, n: int) -> list[float]:
     return [round(x, 3), y]
 
 
+def turn(v) -> list[float]:
+    """Degrees around x, y, z for a model; [0, 0, 0] when the writer gave none or something else."""
+    v = v if isinstance(v, (list, tuple)) and len(v) == 3 else (0, 0, 0)
+    return [_num(a, -360, 360, 0.0) for a in v]
+
+
+def clear_labels(items: list[dict], w: int, h: int) -> None:
+    """A label goes under its item; where a text item already sits there, above it (it was drawn across the text)."""
+    unit = min(w, h) / (h / 2 * 0.86)                      # a size is a share of the short side; "at" is -1..1
+    texts = [t for t in items if t["kind"] == "text"]
+    for o in items:
+        if not o["label"] or o["kind"] in ("text", "line", "arrow"):
+            continue
+        y = o["at"][1] - (o["size"] / 2 + 0.07) * unit
+        o["label_above"] = any(abs(t["at"][1] - y) < (t["size"] + 0.055) * 0.65 * unit
+                               and abs(t["at"][0] - o["at"][0]) < 0.6 for t in texts)
+
+
 def normalize(beat: dict, seconds: float, w: int, h: int, assets: dict | None = None) -> dict:
     """The full render spec blender_scene.py reads: every default filled, numbers clamped, times in frames,
     colours as hex, files resolved (assets: {"icons": {name: png}, "images": {query: path}, "models": {words: gltf}}).
@@ -234,6 +253,7 @@ def normalize(beat: dict, seconds: float, w: int, h: int, assets: dict | None = 
             o["file"] = (assets.get("images") or {}).get(str(it.get("query")))
         elif k == "model":
             o["file"] = (assets.get("models") or {}).get(str(it.get("model")))
+            o["turn"] = turn(it.get("turn"))
         elif k == "line":
             o["points"] = [[_num(p[0], -1, 1, 0), _num(p[1], -1, 1, 0)] for p in it.get("points", [])
                            if isinstance(p, (list, tuple)) and len(p) == 2][:12]
@@ -250,6 +270,7 @@ def normalize(beat: dict, seconds: float, w: int, h: int, assets: dict | None = 
             if not ok:
                 o["kind"], o["drop"] = "skip", True
     items = [o for o in items if o["kind"] != "skip"] if any(o.get("drop") for o in items) else items
+    clear_labels(items, w, h)
     light = light_for({**beat, "style": style})
     hdri = assets.get("hdri") if light in LIGHTS else None
     if not (hdri and Path(hdri).exists()):
