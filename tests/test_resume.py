@@ -145,3 +145,14 @@ def test_resume_route_and_buttons():
     page = (Path(server.__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
     assert "data-resume=" in page and "api('/api/resume', {slug, lesson, lang})" in page
     assert "Resume from failed step" in page
+
+
+def test_redirected_output_takes_any_character(monkeypatch):
+    import io
+    import sys
+    out = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+    monkeypatch.setattr(sys, "stdout", out)
+    vc.utf8_out()
+    print("QA note: 2 Hz → 0.5 s")
+    out.flush()
+    assert "→".encode() in out.buffer.getvalue()

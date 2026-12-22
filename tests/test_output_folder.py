@@ -414,3 +414,28 @@ def test_gui_note_says_what_ready_md_says(tmp_path, monkeypatch):
     t3 = make_topic(tmp_path, name="test-x")
     outbox.export_topic(cfg, t3, report())
     assert "TEST render" in outbox.ready_note(cfg, t3, "01-a", "en")
+
+
+def test_stage_that_fell_back_runs_again_next_build(tmp_path, monkeypatch):
+    """Music fell back to the pad (ACE-Step out of VRAM): no stamp, so the next build tries ACE-Step again."""
+    t = make_topic(tmp_path)
+    monkeypatch.setattr(config, "ROOT", tmp_path)
+    monkeypatch.setattr(config, "load", lambda path=None: {"languages": ["en"]})
+    runs = []
+
+    class Music:
+        name, gpu = "music", False
+
+        def plan(self, ctx, L, lang):
+            return {}, [], []
+
+        def run(self, ctx, L, lang, log):
+            runs.append(L.id)
+            return {"retry": len(runs) == 1}
+    monkeypatch.setattr(build, "STAGES", ["music"])
+    monkeypatch.setitem(build.STAGE_OBJS, "music", Music())
+    monkeypatch.setattr(build, "_spot_check", lambda ctx, lessons: None)
+    lesson = [LESSONS[0]]
+    for _ in range(3):
+        build.build(t, langs=["en"], lessons=lesson)
+    assert len(runs) == 2                     # fell back, ran again and worked, then cached

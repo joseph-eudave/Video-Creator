@@ -586,7 +586,7 @@ class Music(Stage):
         meta = pad.render_to(outs[0], total + 1.0, params["mood"] if params["mood"] in pad.MOODS else "curious",
                              params["seed"] % 1000)
         log(f"music: pad, {params['mood']}, {meta['seconds']}s")
-        return meta
+        return {**meta, "retry": params["engine"] != "pad"}
 
     def _acemusic(self, ctx, params, seconds, out, log):
         a = ctx.cfg["engines"]["music"].get("ace-music-flash", {})
@@ -2154,7 +2154,10 @@ def build(topic_dir: Path, langs: list[str] | None = None, lessons: list[str] | 
                 try:
                     info = _run_with_retries(st, ctx, L, lang, log, lock_path)
                     params, ins, outs = st.plan(ctx, L, lang)             # inputs may exist now (anchor)
-                    stamp.write(cache.key(sname, params, ins), outs, info)
+                    if isinstance(info, dict) and info.get("retry"):   # a fallback: try the real engine next build
+                        stamp.path.unlink(missing_ok=True)
+                    else:
+                        stamp.write(cache.key(sname, params, ins), outs, info)
                     entry["stages"][sname] = {"status": "ran", "seconds": round(time.time() - t0, 1), "info": info}
                     _metric("stage", stage=sname, lesson=L.id, lang=lang, seconds=round(time.time() - t0, 1), ok=True)
                 except Exception as e:

@@ -1216,5 +1216,13 @@ def main(argv=None) -> int:
             "visuals-report": cmd_visuals_report}[a.cmd](a)
 
 
+def utf8_out() -> None:
+    """Logs go to a file when vc is redirected; Windows then picks cp1252 and a QA note with "→" stopped a build."""
+    for s in (sys.stdout, sys.stderr):
+        if hasattr(s, "reconfigure"):
+            s.reconfigure(encoding="utf-8", errors="replace")
+
+
 if __name__ == "__main__":
+    utf8_out()
     sys.exit(main())

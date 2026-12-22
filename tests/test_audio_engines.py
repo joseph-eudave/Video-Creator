@@ -292,6 +292,7 @@ def test_acestep_bed_script_drives_the_inference_api(tmp_path, monkeypatch, caps
     assert got["params"]["instrumental"] and got["params"]["lyrics"] == "[Instrumental]"
     assert got["params"]["thinking"] is False                  # LM failed to load: caption only
     assert got["config"]["seeds"] == [7] and not got["config"]["use_random_seed"]
+    assert got["dit"]["offload_to_cpu"] is bed.small_gpu()    # 8 GB cards offload, or 240 s beds run out of VRAM
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1]) == {"ok": True, "seed": 9, "path": str(out)}
 
 
@@ -666,3 +667,12 @@ def test_asr_log_names_the_real_reason(monkeypatch):
     assert "installed" in qa.asr_missing("small") and "pip install" not in qa.asr_missing("small")
     monkeypatch.setitem(sys.modules, "faster_whisper", None)
     assert qa.asr_model("tiny") is None and "pip install faster-whisper" in qa.asr_missing("tiny")
+
+
+def test_acestep_offloads_on_8gb_cards(monkeypatch):
+    bed = _load("acestep_bed")
+    for gb, want in ((8, True), (24, False)):
+        props = types.SimpleNamespace(total_memory=gb * 2**30)
+        cuda = types.SimpleNamespace(get_device_properties=lambda i, p=props: p)
+        monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(cuda=cuda))
+        assert bed.small_gpu() is want
