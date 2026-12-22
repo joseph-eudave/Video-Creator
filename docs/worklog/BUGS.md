@@ -5,6 +5,16 @@ entries; they stop the next agent from solving the same thing twice. Newest firs
 
 ## Open
 
+### An interrupted `vc write` job carried on as `vc resume`, which also builds
+- Date: 2026-12-22
+- Status: done (branch `feat/topic-scheduler`)
+- Owner: Claude (Claude Code)
+- Symptom: none seen yet; found while adding scripts-only batches. `server.carry_on` turned every interrupted
+  `new`/`build`/`write`/`resume` job into `vc resume`, so a write-only job cut off by closing the GUI (or by the
+  Claude limit, through `after_quota`) would have voiced and rendered its topic too.
+- Fix: a `vc write` job, and a `vc new --scripts-only` batch whose plan exists, carry on as `vc write topics/<slug>`
+  with the same lessons and languages. Test: `tests/test_topic_scheduler.py::test_a_cut_off_batch_carries_on_writing_never_building`.
+
 ### ComfyUI kept the GPU after drawing a picture
 - Date: 2026-12-21
 - Status: done

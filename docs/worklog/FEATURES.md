@@ -4,6 +4,21 @@ Format and rules: `README.md`. Detail for each feature lives in `HANDOFF.md` and
 
 ## In progress / on a branch
 
+### Topics scheduler: queue a batch of scripts per topic, with custom instructions and a start time
+- Date: 2026-12-22
+- Status: waiting on review (branch `feat/topic-scheduler`, PR to main; not merged)
+- Owner: Claude (built), Joseph (merge)
+- Detail: GUI tab **Topics**: pick a topic from the list (or type one), set scripts per batch, languages, guide,
+  style, length and custom instructions (up to 1500 characters), start now or at a time, Preview or Queue. A batch is
+  one GUI job `vc new ... --scripts-only --slug <topic>-batch-N`: plan + write + fact-check, nothing voiced or
+  rendered. List: `config/topic-catalog.json` (Sinwave Topic 1 and 2 with their briefs in `config/topic-briefs/`,
+  sine wave, Fourier, high-pass filter, plus "My topics" saved from the GUI) + every `topics/*/topic.json` + the
+  `config/series.json` seeds; finance/health/legal/political topics are listed but refused. Queue: the GUI job queue
+  gets a start time per job (`after` column, `Store.set_after`, `/api/job_after`); Queue & progress shows it.
+  MCP `vc-review`: `topic_list`, `topic_batch` (preview by default), `topic_batches_waiting`,
+  `get_step_card('topic_scheduler')`. Code `core/topic_schedule.py`; step card and guide
+  `core/TOPIC_SCHEDULER_STEP_CARD.md`, `TOPIC_SCHEDULER_GUIDE.md`; tests `tests/test_topic_scheduler.py`.
+
 ### Retention and authenticity: owner input, cold open, series format, disclosure, making-of, analytics, long-first
 - Date: 2026-12-21
 - Status: done (PR #21, merged into main on 2026-12-21)

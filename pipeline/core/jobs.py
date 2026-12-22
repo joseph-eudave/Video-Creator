@@ -8,6 +8,8 @@ the GUI's job object), puts a job that carries on from there at the front of the
 
 Order: the worker takes the queued job with the lowest `pos` (its creation time unless moved), so waiting
 jobs can be moved up and down (`move`) and edited (`edit_queued`) until they start.
+Start time: a job may carry `after` (epoch seconds, the topics scheduler's "start at"); the worker skips it until
+then and takes the next job in line, so a scheduled batch never holds up the jobs behind it.
 
 Why not Huey or Celery: they need a separate consumer process, cannot cancel a task that is already
 running, and add an install on both PCs; the GUI runs one job at a time, which a table does well.
@@ -22,7 +24,8 @@ import time
 import uuid
 from pathlib import Path
 
-FIELDS = ("id", "title", "args", "status", "created", "started", "finished", "code", "pid", "log", "error", "pos")
+FIELDS = ("id", "title", "args", "status", "created", "started", "finished", "code", "pid", "log", "error", "pos",
+          "after")
 ACTIVE = ("running", "cancelling")
 FINAL = ("done", "failed", "cancelled", "interrupted")
 SURVIVE_CLOSE = ("publish",)        # vc commands that keep running if the GUI closes (half a schedule is worse)
@@ -44,6 +47,8 @@ class Store:
             cols = {r[1] for r in self.db.execute("PRAGMA table_info(jobs)")}
             if "pos" not in cols:                        # a job table made before queue order existed
                 self.db.execute("ALTER TABLE jobs ADD COLUMN pos REAL")
+            if "after" not in cols:                      # ... or before a job could wait for a start time
+                self.db.execute("ALTER TABLE jobs ADD COLUMN after REAL")
 
     @staticmethod
     def _row(r: sqlite3.Row | None) -> dict | None:
@@ -53,11 +58,12 @@ class Store:
         d["args"] = json.loads(d["args"] or "[]")
         return d
 
-    def add(self, title: str, args: list[str], log_dir: Path) -> dict:
+    def add(self, title: str, args: list[str], log_dir: Path, after: float | None = None) -> dict:
+        """A waiting job at the end of the queue. after: don't start it before this time (epoch seconds)."""
         jid = time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
         now = time.time()
         job = {"id": jid, "title": title, "args": json.dumps(args), "status": "queued", "created": now,
-               "log": str(Path(log_dir) / f"{jid}.log"), "pos": now}
+               "log": str(Path(log_dir) / f"{jid}.log"), "pos": now, "after": after}
         with self.lock, self.db:
             self.db.execute(f"INSERT INTO jobs ({','.join(job)}) VALUES ({','.join('?' * len(job))})", list(job.values()))
         return self.get(jid)
@@ -87,13 +93,15 @@ class Store:
                                   [status, jid, *expect])
             return cur.rowcount == 1
 
-    def claim_next(self) -> dict | None:
-        """The oldest queued job, marked running. The update only takes a job that is still queued, so a
-        job cancelled in between, or claimed by another process using the same file, is never run twice."""
+    def claim_next(self, now: float | None = None) -> dict | None:
+        """The first queued job whose start time has come, marked running. The update only takes a job that is
+        still queued, so a job cancelled in between, or claimed by another process using the same file, is
+        never run twice."""
         while True:
+            t = time.time() if now is None else now
             with self.lock, self.db:
-                r = self.db.execute("SELECT id FROM jobs WHERE status='queued' "
-                                    "ORDER BY COALESCE(pos, created), created LIMIT 1").fetchone()
+                r = self.db.execute("SELECT id FROM jobs WHERE status='queued' AND (after IS NULL OR after<=?) "
+                                    "ORDER BY COALESCE(pos, created), created LIMIT 1", (t,)).fetchone()
                 if not r:
                     return None
                 cur = self.db.execute("UPDATE jobs SET status='running', started=? WHERE id=? AND status='queued'",
@@ -133,6 +141,12 @@ class Store:
         with self.lock, self.db:
             cur = self.db.execute("UPDATE jobs SET title=?, args=? WHERE id=? AND status='queued'",
                                   (title, json.dumps(args), jid))
+            return cur.rowcount == 1
+
+    def set_after(self, jid: str, after: float | None) -> bool:
+        """New start time for a waiting job (None: as soon as its turn comes). False if it started meanwhile."""
+        with self.lock, self.db:
+            cur = self.db.execute("UPDATE jobs SET after=? WHERE id=? AND status='queued'", (after, jid))
             return cur.rowcount == 1
 
     def add_first(self, title: str, args: list[str], log_dir: Path) -> dict:

@@ -1,5 +1,14 @@
 # HANDOFF — video creator pipeline
 
+## Topics scheduler (2026-12-22, cloud session, branch feat/topic-scheduler)
+- GUI tab Topics: pick a topic, custom instructions, scripts per batch, languages, start now or at a time; queues
+  one GUI job `vc new ... --scripts-only` (plan + write, no build) into the normal job queue. The queue now
+  understands a start time per job. List pre-filled from `config/topic-catalog.json` (Sinwave Topic 1 and 2 with
+  briefs, sine wave, Fourier, high-pass filter), topic folders on the PC and the series seeds.
+- Agents: MCP `vc-review` tools `topic_list`, `topic_batch`, `topic_batches_waiting`, step card `topic_scheduler`.
+- Built from GitHub main (a35a4fc); PC_Estudio's unpushed commits were not visible. Tests pass in the cloud; GUI
+  routes checked against a running server. Detail: `docs/worklog/FEATURES.md`, `PROCESS.md`, `PENDING.md`.
+
 ## New pipeline on PC_Estudio: pilot of the 3D Topic 1 (2026-12-21)
 - Merged locally: setup-pc-estudio, topic1-rebuild, code2image, plus the picture gates, Sand3D objects in scenes and the
   local Ideogram 4.6 for thumbnails and illustrations. Main here is ahead of GitHub; Joseph approved the look of the

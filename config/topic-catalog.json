@@ -1,0 +1,59 @@
+{
+  "_doc": "Topics scheduler list (GUI Topics tab, MCP vc-review topic_* tools, pipeline/core/topic_schedule.py). Each topic here can be queued as a batch of scripts (plan + write, nothing rendered). The GUI also lists the backlog seeds from config/series.json and every topic folder in topics/ on this PC; those are read live and are not stored here. Fields: id (letters, digits, dashes), topic (what the writer is asked for), group (heading in the list), lessons (scripts per batch by default), languages, guide (config/topic-guides id), series (config/series.json pillar id), briefs (a .md file the planner teaches from, relative to the project), instructions (default custom instructions, the owner can change them per batch), from (where the topic came from), mine (added in the GUI). Step card: pipeline/core/TOPIC_SCHEDULER_STEP_CARD.md.",
+  "topics": [
+    {
+      "id": "sinwave-topic-1",
+      "topic": "What sound is",
+      "group": "Sinwave topics",
+      "lessons": 5,
+      "languages": ["en", "es"],
+      "guide": "audio-engineering",
+      "series": "waves",
+      "briefs": "config/topic-briefs/sinwave-topic-1.md",
+      "instructions": "One lesson per brief, in the order of the briefs (1.1 to 1.5). Keep every sourced number exactly as written and say what each Avoid line forbids.",
+      "from": "Sinwave Topic 1 video briefs (built as topics/sound-is-a-wave, 2026-12-14)"
+    },
+    {
+      "id": "sinwave-topic-2",
+      "topic": "Loudness, decibels and hearing",
+      "group": "Sinwave topics",
+      "lessons": 6,
+      "languages": ["en", "es"],
+      "guide": "audio-engineering",
+      "series": "digital",
+      "briefs": "config/topic-briefs/sinwave-topic-2.md",
+      "instructions": "One lesson per brief, in the order of the briefs (2.1 to 2.6). Keep every sourced number exactly as written. Lesson 2.6 is health information: end it with a plain line to see a professional if worried, never a promise that a level is safe.",
+      "from": "Sinwave Topic 2 video briefs (not built yet)"
+    },
+    {
+      "id": "what-is-a-sine-wave",
+      "topic": "What a sine wave is and why every sound is built from them",
+      "group": "Sinwave topics",
+      "lessons": 4,
+      "languages": ["en", "es"],
+      "guide": "audio-engineering",
+      "series": "waves",
+      "from": "first real topic, topics/what-is-a-sine-wave (2026-12-07; folder deleted 2026-12-21)"
+    },
+    {
+      "id": "fourier",
+      "topic": "How the Fourier transform splits any sound into sine waves",
+      "group": "Sinwave topics",
+      "lessons": 3,
+      "languages": ["en", "es"],
+      "guide": "audio-engineering",
+      "series": "waves",
+      "from": "projects/fourier-30s and topics/fourier (folder deleted 2026-12-21)"
+    },
+    {
+      "id": "high-pass-filter",
+      "topic": "What a high-pass filter does",
+      "group": "Sinwave topics",
+      "lessons": 3,
+      "languages": ["en", "es"],
+      "guide": "audio-engineering",
+      "series": "filters",
+      "from": "topics/what-does-a-high-pass-filter-do (folder deleted 2026-12-21)"
+    }
+  ]
+}

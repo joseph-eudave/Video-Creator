@@ -19,6 +19,22 @@ so nobody re-opens a settled question without new evidence. Newest first within 
 
 ## Decisions
 
+### Topics scheduler reuses the GUI job queue (2026-12-22)
+- What: a batch of scripts is one GUI job (`vc new --scripts-only`); the job table gets a per-job start time
+  (`after`) instead of a second scheduler.
+- Why: the GUI queue already runs one job at a time, survives a closed GUI, pauses on the Claude limit and lets the
+  owner move, edit and cancel jobs; a start time is one column. Joseph asked whether it fits the queue: it does, as
+  an extension, not a separate system.
+- Rejected: the overnight queue (`core/batch.py`, `data/queue.json`): it always builds videos and cannot edit,
+  cancel or pause on the limit. APScheduler / Huey / Celery: a second process and install for what one column does
+  (Huey was already rejected for the job table, see `core/jobs.py`). MoneyPrinterTurbo and similar keyword-to-video
+  tools: they write their own scripts, skipping our planner, fact-check and script rules.
+- Also: custom instructions use the existing `--note` (topic `creator_note`), raised from 500 to 1500 characters
+  for New topic too. Topics with briefs plan from the briefs file through `--from`, the "From an article" path.
+- MCP `topic_batch` can queue jobs in the GUI table. HANDOFF (2026-12-07) rejected a queue that lets a *remote*
+  session run Windows jobs; this tool is local (stdio, started on the PC) and only queues validated
+  `vc new --scripts-only` jobs, never arbitrary commands. It previews by default.
+
 ### One narrator for every language
 - Date: 2026-12-21
 - Status: done

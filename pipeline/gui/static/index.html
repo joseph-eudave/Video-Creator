@@ -132,6 +132,7 @@
   <h1>video <span>creator</span></h1>
   <nav>
     <button data-tab="create" class="on">Create</button>
+    <button data-tab="topicsched">Topics</button>
     <button data-tab="editor">Editor</button>
     <button data-tab="review">Spot-check <span id="reviewCount" class="badge hidden">0</span></button>
     <button data-tab="analytics">Analytics</button>
@@ -209,6 +210,59 @@
   <!-- right column: tabs -->
   <section class="col">
     <div id="tab-create"><div id="topics"></div></div>
+
+    <div id="tab-topicsched" class="hidden">
+      <div class="card">
+        <h2>Topics scheduler</h2>
+        <p class="sub" style="margin-top:0">Pick a topic, add your own instructions and queue a batch of scripts. The brain plans
+          the topic into lessons, then writes, checks and fact-checks every script in every language. Nothing is voiced or
+          rendered: read the scripts in Create, then build the ones you want. Each batch is one job in the same queue as
+          every other job (Jobs, Queue &amp; progress), so it runs one at a time, can be moved, edited or cancelled, and
+          waits out the Claude limit. Each batch gets its own topic folder: <code>topics/&lt;topic&gt;-batch-N</code>.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
+          <div style="flex:1;min-width:240px"><label for="tsFilter">Find a topic</label>
+            <input id="tsFilter" type="text" placeholder="type to filter: decibel, filter, compressor…"></div>
+          <label class="row" style="gap:6px;color:var(--ink);cursor:pointer;margin:0 0 9px"><input type="checkbox" id="tsTests"> show test topics</label>
+        </div>
+        <div id="tsList" style="max-height:330px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:4px 10px"></div>
+      </div>
+      <div class="card" id="tsForm">
+        <h2>Batch of scripts</h2>
+        <div id="tsPicked" class="sub">Pick a topic above, or type a new one.</div>
+        <label for="tsTopic">Topic</label>
+        <input id="tsTopic" type="text" maxlength="200" placeholder="a topic from the list, or type your own">
+        <div class="grid2">
+          <div><label for="tsLessons">Scripts in this batch</label><input id="tsLessons" type="number" min="1" max="12" value="3"></div>
+          <div><label for="tsGuide">Topic guide</label><select id="tsGuide"></select></div>
+        </div>
+        <label>Languages</label><div class="chips" id="tsLangs"></div>
+        <div class="grid2">
+          <div><label for="tsStyle">Animation style (written into the scripts)</label><select id="tsStyle"></select></div>
+          <div><label for="tsLength">Length</label><select id="tsLength"></select></div>
+        </div>
+        <label class="row hidden" id="tsBriefsRow" style="gap:8px;color:var(--ink);cursor:pointer"><input type="checkbox" id="tsBriefs" checked>
+          <span>Plan from this topic's briefs (<span id="tsBriefsName"></span>): one lesson per brief, sourced numbers kept</span></label>
+        <label for="tsInstr">Custom instructions (the planner and every script see them)</label>
+        <textarea id="tsInstr" style="min-height:110px" placeholder="e.g. One idea per script, under 60 seconds. Use a guitar amp as the running example. Avoid the word 'basically'. Spanish: Mexican Spanish, tú."></textarea>
+        <div class="sub" id="tsInstrCount"></div>
+        <label for="tsStart">Start</label>
+        <div class="row" style="gap:8px;align-items:center">
+          <select id="tsWhen" style="width:auto"><option value="">when its turn comes in the queue</option><option value="at">at a time</option></select>
+          <input id="tsStart" type="datetime-local" class="hidden" style="width:auto">
+        </div>
+        <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="go" id="tsQueue" type="button">Queue this batch</button>
+          <button class="ghost" id="tsPreview" type="button">Preview the command</button>
+          <button class="ghost" id="tsSave" type="button" title="Keep this topic in the list (My topics), with these instructions as its default">Save topic to the list</button>
+          <button class="ghost hidden" id="tsRemove" type="button">Remove from the list</button>
+        </div>
+        <div class="sub" id="tsMsg" style="margin-top:8px;white-space:pre-wrap"></div>
+      </div>
+      <div class="card">
+        <h2>Batches waiting in the queue</h2>
+        <div id="tsWaiting" class="sub">None.</div>
+      </div>
+    </div>
 
     <div id="tab-editor" class="hidden">
       <div class="card">
@@ -428,9 +482,10 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  ['create','editor','review','analytics','guides','settings','health'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
+  ['create','topicsched','editor','review','analytics','guides','settings','health'].forEach(t => $('#tab-'+t).classList.toggle('hidden', t !== b.dataset.tab));
   if (b.dataset.tab === 'editor' && window.edPickers) window.edPickers();
   if (b.dataset.tab === 'health') loadHealth();
+  if (b.dataset.tab === 'topicsched') loadTopicSched();
   if (b.dataset.tab === 'guides') loadGuides();
   if (b.dataset.tab === 'settings') loadBrand();
 });
@@ -663,7 +718,7 @@ async function pollDetail() {
   const q = r.queue || [];
   $('#progQueue').innerHTML = q.slice(0, 15).map(j => `<tr class="${j.status === 'running' ? 'active' : j.status === 'failed' ? 'failed' : j.status === 'queued' ? '' : 'cached'}">
       <td><a href="#" data-pjob="${esc(j.id)}">${esc(j.title || j.id)}</a></td>
-      <td>${j.status === 'queued' ? 'waiting #' + j.place : esc(j.status)}</td>
+      <td>${j.status === 'queued' ? 'waiting #' + j.place + (j.after ? ' · starts ' + whenTxt(j.after) : '') : esc(j.status)}</td>
       <td style="text-align:right;white-space:nowrap">${j.status === 'queued' ? `<button class="ghost" type="button" data-pmove="${esc(j.id)}|up" title="Move up" style="padding:0 6px">↑</button><button class="ghost" type="button" data-pmove="${esc(j.id)}|down" title="Move down" style="padding:0 6px">↓</button><button class="ghost" type="button" data-pmove="${esc(j.id)}|top" title="Run next" style="padding:0 6px">⤒</button><button class="ghost" type="button" data-pedit="${esc(j.id)}" style="padding:0 8px">Edit</button>` : ''}${['running', 'queued'].includes(j.status) ? `<button class="ghost" type="button" data-pcancel="${esc(j.id)}" style="padding:0 8px">Cancel</button>` : ''}</td></tr>`).join('') || '<tr><td class="sub">empty</td></tr>';
   $('#progQueue').querySelectorAll('[data-pmove]').forEach(b => b.onclick = async () => {
     const [id, to] = b.dataset.pmove.split('|'); const r = await api('/api/job_move', {id, to});
@@ -1365,6 +1420,105 @@ $('#queueIt').onclick = async () => {
 $('#bqNext').onclick = async () => { await api('/api/queue', {action: 'next', n: 3, lessons: +$('#lessons').value}); loadQueue(); };
 $('#bqRun').onclick = async () => { const r = await api('/api/queue', {action: 'run'}); openJob = r.job; refresh(); };
 loadQueue(); loadMetrics(); setInterval(loadQueue, 20000);
+
+// Topics scheduler (pipeline/core/topic_schedule.py): pick a topic, write custom instructions, queue a batch of
+// scripts (vc new --scripts-only) into the GUI job queue, now or at a start time.
+let TS = null, tsPick = null;
+const whenTxt = t => { const d = new Date(t * 1000), now = new Date();
+  const hm = d.toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  return d.toDateString() === now.toDateString() ? 'today ' + hm : d.toLocaleDateString([], {weekday: 'short', day: 'numeric', month: 'short'}) + ' ' + hm; };
+async function loadTopicSched() {
+  TS = await api('/api/topic_catalog');
+  if (TS.error) { $('#tsList').textContent = TS.error; return; }
+  if (S && !loadTopicSched.init) {
+    loadTopicSched.init = true;
+    const st = S.settings;
+    $('#tsStyle').innerHTML = $('#style').innerHTML; $('#tsStyle').value = $('#style').value;
+    $('#tsLength').innerHTML = '<option value="">platform default</option>' + $('#preset').innerHTML;
+    const g = await api('/api/guides').catch(() => ({}));
+    $('#tsGuide').innerHTML = '<option value="">picked from the topic\'s words</option>' +
+      ((g.guides || []).map(x => `<option value="${esc(x.id)}">${esc(x.name || x.id)}</option>`).join(''));
+    tsLangChips([]);
+  }
+  tsRenderList(); tsRenderWaiting();
+}
+function tsLangChips(on) {
+  const st = S.settings, vl = st.voice_languages || st.languages.map(code => ({code, ready: true}));
+  const noVoice = Object.fromEntries(vl.filter(v => !v.ready).map(v => [v.code, `No narrator voice for ${v.code} yet`]));
+  chips($('#tsLangs'), vl.map(v => v.code), on && on.length ? on : st.languages, null, noVoice);
+}
+function tsRenderList() {
+  const f = $('#tsFilter').value.trim().toLowerCase(), tests = $('#tsTests').checked;
+  const items = TS.topics.filter(t => (tests || !t.test) && (!f || (t.topic + ' ' + t.group + ' ' + (t.from || '')).toLowerCase().includes(f)));
+  const groups = TS.groups.filter(g => items.some(t => t.group === g));
+  $('#tsList').innerHTML = groups.map(g => `<div style="margin:8px 0 2px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">${esc(g)}</div>` +
+    items.filter(t => t.group === g).map(t => `<div class="job" data-ts="${esc(t.id)}" style="${tsPick && tsPick.id === t.id ? 'color:var(--amber)' : ''}${t.blocked ? ';opacity:.5' : ''}"
+      title="${esc(t.blocked ? t.blocked : (t.from || ''))}"><span>${esc(t.topic)}${t.briefs_ok ? ' <span class="badge good">briefs</span>' : ''}${t.blocked ? ' <span class="badge bad">not allowed</span>' : ''}</span>
+      <span class="sub">${t.lessons} · ${esc((t.languages || []).join(' ') || 'default')}${t.made.length ? ' · made ' + t.made.length + 'x' : ''}</span></div>`).join('')).join('')
+    || '<div class="sub" style="padding:8px 0">No topic matches.</div>';
+  $('#tsList').querySelectorAll('[data-ts]').forEach(d => d.onclick = () => tsSelect(TS.topics.find(t => t.id === d.dataset.ts)));
+}
+function tsSelect(t) {
+  tsPick = t; $('#tsTopic').value = t.topic; $('#tsLessons').value = t.lessons || 3;
+  $('#tsGuide').value = t.guide || ''; $('#tsInstr').value = t.instructions || ''; tsLangChips(t.languages);
+  $('#tsBriefsRow').classList.toggle('hidden', !t.briefs_ok); $('#tsBriefsName').textContent = t.briefs || '';
+  $('#tsRemove').classList.toggle('hidden', !t.mine);
+  $('#tsPicked').innerHTML = `${esc(t.group)}${t.from ? ' · from ' + esc(t.from) : ''}` +
+    (t.made.length ? `<br>Already made in ${t.made.map(m => '<code>topics/' + esc(m.slug) + '</code> (' + m.lessons + ' lessons)').join(', ')}; a new batch gets its own folder.` : '') +
+    (t.blocked ? `<div class="err">${esc(t.blocked)}</div>` : '');
+  $('#tsMsg').textContent = ''; tsCount(); tsRenderList();
+}
+function tsForm(preview) {
+  const typed = $('#tsTopic').value.trim(), same = tsPick && typed === tsPick.topic;
+  const body = {lessons: +$('#tsLessons').value, languages: picked($('#tsLangs')), instructions: $('#tsInstr').value,
+    guide: $('#tsGuide').value || null, style: $('#tsStyle').value || null, preset: $('#tsLength').value || null,
+    use_briefs: $('#tsBriefs').checked, start_at: $('#tsWhen').value === 'at' ? $('#tsStart').value : '', preview};
+  if (same) body.id = tsPick.id; else body.topic = typed;
+  return body;
+}
+function tsCount() { const n = $('#tsInstr').value.length, m = (TS && TS.max_instructions) || 1500;
+  $('#tsInstrCount').innerHTML = n > m ? `<span class="err">${n} / ${m} characters: shorten it</span>` : `${n} / ${m} characters`; }
+async function tsSend(preview) {
+  $('#tsMsg').textContent = preview ? 'checking…' : 'queueing…';
+  const r = await api('/api/topic_batch', tsForm(preview));
+  if (r.error) { $('#tsMsg').innerHTML = `<span class="err">${esc(r.error)}</span>`; return; }
+  $('#tsMsg').innerHTML = preview
+    ? `Would make <code>topics/${esc(r.slug)}</code>${r.after ? ', starting ' + whenTxt(r.after) : ''}:<pre class="log" style="margin-top:6px">${esc(r.command)}</pre>`
+    : `Queued: waiting #${r.place}${r.after ? ', starts ' + whenTxt(r.after) : ''}. Scripts go to <code>topics/${esc(r.slug)}</code>; nothing is rendered.`;
+  if (!preview) { loadTopicSched(); refresh(); }
+}
+function tsRenderWaiting() {
+  const w = TS.waiting || [];
+  $('#tsWaiting').innerHTML = w.length ? w.map(j => `<div class="job" style="cursor:default"><span>${esc(j.title)}<div class="sub">topics/${esc(j.slug || '?')}</div></span>
+    <span class="row" style="gap:6px"><span class="sub">#${j.place}${j.after ? ' · ' + whenTxt(j.after) : ''}</span>
+    ${j.after ? `<button class="ghost" type="button" data-tsnow="${esc(j.id)}" style="padding:1px 8px">Run when its turn comes</button>` : ''}
+    <button class="ghost" type="button" data-tscancel="${esc(j.id)}" style="padding:1px 8px">Cancel</button></span></div>`).join('') : 'None.';
+  $('#tsWaiting').querySelectorAll('[data-tsnow]').forEach(b => b.onclick = async () => {
+    const r = await api('/api/job_after', {id: b.dataset.tsnow, start_at: ''}); if (r.error) alert(r.error); loadTopicSched(); });
+  $('#tsWaiting').querySelectorAll('[data-tscancel]').forEach(b => b.onclick = async () => {
+    if (!confirm('Cancel this batch? Nothing has been written yet.')) return;
+    await api('/api/cancel', {id: b.dataset.tscancel}); loadTopicSched(); refresh(); });
+}
+$('#tsFilter').oninput = () => TS && tsRenderList();
+$('#tsTests').onchange = () => TS && tsRenderList();
+$('#tsInstr').oninput = tsCount;
+$('#tsWhen').onchange = () => { const at = $('#tsWhen').value === 'at'; $('#tsStart').classList.toggle('hidden', !at);
+  if (at && !$('#tsStart').value) { const d = new Date(Date.now() + 3600e3); d.setMinutes(0, 0, 0);
+    $('#tsStart').value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); } };
+$('#tsQueue').onclick = () => tsSend(false);
+$('#tsPreview').onclick = () => tsSend(true);
+$('#tsSave').onclick = async () => {
+  const r = await api('/api/topic_catalog', {action: 'add', topic: $('#tsTopic').value, lessons: +$('#tsLessons').value,
+    languages: picked($('#tsLangs')), instructions: $('#tsInstr').value, guide: $('#tsGuide').value || null});
+  if (r.error) { $('#tsMsg').innerHTML = `<span class="err">${esc(r.error)}</span>`; return; }
+  TS = {...TS, ...r}; tsRenderList(); $('#tsMsg').textContent = 'Saved to My topics (config/topic-catalog.json, shared through git).';
+};
+$('#tsRemove').onclick = async () => {
+  if (!tsPick || !confirm('Take this topic off the list?')) return;
+  const r = await api('/api/topic_catalog', {action: 'remove', id: tsPick.id});
+  if (r.error) return alert(r.error);
+  TS = {...TS, ...r}; tsPick = null; $('#tsRemove').classList.add('hidden'); tsRenderList();
+};
 
 async function refresh(reinit) {
   try {
