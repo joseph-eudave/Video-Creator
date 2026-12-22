@@ -351,7 +351,7 @@ def camera_keys(shots: list[dict], parts: list[dict], frames: int, w: int, h: in
         yaw, pitch = -30.0, 22.0
         turn_to = {"orbit": 70, "macro": 12}.get(s["camera"], 0)
         base = fit_box(lo, hi, w, h, pitch=10.0 if s["camera"] == "macro" else pitch,
-                       yaws=[yaw + turn_to * i / 7 for i in range(8)]) * zoom
+                       margin=1.0, yaws=[yaw + turn_to * i / 7 for i in range(8)]) * zoom     # box corners are air
         a = {"yaw": yaw, "pitch": pitch, "dist": base}
         b = dict(a)
         cam = s["camera"]
@@ -361,7 +361,7 @@ def camera_keys(shots: list[dict], parts: list[dict], frames: int, w: int, h: in
             a.update(dist=base * 1.15, pitch=10.0)   # creep ends at the fitted distance, never inside it
             b.update(a, dist=base, yaw=yaw + 12)
         elif cam == "push_in":
-            a["dist"], b["dist"] = base * 1.3, base
+            a["dist"], b["dist"] = base * 1.18, base
         elif cam == "pull_out":                  # starts close on the middle, ends where everything fits
             a["dist"], b["dist"] = base * 0.8, base
         for f, k, first in ((f0, a, True), (max(f0 + 1, f1), b, False)):

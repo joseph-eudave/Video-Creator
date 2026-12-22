@@ -1191,6 +1191,7 @@ class Visuals(Stage):
         for sid, png in _drawings(ctx, L, lang).items():            # a new drawing redoes only its own scene
             demo.setdefault(sid, []).append(png)
         want = segclips.keys(sc, _read_json(b / "timing.json") or None, words, params, code, demo)
+        secs = {s["id"]: float(s["fit_s"]) for s in _read_json(b / "timing.json").get("segments", [])}
         todo = segclips.stale(clips, want)
         gone = segclips.prune(clips, ids)
         for old in [base, *(f"{base}_{x}" for x in ids)]:            # per-clip records below replace them
@@ -1203,6 +1204,7 @@ class Visuals(Stage):
         for sid in todo:
             name = f"{base}_{sid}"
             found = self.render(ctx, L, lang, log, orient, media, name, only=sid)
+            segclips.check_length(sid, audio.probe_seconds(ctx.ffmpeg(), found), secs.get(sid))
             overlaid |= found.stem.endswith("-overlaid")
             (clips / f"{sid}.mp4").unlink(missing_ok=True)       # never write through a hard link edit/media holds
             shutil.copy2(found, clips / f"{sid}.mp4")
@@ -1365,10 +1367,8 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
     from engines import assembly_spec, blender_shot, blender_spec, effectcraft_title, notation
     timing = _read_json(tpath) if tpath.exists() else {}
     starts = word_starts(L, lang)
-    first_sid = next((s.get("id") for s in L.script(lang).get("segments", [])), None)
     for seg in sc.get("segments", []):
         b, sid = seg.get("visual") or {}, seg.get("id")
-        opens = 0.0 if sid == first_sid and _cold_open(ctx) else 0.5      # when the clip opens in its segment
         clip = None
         try:
             if b.get("type") == "title" and b.get("text"):
@@ -1379,15 +1379,15 @@ def prepare_assets(ctx: Ctx, L: Lesson, lang: str, log, only: str | None = None)
                 clip = blender_shot.render(ctx.cfg, b, lib, icon, assets.http_get,
                                            lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
             elif b.get("type") == "scene":
-                # the box opens after the previous beat fades out (~0.4 s; "opens"): end the scene before the segment does
-                clip = blender_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - opens), *clip_px(L, "scene"), lib,
+                # each segment is rendered on its own, so its clip opens at its first frame
+                clip = blender_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0)), *clip_px(L, "scene"), lib,
                                            assets.http_get,
                                            lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log)
             elif b.get("type") == "assembly":
-                # moves land on their words: the clip opens ~0.5 s into the segment, the take after the lead-in
-                clip = assembly_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0) - opens), *clip_px(L, "assembly"), lib,
+                # moves land on their words: the take starts after the lead-in
+                clip = assembly_spec.render(ctx.cfg, b, max(1.0, fit_s.get(sid, 4.0)), *clip_px(L, "assembly"), lib,
                                             narration=seg.get("narration", ""), starts=starts.get(sid),
-                                            offset=opens - float(timing.get("lead_in_s", 0.15)),
+                                            offset=-float(timing.get("lead_in_s", 0.15)),
                                             style=assembly_style(ctx), get=assets.http_get,
                                             lock=lambda: gpu_lock(config.ROOT / ".zwork" / "gpu.lock", log=log), log=log)
             elif b.get("type") == "score":

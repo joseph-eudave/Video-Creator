@@ -382,3 +382,4 @@ def test_the_gui_has_a_topic_guides_tab_and_sends_the_guide():
 def test_a_cold_open_clip_does_not_fade_in():
     job = {"t0": 0, "t1": 3, "x": 0, "y": 0, "w": 100, "h": 100}
     assert "t=in" in overlays.filter_graph([job]) and "t=in" not in overlays.filter_graph([{**job, "cold": True}])
+    assert "tpad" in overlays.filter_graph([job]) and "tpad" not in overlays.filter_graph([{**job, "loop": True}])

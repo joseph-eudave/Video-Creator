@@ -109,6 +109,7 @@ def lesson(tmp_path, monkeypatch):
     monkeypatch.setattr(build.Visuals, "plan", lambda self, ctx, L, lang: ({"fps": 30}, [], []))
     monkeypatch.setattr(build, "_burn_captions", lambda ctx, o: False)
     monkeypatch.setattr(segclips, "join", fake_join)
+    monkeypatch.setattr(build.audio, "probe_seconds", lambda ffmpeg, media: 60.0)      # the clips here are text files
     return ctx, L, rendered
 
 

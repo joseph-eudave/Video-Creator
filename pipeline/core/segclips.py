@@ -96,6 +96,12 @@ def concat_list(clips: Path, ids: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def check_length(sid: str, got: float, want: float | None) -> None:
+    """A scene shorter than its narration pulls every later picture ahead of the voice: stop, don't join it."""
+    if want and got and got < want - 0.5:
+        raise RuntimeError(f"{sid}: the rendered scene lasts {got:.2f} s, its narration needs {want:.2f} s")
+
+
 def join(ffmpeg: str, clips: Path, ids: list[str], out: Path, reencode: list[str] | None = None, log=print) -> Path:
     """Clips -> one video. Stream copy when every clip came straight from Manim (same codec and settings);
     `reencode` (encoder args) when some clips were re-encoded with overlays, so the joins stay clean."""

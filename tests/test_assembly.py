@@ -253,7 +253,7 @@ def test_exploded_parts_fill_more_of_the_frame_than_the_old_ball_fit():
     assert A.fit_box(lo, hi, 1080, 1920) < old * 0.85
     shots = [{"camera": "pull_out", "target": "all", "frame": 1}]
     cam = A.camera_keys(shots, parts, 100, 1080, 1920, moves=[{"part": "all", "do": "explode", "frame": 10}])
-    assert cam[1]["dist"] == pytest.approx(A.fit_box(lo, hi, 1080, 1920, yaws=[-30]), rel=1e-3)   # pull-out ends at the fit
+    assert cam[1]["dist"] == pytest.approx(A.fit_box(lo, hi, 1080, 1920, margin=1.0, yaws=[-30]), rel=1e-3)   # pull-out ends at the fit
 
 
 def test_box_fit_follows_the_frame_shape():
@@ -281,8 +281,8 @@ def test_a_nudged_part_is_there_from_the_start_and_a_model_can_be_turned(tmp_pat
 
 
 @pytest.mark.parametrize("orientation, sid, size, seconds", [
-    ("horizontal", "s01", "WIDE_PX", 6.0), ("vertical", "s02", "ASSEMBLY_PX", 5.5)])
-def test_clips_take_the_shape_of_the_video_and_the_first_one_opens_at_frame_0(monkeypatch, tmp_path, orientation, sid,
+    ("horizontal", "s01", "WIDE_PX", 6.0), ("vertical", "s02", "ASSEMBLY_PX", 6.0)])
+def test_clips_take_the_shape_of_the_video_and_last_the_whole_segment(monkeypatch, tmp_path, orientation, sid,
                                                                             size, seconds):
     import visuals.assets as assets_mod
     from core import build
@@ -307,6 +307,12 @@ def test_clips_take_the_shape_of_the_video_and_the_first_one_opens_at_frame_0(mo
     ctx = type("Ctx", (), {"cfg": {}, "topic": {}})()
     build.prepare_assets(ctx, L(), "en", log=lambda *_: None, only=sid)       # one scene alone, as a redo renders it
     assert seen == [(seconds, getattr(build, size))]
+
+
+def test_the_cold_open_does_not_swallow_the_scenes_wait():
+    """Manim's wait() is a play: with the flag still set, the pilot's first scene lasted one frame."""
+    src = (Path(A.__file__).parents[1] / "visuals" / "lesson_scene.py").read_text(encoding="utf-8")  # needs Manim
+    assert src.index("self.instant = 0   ", src.index("self.beat(beat, budget)")) < src.index("self.wait(left)")
 
 
 def test_a_one_part_assembly_goes_back_to_the_writer():

@@ -87,6 +87,8 @@ word times when `words.json` has them, else by character share) or a 0-1 fractio
   and writes `report.json` (parts out of frame, ignoring a part still on its way in and, in a close shot, every
   part but the target; parts overlapping). Out of frame pulls the camera back (zoom 1.25, then 1.55) before the
   full render; overlaps are logged as `checks` on the clip. `--mode render` writes `f_%04d.png`.
+- Models take `"turn": [x, y, z]` in degrees (scene and assembly). Our woofer lies face up: `[65, 0, 25]` shows its
+  cone in a scene, `[0, 90, 0]` points it right in an assembly. Several short slides (0.6 or less) make a part wiggle.
 - Styles: `toon` (cel bands, black Freestyle outlines) and `flat` (soft bands, thin grey lines). A topic guide
   line `3D style: toon|flat` is the default when the beat names none.
 - A part may be `"shape":"model"` with `"model":"words"`: a Poly Haven CC0 model (blender_shot.find_model), one per
