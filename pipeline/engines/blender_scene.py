@@ -496,6 +496,8 @@ class Scene:
     # -------------------------------------------------------------- items
     def build(self):
         self.waves = [self.air(it) for it in self.s["items"] if it["kind"] == "air"]
+        for o in bpy.data.objects:                      # labels, curve and particles never shade the ear or speaker
+            o.visible_shadow = False
         for it in self.s["items"]:
             if it["kind"] in ("arrow", "air"):
                 continue
