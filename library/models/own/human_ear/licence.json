@@ -1,0 +1,10 @@
+{
+  "licence": "ideogram-4.6-small-business (revenue under US$1M)",
+  "commercial_ok": true,
+  "engine": "ideogram-4.6-local + our own relief sculpt in Blender",
+  "source_url": "https://github.com/ideogram-oss/ideogram4.6/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL",
+  "name": "Human ear, grey silicone (generic)",
+  "ai_generated": true,
+  "prompt": "One anatomically accurate human ear sculpture, a single outer ear seen straight from the side, like the silicone ear of a binaural recording microphone: helix, antihelix, concha, tragus, ear canal opening and lobe, no head, no face",
+  "made_with": "tools/vc3d/relief/picture_to_model.py --carve 0.05 --depth 0.45 --shade 0.55 --grey 0.85"
+}
