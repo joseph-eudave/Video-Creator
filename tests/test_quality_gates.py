@@ -92,3 +92,22 @@ def test_the_local_ideogram_is_the_default_free_and_fills_its_workflow():
     g = comfyui.fill(wf, {"prompt": "air", "width": 1280, "height": 720, "seed": 5})
     assert "{{" not in json.dumps(g) and g["17"]["inputs"]["width"] == 1280 and g["11"]["inputs"]["noise_seed"] == 5
     assert all(v[0] in g for n in g.values() for v in n["inputs"].values() if isinstance(v, list))
+
+
+def test_a_local_picture_gives_the_gpu_back(tmp_path, monkeypatch):
+    calls = []
+
+    def http(base, path, body=None, timeout=30):
+        calls.append(path)
+        if path == "/prompt":
+            return {"prompt_id": "p"}
+        if path.startswith("/history"):
+            return {"p": {"status": {"completed": True}, "outputs": {"2": {"images": [{"filename": "a.png"}]}}}}
+        if path == "/free":
+            raise comfyui.ComfyError("gone")             # must not lose the finished picture
+        return b"png"
+
+    monkeypatch.setattr(comfyui, "_http", http)
+    assert comfyui.run("http://x", {}, tmp_path, "i_") and calls[-1] == "/free"
+    comfyui.run("http://x", {}, tmp_path, "i_", extra_data={"api_key_comfy_org": "k"})
+    assert calls.count("/free") == 1                     # paid pictures load nothing here

@@ -137,4 +137,9 @@ def run(base: str, workflow: dict, out_dir: Path, prefix: str, timeout_s: int = 
             files.append(p)
     if not files:
         raise ComfyError("the workflow produced no images (does it end in a SaveImage node?)")
+    if not extra_data:                                    # a local model stays in VRAM and starves the next GPU stage
+        try:
+            _http(base, "/free", {"unload_models": True, "free_memory": True}, timeout=10)
+        except (ComfyError, OSError):
+            pass
     return files
