@@ -62,7 +62,7 @@ DSL_DOC = """Each segment has "visual": one beat, chosen from:
   {"type":"image","query":"Wikimedia Commons search words","label":"short"}  a real photo or painting of a person,
      place or historical object, with a slow zoom. Only for things that exist in photos; never for ideas.
   {"type":"illustration","prompt":"what the picture shows, in plain words","label":"short"}  a drawn picture of an
-     idea, metaphor or imagined scene (local image model). Describe one subject and its setting; no text, no real
+     idea, metaphor or imagined scene (drawn in code with Code2Image, or a local image model). Describe one subject and its setting; no text, no real
      people or brands in it. Use it when no photo, icon or diagram fits; at most 3 per video.
   {"type":"object","shape":"coin","icon":"simple-icons:bitcoin","label":"short"}  a 3D object turning slowly (Blender):
      shape coin or block (a cube) with an icon on its face, or {"type":"object","model":"vintage car"} for a free 3D model
